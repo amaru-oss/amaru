@@ -61,4 +61,5 @@ trust authentication confined to that instance.
 
 - `Recovery` constructs the Coordinator without the PostgreSQL trust, grant, Skill and
   context stores. A production composition built on it today would refuse every Step.
+  Closed on 2026-11-30: see the [Recovery Policy stores record](2026-11-30-linux-recovery-policy-stores.md).
 - `ProductHandler` has no caller outside tests; the executable and CLI remain pending.

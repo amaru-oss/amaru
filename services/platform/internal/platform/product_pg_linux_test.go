@@ -53,8 +53,8 @@ func TestPostgresProductHandlerServesDurableState(t *testing.T) {
 			deadline := time.Now().Add(15 * time.Second)
 			storage, _ := NewStorage(stdlib.GetConnector(*config), deadline)
 			schema, _ := NewSchema(storage)
-			// Default Policy refuses Steps of untrusted Projects, and this composition wires no
-			// trust store; the permissive test rules let a Step stay queued for the cancel.
+			// Default Policy refuses Steps of untrusted Projects; the permissive test rules
+			// replace the wired trust store so a Step stays queued for the cancel.
 			recovery, _ := NewRecovery(storage, coordtest.Permissive)
 			lifecycle, _ := NewLifecycle(deadline, 8*time.Second, nil)
 			h, _ := httpOwner(t, dir, lifecycle, func(auth *localauth.Auth) (http.Handler, error) {
