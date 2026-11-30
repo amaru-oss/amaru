@@ -28,6 +28,7 @@ type executionEnv struct {
 	h      http.Handler
 	events http.Handler
 	store  *fakes.ExecutionStore
+	access *coordinator.ProjectAccess
 }
 
 // executionSetup composes real compact auth, the authorized application boundary and fake
@@ -88,6 +89,7 @@ func executionSetup(t *testing.T) *executionEnv {
 	if err != nil {
 		t.Fatal(err)
 	}
+	env.access = access
 	if env.h, err = ExecutionsHandler(auth, access); err != nil {
 		t.Fatal(err)
 	}

@@ -33,7 +33,7 @@ func (s *ExecutionStore) ReadEvents(_ context.Context, q domain.EventQuery, now 
 		}
 	}
 	last := int64(len(events))
-	page := domain.EventPage{Events: []domain.StreamEvent{}, Cursor: last, Resync: domain.ReplayResync(q.After, last, 0, expired)}
+	page := domain.EventPage{Events: []domain.StreamEvent{}, Cursor: last, Last: last, Resync: domain.ReplayResync(q.After, last, 0, expired)}
 	if page.Resync != nil {
 		return page, nil
 	}

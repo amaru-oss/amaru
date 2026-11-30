@@ -257,7 +257,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** @description WebSocket upgrade, one stream per Project. The first frame is `Hello`, then `Event` frames with strictly increasing `seq` (the per-Project cursor; every event carries `id`, `projectId`, `resource` and optional `correlationId`). `since=<seq>` replays retained events with seq > since. When the cursor cannot be served the server sends one `ResyncRequired` frame and the client reloads state through the HTTP queries, then resumes from `resumeFrom`. Native clients use an Authorization bearer header without Origin or Cookie. Browsers use the same-origin session cookie and an allowed Origin. Query token parameters are rejected. Sessions close their established sockets on expiry or logout. */
+        /** @description WebSocket upgrade, one stream per Project. The first frame is `Hello`, then `Event` frames with strictly increasing `seq` (the per-Project cursor; every event carries `id`, `projectId`, `resource` and optional `correlationId`). `seq` may skip numbers: event kinds without a public shape are not delivered, and a skip is not loss. `since=<seq>` replays retained events with seq > since. When the cursor cannot be served the server sends one `ResyncRequired` frame and closes normally (1000); the client reloads state through the HTTP queries, then resumes from `resumeFrom`. Clients send no data messages. Native clients use an Authorization bearer header without Origin or Cookie. Browsers use the same-origin session cookie and an allowed Origin. Query token parameters are rejected. The server closes the socket with 1008 when the session expires, logs out or loses access, with 1013 when the client cannot keep up, and with 1001 on shutdown; the client resumes with `since`. Beyond the Instance's stream limits the upgrade answers 429 `rate_limited`. */
         get: operations["events"];
         put?: never;
         post?: never;
@@ -1138,7 +1138,7 @@ export interface components {
         Ulid: string;
         /**
          * EventBase
-         * @description Common fields of every persisted event (WRK-003). `seq` is the per-Project cursor: strictly increasing, gap-free per Project, and the value a client sends to resume. `id` is stable across redelivery (clients deduplicate on it). `resource` names what the event is about; `correlationId` links events caused by the same request or Execution.
+         * @description Common fields of every persisted event (WRK-003). `seq` is the per-Project cursor: strictly increasing, and the value a client sends to resume. It may skip numbers on the wire, because event kinds without a public shape are not delivered (ADR-0075); a skipped number is not a lost event. `id` is stable across redelivery (clients deduplicate on it). `resource` names what the event is about; `correlationId` links events caused by the same request or Execution.
          */
         EventBase: {
             id: components["schemas"]["Ulid"];

@@ -40,6 +40,7 @@ func productSetup(t *testing.T) (*localauth.Auth, http.Handler, ProductConfig) {
 		}),
 		Events:       store,
 		ReplayWindow: domain.CompactReplayWindow,
+		Version:      "test",
 	}
 	agents, err := coordinator.NewAgentDefinitions(fakes.NewAgentStore(store), fakes.NewAgentFiles(), projects,
 		func() time.Time { return approvalNow }, func(domain.ProjectKey, string) {})
@@ -70,6 +71,7 @@ func TestProductHandlerRequiresEveryDependency(t *testing.T) {
 		"window":      func(c *ProductConfig) { c.ReplayWindow = 0 },
 		"agents":      func(c *ProductConfig) { c.Agents = nil },
 		"workflows":   func(c *ProductConfig) { c.Workflows = nil },
+		"version":     func(c *ProductConfig) { c.Version = " " },
 	} {
 		config := full
 		mutate(&config)
@@ -87,7 +89,7 @@ func TestProductHandlerRequiresEveryDependency(t *testing.T) {
 func TestProductHandlerRoutesEveryServedPattern(t *testing.T) {
 	_, h, _ := productSetup(t)
 	mux := h.(*http.ServeMux)
-	for _, route := range [][]string{projectPatterns, settingsPatterns, agentPatterns, workflowPatterns, approvalPatterns, executionPatterns, executionEventPatterns} {
+	for _, route := range [][]string{projectPatterns, settingsPatterns, agentPatterns, workflowPatterns, approvalPatterns, executionPatterns, executionEventPatterns, eventStreamPatterns} {
 		for _, pattern := range route {
 			method, target, _ := strings.Cut(pattern, " ")
 			for _, name := range []string{"{projectId}", "{id}", "{approvalId}"} {
@@ -134,10 +136,9 @@ func TestProductHandlerInventoryMatchesOpenAPI(t *testing.T) {
 	if err := yaml.Unmarshal(data, &doc); err != nil {
 		t.Fatal(err)
 	}
-	served := slices.Concat(projectPatterns, settingsPatterns, agentPatterns, workflowPatterns, approvalPatterns, executionPatterns, executionEventPatterns)
+	served := slices.Concat(projectPatterns, settingsPatterns, agentPatterns, workflowPatterns, approvalPatterns, executionPatterns, executionEventPatterns, eventStreamPatterns)
 	pending := []string{
 		"POST /v1/projects/{projectId}/executions",
-		"GET /v1/projects/{projectId}/events",
 		"GET /v1/projects/{projectId}/work-packages", "POST /v1/projects/{projectId}/work-packages",
 		"GET /v1/projects/{projectId}/work-packages/{id}", "PATCH /v1/projects/{projectId}/work-packages/{id}",
 		"DELETE /v1/projects/{projectId}/work-packages/{id}",

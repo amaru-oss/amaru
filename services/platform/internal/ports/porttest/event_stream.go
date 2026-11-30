@@ -52,7 +52,7 @@ func EventStream(t *testing.T, factory func(*testing.T) (ports.ExecutionStore, p
 		}
 		now := time.Now().UTC()
 		first := read(q, now, domain.CompactReplayWindow)
-		if first.Resync != nil || first.Cursor != 2 || len(first.Events) != 2 || first.Events[0].Event.Seq != 1 || first.Events[1].Event.Seq != 2 {
+		if first.Resync != nil || first.Cursor != 2 || first.Last != 4 || len(first.Events) != 2 || first.Events[0].Event.Seq != 1 || first.Events[1].Event.Seq != 2 {
 			t.Fatalf("first: %+v", first)
 		}
 		if repeated := read(q, now, domain.CompactReplayWindow); !reflect.DeepEqual(first, repeated) {
@@ -77,7 +77,7 @@ func EventStream(t *testing.T, factory func(*testing.T) (ports.ExecutionStore, p
 			t.Fatalf("Execution filter: %+v", p)
 		}
 		q.ExecutionID = "other"
-		if p := read(q, now, domain.CompactReplayWindow); len(p.Events) != 0 || p.Cursor != 4 {
+		if p := read(q, now, domain.CompactReplayWindow); len(p.Events) != 0 || p.Cursor != 4 || p.Last != 4 {
 			t.Fatalf("foreign Execution: %+v", p)
 		}
 		q.ExecutionID = ""
@@ -92,11 +92,11 @@ func EventStream(t *testing.T, factory func(*testing.T) (ports.ExecutionStore, p
 			t.Fatalf("server expired: %+v", p)
 		}
 		q.After = 5
-		if p := read(q, now, domain.CompactReplayWindow); p.Resync == nil || p.Resync.Reason != "cursor_ahead" {
+		if p := read(q, now, domain.CompactReplayWindow); p.Resync == nil || p.Resync.Reason != "cursor_ahead" || p.Last != 4 {
 			t.Fatalf("ahead: %+v", p)
 		}
 		q.ProjectID, q.After = "empty", 0
-		if p := read(q, now, domain.CompactReplayWindow); len(p.Events) != 0 || p.Cursor != 0 || p.Resync != nil {
+		if p := read(q, now, domain.CompactReplayWindow); len(p.Events) != 0 || p.Cursor != 0 || p.Last != 0 || p.Resync != nil {
 			t.Fatalf("empty: %+v", p)
 		}
 		q = domain.EventQuery{ProjectID: "p", Limit: 10}

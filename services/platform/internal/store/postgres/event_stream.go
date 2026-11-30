@@ -98,7 +98,7 @@ func (s *ExecutionStore) ReadEvents(ctx context.Context, q domain.EventQuery, no
 	if err := tx.QueryRowContext(ctx, `SELECT COALESCE(MAX(seq), 0) FROM project_events WHERE project_id = $1 AND recorded_at < $2`, q.ProjectID, now.Add(-window)).Scan(&expired); err != nil {
 		return domain.EventPage{}, err
 	}
-	page := domain.EventPage{Events: []domain.StreamEvent{}, Cursor: last, Resync: domain.ReplayResync(q.After, last, unavailable, expired)}
+	page := domain.EventPage{Events: []domain.StreamEvent{}, Cursor: last, Last: last, Resync: domain.ReplayResync(q.After, last, unavailable, expired)}
 	if page.Resync == nil {
 		// Execution rows join their Event; change rows carry their own columns (ADR-0074).
 		rows, err := tx.QueryContext(ctx, `SELECT p.seq, e.execution_id, e.seq, e.kind, e.step_id, e.reason, e.at,

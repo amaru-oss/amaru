@@ -115,23 +115,18 @@ test("after a drop it reconnects with since=<last delivered seq> and does not re
   await run;
 });
 
-test("a gap in a Project stream reconnects to replay instead of skipping events", async () => {
+test("a skipped seq is delivered on the same connection, not treated as loss", async () => {
   const h = harness();
   const run = h.stream.start();
   const a = await h.socket(0);
   a.send(hello(0));
   a.send(event(1));
-  a.send(event(3)); // 2 is missing
+  a.send(event(3)); // 2 has no public shape and is not sent
+  a.send(event(6));
   await h.settle();
-  assert.deepEqual(h.events, [1]);
-  const b = await h.socket(1);
-  assert.equal(b.url.searchParams.get("since"), "1");
-  assert.ok(a.closed);
-  b.send(hello(3));
-  b.send(event(2));
-  b.send(event(3));
-  await h.settle();
-  assert.deepEqual(h.events, [1, 2, 3]);
+  assert.deepEqual(h.events, [1, 3, 6]);
+  assert.ok(!a.closed);
+  assert.equal(h.stream.lastSeq, 6);
   h.stream.stop();
   await run;
 });

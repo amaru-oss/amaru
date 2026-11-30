@@ -1,13 +1,14 @@
 // Invoked only by the PostgreSQL-tagged `amaru serve` Go test (#18), outside the default Node suite. It drives
 // the running Platform through the typed client and appends every response to AMARU_SDK_CAPTURES as one JSON
 // line {method, path, status, body}, with path as the OpenAPI template, for the contract check in
-// packages/contracts. Phase "write" attaches two Projects and changes one setting; phase "read" runs after a
-// restart with the new administrator secret and requires the same durable state.
+// packages/contracts. Stream frames are recorded as {method, path, status: 101, frame}. Phase "write" attaches two
+// Projects and changes one setting; phase "read" runs after a restart with the new administrator secret and
+// requires the same durable state.
 import assert from "node:assert/strict";
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { createClient } from "../src/index.ts";
-import type { components } from "../src/index.ts";
+import { createClient, EventStream } from "../src/index.ts";
+import type { components, SocketLike } from "../src/index.ts";
 
 const env = (name: string) => {
   const value = process.env[name];
@@ -100,6 +101,49 @@ for (const project of projects) {
       params: { path }, body: { idempotencyKey: `serve-${phase}` },
     }))).error), "not_found");
 }
+
+// Event stream (#219, ADR-0075): two SDK clients follow Project A while the sections below change Agents and
+// Workflows. Node's WebSocket takes the bearer header through the SDK's factory hook; it sends no Origin.
+// Every frame received is recorded for the contract check.
+type Seen = { id: string; seq: number; type: string; ids: string[] };
+const token = env("AMARU_SDK_TOKEN");
+const recorded: Promise<void>[] = [];
+const native = (url: string): SocketLike => {
+  const ws = new WebSocket(url, { headers: { Authorization: `Bearer ${token}` } } as unknown as string[]);
+  const socket: SocketLike = { onopen: null, onmessage: null, onclose: null, onerror: null, close: (code, reason) => ws.close(code, reason) };
+  ws.onopen = (ev) => socket.onopen?.(ev);
+  ws.onmessage = (ev) => {
+    if (typeof ev.data === "string") {
+      recorded.push(appendFile(captures, JSON.stringify({ method: "GET", path: "/projects/{projectId}/events", status: 101, frame: JSON.parse(ev.data) }) + "\n", { mode: 0o600 }));
+    }
+    socket.onmessage?.({ data: ev.data });
+  };
+  ws.onclose = (ev) => socket.onclose?.(ev);
+  ws.onerror = (ev) => socket.onerror?.(ev);
+  return socket;
+};
+const follow = (since?: number) => {
+  const seen: Seen[] = [];
+  const resyncs: Array<{ reason: string; resumeFrom: number }> = [];
+  const stream = new EventStream({
+    baseUrl: endpoint, projectId: projects[0]!.id, since, webSocket: native,
+    onEvent: (e) => void seen.push({ id: e.id, seq: e.seq, type: e.type, ids: (e.data as { ids?: string[] }).ids ?? [] }),
+    onResync: (info) => void resyncs.push(info),
+  });
+  return { stream, seen, resyncs, done: stream.start() };
+};
+const until = async (what: string, ok: () => boolean) => {
+  for (const end = Date.now() + 15_000; !ok();) {
+    if (Date.now() > end) throw new Error(`timed out waiting for ${what}`);
+    await new Promise((r) => setTimeout(r, 25));
+  }
+};
+const changes = (seen: Seen[]) => seen.map((e) => `${e.type} ${e.ids.join(",")}`);
+const writeChanges = [
+  ...Array(3).fill("agent.changed code-reviewer"), "agent.changed disk-agent",
+  ...Array(3).fill("workflow.changed release-check"), "workflow.changed hotfix",
+];
+const followers = phase === "write" ? [follow(), follow()] : [];
 
 // Agents (#219, ADR-0074): two clients and a person editing files in Project A's working tree.
 // A stale edit is a conflict and never overwrites the other client's newer field; a valid file
@@ -228,3 +272,36 @@ if (phase === "write") {
   assert.equal(code((await getFlow("hotfix", 404)).error), "not_found");
   assert.deepEqual((await listFlows()).map((w) => w.id), ["release-check"]);
 }
+
+// Both clients saw every committed change, in cursor order, without reloading; seq only grows.
+if (phase === "write") {
+  for (const f of followers) await until("the write-phase changes", () => f.seen.length >= writeChanges.length);
+  const [a, b] = followers as [ReturnType<typeof follow>, ReturnType<typeof follow>];
+  assert.deepEqual(changes(a.seen), writeChanges);
+  assert.deepEqual(b.seen, a.seen, "two clients observe the same frames");
+  a.seen.forEach((e, i) => assert.ok(i === 0 || e.seq > a.seen[i - 1]!.seq, "seq strictly increases"));
+  await writeFile(snapshot + ".events", JSON.stringify(a.seen), { mode: 0o600 });
+} else {
+  // After the restart the journal replays unchanged, and a client resuming from its cursor sees only the
+  // deletes made in this phase.
+  const saved: Seen[] = JSON.parse(await readFile(snapshot + ".events", "utf8"));
+  const replay = follow();
+  const resumed = follow(saved.at(-1)!.seq);
+  const readChanges = ["agent.changed disk-agent", "workflow.changed hotfix"];
+  await until("the replayed journal", () => replay.seen.length >= saved.length + readChanges.length);
+  await until("the resumed changes", () => resumed.seen.length >= readChanges.length);
+  assert.deepEqual(replay.seen.slice(0, saved.length), saved, "the journal survives the restart with the same ids");
+  assert.deepEqual(changes(replay.seen.slice(saved.length)), readChanges);
+  assert.deepEqual(resumed.seen, replay.seen.slice(saved.length));
+  // A cursor ahead of the journal resyncs instead of waiting for events that do not exist.
+  const ahead = follow(1_000_000);
+  await until("a resync", () => ahead.resyncs.length > 0);
+  assert.equal(ahead.resyncs[0]!.reason, "cursor_ahead");
+  assert.equal(ahead.resyncs[0]!.resumeFrom, replay.seen.at(-1)!.seq);
+  followers.push(replay, resumed, ahead);
+}
+for (const f of followers) {
+  f.stream.stop();
+  await f.done;
+}
+await Promise.all(recorded);
