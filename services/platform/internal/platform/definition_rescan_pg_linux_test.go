@@ -4,6 +4,7 @@ package platform
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -47,7 +48,7 @@ func TestPostgresAgentRescanFollowsFiles(t *testing.T) {
 				Connector: stdlib.GetConnector(*config), Version: "test-build", InstanceID: "test-instance",
 				Logger: logger, OnLogError: func(error) {}, StateDir: filepath.Join(t.TempDir(), "state"),
 				Inspector: productClones{root: key}, Diagnostics: diagnostics,
-				StartupTimeout: 15 * time.Second, ShutdownTimeout: 8 * time.Second, AgentRescanInterval: 25 * time.Millisecond,
+				StartupTimeout: 15 * time.Second, ShutdownTimeout: 8 * time.Second, DefinitionRescanInterval: 25 * time.Millisecond,
 			})
 			if err != nil {
 				t.Fatal(err)
@@ -61,7 +62,7 @@ func TestPostgresAgentRescanFollowsFiles(t *testing.T) {
 					t.Error("lifecycle cleanup failed")
 				}
 			}()
-			if err := compact.Agents.WaitReady(ctx); err != nil {
+			if err := compact.Definitions.WaitReady(ctx); err != nil {
 				t.Fatal(err)
 			}
 			db, err := compact.Storage.DB(ctx)
@@ -127,5 +128,106 @@ func TestPostgresAgentRescanFollowsFiles(t *testing.T) {
 				t.Fatalf("deletion: %+v", h)
 			}
 		}()
+	}
+}
+
+// TestPostgresDefinitionRescanFollowsWorkflowFiles edits .amaru/workflows on disk under the
+// production composition: create (type defaulted, layout kept), edit, invalid edit, delete, each
+// with exactly one workflow.changed Event.
+func TestPostgresDefinitionRescanFollowsWorkflowFiles(t *testing.T) {
+	config := lifecycleDatabase(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+	root := t.TempDir()
+	key := domain.ProjectKey("id:01ARZ3NDEKTSV4RRFFQ69G5FAW")
+	file := filepath.Join(root, ".amaru", "workflows", "release.yaml")
+	logger, err := operational.New(io.Discard)
+	if err != nil {
+		t.Fatal(err)
+	}
+	diagnostics := make(chan operational.Record, 64)
+	compact, err := NewCompact(CompactConfig{
+		Connector: stdlib.GetConnector(*config), Version: "test-build", InstanceID: "test-instance",
+		Logger: logger, OnLogError: func(error) {}, StateDir: filepath.Join(t.TempDir(), "state"),
+		Inspector: productClones{root: key}, Diagnostics: diagnostics,
+		StartupTimeout: 15 * time.Second, ShutdownTimeout: 8 * time.Second, DefinitionRescanInterval: 25 * time.Millisecond,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	process, stop := context.WithCancel(ctx)
+	done := make(chan error, 1)
+	go func() { done <- compact.Run(process) }()
+	defer func() {
+		stop()
+		if err := result(t, done); err != nil {
+			t.Error("lifecycle cleanup failed")
+		}
+	}()
+	if err := compact.Definitions.WaitReady(ctx); err != nil {
+		t.Fatal(err)
+	}
+	db, err := compact.Storage.DB(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := postgres.NewProjectStore(db).RegisterClone(ctx, domain.Project{Key: key, Name: "w", CreatedAt: time.Now().UTC()}, domain.ProjectClone{ProjectKey: key, Root: root}); err != nil {
+		t.Fatal(err)
+	}
+	flows, journal := postgres.NewWorkflowStore(db), postgres.NewExecutionStore(db)
+	write := func(text string) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(file, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	waitFor := func(n int) []domain.WorkflowVersion {
+		t.Helper()
+		deadline := time.Now().Add(10 * time.Second)
+		for {
+			h, err := flows.WorkflowHistory(ctx, key, "release")
+			page, perr := journal.ReadEvents(ctx, domain.EventQuery{ProjectID: string(key), Limit: 100}, time.Now(), domain.CompactReplayWindow)
+			if err == nil && perr == nil && len(h) == n && len(page.Events) == n {
+				for _, ev := range page.Events {
+					if ev.Change == nil || ev.Change.Type != domain.ChangeWorkflow || ev.Change.ResourceID != "release" {
+						t.Fatalf("journal: %+v", ev)
+					}
+				}
+				return h
+			}
+			if time.Now().After(deadline) {
+				t.Fatalf("want %d revisions and Events, have %d (%v) and %+v (%v)", n, len(h), err, page, perr)
+			}
+			time.Sleep(20 * time.Millisecond)
+		}
+	}
+	const flow = "schemaVersion: 1\nid: release\nname: %s\nstatus: active\nsteps:\n  - id: ship\n    name: Ship\n    type: approval\n    prompt: Ship it?\nlayout:\n  nodes:\n    ship: {x: 10.5, y: -3}\n"
+	write(fmt.Sprintf(flow, "Release"))
+	if h := waitFor(1); h[0].Definition.Type != domain.WorkflowPipeline || h[0].Definition.Layout.Nodes["ship"].X != 10.5 {
+		t.Fatalf("create: %+v", h[0].Definition)
+	}
+	write(fmt.Sprintf(flow, "Release v2"))
+	waitFor(2)
+	write("schemaVersion: 1\nid: release\nname: Broken\n")
+	deadline := time.Now().Add(10 * time.Second)
+	for got := false; !got; {
+		select {
+		case rec := <-diagnostics:
+			got = rec.Operation == "workflow.definitions" && rec.Cause == "invalid_definition"
+		case <-time.After(time.Until(deadline)):
+			t.Fatal("invalid workflow was not reported")
+		}
+	}
+	if h := waitFor(2); h[1].Definition.Name != "Release v2" {
+		t.Fatalf("invalid edit replaced the authoritative revision: %+v", h[1].Definition)
+	}
+	if err := os.Remove(file); err != nil {
+		t.Fatal(err)
+	}
+	if h := waitFor(3); !h[2].Deleted {
+		t.Fatalf("deletion: %+v", h)
 	}
 }

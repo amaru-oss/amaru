@@ -39,6 +39,18 @@ type file struct {
 	Steps         []step     `yaml:"steps"`
 	Edges         []edge     `yaml:"edges"`
 	Variables     []variable `yaml:"variables"`
+	Type          string     `yaml:"type"`
+	Layout        *layout    `yaml:"layout"`
+}
+
+// layout is the optional editor block (AMARU_DIRECTORY §3.2): node positions by step id.
+type layout struct {
+	Nodes map[string]point `yaml:"nodes"`
+}
+
+type point struct {
+	X float64 `yaml:"x"`
+	Y float64 `yaml:"y"`
 }
 
 type step struct {
@@ -123,7 +135,16 @@ func refuseAliases(data []byte) error {
 }
 
 func (f file) workflow() domain.Workflow {
-	w := domain.Workflow{ID: f.ID, Name: f.Name, Description: f.Description, Status: domain.WorkflowStatus(f.Status)}
+	w := domain.Workflow{ID: f.ID, Name: f.Name, Description: f.Description, Status: domain.WorkflowStatus(f.Status), Type: domain.WorkflowType(f.Type)}
+	if w.Type == "" {
+		w.Type = domain.WorkflowPipeline
+	}
+	if f.Layout != nil {
+		w.Layout = &domain.WorkflowLayout{Nodes: map[string]domain.WorkflowPoint{}}
+		for id, p := range f.Layout.Nodes {
+			w.Layout.Nodes[id] = domain.WorkflowPoint{X: p.X, Y: p.Y}
+		}
+	}
 	for _, s := range f.Steps {
 		w.Steps = append(w.Steps, domain.WorkflowStep{
 			ID: s.ID, Name: s.Name, Type: domain.WorkflowStepType(s.Type), Prompt: s.Prompt,
@@ -138,4 +159,78 @@ func (f file) workflow() domain.Workflow {
 		w.Variables = append(w.Variables, domain.WorkflowVariable(v))
 	}
 	return w
+}
+
+// encoded is the YAML shape Encode writes: the file fields in a stable, reviewable order, with
+// empty optional fields left out.
+type encoded struct {
+	SchemaVersion int           `yaml:"schemaVersion"`
+	ID            string        `yaml:"id"`
+	Name          string        `yaml:"name"`
+	Description   string        `yaml:"description,omitempty"`
+	Status        string        `yaml:"status"`
+	Type          string        `yaml:"type,omitempty"`
+	Variables     []variable    `yaml:"variables,omitempty"`
+	Steps         []encodedStep `yaml:"steps"`
+	Edges         []encodedEdge `yaml:"edges,omitempty"`
+	Layout        *layout       `yaml:"layout,omitempty"`
+}
+
+type encodedStep struct {
+	ID             string            `yaml:"id"`
+	Name           string            `yaml:"name"`
+	Type           string            `yaml:"type"`
+	Prompt         string            `yaml:"prompt,omitempty"`
+	Capability     string            `yaml:"capability,omitempty"`
+	Input          map[string]string `yaml:"input,omitempty"`
+	AgentID        string            `yaml:"agentId,omitempty"`
+	TimeoutSeconds int               `yaml:"timeoutSeconds,omitempty"`
+	TeamID         string            `yaml:"teamId,omitempty"`
+	Role           string            `yaml:"role,omitempty"`
+	Reviews        string            `yaml:"reviews,omitempty"`
+}
+
+type encodedEdge struct {
+	From     string `yaml:"from"`
+	FromPort string `yaml:"fromPort,omitempty"`
+	To       string `yaml:"to"`
+	ToPort   string `yaml:"toPort,omitempty"`
+}
+
+// Encode renders a valid Workflow as its file. Parse(Encode(w)) has w's content hash.
+func Encode(w domain.Workflow) ([]byte, error) {
+	if err := w.Validate(); err != nil {
+		return nil, err
+	}
+	f := encoded{SchemaVersion: SchemaVersion, ID: w.ID, Name: w.Name, Description: w.Description, Status: string(w.Status), Type: string(w.Type)}
+	for _, v := range w.Variables {
+		f.Variables = append(f.Variables, variable{Name: v.Name, Value: v.Value})
+	}
+	for _, s := range w.Steps {
+		f.Steps = append(f.Steps, encodedStep{ID: s.ID, Name: s.Name, Type: string(s.Type), Prompt: s.Prompt,
+			Capability: string(s.Capability), Input: s.Input, AgentID: s.AgentID, TimeoutSeconds: s.TimeoutSeconds,
+			TeamID: s.TeamID, Role: s.Role, Reviews: s.Reviews})
+	}
+	for _, e := range w.Edges {
+		f.Edges = append(f.Edges, encodedEdge(e))
+	}
+	if w.Layout != nil {
+		f.Layout = &layout{Nodes: map[string]point{}}
+		for id, p := range w.Layout.Nodes {
+			f.Layout.Nodes[id] = point{X: p.X, Y: p.Y}
+		}
+	}
+	var buf bytes.Buffer
+	enc := yaml.NewEncoder(&buf)
+	enc.SetIndent(2)
+	if err := enc.Encode(f); err != nil {
+		return nil, err
+	}
+	if err := enc.Close(); err != nil {
+		return nil, err
+	}
+	if buf.Len() > MaxBytes {
+		return nil, fmt.Errorf("%w: definition is larger than %d bytes", ErrFormat, MaxBytes)
+	}
+	return buf.Bytes(), nil
 }

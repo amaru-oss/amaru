@@ -2,6 +2,7 @@ package domain
 
 import (
 	"fmt"
+	"math"
 	"regexp"
 	"strings"
 	"unicode/utf8"
@@ -122,6 +123,31 @@ type Workflow struct {
 	Steps       []WorkflowStep     `json:"steps"`
 	Edges       []WorkflowEdge     `json:"edges,omitempty"`
 	Variables   []WorkflowVariable `json:"variables,omitempty"`
+	// Type and Layout are definition data the editor uses (owner decision 2026-11-30); they do
+	// not change how the steps run. Omitted means unset; workflowdef defaults Type to pipeline.
+	Type   WorkflowType    `json:"type,omitempty"`
+	Layout *WorkflowLayout `json:"layout,omitempty"`
+}
+
+// WorkflowType classifies a Workflow for clients. It does not change execution.
+type WorkflowType string
+
+const (
+	WorkflowPipeline WorkflowType = "pipeline"
+	WorkflowTask     WorkflowType = "task"
+)
+
+func (t WorkflowType) Valid() bool { return t == WorkflowPipeline || t == WorkflowTask }
+
+// WorkflowLayout holds editor node positions by step id. It is UI data only.
+type WorkflowLayout struct {
+	Nodes map[string]WorkflowPoint `json:"nodes"`
+}
+
+// WorkflowPoint is one editor node position.
+type WorkflowPoint struct {
+	X float64 `json:"x"`
+	Y float64 `json:"y"`
 }
 
 // Validate checks the invariants a stored or incoming Workflow must hold, including the limits.
@@ -161,6 +187,19 @@ func (w Workflow) Validate() error {
 	}
 	if err := w.validateEdges(ids); err != nil {
 		return err
+	}
+	if w.Type != "" && !w.Type.Valid() {
+		return invalid("invalid workflow type %q", w.Type)
+	}
+	if w.Layout != nil {
+		if w.Layout.Nodes == nil || len(w.Layout.Nodes) > MaxWorkflowSteps {
+			return invalid("layout needs nodes for at most %d steps", MaxWorkflowSteps)
+		}
+		for id, p := range w.Layout.Nodes {
+			if !ids[id] || math.IsNaN(p.X) || math.IsInf(p.X, 0) || math.IsNaN(p.Y) || math.IsInf(p.Y, 0) {
+				return invalid("layout positions must name existing steps with finite coordinates")
+			}
+		}
 	}
 	return w.validateVariables()
 }

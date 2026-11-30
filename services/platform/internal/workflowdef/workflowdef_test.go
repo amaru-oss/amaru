@@ -161,3 +161,40 @@ func TestParseReadsTheStepTimeout(t *testing.T) {
 		t.Fatalf("timeouts %d, %d", w.Steps[0].TimeoutSeconds, w.Steps[1].TimeoutSeconds)
 	}
 }
+
+func TestTypeLayoutAndEncodeRoundTrip(t *testing.T) {
+	data, err := os.ReadFile("testdata/valid.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	w, err := Parse(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if w.Type != domain.WorkflowPipeline || w.Layout != nil {
+		t.Fatalf("defaults: %q %+v", w.Type, w.Layout)
+	}
+	w.Type = domain.WorkflowTask
+	w.Layout = &domain.WorkflowLayout{Nodes: map[string]domain.WorkflowPoint{"implement": {X: 10, Y: -2.5}}}
+	out, err := Encode(w)
+	if err != nil {
+		t.Fatal(err)
+	}
+	again, err := Parse(out)
+	if err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	if domain.HashWorkflow(again) != domain.HashWorkflow(w) {
+		t.Fatalf("round trip changed the definition:\n%s", out)
+	}
+	for name, extra := range map[string]string{
+		"bad type":            "type: batch\n",
+		"layout unknown step": "layout:\n  nodes:\n    nowhere: {x: 1, y: 1}\n",
+		"layout extra field":  "layout:\n  nodes:\n    implement: {x: 1, y: 1, z: 1}\n",
+		"layout not finite":   "layout:\n  nodes:\n    implement: {x: .nan, y: 1}\n",
+	} {
+		if _, err := Parse(append(append([]byte{}, data...), extra...)); !errors.Is(err, domain.ErrInvalid) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+}
