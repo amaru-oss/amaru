@@ -107,6 +107,7 @@ Amaru records significant decisions as Architecture Decision Records (ADRs) in [
 | [0072](adr/0072-compact-linux-discovery-uses-one-per-user-state-directory.md) | Resolve compact Linux discovery from one per-user state directory | accepted | 2026-11-20 |
 | [0073](adr/0073-serve-the-compact-platform-from-one-composition-root.md) | Serve the compact Platform with amaru serve from one composition root | accepted | 2026-11-30 |
 | [0074](adr/0074-project-change-events-for-work-workflows-and-agents.md) | Record Work, Workflow and Agent changes as typed Events in the Project journal | accepted | 2026-11-30 |
+| [0075](adr/0075-serve-the-project-event-stream-over-websocket.md) | Serve the Project event stream over WebSocket from the committed journal | proposed | 2026-11-30 |
 
 ADRs 0002–0005 and 0008–0039 were accepted by the product owner on 2026-10-25 in the planning session that closed every question in [OPEN_QUESTIONS](OPEN_QUESTIONS.md). Where the owner delegated a question ("you can decide"), the ADR's Approval section says so. ADRs 0040–0043 were accepted the same day under the owner's delegation in a second planning pass that closed the residual questions Q23–Q54; they supersede 0020, 0019, 0014 and 0027 respectively, which stay in the log as `superseded`. ADRs 0044 and 0045 were drafted by an agent from the WP-M1-02 spike and accepted by the product owner on 2026-10-26.
 
