@@ -1,8 +1,8 @@
 ---
 title: Record Work, Workflow and Agent changes as typed Events in the Project journal
-status: proposed
+status: accepted
 date: 2026-11-30
-deciders:
+deciders: Ricardo Lüders
 ---
 
 # 0074. Record Work, Workflow and Agent changes as typed Events in the Project journal
@@ -40,6 +40,8 @@ The [log-sink record](../../validation/m3/2026-11-13-linux-log-sink-panic.md#219
 [DATA_ARCHITECTURE §4](../DATA_ARCHITECTURE.md) and the [`.amaru/` contract](../AMARU_DIRECTORY.md) promise a change Event for edits made outside the Platform.
 
 ## Decision
+
+**Accepted by the product owner on 2026-11-30.**
 
 ### 1. One Project journal for every change
 
@@ -142,4 +144,4 @@ Implementation lands as separate PRs into `feat/18-wp-m3-06-public-api-events`, 
 - **Detecting only committed Git changes.** Rejected for compact installs: ADR-0043 has the local Platform read the working tree, and a user's uncommitted edit would stay invisible.
 
 ## Approval
-Proposed by: Claude Code (agent) for Ricardo Lüders, 2026-11-30, under #219. Approved by: — (pending).
+Proposed by: Claude Code (Opus 5.5). Approved by: Ricardo Lüders on 2026-11-30 in the #18/#219 continuation conversation ("ADR approved"), recorded in PR #494.
