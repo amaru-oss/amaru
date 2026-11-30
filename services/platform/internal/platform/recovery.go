@@ -35,7 +35,15 @@ func (r *Recovery) Start(ctx context.Context) error {
 	defer cancel()
 	db, err := r.storage.DB(ctx)
 	if err == nil {
-		r.coordinator = coordinator.New(postgres.NewExecutionStore(db), time.Now, r.options...)
+		// The Policy stores share the pool, so Project trust, Grants, Skills and Step contexts
+		// are durable. Caller options run after them and may replace a store, as tests do.
+		options := append([]coordinator.Option{
+			coordinator.WithTrust(postgres.NewTrustStore(db)),
+			coordinator.WithGrants(postgres.NewGrantStore(db)),
+			coordinator.WithSkills(postgres.NewSkillStore(db)),
+			coordinator.WithContexts(postgres.NewContextStore(db)),
+		}, r.options...)
+		r.coordinator = coordinator.New(postgres.NewExecutionStore(db), time.Now, options...)
 		_, err = r.coordinator.Reconcile(ctx)
 	}
 	if err == nil {
