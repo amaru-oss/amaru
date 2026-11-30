@@ -1,0 +1,274 @@
+//go:build pg && linux
+
+package main
+
+import (
+	"bytes"
+	"context"
+	"database/sql"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"sync"
+	"syscall"
+	"testing"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/stdlib"
+	"github.com/rluders/amaru/services/platform/internal/adapter/discovery"
+)
+
+// serveDatabase creates a disposable database on AMARU_TEST_PG and returns its URL.
+func serveDatabase(t *testing.T) (string, string) {
+	t.Helper()
+	dsn := os.Getenv("AMARU_TEST_PG")
+	if dsn == "" {
+		t.Skip("AMARU_TEST_PG is not set")
+	}
+	config, err := pgx.ParseConfig(dsn)
+	if err != nil {
+		t.Fatal("invalid disposable PostgreSQL configuration")
+	}
+	admin := sql.OpenDB(stdlib.GetConnector(*config))
+	t.Cleanup(func() { admin.Close() })
+	name := fmt.Sprintf("amaru_serve_%d", os.Getpid())
+	identifier := pgx.Identifier{name}.Sanitize()
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	_, _ = admin.ExecContext(ctx, "DROP DATABASE IF EXISTS "+identifier+" WITH (FORCE)")
+	if _, err := admin.ExecContext(ctx, "CREATE DATABASE "+identifier); err != nil {
+		t.Fatal("create disposable database:", err)
+	}
+	t.Cleanup(func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		_, _ = admin.ExecContext(ctx, "DROP DATABASE IF EXISTS "+identifier+" WITH (FORCE)")
+	})
+	u, err := url.Parse(dsn)
+	if err != nil || u.Scheme == "" {
+		t.Skip("AMARU_TEST_PG must be a URL for this test")
+	}
+	u.Path = "/" + name
+	password, _ := u.User.Password()
+	return u.String(), password
+}
+
+type lockedBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (b *lockedBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Write(p)
+}
+
+func (b *lockedBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.String()
+}
+
+// startServe runs `amaru serve` in a child process (this test binary) and waits for live discovery.
+func startServe(t *testing.T, state, database string) (*exec.Cmd, *lockedBuffer, discovery.Info) {
+	t.Helper()
+	cmd := exec.Command(os.Args[0], "-test.run=^TestServeChild$")
+	stderr := &lockedBuffer{}
+	cmd.Stdout, cmd.Stderr = io.Discard, stderr
+	cmd.Env = []string{"AMARU_SERVE_CHILD=1", "XDG_STATE_HOME=" + state, "HOME=" + state, "PATH=" + os.Getenv("PATH"), databaseSetting + "=" + database}
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = cmd.Process.Kill(); _ = cmd.Wait() })
+	dir := filepath.Join(state, "amaru")
+	deadline := time.Now().Add(30 * time.Second)
+	for time.Now().Before(deadline) {
+		if info, err := discovery.Read(dir); err == nil {
+			ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+			live := discovery.Live(ctx, info)
+			cancel()
+			if live {
+				return cmd, stderr, info
+			}
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	t.Fatalf("serve did not publish live discovery; stderr: %s", stderr.String())
+	return nil, nil, discovery.Info{}
+}
+
+// stopServe signals the child and requires a clean exit and removed publication.
+func stopServe(t *testing.T, cmd *exec.Cmd, state string, sig syscall.Signal) {
+	t.Helper()
+	if err := cmd.Process.Signal(sig); err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan error, 1)
+	go func() { done <- cmd.Wait() }()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatalf("%v: serve did not exit 0: %v", sig, err)
+		}
+	case <-time.After(35 * time.Second):
+		t.Fatalf("%v: serve exceeded its shutdown budget", sig)
+	}
+	if _, err := discovery.Read(filepath.Join(state, "amaru")); err == nil {
+		t.Fatalf("%v: discovery outlived the process", sig)
+	}
+}
+
+func TestServeChild(t *testing.T) {
+	if os.Getenv("AMARU_SERVE_CHILD") != "1" {
+		t.Skip("child process only")
+	}
+	os.Exit(serve(os.Getenv, os.Stderr))
+}
+
+func serveCall(t *testing.T, info discovery.Info, method, path, body string, configure func(*http.Request)) (int, string, *http.Response) {
+	t.Helper()
+	req, err := http.NewRequest(method, info.Endpoint+path, strings.NewReader(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if configure != nil {
+		configure(req)
+	}
+	client := http.Client{Timeout: 10 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	resp, err := client.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	out, _ := io.ReadAll(resp.Body)
+	return resp.StatusCode, string(out), resp
+}
+
+func serveGit(t *testing.T, dir string, args ...string) {
+	t.Helper()
+	cmd := exec.Command("git", args...)
+	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), "GIT_CONFIG_GLOBAL="+os.DevNull, "GIT_CONFIG_NOSYSTEM=1", "GIT_AUTHOR_NAME=t", "GIT_AUTHOR_EMAIL=t@example.com", "GIT_COMMITTER_NAME=t", "GIT_COMMITTER_EMAIL=t@example.com")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("git %v: %v %s", args, err, out)
+	}
+}
+
+// TestServeRunsTheCompactPlatform starts the real `amaru serve` process against PostgreSQL and
+// exercises it only through discovery and the public HTTP API: health, native and browser
+// authentication with Host, Origin and CSRF rejection that mutates nothing, a real Git attach
+// through the production inspector, SIGTERM shutdown, restart on the same database, and SIGINT.
+func TestServeRunsTheCompactPlatform(t *testing.T) {
+	database, password := serveDatabase(t)
+	root := t.TempDir()
+	serveGit(t, root, "init", "-q", "-b", "main")
+	serveGit(t, root, "commit", "-q", "--allow-empty", "-m", "serve fixture")
+	serveGit(t, root, "remote", "add", "origin", "https://github.com/acme/serve-fixture.git")
+	state := t.TempDir()
+
+	cmd, stderr, info := startServe(t, state, database)
+	native := func(r *http.Request) { r.Header.Set("Authorization", "Bearer "+info.AdministratorSecret) }
+	if code, body, _ := serveCall(t, info, "GET", "/v1/health", "", nil); code != 200 || !strings.Contains(body, `"status":"ok"`) {
+		t.Fatalf("health: %d %s", code, body)
+	}
+	if code, _, _ := serveCall(t, info, "GET", "/v1/projects", "", nil); code != 401 {
+		t.Fatalf("unauthenticated list: %d", code)
+	}
+	if code, _, _ := serveCall(t, info, "GET", "/v1/projects", "", func(r *http.Request) { native(r); r.Host = "hostile.invalid" }); code != 403 {
+		t.Fatalf("hostile Host: %d", code)
+	}
+	if code, body, _ := serveCall(t, info, "GET", "/v1/projects", "", native); code != 200 || strings.TrimSpace(body) != "[]" {
+		t.Fatalf("empty list: %d %s", code, body)
+	}
+
+	// The `amaru open` code path issues the browser launch URL from live discovery.
+	launch, err := requestLaunchURL(t.Context(), info)
+	if err != nil {
+		t.Fatal("launch URL:", err)
+	}
+	code, _, resp := serveCall(t, info, "GET", strings.TrimPrefix(launch, info.Endpoint), "", nil)
+	cookies := resp.Cookies()
+	if code != 303 || len(cookies) != 1 {
+		t.Fatalf("launch exchange: %d cookies %d", code, len(cookies))
+	}
+	browser := func(r *http.Request) { r.AddCookie(cookies[0]) }
+	code, body, _ := serveCall(t, info, "GET", "/v1/auth/session", "", browser)
+	var session struct {
+		CSRF string `json:"csrfToken"`
+	}
+	if code != 200 || json.Unmarshal([]byte(body), &session) != nil || session.CSRF == "" {
+		t.Fatalf("session: %d", code)
+	}
+	attach, _ := json.Marshal(map[string]string{"root": root})
+	for name, configure := range map[string]func(*http.Request){
+		"missing CSRF": func(r *http.Request) { browser(r); r.Header.Set("Origin", info.Endpoint) },
+		"invalid CSRF": func(r *http.Request) {
+			browser(r)
+			r.Header.Set("Origin", info.Endpoint)
+			r.Header.Set("X-Amaru-CSRF", "invalid-csrf-fixture")
+		},
+		"hostile Origin": func(r *http.Request) {
+			browser(r)
+			r.Header.Set("Origin", "http://hostile.invalid")
+			r.Header.Set("X-Amaru-CSRF", session.CSRF)
+		},
+	} {
+		code, _, _ := serveCall(t, info, "POST", "/v1/projects", string(attach), func(r *http.Request) {
+			r.Header.Set("Content-Type", "application/json")
+			configure(r)
+		})
+		if code != 403 {
+			t.Fatalf("%s admitted: %d", name, code)
+		}
+	}
+	if code, body, _ := serveCall(t, info, "GET", "/v1/projects", "", native); code != 200 || strings.TrimSpace(body) != "[]" {
+		t.Fatalf("rejected mutations changed state: %d %s", code, body)
+	}
+	code, body, _ = serveCall(t, info, "POST", "/v1/projects", string(attach), func(r *http.Request) {
+		browser(r)
+		r.Header.Set("Origin", info.Endpoint)
+		r.Header.Set("X-Amaru-CSRF", session.CSRF)
+		r.Header.Set("Content-Type", "application/json")
+	})
+	var project struct{ ID string }
+	if code != 200 || json.Unmarshal([]byte(body), &project) != nil || project.ID == "" {
+		t.Fatalf("browser attach: %d %s", code, body)
+	}
+	stopServe(t, cmd, state, syscall.SIGTERM)
+	first := stderr.String()
+
+	// A fresh process on the same database rotates credentials and keeps durable state.
+	cmd, stderr, restarted := startServe(t, state, database)
+	if restarted.AdministratorSecret == info.AdministratorSecret {
+		t.Fatal("restart reused the administrator secret")
+	}
+	code, body, _ = serveCall(t, restarted, "GET", "/v1/projects", "", func(r *http.Request) {
+		r.Header.Set("Authorization", "Bearer "+restarted.AdministratorSecret)
+	})
+	if code != 200 || !strings.Contains(body, project.ID) {
+		t.Fatalf("Project lost across restart: %d %s", code, body)
+	}
+	if code, _, _ := serveCall(t, restarted, "GET", "/v1/projects", "", native); code != 401 {
+		t.Fatalf("previous secret admitted after restart: %d", code)
+	}
+	stopServe(t, cmd, state, syscall.SIGINT)
+
+	for _, out := range []string{first, stderr.String()} {
+		for _, secret := range []string{password, info.AdministratorSecret, restarted.AdministratorSecret, session.CSRF, cookies[0].Value} {
+			if secret != "" && strings.Contains(out, secret) {
+				t.Fatal("serve stderr contains a secret")
+			}
+		}
+		if strings.Contains(out, "stopped after a failure") {
+			t.Fatalf("clean shutdown reported failure: %s", out)
+		}
+	}
+}

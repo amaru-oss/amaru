@@ -93,7 +93,7 @@ func TestLifecycleAggregateShutdownBudget(t *testing.T) {
 		if t.Failed() {
 			return
 		}
-		// Test-owned exit classification; no production entrypoint exists yet.
+		// Test-owned exit classification, independent of the `amaru serve` exit codes.
 		os.Exit(23)
 	}
 	for _, mode := range []string{"start", "stop"} {

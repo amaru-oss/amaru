@@ -13,14 +13,12 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/stdlib"
-	"github.com/rluders/amaru/services/platform/internal/adapter/httpapi"
-	"github.com/rluders/amaru/services/platform/internal/adapter/localauth"
+	"github.com/rluders/amaru/services/platform/internal/adapter/operational"
 	"github.com/rluders/amaru/services/platform/internal/coordinator"
 	"github.com/rluders/amaru/services/platform/internal/coordinator/coordtest"
 	"github.com/rluders/amaru/services/platform/internal/domain"
 	"github.com/rluders/amaru/services/platform/internal/ports"
 	"github.com/rluders/amaru/services/platform/internal/store/postgres"
-	"github.com/rluders/lane/v2"
 )
 
 // productClones answers inspection for the registered test roots only.
@@ -50,55 +48,55 @@ func TestPostgresProductHandlerServesDurableState(t *testing.T) {
 	var execA, execB, eventsA, executionA string
 	for round := 0; round < 2; round++ {
 		func() {
-			deadline := time.Now().Add(15 * time.Second)
-			storage, _ := NewStorage(stdlib.GetConnector(*config), deadline)
-			schema, _ := NewSchema(storage)
-			// Default Policy refuses Steps of untrusted Projects; the permissive test rules
-			// replace the wired trust store so a Step stays queued for the cancel.
-			recovery, _ := NewRecovery(storage, coordtest.Permissive)
-			lifecycle, _ := NewLifecycle(deadline, 8*time.Second, nil)
-			h, _ := httpOwner(t, dir, lifecycle, func(auth *localauth.Auth) (http.Handler, error) {
-				db, err := storage.DB(ctx)
-				if err != nil {
-					return nil, err
-				}
-				c, err := recovery.Coordinator(ctx)
-				if err != nil {
-					return nil, err
-				}
-				projects := postgres.NewProjectStore(db)
-				if round == 0 {
-					seed, err := coordinator.NewProjectAccess(c, projects, func(context.Context) (domain.Principal, error) { return owner, nil })
-					if err != nil {
-						return nil, err
-					}
-					for root, key := range clones {
-						if _, _, err := projects.RegisterClone(ctx, domain.Project{Key: key, Name: root, CreatedAt: time.Now().UTC()}, domain.ProjectClone{ProjectKey: key, Root: root}); err != nil {
-							return nil, err
-						}
-						if _, _, err := seed.Submit(ctx, key, coordinator.SubmitRequest{Key: "seed-" + string(key), Steps: []coordinator.StepSpec{{Name: "test", Capability: "code.test"}}}); err != nil {
-							t.Log("seed submit failed:", err)
-							return nil, err
-						}
-					}
-				}
-				return httpapi.ProductHandler(auth, httpapi.ProductConfig{
-					Coordinator: c, Projects: projects, Inspector: clones,
-					Events: postgres.NewExecutionStore(db), ReplayWindow: domain.CompactReplayWindow,
-				})
+			logger, err := operational.New(io.Discard)
+			if err != nil {
+				t.Fatal(err)
+			}
+			// The production composition root, with test-only inspection and Policy: default
+			// Policy refuses Steps of untrusted Projects, and the permissive test rules replace
+			// the wired trust store so a Step stays queued for the cancel.
+			compact, err := NewCompact(CompactConfig{
+				Connector: stdlib.GetConnector(*config), Version: "test-build", InstanceID: "test-instance",
+				Logger: logger, OnLogError: func(error) {}, StateDir: dir, Inspector: clones,
+				RecoveryOptions: []coordinator.Option{coordtest.Permissive},
+				StartupTimeout:  15 * time.Second, ShutdownTimeout: 8 * time.Second,
 			})
+			if err != nil {
+				t.Fatal(err)
+			}
 			process, stop := context.WithCancel(ctx)
 			done := make(chan error, 1)
-			go func() {
-				done <- lifecycle.Run(process, []lane.Runner{storage}, []lane.Runner{schema}, []lane.Runner{recovery}, []lane.Runner{h})
-			}()
+			go func() { done <- compact.Run(process) }()
 			defer func() {
 				stop()
 				if err := result(t, done); err != nil {
 					t.Error("lifecycle cleanup failed")
 				}
 			}()
-			info := readyHTTP(t, h)
+			info := readyHTTP(t, compact.HTTP)
+			if round == 0 {
+				db, err := compact.Storage.DB(ctx)
+				if err != nil {
+					t.Fatal(err)
+				}
+				c, err := compact.Recovery.Coordinator(ctx)
+				if err != nil {
+					t.Fatal(err)
+				}
+				projects := postgres.NewProjectStore(db)
+				seed, err := coordinator.NewProjectAccess(c, projects, func(context.Context) (domain.Principal, error) { return owner, nil })
+				if err != nil {
+					t.Fatal(err)
+				}
+				for root, key := range clones {
+					if _, _, err := projects.RegisterClone(ctx, domain.Project{Key: key, Name: root, CreatedAt: time.Now().UTC()}, domain.ProjectClone{ProjectKey: key, Root: root}); err != nil {
+						t.Fatal(err)
+					}
+					if _, _, err := seed.Submit(ctx, key, coordinator.SubmitRequest{Key: "seed-" + string(key), Steps: []coordinator.StepSpec{{Name: "test", Capability: "code.test"}}}); err != nil {
+						t.Fatal("seed submit failed:", err)
+					}
+				}
+			}
 			native := func(r *http.Request) {
 				r.Header.Set("Authorization", "Bearer "+info.AdministratorSecret)
 				if r.Method == http.MethodPost {

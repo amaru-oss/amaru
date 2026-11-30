@@ -63,3 +63,5 @@ trust authentication confined to that instance.
   context stores. A production composition built on it today would refuse every Step.
   Closed on 2026-11-30: see the [Recovery Policy stores record](2026-11-30-linux-recovery-policy-stores.md).
 - `ProductHandler` has no caller outside tests; the executable and CLI remain pending.
+  Closed on 2026-11-30: `amaru serve` composes it through `platform.NewCompact`; see the
+  [serve record](2026-11-30-linux-amaru-serve.md).
