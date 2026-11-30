@@ -544,7 +544,9 @@ paths:
       - bearer: []
       - browserSession: []
         csrf: []
-      description: The Platform assigns the id (WF-001, …). Persisted under `.amaru/workflows/`.
+      description: >-
+        Persisted at `.amaru/workflows/<id>.yaml`; the id is the body's `id` or derived from `name`. Errors -
+        invalid_request, conflict (id already exists, or an unrecorded file is present).
       requestBody:
         required: true
         content:
@@ -582,6 +584,9 @@ paths:
           $ref: '#/components/responses/Error'
     patch:
       operationId: updateWorkflow
+      description: >-
+        The body names the `expectedRevision` the caller read. Errors - not_found, invalid_request, conflict (the
+        Workflow is at another revision, is deleted, or its file has an unrecorded or invalid edit).
       security:
       - bearer: []
       - browserSession: []
@@ -607,12 +612,40 @@ paths:
                 $ref: ../schemas/Workflow.json
         default:
           $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteWorkflow
+      security:
+      - bearer: []
+      - browserSession: []
+        csrf: []
+      description: >-
+        Removes `.amaru/workflows/<id>.yaml`; recorded revisions are kept. Errors - not_found, conflict
+        (`expectedRevision` is stale, or the file has an unrecorded or invalid edit).
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: expectedRevision
+        in: query
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '204':
+          description: Deleted
+        default:
+          $ref: '#/components/responses/Error'
   /projects/{projectId}/workflows/{id}/source:
     parameters:
     - $ref: '#/components/parameters/ProjectId'
     get:
       operationId: getWorkflowSource
-      description: The workflow file exactly as stored (`.amaru/workflows/<id>.yaml`). Read-only preview.
+      description: >-
+        The workflow file exactly as stored in the active clone (`.amaru/workflows/<id>.yaml`), after a rescan.
+        Read-only preview; an invalid file is still returned so it can be fixed.
       parameters:
       - name: id
         in: path

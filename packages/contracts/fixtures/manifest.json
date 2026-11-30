@@ -2592,6 +2592,45 @@
       "kind": "valid",
       "expect": "valid",
       "note": "Exact Platform listExecutions response for the httpapi Execution test seed (projectA); services/platform asserts equality"
+    },
+    {
+      "file": "events/v1/Event/valid-workflow-changed.json",
+      "schema": "events/Event.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "ADR-0074 / owner decisions 2026-11-30"
+    },
+    {
+      "file": "api/v1/WorkflowStep/invalid-trigger.json",
+      "schema": "WorkflowStep.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/type",
+      "note": "ADR-0074 / owner decisions 2026-11-30: trigger is a StepExecution type, not a Workflow step"
+    },
+    {
+      "file": "api/v1/WorkflowStep/invalid-tool-label.json",
+      "schema": "WorkflowStep.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/",
+      "note": "ADR-0074 / owner decisions 2026-11-30: the tool display label was removed"
+    },
+    {
+      "file": "api/v1/UpdateWorkflow/invalid-no-expected-revision.json",
+      "schema": "UpdateWorkflow.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/",
+      "note": "ADR-0074 / owner decisions 2026-11-30: edits name the revision they were made against"
+    },
+    {
+      "file": "api/v1/Workflow/invalid-legacy-id.json",
+      "schema": "Workflow.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/id",
+      "note": "ADR-0074 / owner decisions 2026-11-30: Workflow ids are slugs"
     }
   ]
 }

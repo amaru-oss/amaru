@@ -8,6 +8,7 @@ import (
 
 	"github.com/rluders/amaru/services/platform/internal/domain"
 	"github.com/rluders/amaru/services/platform/internal/ports"
+	"github.com/rluders/amaru/services/platform/internal/workflowdef"
 )
 
 var (
@@ -87,7 +88,11 @@ func (f *WorkflowFiles) set(root string, e ports.WorkflowFile) {
 
 // Put stands for a valid file edited on disk.
 func (f *WorkflowFiles) Put(root string, w domain.Workflow) {
-	f.set(root, ports.WorkflowFile{ID: w.ID, Workflow: clone(w), Source: []byte(fmt.Sprintf("%#v", w)), Hash: hashOf(w)})
+	src, err := workflowdef.Encode(w)
+	if err != nil {
+		panic(fmt.Sprintf("fake workflow file: %v", err)) // tests put only valid definitions here
+	}
+	f.set(root, ports.WorkflowFile{ID: w.ID, Workflow: clone(w), Source: src, Hash: hashOf(w)})
 }
 
 // PutInvalid stands for a present file that is not a valid definition.

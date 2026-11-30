@@ -358,7 +358,7 @@ export interface paths {
         };
         get: operations["listWorkflows"];
         put?: never;
-        /** @description The Platform assigns the id (WF-001, …). Persisted under `.amaru/workflows/`. */
+        /** @description Persisted at `.amaru/workflows/<id>.yaml`; the id is the body's `id` or derived from `name`. Errors - invalid_request, conflict (id already exists, or an unrecorded file is present). */
         post: operations["createWorkflow"];
         delete?: never;
         options?: never;
@@ -379,9 +379,11 @@ export interface paths {
         get: operations["getWorkflow"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** @description Removes `.amaru/workflows/<id>.yaml`; recorded revisions are kept. Errors - not_found, conflict (`expectedRevision` is stale, or the file has an unrecorded or invalid edit). */
+        delete: operations["deleteWorkflow"];
         options?: never;
         head?: never;
+        /** @description The body names the `expectedRevision` the caller read. Errors - not_found, invalid_request, conflict (the Workflow is at another revision, is deleted, or its file has an unrecorded or invalid edit). */
         patch: operations["updateWorkflow"];
         trace?: never;
     };
@@ -395,7 +397,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** @description The workflow file exactly as stored (`.amaru/workflows/<id>.yaml`). Read-only preview. */
+        /** @description The workflow file exactly as stored in the active clone (`.amaru/workflows/<id>.yaml`), after a rescan. Read-only preview; an invalid file is still returned so it can be fixed. */
         get: operations["getWorkflowSource"];
         put?: never;
         post?: never;
@@ -868,7 +870,10 @@ export interface components {
          * @description Stable internal id of a Work Item: a ULID. Never reused.
          */
         WorkItemId: string;
-        /** WorkflowId */
+        /**
+         * WorkflowId
+         * @description Lowercase slug that names the file `.amaru/workflows/<id>.yaml`, e.g. release-check. Immutable.
+         */
         WorkflowId: string;
         /**
          * StepType
@@ -1245,11 +1250,11 @@ export interface components {
         };
         /**
          * CatalogChanged
-         * @description Agent or Team files were edited, added or removed outside the Platform; `ids` are the ones that changed. Clients refetch the list.
+         * @description Agent, Workflow or Team definitions changed, through the API or on disk; `ids` are the ones that changed. Clients refetch the list (ADR-0074).
          */
         CatalogChanged: components["schemas"]["EventBase"] & {
             /** @enum {unknown} */
-            type?: "agent.changed" | "team.changed";
+            type?: "agent.changed" | "workflow.changed" | "team.changed";
             data?: {
                 ids: string[];
             };
@@ -1638,13 +1643,12 @@ export interface components {
         WorkflowType: "pipeline" | "task";
         /**
          * WorkflowStep
-         * @description WHAT happens. `tool` is a display label for the intended agent/tool; providers decide HOW. Agent steps run; tool/system steps run only when they declare a `capability` a provider offers; trigger steps are control steps. `id` is optional on input; the Platform assigns step-N.
+         * @description WHAT happens; providers decide HOW. `id` is an author-chosen slug, unique in the Workflow. Agent steps run; tool/system steps run only when they declare a `capability` a provider offers. `trigger` is a StepExecution type and is not accepted in a Workflow definition.
          */
         WorkflowStep: {
-            id?: string;
+            id: string;
             name: string;
-            type: components["schemas"]["StepType"];
-            tool?: string;
+            type: components["schemas"]["StepType"] & unknown;
             prompt?: string;
             /** @description Semantic operation for a tool/system step (e.g. model.validate). Names WHAT, never a provider or MCP server. */
             capability?: components["schemas"]["CapabilityId"];
@@ -1653,12 +1657,14 @@ export interface components {
             /** @description Agent and review steps: select the Agent through a Team role instead of agentId. On a review step they name the reviewer. */
             teamId?: components["schemas"]["AgentId"];
             role?: components["schemas"]["TeamRole"];
-            /** @description Review and approval steps: the step whose output is reviewed. Required on a review step. */
+            /** @description Review and approval steps: the id of the earlier step whose output is reviewed. Required on a review step. */
             reviews?: string;
             /** @description Explicit named input for the capability (e.g. {"file": "models/hero.blend"}); values may use {{variable}}. Providers validate it. */
             input?: {
                 [key: string]: string;
             };
+            /** @description Overrides the Step's default wall-clock timeout (FEAT-WFL-004). Not on approval steps. */
+            timeoutSeconds?: number;
         } & (unknown & unknown & unknown & unknown & unknown & unknown);
         /** WorkflowVariable */
         WorkflowVariable: {
@@ -1687,27 +1693,35 @@ export interface components {
                 };
             };
         };
-        /** Workflow */
+        /**
+         * Workflow
+         * @description A reviewable graph of Steps, stored at `.amaru/workflows/<id>.yaml`. `revision`, `hash`, `createdAt` and `updatedAt` are recorded by the Platform. A draft may have no steps; an active Workflow has at least one.
+         */
         Workflow: {
             id: components["schemas"]["WorkflowId"];
             name: string;
             description: string;
             status: components["schemas"]["WorkflowStatus"];
             type: components["schemas"]["WorkflowType"];
-            steps: (components["schemas"]["WorkflowStep"] & Record<string, never>)[];
+            steps: components["schemas"]["WorkflowStep"][];
             variables: components["schemas"]["WorkflowVariable"][];
             createdAt: components["schemas"]["Timestamp"];
             updatedAt: components["schemas"]["Timestamp"];
             edges?: components["schemas"]["WorkflowEdge"][];
             layout?: components["schemas"]["WorkflowLayout"];
+            /** @description Revision of this definition; starts at 1 and grows by one per recorded change. Deleting and recreating continue the same sequence. */
+            revision: number;
+            /** @description SHA-256 of the canonical definition without Platform-recorded fields. Equal hashes mean equal definitions. */
+            hash: string;
         };
         /** WorkflowList */
         WorkflowList: components["schemas"]["Workflow"][];
         /**
          * CreateWorkflow
-         * @description The Platform assigns the id (WF-001, …). Defaults: status active, type pipeline.
+         * @description `id` is optional: derived from `name` when absent. A duplicate id is a conflict. Defaults: status active, type pipeline. A Workflow without steps must be a draft.
          */
         CreateWorkflow: {
+            id?: components["schemas"]["WorkflowId"];
             name: string;
             description?: string;
             status?: components["schemas"]["WorkflowStatus"];
@@ -1719,7 +1733,7 @@ export interface components {
         };
         /**
          * UpdateWorkflow
-         * @description Fields present replace the stored value; `steps`/`variables` replace the whole list.
+         * @description Fields present replace the stored value; `steps`/`variables`/`edges` replace the whole list. The id is immutable (not accepted). `expectedRevision` is required.
          */
         UpdateWorkflow: {
             name?: string;
@@ -1730,6 +1744,8 @@ export interface components {
             variables?: components["schemas"]["WorkflowVariable"][];
             edges?: components["schemas"]["WorkflowEdge"][];
             layout?: components["schemas"]["WorkflowLayout"];
+            /** @description The revision the caller read; another revision is a conflict. */
+            expectedRevision: number;
         };
         /** RunWorkflow */
         RunWorkflow: {
@@ -2926,6 +2942,31 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Workflow"];
                 };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    deleteWorkflow: {
+        parameters: {
+            query: {
+                expectedRevision: number;
+            };
+            header?: never;
+            path: {
+                /** @description Id returned by POST /projects. */
+                projectId: components["parameters"]["ProjectId"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             default: components["responses"]["Error"];
         };

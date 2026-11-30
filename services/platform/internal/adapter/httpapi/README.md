@@ -1,4 +1,4 @@
-# Project HTTP adapters (settings, Agents, Approvals, Executions, Execution Events)
+# Project HTTP adapters (settings, Agents, Workflows, Approvals, Executions, Execution Events)
 
 Owned by WP-M3-06 (#18), Project isolation #191. `SettingsHandler` serves the existing Project settings GET/PATCH resource through compact authentication and the authorized application boundary. [ADR-0059](../../../../../docs/architecture/adr/0059-adapt-the-prototype-http-handlers-to-the-platform-public-api.md) permits fresh handlers where Amaru contracts differ; this code is written fresh, with no predecessor material copied. ADR-0062 and ADR-0064 define access and preference semantics.
 
@@ -13,5 +13,7 @@ See the [operation inventory and limits](../../../../../docs/engineering/project
 `ExecutionsHandler` serves the Execution list, read and cancel operations on the same terms. See the [Execution adapter notes](../../../../../docs/engineering/project-access.md#guarded-execution-http-adapter). `ExecutionEventsHandler` serves one Execution's persisted Events (`listExecutionEvents`) on the same terms, with a trusted Event stream and replay window. See the [Event replay notes](../../../../../docs/engineering/project-access.md#execution-event-replay-over-http).
 
 `AgentsHandler` serves the Agent catalog (list, create, read, update, delete) over `coordinator.AgentDefinitions`, on the same terms. See the [Agent adapter notes](../../../../../docs/engineering/project-access.md#guarded-agent-http-adapter).
+
+`WorkflowsHandler` serves the Workflow catalog and the stored YAML source on the same terms. See the [Workflow adapter notes](../../../../../docs/engineering/project-access.md#guarded-workflow-http-adapter).
 
 `ProductHandler` assembles all of the above behind one router for the Platform HTTP owner, with one `ProjectAccess`; unserved routes answer `not_found`. See the [assembly notes](../../../../../docs/engineering/project-access.md#product-handler-assembly).

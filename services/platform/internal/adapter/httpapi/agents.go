@@ -64,14 +64,14 @@ type updateAgentBody struct {
 	ExpectedRevision *int `json:"expectedRevision"`
 }
 
-// decodeAgentBody reads one bounded JSON object strictly: a JSON media type, no unknown field,
-// no null member and nothing after the object.
-func decodeAgentBody(w http.ResponseWriter, r *http.Request, into any) error {
+// decodeStrictBody reads one JSON object of at most limit bytes strictly: a JSON media type, no
+// unknown field, no null member and nothing after the object.
+func decodeStrictBody(w http.ResponseWriter, r *http.Request, into any, limit int64) error {
 	media, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
 	if err != nil || media != "application/json" {
 		return domain.ErrInvalid
 	}
-	data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxAgentBody))
+	data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, limit))
 	if err != nil {
 		return domain.ErrInvalid
 	}
@@ -119,7 +119,7 @@ func AgentsHandler(auth *localauth.Auth, access *coordinator.ProjectAccess, defs
 	})
 	mux.HandleFunc("POST /v1/projects/{projectId}/agents", func(w http.ResponseWriter, r *http.Request) {
 		var body createAgentBody
-		if err := decodeAgentBody(w, r, &body); err != nil {
+		if err := decodeStrictBody(w, r, &body, maxAgentBody); err != nil {
 			agentError(w, err)
 			return
 		}
@@ -146,7 +146,7 @@ func AgentsHandler(auth *localauth.Auth, access *coordinator.ProjectAccess, defs
 	})
 	mux.HandleFunc("PATCH /v1/projects/{projectId}/agents/{id}", func(w http.ResponseWriter, r *http.Request) {
 		var body updateAgentBody
-		if err := decodeAgentBody(w, r, &body); err != nil || body.ExpectedRevision == nil || *body.ExpectedRevision < 1 || body.AgentPatch.Empty() {
+		if err := decodeStrictBody(w, r, &body, maxAgentBody); err != nil || body.ExpectedRevision == nil || *body.ExpectedRevision < 1 || body.AgentPatch.Empty() {
 			agentError(w, domain.ErrInvalid)
 			return
 		}

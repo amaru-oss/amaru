@@ -127,9 +127,13 @@ func NewCompact(config CompactConfig) (*Compact, error) {
 			if err != nil {
 				return nil, err
 			}
+			flows, err := definitions.Workflows(ctx)
+			if err != nil {
+				return nil, err
+			}
 			return httpapi.ProductHandler(auth, httpapi.ProductConfig{
 				Coordinator: c, Projects: postgres.NewProjectStore(db), Inspector: inspector,
-				Events: postgres.NewExecutionStore(db), ReplayWindow: domain.CompactReplayWindow, Agents: defs,
+				Events: postgres.NewExecutionStore(db), ReplayWindow: domain.CompactReplayWindow, Agents: defs, Workflows: flows,
 			})
 		},
 	})

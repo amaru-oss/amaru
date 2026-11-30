@@ -165,3 +165,66 @@ if (phase === "write") {
   assert.equal(code((await getAgent("disk-agent", 404)).error), "not_found");
   assert.deepEqual((await listAgents()).map((a) => a.id), ["code-reviewer"]);
 }
+
+// Workflows (#219, ADR-0074): the same rules over .amaru/workflows. Runs are not exercised: they
+// keep pinning committed definitions.
+type Workflow = components["schemas"]["Workflow"];
+const flowsDir = join(env("AMARU_SDK_ROOT_A"), ".amaru", "workflows");
+const flowPath = (id: string) => ({ params: { path: { projectId, id } } });
+const listFlows = async () => (await expect("GET", "/projects/{projectId}/workflows", 200,
+  await client.GET("/projects/{projectId}/workflows", { params: { path: { projectId } } }))).data!;
+const getFlow = async (id: string, status = 200) =>
+  await expect("GET", "/projects/{projectId}/workflows/{id}", status, await client.GET("/projects/{projectId}/workflows/{id}", flowPath(id)));
+const source = async (id: string) => {
+  const result = await client.GET("/projects/{projectId}/workflows/{id}/source", { ...flowPath(id), parseAs: "text" });
+  assert.equal(result.response.status, 200);
+  assert.equal(result.response.headers.get("content-type"), "application/yaml");
+  return result.data as string;
+};
+const ship = [{ id: "ship", name: "Ship", type: "approval" as const, prompt: "Ship it?" }];
+if (phase === "write") {
+  assert.deepEqual(await listFlows(), []);
+  const draft = await expect("POST", "/projects/{projectId}/workflows", 201, await client.POST("/projects/{projectId}/workflows", {
+    params: { path: { projectId } }, body: { name: "Release Check", status: "draft" },
+  }));
+  assert.equal(draft.data!.id, "release-check");
+  assert.deepEqual(draft.data!.steps, []);
+  // The other client fills the draft and activates it at revision 1.
+  const filled = await expect("PATCH", "/projects/{projectId}/workflows/{id}", 200, await other.PATCH("/projects/{projectId}/workflows/{id}", {
+    ...flowPath("release-check"), body: { status: "active", steps: ship, layout: { nodes: { ship: { x: 40, y: 80 } } }, expectedRevision: 1 },
+  }));
+  assert.equal(filled.data!.revision, 2);
+  // This client still holds revision 1: its edit is refused and the steps survive.
+  assert.equal(code((await expect("PATCH", "/projects/{projectId}/workflows/{id}", 409, await client.PATCH("/projects/{projectId}/workflows/{id}", {
+    ...flowPath("release-check"), body: { name: "Release", steps: [], status: "draft", expectedRevision: 1 },
+  }))).error), "conflict");
+  const fresh = (await getFlow("release-check")).data!;
+  const renamed = await expect("PATCH", "/projects/{projectId}/workflows/{id}", 200, await client.PATCH("/projects/{projectId}/workflows/{id}", {
+    ...flowPath("release-check"), body: { name: "Release", expectedRevision: fresh.revision },
+  }));
+  assert.equal(renamed.data!.revision, 3);
+  assert.equal(renamed.data!.steps.length, 1, "the refetched edit keeps the other client's steps");
+  assert.match(await source("release-check"), /name: Release\n/);
+  // A person adds a Workflow file, then saves an invalid edit of the first one.
+  await mkdir(flowsDir, { recursive: true });
+  await writeFile(join(flowsDir, "hotfix.yaml"), "schemaVersion: 1\nid: hotfix\nname: Hotfix\nstatus: active\nsteps:\n  - id: ship\n    name: Ship\n    type: approval\n    prompt: Ship it?\n");
+  assert.equal((await getFlow("hotfix")).data!.revision, 1);
+  await writeFile(join(flowsDir, "release-check.yaml"), "schemaVersion: 1\nid: release-check\nname: [broken\n");
+  assert.equal((await getFlow("release-check")).data!.revision, 3, "an invalid file keeps the last valid revision");
+  assert.match(await source("release-check"), /\[broken/, "the invalid source stays readable so it can be fixed");
+  assert.equal(code((await expect("PATCH", "/projects/{projectId}/workflows/{id}", 409, await client.PATCH("/projects/{projectId}/workflows/{id}", {
+    ...flowPath("release-check"), body: { name: "x", expectedRevision: 3 },
+  }))).error), "conflict", "an API edit never overwrites an unrecorded file");
+  const flows: Workflow[] = await listFlows();
+  assert.deepEqual(flows.map((w) => [w.id, w.revision]), [["hotfix", 1], ["release-check", 3]]);
+  await writeFile(snapshot + ".workflows", JSON.stringify(flows), { mode: 0o600 });
+} else {
+  const saved: Workflow[] = JSON.parse(await readFile(snapshot + ".workflows", "utf8"));
+  assert.deepEqual(await listFlows(), saved, "Workflows survive the restart unchanged");
+  const deleted = await other.DELETE("/projects/{projectId}/workflows/{id}", {
+    params: { path: { projectId, id: "hotfix" }, query: { expectedRevision: 1 } },
+  });
+  assert.equal(deleted.response.status, 204);
+  assert.equal(code((await getFlow("hotfix", 404)).error), "not_found");
+  assert.deepEqual((await listFlows()).map((w) => w.id), ["release-check"]);
+}

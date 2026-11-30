@@ -62,3 +62,19 @@ func TestWorkflowHistory(t *testing.T) {
 		t.Fatalf("bad type: %v", err)
 	}
 }
+
+func TestWorkflowEmptyDraft(t *testing.T) {
+	w := Workflow{ID: "new-flow", Name: "New", Status: WorkflowDraft, Type: WorkflowPipeline}
+	if err := w.Validate(); err != nil {
+		t.Fatalf("empty draft: %v", err)
+	}
+	if _, err := Pin(w, ""); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("a draft must not run: %v", err)
+	}
+	for _, status := range []WorkflowStatus{WorkflowActive, WorkflowArchived} {
+		w.Status = status
+		if err := w.Validate(); !errors.Is(err, ErrInvalid) {
+			t.Fatalf("empty %s: %v", status, err)
+		}
+	}
+}

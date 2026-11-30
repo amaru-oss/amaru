@@ -76,16 +76,16 @@ func TestParseNamesTheMigrationForAnEarlierFormat(t *testing.T) {
 
 func TestParseRefusesInvalidWorkflows(t *testing.T) {
 	cases := map[string]string{
-		"bad id":           "schemaVersion: 1\nid: Demo_Flow\nname: Demo\nstatus: draft\n" + oneStep,
-		"bad status":       "schemaVersion: 1\nid: demo-flow\nname: Demo\nstatus: running\n" + oneStep,
-		"no steps":         header,
-		"duplicate step":   header + "steps:\n  - {id: a, name: A, type: agent, prompt: p}\n  - {id: a, name: B, type: agent, prompt: p}\n",
-		"agent no prompt":  header + "steps:\n  - {id: a, name: A, type: agent}\n",
-		"edge unknown":     header + oneStep + "edges:\n  - {from: a, to: zzz}\n",
-		"self edge":        header + oneStep + "edges:\n  - {from: a, to: a}\n",
-		"cycle":            header + "steps:\n  - {id: a, name: A, type: agent, prompt: p}\n  - {id: b, name: B, type: agent, prompt: p}\nedges:\n  - {from: a, to: b}\n  - {from: b, to: a}\n",
-		"negative timeout": header + "steps:\n  - {id: a, name: A, type: agent, prompt: p, timeoutSeconds: -5}\n",
-		"review no target": header + "steps:\n  - {id: a, name: A, type: review, teamId: team-one, role: reviewer}\n",
+		"bad id":            "schemaVersion: 1\nid: Demo_Flow\nname: Demo\nstatus: draft\n" + oneStep,
+		"bad status":        "schemaVersion: 1\nid: demo-flow\nname: Demo\nstatus: running\n" + oneStep,
+		"no steps (active)": strings.Replace(header, "status: draft", "status: active", 1),
+		"duplicate step":    header + "steps:\n  - {id: a, name: A, type: agent, prompt: p}\n  - {id: a, name: B, type: agent, prompt: p}\n",
+		"agent no prompt":   header + "steps:\n  - {id: a, name: A, type: agent}\n",
+		"edge unknown":      header + oneStep + "edges:\n  - {from: a, to: zzz}\n",
+		"self edge":         header + oneStep + "edges:\n  - {from: a, to: a}\n",
+		"cycle":             header + "steps:\n  - {id: a, name: A, type: agent, prompt: p}\n  - {id: b, name: B, type: agent, prompt: p}\nedges:\n  - {from: a, to: b}\n  - {from: b, to: a}\n",
+		"negative timeout":  header + "steps:\n  - {id: a, name: A, type: agent, prompt: p, timeoutSeconds: -5}\n",
+		"review no target":  header + "steps:\n  - {id: a, name: A, type: review, teamId: team-one, role: reviewer}\n",
 	}
 	for name, doc := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -196,5 +196,19 @@ func TestTypeLayoutAndEncodeRoundTrip(t *testing.T) {
 		if _, err := Parse(append(append([]byte{}, data...), extra...)); !errors.Is(err, domain.ErrInvalid) {
 			t.Errorf("%s: %v", name, err)
 		}
+	}
+}
+
+func TestParseAcceptsAnEmptyDraft(t *testing.T) {
+	w, err := Parse([]byte(header))
+	if err != nil || len(w.Steps) != 0 || w.Status != domain.WorkflowDraft {
+		t.Fatalf("empty draft: %+v %v", w, err)
+	}
+	out, err := Encode(w)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if again, err := Parse(out); err != nil || domain.HashWorkflow(again) != domain.HashWorkflow(w) {
+		t.Fatalf("round trip: %v\n%s", err, out)
 	}
 }
