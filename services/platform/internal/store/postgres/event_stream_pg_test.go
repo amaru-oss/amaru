@@ -292,3 +292,10 @@ func TestAgentRevisionsAreAppendOnly(t *testing.T) {
 		}
 	}
 }
+
+func TestWorkflowStoreConformance(t *testing.T) {
+	porttest.WorkflowStore(t, func(t *testing.T) (ports.WorkflowStore, ports.EventStream) {
+		db := migratedDB(t)
+		return NewWorkflowStore(db), NewExecutionStore(db)
+	})
+}

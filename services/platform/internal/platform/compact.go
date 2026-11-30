@@ -46,8 +46,8 @@ type CompactConfig struct {
 	RecoveryOptions []coordinator.Option
 	// Zero durations select the ADR-0068 defaults.
 	StartupTimeout, ShutdownTimeout time.Duration
-	// AgentRescanInterval zero selects DefaultAgentRescanInterval (ADR-0074 §4).
-	AgentRescanInterval time.Duration
+	// DefinitionRescanInterval zero selects DefaultDefinitionRescanInterval (ADR-0074 §4).
+	DefinitionRescanInterval time.Duration
 }
 
 // Compact is the composition root of the compact Platform (ADR-0073). It wires
@@ -57,12 +57,12 @@ type CompactConfig struct {
 // production-ready. Construct it immediately before Run: the startup deadline
 // starts at construction. It is single-use.
 type Compact struct {
-	Lifecycle *Lifecycle
-	Storage   *Storage
-	Recovery  *Recovery
-	Agents    *AgentRescan
-	HTTP      *HTTP
-	stages    [][]lane.Runner
+	Lifecycle   *Lifecycle
+	Storage     *Storage
+	Recovery    *Recovery
+	Definitions *DefinitionRescan
+	HTTP        *HTTP
+	stages      [][]lane.Runner
 }
 
 func NewCompact(config CompactConfig) (*Compact, error) {
@@ -76,7 +76,7 @@ func NewCompact(config CompactConfig) (*Compact, error) {
 	if shutdown == 0 {
 		shutdown = DefaultShutdownTimeout
 	}
-	if startup < 0 || shutdown < 0 || config.AgentRescanInterval < 0 {
+	if startup < 0 || shutdown < 0 || config.DefinitionRescanInterval < 0 {
 		return nil, errors.New("compact Platform budgets must be positive")
 	}
 	inspector := config.Inspector
@@ -100,11 +100,11 @@ func NewCompact(config CompactConfig) (*Compact, error) {
 	if err != nil {
 		return nil, err
 	}
-	interval := config.AgentRescanInterval
+	interval := config.DefinitionRescanInterval
 	if interval == 0 {
-		interval = DefaultAgentRescanInterval
+		interval = DefaultDefinitionRescanInterval
 	}
-	agents, err := NewAgentRescan(storage, projectfiles.Agents{}, interval, config.Diagnostics)
+	definitions, err := NewDefinitionRescan(storage, projectfiles.Agents{}, projectfiles.Workflows{}, interval, config.Diagnostics)
 	if err != nil {
 		return nil, err
 	}
@@ -123,7 +123,7 @@ func NewCompact(config CompactConfig) (*Compact, error) {
 			if err != nil {
 				return nil, err
 			}
-			defs, err := agents.Definitions(ctx)
+			defs, err := definitions.Agents(ctx)
 			if err != nil {
 				return nil, err
 			}
@@ -137,8 +137,8 @@ func NewCompact(config CompactConfig) (*Compact, error) {
 		return nil, err
 	}
 	return &Compact{Lifecycle: lifecycle, Storage: storage, Recovery: recovery, HTTP: h,
-		Agents: agents,
-		stages: [][]lane.Runner{{storage}, {schema}, {recovery}, {agents}, {h}}}, nil
+		Definitions: definitions,
+		stages:      [][]lane.Runner{{storage}, {schema}, {recovery}, {definitions}, {h}}}, nil
 }
 
 // Run starts the stages and blocks until shutdown. Lane owns SIGINT and SIGTERM:

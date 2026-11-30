@@ -56,3 +56,10 @@ func TestFakeAgentStore(t *testing.T) {
 		return NewAgentStore(journal), journal
 	})
 }
+
+func TestFakeWorkflowStore(t *testing.T) {
+	porttest.WorkflowStore(t, func(*testing.T) (ports.WorkflowStore, ports.EventStream) {
+		journal := NewExecutionStore()
+		return NewWorkflowStore(journal), journal
+	})
+}

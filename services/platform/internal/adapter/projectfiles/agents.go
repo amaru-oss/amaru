@@ -33,14 +33,17 @@ var _ ports.AgentFiles = Agents{}
 
 var errNotDir = errors.New("definition directory is not a directory")
 
-// open returns the clone root and whether .amaru/agents exists. A symbolic link or other
+// open returns the clone root and whether .amaru/agents exists.
+func open(root string) (*os.Root, bool, error) { return openDir(root, agentsDir) }
+
+// openDir returns the clone root and whether dir (under .amaru) exists. A symbolic link or other
 // non-directory on the way is an error.
-func open(root string) (*os.Root, bool, error) {
+func openDir(root, defs string) (*os.Root, bool, error) {
 	r, err := os.OpenRoot(root)
 	if err != nil {
 		return nil, false, err
 	}
-	for _, dir := range []string{".amaru", agentsDir} {
+	for _, dir := range []string{".amaru", defs} {
 		info, err := r.Lstat(dir)
 		if errors.Is(err, fs.ErrNotExist) {
 			return r, false, nil
