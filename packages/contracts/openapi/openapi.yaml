@@ -544,7 +544,7 @@ paths:
       - bearer: []
       - browserSession: []
         csrf: []
-      description: The Platform assigns the id (WF-001, …). Persisted under `.Amaru/workflows/`.
+      description: The Platform assigns the id (WF-001, …). Persisted under `.amaru/workflows/`.
       requestBody:
         required: true
         content:
@@ -612,7 +612,7 @@ paths:
     - $ref: '#/components/parameters/ProjectId'
     get:
       operationId: getWorkflowSource
-      description: The workflow file exactly as stored (`.Amaru/workflows/<id>.yaml`). Read-only preview.
+      description: The workflow file exactly as stored (`.amaru/workflows/<id>.yaml`). Read-only preview.
       parameters:
       - name: id
         in: path
@@ -689,7 +689,7 @@ paths:
       - browserSession: []
         csrf: []
       description: >-
-        Persisted at `.Amaru/agents/<id>.json`. Errors - invalid_request, conflict (id already exists). Retire an
+        Persisted at `.amaru/agents/<id>.yaml`. Errors - invalid_request, conflict (id already exists). Retire an
         Agent in use with status `disabled`; an Agent no Workflow refers to can be deleted.
       requestBody:
         required: true
@@ -763,7 +763,7 @@ paths:
       - browserSession: []
         csrf: []
       description: >-
-        Removes `.Amaru/agents/<id>.json`; recorded revisions are kept. Errors - not_found, conflict (a Workflow step
+        Removes `.amaru/agents/<id>.yaml`; recorded revisions are kept. Errors - not_found, conflict (a Workflow step
         still refers to the Agent - disable it instead - or `expectedRevision` is stale).
       parameters:
       - name: id

@@ -24,7 +24,8 @@ Inspected against `packages/contracts/openapi/openapi.yaml` and the [coordinator
 | Project list/detail/attach | Existing Project/attach components are unchanged | Authenticated product composition |
 | Execution list | `ExecutionStore.ProjectExecutions` and `ProjectAccess.Executions`; guarded HTTP adapter ([below](#guarded-execution-http-adapter)) | Pagination (the contract defines none); production entrypoint |
 | Work Packages/Items and dependencies | No new implementation | Project-selected authoritative query/mutation paths; reject cross-Project dependencies |
-| Workflow/Agent/Team CRUD/source | `Workflow` reads the selected Project's committed Workflow at an explicit revision | Other definition types, CRUD, versioned API/disk reconciliation (#219) |
+| Agent catalog | Authorized `Agents`/`Agent`/`CreateAgent`/`UpdateAgent`/`DeleteAgent` over `AgentDefinitions`, with authorization rechecked after the call; guarded HTTP adapter ([below](#guarded-agent-http-adapter)) | Organization Agents; Skill/Playbook/MCP fields; public Event delivery |
+| Workflow/Team CRUD/source | `Workflow` reads the selected Project's committed Workflow at an explicit revision | Workflow CRUD and revisions (ADR-0074 slice 3), Teams |
 | Project settings | Authorized `Settings` / `UpdateSettings` and Platform persistence (ADR-0064) | Guarded settings HTTP adapter (below); settings SDK fixture composition below; full product composition remains pending; tool-native discovery/import is M7 (ADR-0065) |
 | Artifact list/detail/content; delivery-loop query | `ArtifactVersions` filters by producing Execution ownership; `ArtifactContent` opens only an exact owned version | Public list/detail mapping and HTTP/SDK composition remain; delivery-loop implementation remains M4 |
 | Health/auth, Provider/Capability discovery | Existing auth subset remains; identity now available to composition | Product startup, authenticated discovery and applicable protocol mapping |
@@ -353,8 +354,30 @@ Under the owner's decisions (2026-11-22), the contract changed directly before v
 
 Evidence: [Linux listExecutionEvents record](../validation/m3/2026-11-22-linux-execution-events.md). Integration-tested with fake stores, real compact authentication and in-process requests; the responses after a real cancel and for a recorded failed run are the shared fixtures `events/v1/EventList/valid-platform-cancelled.json` and `valid-platform-failed.json`, validated in Go and TypeScript. Not established: Project-wide replay, the WebSocket stream, production startup wiring, PostgreSQL-backed HTTP, a browser or SDK client, or macOS/Windows runs. #191/#18/M3 remain open.
 
+## Guarded Agent HTTP adapter
+
+`httpapi.AgentsHandler` (2026-11-30, #219, [ADR-0074](../architecture/adr/0074-project-change-events-for-work-workflows-and-agents.md)) serves `listAgents`, `createAgent`, `getAgent`, `updateAgent` and `deleteAgent` behind the compact guard.
+
+- **Storage:** definitions live in the active clone at `.amaru/agents/<id>.yaml`. Revisions and `agent.changed` Events are recorded by the Platform.
+- **Rescan first:** every call runs under the Project's Agent lock, after a rescan, so an edit made on disk is recorded before the request is evaluated.
+- **Request bodies:** limited to 128 KiB. Unknown fields, `null` members, trailing data and a non-JSON media type are refused with `invalid_request`. `updateAgent` requires `expectedRevision` and at least one field. `deleteAgent` requires exactly one positive `expectedRevision` query value.
+- **`conflict` (409):**
+  - a duplicate id, including a present file the Platform has not recorded;
+  - a stale `expectedRevision`;
+  - an edit of a deleted Agent;
+  - a file on disk that no longer holds the recorded head (an unrecorded or invalid edit), which is never overwritten;
+  - a delete of an Agent that a valid Workflow under `.amaru/workflows` still names.
+
+  A refused request writes no file and emits no Event.
+- **Responses:** an unknown, deleted or foreign Agent or Project answers `not_found`. A no-op patch returns the head unchanged without an Event. Create answers 201 and delete answers 204. The Agent body adds `revision` and `hash` to the definition.
+- **Write order:** a write renames the file before it records the revision. A crash in between leaves a changed file that the next rescan records once.
+
+Evidence:
+- Unit: coordinator and HTTP tests, including the F-7 stale edit.
+- PostgreSQL: `amaru serve` with the SDK fixture. See the [Agent API record](../validation/m3/2026-11-30-linux-agent-api.md).
+
 ## Product handler assembly
 
-`httpapi.ProductHandler` (2026-11-22, Refs #191/#18) assembles every served adapter — Projects, settings, Approvals, Executions and Execution Events — behind one router bound to the Instance's Auth, with one `ProjectAccess` for the Project-scoped routes. It is the handler factory the Platform HTTP owner takes. A request matching no served route, including a served path with another method, answers `not_found` in the contract's error shape behind the transport guard. A test accounts for every OpenAPI operation as served here, served by the HTTP owner or auth (`/health`, `/auth/*`), or pending; the pending set is `createExecution`, the Project event stream, Work Packages/Items, Workflows (including source and run), Agents, Teams, Artifacts, the delivery loop, Providers and Capabilities.
+`httpapi.ProductHandler` (2026-11-22, Refs #191/#18) assembles every served adapter — Projects, settings, Agents, Approvals, Executions and Execution Events — behind one router bound to the Instance's Auth, with one `ProjectAccess` for the Project-scoped routes. It is the handler factory the Platform HTTP owner takes. A request matching no served route, including a served path with another method, answers `not_found` in the contract's error shape behind the transport guard. A test accounts for every OpenAPI operation as served here, served by the HTTP owner or auth (`/health`, `/auth/*`), or pending; the pending set is `createExecution`, the Project event stream, Work Packages/Items, Workflows (including source and run), Agents, Teams, Artifacts, the delivery loop, Providers and Capabilities.
 
 Evidence: [Linux product composition record](../validation/m3/2026-11-22-linux-product-handler-postgres.md). The Execution, cancel, Execution Event, Approval list, settings and Project routes are integration-tested over PostgreSQL 16 and real loopback through the actual Lifecycle, Storage, Schema, Recovery and HTTP owners, including a restart on the same database. `Recovery` now wires the PostgreSQL trust, grant, Skill and context stores ([Recovery Policy stores record](../validation/m3/2026-11-30-linux-recovery-policy-stores.md)). `amaru serve` runs the same composition as a real process ([serve record](../validation/m3/2026-11-30-linux-amaru-serve.md)): Project list and browser attach through the production Git inspector, with Host, Origin and CSRF rejections that change nothing. Not established: Approval decision over PostgreSQL HTTP, the SDK against the served process, an actual browser, or macOS/Windows runs.

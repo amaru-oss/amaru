@@ -4,7 +4,8 @@
 // packages/contracts. Phase "write" attaches two Projects and changes one setting; phase "read" runs after a
 // restart with the new administrator secret and requires the same durable state.
 import assert from "node:assert/strict";
-import { appendFile, readFile, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { createClient } from "../src/index.ts";
 import type { components } from "../src/index.ts";
 
@@ -98,4 +99,69 @@ for (const project of projects) {
     await client.POST("/projects/{projectId}/executions/{id}/cancel", {
       params: { path }, body: { idempotencyKey: `serve-${phase}` },
     }))).error), "not_found");
+}
+
+// Agents (#219, ADR-0074): two clients and a person editing files in Project A's working tree.
+// A stale edit is a conflict and never overwrites the other client's newer field; a valid file
+// edit is visible on the next read; an invalid file keeps the last valid revision.
+type Agent = components["schemas"]["Agent"];
+const projectId = projects[0]!.id;
+const agentsDir = join(env("AMARU_SDK_ROOT_A"), ".amaru", "agents");
+const other = createClient({ baseUrl: endpoint, token: env("AMARU_SDK_TOKEN") });
+const agentPath = (id: string) => ({ params: { path: { projectId, id } } });
+const getAgent = async (id: string, status = 200) =>
+  (await expect("GET", "/projects/{projectId}/agents/{id}", status, await client.GET("/projects/{projectId}/agents/{id}", agentPath(id))));
+const listAgents = async () => (await expect("GET", "/projects/{projectId}/agents", 200,
+  await client.GET("/projects/{projectId}/agents", { params: { path: { projectId } } }))).data!;
+if (phase === "write") {
+  assert.deepEqual(await listAgents(), []);
+  const created = await expect("POST", "/projects/{projectId}/agents", 201, await client.POST("/projects/{projectId}/agents", {
+    params: { path: { projectId } }, body: { name: "Code Reviewer", instructions: "Review the diff." },
+  }));
+  assert.equal(created.data!.id, "code-reviewer");
+  assert.equal(created.data!.revision, 1);
+  assert.equal(code((await expect("POST", "/projects/{projectId}/agents", 409, await client.POST("/projects/{projectId}/agents", {
+    params: { path: { projectId } }, body: { id: "code-reviewer", name: "Again", instructions: "x" },
+  }))).error), "conflict");
+  // The other client enables worktree writes at revision 1.
+  const enabled = await expect("PATCH", "/projects/{projectId}/agents/{id}", 200, await other.PATCH("/projects/{projectId}/agents/{id}", {
+    ...agentPath("code-reviewer"), body: { worktreeWrite: true, worktreeCommands: ["go test"], expectedRevision: 1 },
+  }));
+  assert.equal(enabled.data!.revision, 2);
+  // This client still holds revision 1: its full-field edit is refused, nothing is overwritten.
+  assert.equal(code((await expect("PATCH", "/projects/{projectId}/agents/{id}", 409, await client.PATCH("/projects/{projectId}/agents/{id}", {
+    ...agentPath("code-reviewer"), body: { role: "Reviews Go", worktreeWrite: false, expectedRevision: 1 },
+  }))).error), "conflict");
+  const fresh = (await getAgent("code-reviewer")).data!;
+  assert.equal(fresh.revision, 2);
+  assert.equal(fresh.worktreeWrite, true);
+  const merged = await expect("PATCH", "/projects/{projectId}/agents/{id}", 200, await client.PATCH("/projects/{projectId}/agents/{id}", {
+    ...agentPath("code-reviewer"), body: { role: "Reviews Go", expectedRevision: fresh.revision },
+  }));
+  assert.equal(merged.data!.revision, 3);
+  assert.equal(merged.data!.worktreeWrite, true, "the refetched edit keeps the other client's field");
+  assert.equal(merged.data!.role, "Reviews Go");
+  // A person adds an Agent file, then saves an invalid edit of the reviewer.
+  await mkdir(agentsDir, { recursive: true });
+  await writeFile(join(agentsDir, "disk-agent.yaml"), "schemaVersion: 1\nid: disk-agent\nname: From disk\ninstructions: Added in an editor.\n");
+  assert.equal((await getAgent("disk-agent")).data!.revision, 1);
+  await writeFile(join(agentsDir, "code-reviewer.yaml"), "schemaVersion: 1\nid: code-reviewer\nname: Broken\n");
+  const kept = (await getAgent("code-reviewer")).data!;
+  assert.equal(kept.revision, 3);
+  assert.equal(kept.name, "Code Reviewer", "an invalid file keeps the last valid revision");
+  assert.equal(code((await expect("PATCH", "/projects/{projectId}/agents/{id}", 409, await client.PATCH("/projects/{projectId}/agents/{id}", {
+    ...agentPath("code-reviewer"), body: { role: "x", expectedRevision: 3 },
+  }))).error), "conflict", "an API edit never overwrites an unrecorded file");
+  const agents: Agent[] = await listAgents();
+  assert.deepEqual(agents.map((a) => [a.id, a.revision]), [["code-reviewer", 3], ["disk-agent", 1]]);
+  await writeFile(snapshot + ".agents", JSON.stringify(agents), { mode: 0o600 });
+} else {
+  const saved: Agent[] = JSON.parse(await readFile(snapshot + ".agents", "utf8"));
+  assert.deepEqual(await listAgents(), saved, "Agents survive the restart unchanged");
+  const deleted = await other.DELETE("/projects/{projectId}/agents/{id}", {
+    params: { path: { projectId, id: "disk-agent" }, query: { expectedRevision: 1 } },
+  });
+  assert.equal(deleted.response.status, 204);
+  assert.equal(code((await getAgent("disk-agent", 404)).error), "not_found");
+  assert.deepEqual((await listAgents()).map((a) => a.id), ["code-reviewer"]);
 }

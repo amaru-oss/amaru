@@ -21,6 +21,7 @@ import (
 	"github.com/rluders/amaru/services/platform/internal/agentdef"
 	"github.com/rluders/amaru/services/platform/internal/domain"
 	"github.com/rluders/amaru/services/platform/internal/ports"
+	"github.com/rluders/amaru/services/platform/internal/workflowdef"
 )
 
 const agentsDir = ".amaru/agents"
@@ -218,4 +219,68 @@ func syncDir(r *os.Root) error {
 	}
 	defer dir.Close()
 	return dir.Sync()
+}
+
+const workflowsDir = ".amaru/workflows"
+
+func (Agents) AgentReferences(ctx context.Context, root, id string) ([]string, error) {
+	if !domain.ValidAgentID(id) {
+		return nil, domain.ErrInvalid
+	}
+	r, err := os.OpenRoot(root)
+	if err != nil {
+		return nil, err
+	}
+	defer r.Close()
+	for _, dir := range []string{".amaru", workflowsDir} {
+		info, err := r.Lstat(dir)
+		if errors.Is(err, fs.ErrNotExist) {
+			return []string{}, nil
+		}
+		if err != nil {
+			return nil, err
+		}
+		if !info.IsDir() {
+			return nil, fmt.Errorf("%s: %w", dir, errNotDir)
+		}
+	}
+	dir, err := r.Open(workflowsDir)
+	if err != nil {
+		return nil, err
+	}
+	entries, err := dir.ReadDir(-1)
+	dir.Close()
+	if err != nil {
+		return nil, err
+	}
+	out := []string{}
+	for _, e := range entries {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		if !strings.HasSuffix(e.Name(), ".yaml") || !e.Type().IsRegular() {
+			continue
+		}
+		file, err := r.Open(path.Join(workflowsDir, e.Name()))
+		if err != nil {
+			continue
+		}
+		data, err := io.ReadAll(io.LimitReader(file, workflowdef.MaxBytes+1))
+		file.Close()
+		if err != nil {
+			continue
+		}
+		w, err := workflowdef.Parse(data)
+		if err != nil {
+			continue
+		}
+		for _, s := range w.Steps {
+			if s.AgentID == id {
+				out = append(out, w.ID)
+				break
+			}
+		}
+	}
+	sort.Strings(out)
+	return out, nil
 }
