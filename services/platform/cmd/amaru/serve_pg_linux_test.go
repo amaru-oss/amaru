@@ -272,3 +272,78 @@ func TestServeRunsTheCompactPlatform(t *testing.T) {
 		}
 	}
 }
+
+// repositoryRoot is the monorepo root, four levels above this package.
+func repositoryRoot(t *testing.T) string {
+	t.Helper()
+	root, err := filepath.Abs(filepath.Join("..", "..", "..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return root
+}
+
+// runFixture runs one fixture command and fails with its output, which carries no secret: inputs come only
+// through the environment.
+func runFixture(t *testing.T, dir string, env []string, name string, args ...string) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Minute)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, name, args...)
+	cmd.Dir, cmd.Env = dir, append(os.Environ(), env...)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("%s %v: %v\n%s", name, args, err, out)
+	}
+}
+
+// TestServeAnswersTheSDKWithinTheContract drives the real `amaru serve` process with the generated
+// TypeScript SDK, before and after a restart on the same database, and validates every captured
+// response body against the schema OpenAPI declares for its operation and status (#18 acceptance:
+// contract tests against the running server). Needs Node and the SDK dependencies, which
+// `make platform-test-pg` installs.
+func TestServeAnswersTheSDKWithinTheContract(t *testing.T) {
+	database, password := serveDatabase(t)
+	var roots []string
+	for i := range 2 {
+		root := t.TempDir()
+		serveGit(t, root, "init", "-q", "-b", "main")
+		serveGit(t, root, "commit", "-q", "--allow-empty", "-m", "contract fixture")
+		serveGit(t, root, "remote", "add", "origin", fmt.Sprintf("https://github.com/acme/serve-contract-%d.git", i))
+		roots = append(roots, root)
+	}
+	state, scratch := t.TempDir(), t.TempDir()
+	captures := filepath.Join(scratch, "captures.jsonl")
+	repo := repositoryRoot(t)
+	var outputs, secrets []string
+	for i, phase := range []string{"write", "read"} {
+		cmd, stderr, info := startServe(t, state, database)
+		runFixture(t, filepath.Join(repo, "packages", "sdk"), []string{
+			"AMARU_SDK_ENDPOINT=" + info.Endpoint + "/v1", "AMARU_SDK_TOKEN=" + info.AdministratorSecret,
+			"AMARU_SDK_PHASE=" + phase, "AMARU_SDK_CAPTURES=" + captures,
+			"AMARU_SDK_SNAPSHOT=" + filepath.Join(scratch, "projects.json"),
+			"AMARU_SDK_ROOT_A=" + roots[0], "AMARU_SDK_ROOT_B=" + roots[1],
+		}, "node", "test/serve.fixture.ts")
+		stopServe(t, cmd, state, []syscall.Signal{syscall.SIGTERM, syscall.SIGINT}[i])
+		outputs, secrets = append(outputs, stderr.String()), append(secrets, info.AdministratorSecret)
+	}
+	if secrets[0] == secrets[1] {
+		t.Fatal("restart reused the administrator secret")
+	}
+	runFixture(t, filepath.Join(repo, "packages", "contracts"), []string{"AMARU_CONTRACT_CAPTURES=" + captures},
+		"go", "test", "-count=1", "-run", "^TestServedResponsesMatchTheContract$", "./")
+
+	data, err := os.ReadFile(captures)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, secret := range append(secrets, password) {
+		if bytes.Contains(data, []byte(secret)) {
+			t.Fatal("captured responses contain a secret")
+		}
+		for _, out := range outputs {
+			if strings.Contains(out, secret) {
+				t.Fatal("serve stderr contains a secret")
+			}
+		}
+	}
+}

@@ -54,7 +54,8 @@ through discovery and the public HTTP API:
 
 **Not validated:**
 - a desktop browser via `xdg-open`;
-- the TypeScript SDK and contract fixtures against the served process;
+- the TypeScript SDK and contract fixtures against the served process (closed on 2026-11-30 for the
+  served routes: see the [served contract record](2026-11-30-linux-serve-sdk-contract.md));
 - the Event stream over the served process;
 - `decideApproval` over the served process;
 - Steps running, since no Execution stage exists;

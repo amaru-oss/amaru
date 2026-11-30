@@ -1,6 +1,6 @@
 # packages/sdk — TypeScript SDK
 
-**Status: implemented-and-verified locally, 0.x, private (not published).** Generated types, the typed HTTP client and the event-stream client are tested against fakes. HTTP compatibility negotiation is also integration-tested against a loopback fixture server (#106). Project settings GET/PATCH are also integration-tested against the real Go auth/application/HTTP adapters with fake Project storage. Full Platform startup/API and browser SDK acceptance remain unvalidated.
+**Status: implemented-and-verified locally, 0.x, private (not published).** Generated types, the typed HTTP client and the event-stream client are tested against fakes. HTTP compatibility negotiation is also integration-tested against a loopback fixture server (#106). Project settings GET/PATCH are also integration-tested against the real Go auth/application/HTTP adapters with fake Project storage. The native SDK client is also integration-tested against the running `amaru serve` process over PostgreSQL for the served Project, settings, Approval list and Execution routes ([served contract record](../../docs/validation/m3/2026-11-30-linux-serve-sdk-contract.md)). Browser SDK acceptance and the event stream against the running process remain unvalidated.
 
 **License:** Apache-2.0 for SDK packages is decided in [ADR-0026](../../docs/architecture/adr/0026-fair-code-community-license-with-commercial-licensing.md). The package [`LICENSE`](LICENSE) is a byte-identical copy of the unmodified Apache License 2.0 text already in [`packages/contracts/LICENSE`](../contracts/LICENSE) (from <https://www.apache.org/licenses/LICENSE-2.0.txt>), added at the product owner's explicit instruction on 2026-10-26. `package.json` stays `private` because nothing is published yet.
 
@@ -12,7 +12,7 @@
 | `scripts/generate.ts` | The generation command; `--check` is the staleness check. |
 | `src/client.ts` | `createClient({ baseUrl, token?, csrfToken?, fetch? })`: an `openapi-fetch` client typed with the generated `paths`. Paths, parameters, bodies and responses are checked at compile time; product requests first check health compatibility. |
 | `src/events.ts` | `EventStream`: the Project event stream over WebSocket with cursor resume (below). |
-| `test/` | Unit and loopback integration tests (`node --test`), including a Linux Go auth fixture. |
+| `test/` | Unit and loopback integration tests (`node --test`), including a Linux Go auth fixture. `*.fixture.ts` files run only from PostgreSQL-tagged Go tests: `postgres.fixture.ts` (Project adapters) and `serve.fixture.ts` (the running `amaru serve` process). |
 
 There are no hand-written request or response types: everything comes from the contract, including the stream frames (`components.schemas.StreamFrame`, declared in the OpenAPI document for this purpose).
 

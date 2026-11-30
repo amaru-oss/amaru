@@ -18,6 +18,7 @@ License: Apache-2.0 for contract packages is decided in [ADR-0026](../../docs/ar
 | `baseline/worker-v1.binpb` | Buf image that `buf breaking` compares against (see below). |
 | `routeguard/` | Reusable route-drift guard for the Platform's tests (M3). |
 | `fixtures/` | Shared fixture corpus (`manifest.json` and `<group>/v1/<Type>/<name>.json`), see [Fixtures](#fixtures). |
+| `served_test.go` | Opt-in check of responses captured from a running Platform: each body must match the schema OpenAPI declares for its operation and status. Skips unless `AMARU_CONTRACT_CAPTURES` is set; the PostgreSQL-tagged `amaru serve` test sets it. |
 | `fixtures_test.go`, `test/fixtures.test.ts` | The Go and TypeScript suites that read the corpus. `package.json`, `pnpm-lock.yaml` and `tsconfig.json` are their test tooling only (not published; the SDK is WP-M2-02). |
 | `contract_test.go` | Structural checks: unique `$id`s, every `$ref` resolves, unique `operationId`s, no prototype names. |
 
@@ -85,7 +86,7 @@ It fails in both directions: a registered route missing from the contract (as `/
 | `gopkg.in/yaml.v3` | The Go standard library cannot read YAML, and OpenAPI is authored in YAML. Used by `routeguard` and `contract_test.go` only. | v3.0.1 (pinned in `go.mod`, hashes in `go.sum`) | MIT and Apache-2.0 |
 | `buf` CLI (tool, not a Go dependency) | Lint, format and breaking-change detection for Protobuf. | verified with 1.69.0 | Apache-2.0 |
 
-| `github.com/santhosh-tekuri/jsonschema/v6` | Go validator for Draft 2020-12, with format assertion. Already used by the prototype's Go consumer. Used by `fixtures_test.go` only. | v6.0.3 (`go.mod`, hashes in `go.sum`) | Apache-2.0 |
+| `github.com/santhosh-tekuri/jsonschema/v6` | Go validator for Draft 2020-12, with format assertion. Already used by the prototype's Go consumer. Used by `fixtures_test.go` and `served_test.go` only. | v6.0.3 (`go.mod`, hashes in `go.sum`) | Apache-2.0 |
 | `google.golang.org/protobuf` | Reads the descriptors made by `buf build` and decodes Worker fixtures as protobuf JSON (`dynamicpb`, `protojson`) without generated code. Test only. | v1.36.12 | BSD-3-Clause |
 | `golang.org/x/text` (indirect) | Required by the JSON Schema library. | v0.14.0 | BSD-3-Clause |
 | `ajv` and `ajv-formats` | The TypeScript Draft 2020-12 validator (`ajv/dist/2020`) and the `date-time` format. Test tooling only. | 8.17.1 and 3.0.1 (exact in `package.json`, resolved in `pnpm-lock.yaml`) | MIT |
