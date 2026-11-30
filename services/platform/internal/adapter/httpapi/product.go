@@ -29,6 +29,8 @@ type ProductConfig struct {
 	// Agents serves the Agent catalog; it must be the instance the Agent rescan uses, so API
 	// writes and rescans share one Project lock.
 	Agents *coordinator.AgentDefinitions
+	// Workflows serves the Workflow catalog; it must be the instance the definition rescan uses.
+	Workflows *coordinator.WorkflowDefinitions
 }
 
 // productRoute pairs a served pattern list with its handler.
@@ -38,12 +40,12 @@ type productRoute struct {
 }
 
 // ProductHandler assembles every served product adapter behind one router bound to auth:
-// Projects, settings, Agents, Approvals, Executions and Execution Events. Each adapter keeps its own
+// Projects, settings, Agents, Workflows, Approvals, Executions and Execution Events. Each adapter keeps its own
 // guard and authorized application boundary; one ProjectAccess serves the Project-scoped
 // routes. A request matching no served route answers the contract's `not_found`. Health and
 // authentication routes are served by the Platform HTTP owner and auth, not here.
 func ProductHandler(auth *localauth.Auth, config ProductConfig) (http.Handler, error) {
-	if auth == nil || config.Coordinator == nil || config.Projects == nil || config.Inspector == nil || config.Events == nil || config.ReplayWindow <= 0 || config.Agents == nil {
+	if auth == nil || config.Coordinator == nil || config.Projects == nil || config.Inspector == nil || config.Events == nil || config.ReplayWindow <= 0 || config.Agents == nil || config.Workflows == nil {
 		return nil, domain.ErrInvalid
 	}
 	access, err := coordinator.NewProjectAccess(config.Coordinator, config.Projects, auth.Principal)
@@ -93,9 +95,14 @@ func productRoutes(auth *localauth.Auth, access *coordinator.ProjectAccess, conf
 	if err != nil {
 		return nil, err
 	}
+	workflows, err := WorkflowsHandler(auth, access, config.Workflows)
+	if err != nil {
+		return nil, err
+	}
 	return []productRoute{
 		{projectPatterns, projects},
 		{agentPatterns, agents},
+		{workflowPatterns, workflows},
 		{settingsPatterns, settings},
 		{approvalPatterns, approvals},
 		{executionPatterns, executions},

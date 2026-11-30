@@ -25,7 +25,8 @@ Inspected against `packages/contracts/openapi/openapi.yaml` and the [coordinator
 | Execution list | `ExecutionStore.ProjectExecutions` and `ProjectAccess.Executions`; guarded HTTP adapter ([below](#guarded-execution-http-adapter)) | Pagination (the contract defines none); production entrypoint |
 | Work Packages/Items and dependencies | No new implementation | Project-selected authoritative query/mutation paths; reject cross-Project dependencies |
 | Agent catalog | Authorized `Agents`/`Agent`/`CreateAgent`/`UpdateAgent`/`DeleteAgent` over `AgentDefinitions`, with authorization rechecked after the call; guarded HTTP adapter ([below](#guarded-agent-http-adapter)) | Organization Agents; Skill/Playbook/MCP fields; public Event delivery |
-| Workflow/Team CRUD/source | `Workflow` reads the selected Project's committed Workflow at an explicit revision | Workflow CRUD and revisions (ADR-0074 slice 3), Teams |
+| Workflow catalog | Authorized `Workflows`/`WorkflowDefinition`/`WorkflowSource`/`CreateWorkflow`/`UpdateWorkflow`/`DeleteWorkflow` over `WorkflowDefinitions` (working tree); `Workflow` still reads the committed definition for runs; guarded HTTP adapter ([below](#guarded-workflow-http-adapter)) | Working-tree runs; `triggers[]`; public Event delivery |
+| Team CRUD | None | Teams (PostgreSQL, ADR-0043) |
 | Project settings | Authorized `Settings` / `UpdateSettings` and Platform persistence (ADR-0064) | Guarded settings HTTP adapter (below); settings SDK fixture composition below; full product composition remains pending; tool-native discovery/import is M7 (ADR-0065) |
 | Artifact list/detail/content; delivery-loop query | `ArtifactVersions` filters by producing Execution ownership; `ArtifactContent` opens only an exact owned version | Public list/detail mapping and HTTP/SDK composition remain; delivery-loop implementation remains M4 |
 | Health/auth, Provider/Capability discovery | Existing auth subset remains; identity now available to composition | Product startup, authenticated discovery and applicable protocol mapping |
@@ -376,8 +377,25 @@ Evidence:
 - Unit: coordinator and HTTP tests, including the F-7 stale edit.
 - PostgreSQL: `amaru serve` with the SDK fixture. See the [Agent API record](../validation/m3/2026-11-30-linux-agent-api.md).
 
+## Guarded Workflow HTTP adapter
+
+`httpapi.WorkflowsHandler` (2026-11-30, #219, ADR-0074) serves `listWorkflows`, `createWorkflow`, `getWorkflow`, `updateWorkflow`, `deleteWorkflow` and `getWorkflowSource` with the Agent adapter's rules: rescan first, strict bodies (here up to 1 MiB), and `conflict` for a stale revision, a deleted Workflow, a duplicate or an unrecorded or invalid file, which is never overwritten. For Agents and Workflows alike, an active clone whose definition directory cannot be listed (missing, unreadable or a symbolic link) answers `conflict`, as for Project reads. It never answers an empty catalog, and the cause is not disclosed.
+
+**Owner decisions (2026-11-30):**
+- Ids are slugs, optionally derived from the name.
+- `type` and `layout` are part of the definition.
+- Step ids are author-chosen slugs.
+- `reviews` names a step id.
+- `timeoutSeconds` is in the contract; the `tool` label is dropped; `trigger` steps are refused.
+- A `draft` may have no steps, but `createWorkflow` defaults to `active`, so an empty create must say `draft`.
+- Delete but no PUT.
+- `getWorkflowSource` returns the stored YAML as `application/yaml`, valid or not, so an invalid edit can be read and fixed.
+- `runWorkflow` stays pending: runs pin committed definitions, and working-tree runs are a separate decision.
+
+Evidence: unit (coordinator and HTTP) and PostgreSQL `amaru serve` with the SDK fixture; see the [Workflow API record](../validation/m3/2026-11-30-linux-workflow-api.md).
+
 ## Product handler assembly
 
-`httpapi.ProductHandler` (2026-11-22, Refs #191/#18) assembles every served adapter — Projects, settings, Agents, Approvals, Executions and Execution Events — behind one router bound to the Instance's Auth, with one `ProjectAccess` for the Project-scoped routes. It is the handler factory the Platform HTTP owner takes. A request matching no served route, including a served path with another method, answers `not_found` in the contract's error shape behind the transport guard. A test accounts for every OpenAPI operation as served here, served by the HTTP owner or auth (`/health`, `/auth/*`), or pending; the pending set is `createExecution`, the Project event stream, Work Packages/Items, Workflows (including source and run), Agents, Teams, Artifacts, the delivery loop, Providers and Capabilities.
+`httpapi.ProductHandler` (2026-11-22, Refs #191/#18) assembles every served adapter — Projects, settings, Agents, Workflows, Approvals, Executions and Execution Events — behind one router bound to the Instance's Auth, with one `ProjectAccess` for the Project-scoped routes. It is the handler factory the Platform HTTP owner takes. A request matching no served route, including a served path with another method, answers `not_found` in the contract's error shape behind the transport guard. A test accounts for every OpenAPI operation as served here, served by the HTTP owner or auth (`/health`, `/auth/*`), or pending; the pending set is `createExecution`, the Project event stream, Work Packages/Items, Workflows (including source and run), Agents, Teams, Artifacts, the delivery loop, Providers and Capabilities.
 
 Evidence: [Linux product composition record](../validation/m3/2026-11-22-linux-product-handler-postgres.md). The Execution, cancel, Execution Event, Approval list, settings and Project routes are integration-tested over PostgreSQL 16 and real loopback through the actual Lifecycle, Storage, Schema, Recovery and HTTP owners, including a restart on the same database. `Recovery` now wires the PostgreSQL trust, grant, Skill and context stores ([Recovery Policy stores record](../validation/m3/2026-11-30-linux-recovery-policy-stores.md)). `amaru serve` runs the same composition as a real process ([serve record](../validation/m3/2026-11-30-linux-amaru-serve.md)): Project list and browser attach through the production Git inspector, with Host, Origin and CSRF rejections that change nothing. Not established: Approval decision over PostgreSQL HTTP, the SDK against the served process, an actual browser, or macOS/Windows runs.

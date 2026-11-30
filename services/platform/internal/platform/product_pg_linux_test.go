@@ -150,8 +150,15 @@ func TestPostgresProductHandlerServesDurableState(t *testing.T) {
 				executionA = get(base(keyA)+"/executions/"+execA, 200)
 				get(base(keyA)+"/approvals", 200)
 				get(base(keyA)+"/settings", 200)
-				if b := get(base(keyA)+"/workflows", 404); b != `{"error":{"code":"not_found","message":"Request rejected."}}`+"\n" {
+				if b := get(base(keyA)+"/teams", 404); b != `{"error":{"code":"not_found","message":"Request rejected."}}`+"\n" {
 					t.Fatalf("unserved route: %s", b)
+				}
+				// The test clone roots do not exist on disk: definitions are unavailable, a
+				// conflict as for Project reads, never an empty catalog or an internal error.
+				for _, kind := range []string{"/agents", "/workflows"} {
+					if b := get(base(keyA)+kind, 409); b != `{"error":{"code":"conflict","message":"Request rejected."}}`+"\n" {
+						t.Fatalf("%s on a missing clone: %s", kind, b)
+					}
 				}
 				return
 			}

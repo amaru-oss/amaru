@@ -4,5 +4,5 @@
   "dependsOn": [
     "01K10000000000000000000001"
   ],
-  "workflowId": "WF-001"
+  "workflowId": "generate-lods"
 }

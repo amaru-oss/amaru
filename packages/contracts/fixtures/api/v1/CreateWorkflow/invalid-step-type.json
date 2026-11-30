@@ -2,6 +2,7 @@
   "name": "x",
   "steps": [
     {
+      "id": "step-1",
       "name": "a",
       "type": "magic"
     }

@@ -164,8 +164,10 @@ func (w Workflow) Validate() error {
 	if !w.Status.Valid() {
 		return invalid("invalid workflow status %q", w.Status)
 	}
-	if len(w.Steps) == 0 {
-		return invalid("a workflow needs at least one step")
+	// A draft may be empty so an editor can create it before adding steps (owner decision
+	// 2026-11-30); only an active Workflow runs, and Pin refuses every other status.
+	if len(w.Steps) == 0 && w.Status != WorkflowDraft {
+		return invalid("a workflow that is not a draft needs at least one step")
 	}
 	if len(w.Steps) > MaxWorkflowSteps {
 		return invalid("too many steps (at most %d)", MaxWorkflowSteps)

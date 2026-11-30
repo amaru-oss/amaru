@@ -47,6 +47,12 @@ func productSetup(t *testing.T) (*localauth.Auth, http.Handler, ProductConfig) {
 		t.Fatal(err)
 	}
 	config.Agents = agents
+	workflows, err := coordinator.NewWorkflowDefinitions(fakes.NewWorkflowStore(store), fakes.NewWorkflowFiles(), projects,
+		func() time.Time { return approvalNow }, func(domain.ProjectKey, string) {})
+	if err != nil {
+		t.Fatal(err)
+	}
+	config.Workflows = workflows
 	h, err := ProductHandler(auth, config)
 	if err != nil {
 		t.Fatal(err)
@@ -63,6 +69,7 @@ func TestProductHandlerRequiresEveryDependency(t *testing.T) {
 		"events":      func(c *ProductConfig) { c.Events = nil },
 		"window":      func(c *ProductConfig) { c.ReplayWindow = 0 },
 		"agents":      func(c *ProductConfig) { c.Agents = nil },
+		"workflows":   func(c *ProductConfig) { c.Workflows = nil },
 	} {
 		config := full
 		mutate(&config)
@@ -80,7 +87,7 @@ func TestProductHandlerRequiresEveryDependency(t *testing.T) {
 func TestProductHandlerRoutesEveryServedPattern(t *testing.T) {
 	_, h, _ := productSetup(t)
 	mux := h.(*http.ServeMux)
-	for _, route := range [][]string{projectPatterns, settingsPatterns, agentPatterns, approvalPatterns, executionPatterns, executionEventPatterns} {
+	for _, route := range [][]string{projectPatterns, settingsPatterns, agentPatterns, workflowPatterns, approvalPatterns, executionPatterns, executionEventPatterns} {
 		for _, pattern := range route {
 			method, target, _ := strings.Cut(pattern, " ")
 			for _, name := range []string{"{projectId}", "{id}", "{approvalId}"} {
@@ -96,11 +103,11 @@ func TestProductHandlerRoutesEveryServedPattern(t *testing.T) {
 func TestProductHandlerServesEachFamilyAndRefusesUnknownRoutes(t *testing.T) {
 	auth, h, _ := productSetup(t)
 	base := "/v1/projects/" + url.PathEscape(string(projectA))
-	for _, target := range []string{"/v1/projects", base, base + "/settings", base + "/agents", base + "/approvals", base + "/executions"} {
+	for _, target := range []string{"/v1/projects", base, base + "/settings", base + "/agents", base + "/workflows", base + "/approvals", base + "/executions"} {
 		check(t, call(h, auth, "GET", target, "", nil), 200, "")
 	}
 	check(t, call(h, auth, "GET", base+"/executions/missing/events", "", nil), 404, "not_found")
-	for _, req := range [][2]string{{"GET", "/v1/unknown"}, {"GET", base + "/workflows"}, {"DELETE", base + "/settings"}, {"PUT", "/v1/projects"}} {
+	for _, req := range [][2]string{{"GET", "/v1/unknown"}, {"GET", base + "/teams"}, {"DELETE", base + "/settings"}, {"PUT", "/v1/projects"}} {
 		w := call(h, auth, req[0], req[1], "", nil)
 		check(t, w, 404, "not_found")
 		if w.Header().Get("Content-Type") != "application/json" {
@@ -127,7 +134,7 @@ func TestProductHandlerInventoryMatchesOpenAPI(t *testing.T) {
 	if err := yaml.Unmarshal(data, &doc); err != nil {
 		t.Fatal(err)
 	}
-	served := slices.Concat(projectPatterns, settingsPatterns, agentPatterns, approvalPatterns, executionPatterns, executionEventPatterns)
+	served := slices.Concat(projectPatterns, settingsPatterns, agentPatterns, workflowPatterns, approvalPatterns, executionPatterns, executionEventPatterns)
 	pending := []string{
 		"POST /v1/projects/{projectId}/executions",
 		"GET /v1/projects/{projectId}/events",
@@ -137,10 +144,7 @@ func TestProductHandlerInventoryMatchesOpenAPI(t *testing.T) {
 		"GET /v1/projects/{projectId}/work-items", "POST /v1/projects/{projectId}/work-items",
 		"GET /v1/projects/{projectId}/work-items/{id}", "PATCH /v1/projects/{projectId}/work-items/{id}",
 		"DELETE /v1/projects/{projectId}/work-items/{id}",
-		"GET /v1/projects/{projectId}/workflows", "POST /v1/projects/{projectId}/workflows",
-		"GET /v1/projects/{projectId}/workflows/{id}", "PUT /v1/projects/{projectId}/workflows/{id}",
-		"PATCH /v1/projects/{projectId}/workflows/{id}", "DELETE /v1/projects/{projectId}/workflows/{id}",
-		"GET /v1/projects/{projectId}/workflows/{id}/source", "POST /v1/projects/{projectId}/workflows/{id}/run",
+		"POST /v1/projects/{projectId}/workflows/{id}/run",
 		"GET /v1/projects/{projectId}/teams", "POST /v1/projects/{projectId}/teams",
 		"GET /v1/projects/{projectId}/teams/{id}", "PUT /v1/projects/{projectId}/teams/{id}",
 		"PATCH /v1/projects/{projectId}/teams/{id}", "DELETE /v1/projects/{projectId}/teams/{id}",

@@ -2,9 +2,10 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://amaru.invalid/contracts/v1/schemas/WorkflowStep.json",
   "title": "WorkflowStep",
-  "description": "WHAT happens. `tool` is a display label for the intended agent/tool; providers decide HOW. Agent steps run; tool/system steps run only when they declare a `capability` a provider offers; trigger steps are control steps. `id` is optional on input; the Platform assigns step-N.",
+  "description": "WHAT happens; providers decide HOW. `id` is an author-chosen slug, unique in the Workflow. Agent steps run; tool/system steps run only when they declare a `capability` a provider offers. `trigger` is a StepExecution type and is not accepted in a Workflow definition.",
   "type": "object",
   "required": [
+    "id",
     "name",
     "type"
   ],
@@ -12,7 +13,7 @@
   "properties": {
     "id": {
       "type": "string",
-      "pattern": "^step-[0-9]+$"
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
     },
     "name": {
       "type": "string",
@@ -20,11 +21,16 @@
       "maxLength": 200
     },
     "type": {
-      "$ref": "StepType.json"
-    },
-    "tool": {
-      "type": "string",
-      "maxLength": 120
+      "allOf": [
+        {
+          "$ref": "StepType.json"
+        },
+        {
+          "not": {
+            "const": "trigger"
+          }
+        }
+      ]
     },
     "prompt": {
       "type": "string",
@@ -48,8 +54,8 @@
     },
     "reviews": {
       "type": "string",
-      "pattern": "^step-[0-9]+$",
-      "description": "Review and approval steps: the step whose output is reviewed. Required on a review step."
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+      "description": "Review and approval steps: the id of the earlier step whose output is reviewed. Required on a review step."
     },
     "input": {
       "description": "Explicit named input for the capability (e.g. {\"file\": \"models/hero.blend\"}); values may use {{variable}}. Providers validate it.",
@@ -63,6 +69,11 @@
         "type": "string",
         "maxLength": 10000
       }
+    },
+    "timeoutSeconds": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Overrides the Step's default wall-clock timeout (FEAT-WFL-004). Not on approval steps."
     }
   },
   "allOf": [

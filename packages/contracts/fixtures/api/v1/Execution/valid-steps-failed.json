@@ -11,7 +11,7 @@
     "code": "exit_1",
     "message": "boom"
   },
-  "workflowId": "WF-001",
+  "workflowId": "generate-lods",
   "steps": [
     {
       "stepId": "step-1",

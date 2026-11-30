@@ -91,7 +91,11 @@ func (d *AgentDefinitions) Rescan(ctx context.Context, project domain.ProjectKey
 func (d *AgentDefinitions) rescan(ctx context.Context, project domain.ProjectKey, root string) (int, error) {
 	files, err := d.files.ReadAgents(ctx, root)
 	if err != nil {
-		return 0, err
+		// An unlistable clone is unavailable, as for Project reads: a conflict, never a deletion.
+		if ctx.Err() != nil {
+			return 0, ctx.Err()
+		}
+		return 0, fmt.Errorf("%w: Agent definitions of the active clone are unavailable", domain.ErrConflict)
 	}
 	heads, err := d.store.AgentHeads(ctx, project)
 	if err != nil {
