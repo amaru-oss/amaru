@@ -1,8 +1,8 @@
 ---
 title: Serve the Project event stream over WebSocket from the committed journal
-status: proposed
+status: accepted
 date: 2026-11-30
-deciders:
+deciders: Ricardo Lüders
 ---
 
 # 0075. Serve the Project event stream over WebSocket from the committed journal
@@ -29,6 +29,8 @@ Verified at integration commit `c0b444d` (2026-11-30):
 | Contract tension | `EventBase.seq` is described as "per-Project cursor, strictly increasing, gap-free per Project". The server leaves out kinds without a public shape, so an unfiltered stream would skip numbers and the SDK would resync on every skip. |
 
 ## Decision
+
+**Accepted by the product owner on 2026-11-30.**
 
 1. **Library.** The Platform serves the stream with `github.com/coder/websocket` v1.8.15, the dependency ADR-0029 already accepted. This is its first use in `services/platform`. It is pinned in `go.mod`, the services/platform README and AGENTS.md record it, and its license (ISC) is recorded.
 2. **Route and admission.**
@@ -80,4 +82,4 @@ Verified at integration commit `c0b444d` (2026-11-30):
 - **Unbounded per-client queues.** A slow or stalled client would hold memory. Closing it with a resumable cursor is safe because replay comes from the journal.
 
 ## Approval
-Proposed by: Claude Code (Opus 5.5), 2026-11-30, under #219 and #18. Approved by: — (pending).
+Proposed by: Claude Code (Opus 5.5), 2026-11-30, under #219 and #18. Approved by: Ricardo Lüders on 2026-11-30 in the #18/#219 continuation conversation ("Approved. Merge and sync."), recorded in PR #500.
