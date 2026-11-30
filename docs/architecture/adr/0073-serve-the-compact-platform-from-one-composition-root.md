@@ -1,8 +1,8 @@
 ---
 title: Serve the compact Platform with amaru serve from one composition root
-status: proposed
+status: accepted
 date: 2026-11-30
-deciders:
+deciders: Ricardo Lüders
 ---
 
 # 0073. Serve the compact Platform with `amaru serve` from one composition root
@@ -27,6 +27,8 @@ Accepted decisions that already bind the entrypoint:
 Not decided anywhere: the command that starts the Platform, how the connection string is supplied, and whether a composition that lacks some ADR-0068 stages may run before they exist.
 
 ## Decision
+
+**Accepted by the product owner on 2026-11-30.**
 
 1. **Command.** The Platform runs in the foreground as `amaru serve`, a subcommand of the existing `services/platform/cmd/amaru` binary. It takes no flags or arguments in M3; anything extra is a usage error (exit 2). It does not daemonize or detach. `amaru open` is unchanged and stays a client.
 2. **One composition root.** `services/platform/internal/platform` exposes one function that builds the compact process. It wires concrete owners directly, in ADR-0068 stage order, and returns them for `Lifecycle.Run`. The entrypoint and the PostgreSQL-tagged integration tests call this same function. No dependency injection framework is added.
@@ -74,4 +76,4 @@ Not decided anywhere: the command that starts the Platform, how the connection s
 
 ## Approval
 
-Proposed by: Claude Code (Opus 5.5) on 2026-11-30, in the #18 continuation. Awaiting product-owner decision.
+Proposed by: Claude Code (Opus 5.5). Approved by: Ricardo Lüders on 2026-11-30 in the #18 continuation conversation ("accept ADR-0073"), recorded in PR #491.
