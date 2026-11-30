@@ -1,18 +1,63 @@
 package domain
 
-import "time"
+import (
+	"bytes"
+	"encoding/json"
+	"time"
+)
 
 const (
 	CompactReplayWindow = 7 * 24 * time.Hour
 	ServerReplayWindow  = 30 * 24 * time.Hour // also Cloud
 )
 
-// StreamEvent carries both the Project cursor and the original Execution sequence.
-// It is an internal journal record; API event envelopes are composed at the API boundary.
+// StreamEvent is one Project journal record with its Project cursor. It is either an
+// Execution Event (Change is nil; Event carries the original Execution sequence) or a typed
+// Work, Workflow or Agent change (ADR-0074; Event is zero). It is an internal record; API
+// event envelopes are composed at the API boundary.
 type StreamEvent struct {
 	ProjectID string
 	Seq       int64
 	Event     ExecutionEvent
+	Change    *ChangeEvent
+}
+
+// Change Event types (ADR-0074 §2). The public schemas own their payloads.
+const (
+	ChangeWorkPackage = "work.package.changed"
+	ChangeWorkItem    = "work.item.changed"
+	ChangeAgent       = "agent.changed"
+	ChangeWorkflow    = "workflow.changed"
+)
+
+// ChangeEvent is a committed change to one Project resource, written in the transaction that
+// commits the change itself. Resource names the changed resource for internal filtering; the
+// public envelope's resource is the Project. CorrelationID is the API command's idempotency
+// key and is empty for a change detected on disk. Data is the strict public payload object.
+type ChangeEvent struct {
+	Type          string
+	ResourceType  string
+	ResourceID    string
+	CorrelationID string
+	At            time.Time
+	Data          json.RawMessage
+}
+
+// Validate checks the journal invariants shared by every store; payload schemas are checked by
+// the producer that builds Data.
+func (c ChangeEvent) Validate() error {
+	switch c.Type {
+	case ChangeWorkPackage, ChangeWorkItem, ChangeAgent, ChangeWorkflow:
+	default:
+		return invalid("unknown change Event type %q", c.Type)
+	}
+	if c.ResourceType == "" || c.ResourceID == "" || c.At.IsZero() || len(c.CorrelationID) > 200 {
+		return invalid("change Event needs a resource, a time and a correlation id of at most 200 bytes")
+	}
+	if !json.Valid(c.Data) || !bytes.HasPrefix(bytes.TrimSpace(c.Data), []byte("{")) {
+		return invalid("change Event data must be one JSON object")
+	}
+	return nil
 }
 
 // EventQuery always resumes with a Project cursor, including when filtering one Execution.
