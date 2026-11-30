@@ -38,7 +38,7 @@ func (s *ExecutionStore) ReadEvents(_ context.Context, q domain.EventQuery, now 
 		return page, nil
 	}
 	for _, r := range events {
-		if r.event.Seq > q.After && (q.ExecutionID == "" || r.event.Event.ExecutionID == q.ExecutionID) {
+		if r.event.Seq > q.After && (q.ExecutionID == "" || (r.event.Change == nil && r.event.Event.ExecutionID == q.ExecutionID)) {
 			page.Events = append(page.Events, clone(r.event))
 			if len(page.Events) == q.Limit {
 				page.Cursor = r.event.Seq

@@ -269,3 +269,26 @@ func TestProjectChangesShareTheCursor(t *testing.T) {
 		t.Fatalf("refused changes moved the cursor: %+v", p)
 	}
 }
+
+func TestAgentStoreConformance(t *testing.T) {
+	porttest.AgentStore(t, func(t *testing.T) (ports.AgentStore, ports.EventStream) {
+		db := migratedDB(t)
+		return NewAgentStore(db), NewExecutionStore(db)
+	})
+}
+
+func TestAgentRevisionsAreAppendOnly(t *testing.T) {
+	ctx := context.Background()
+	db := migratedDB(t)
+	a := domain.Agent{ID: "reviewer", Name: "Reviewer", Instructions: "Review.", Status: domain.AgentActive, CreatedAt: time.Now(), UpdatedAt: time.Now()}
+	v := domain.AgentVersion{Revision: 1, Hash: domain.HashAgent(a), RecordedAt: time.Now(), Definition: a}
+	c := domain.ChangeEvent{Type: domain.ChangeAgent, ResourceType: "agent", ResourceID: "reviewer", At: time.Now(), Data: []byte(`{"ids":["reviewer"]}`)}
+	if err := NewAgentStore(db).AppendAgent(ctx, "ssh://github.com/acme/a#0123456789abcdef0123456789abcdef01234567", v, c); err != nil {
+		t.Fatal(err)
+	}
+	for _, stmt := range []string{`UPDATE agent_revisions SET deleted = true`, `DELETE FROM agent_revisions`} {
+		if _, err := db.ExecContext(ctx, stmt); err == nil {
+			t.Fatalf("history accepted: %s", stmt)
+		}
+	}
+}

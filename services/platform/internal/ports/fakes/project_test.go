@@ -49,3 +49,10 @@ func TestFakeExecutionEvidence(t *testing.T) {
 		return porttest.EvidenceStores{Executions: NewExecutionStore(), Contexts: NewContextStore(), Artifacts: NewArtifactIndex()}
 	})
 }
+
+func TestFakeAgentStore(t *testing.T) {
+	porttest.AgentStore(t, func(*testing.T) (ports.AgentStore, ports.EventStream) {
+		journal := NewExecutionStore()
+		return NewAgentStore(journal), journal
+	})
+}
