@@ -13,8 +13,21 @@ import (
 
 var _ ports.EventStream = (*ExecutionStore)(nil)
 
-// appendProjectEvents is part of the Execution state transaction. The counter lock is
-// held until commit, so a reader never resumes past a lower uncommitted cursor.
+// reserveProjectSeqs advances the Project counter by n inside tx and returns the first reserved
+// cursor. The counter lock is held until commit, so a reader never resumes past a lower
+// uncommitted cursor.
+func reserveProjectSeqs(ctx context.Context, tx *sql.Tx, project string, n int) (int64, error) {
+	if _, err := tx.ExecContext(ctx, `INSERT INTO project_event_counters (project_id) VALUES ($1) ON CONFLICT DO NOTHING`, project); err != nil {
+		return 0, err
+	}
+	var last int64
+	if err := tx.QueryRowContext(ctx, `UPDATE project_event_counters SET last_seq = last_seq + $2 WHERE project_id = $1 RETURNING last_seq`, project, n).Scan(&last); err != nil {
+		return 0, err
+	}
+	return last - int64(n) + 1, nil
+}
+
+// appendProjectEvents is part of the Execution state transaction.
 func appendProjectEvents(ctx context.Context, tx *sql.Tx, execID string, events []domain.ExecutionEvent) error {
 	if len(events) == 0 {
 		return nil
@@ -23,16 +36,42 @@ func appendProjectEvents(ctx context.Context, tx *sql.Tx, execID string, events 
 	if err := tx.QueryRowContext(ctx, `SELECT project_id FROM executions WHERE id = $1`, execID).Scan(&project); err != nil {
 		return err
 	}
-	if _, err := tx.ExecContext(ctx, `INSERT INTO project_event_counters (project_id) VALUES ($1) ON CONFLICT DO NOTHING`, project); err != nil {
-		return err
-	}
-	var last int64
-	if err := tx.QueryRowContext(ctx, `UPDATE project_event_counters SET last_seq = last_seq + $2 WHERE project_id = $1 RETURNING last_seq`, project, len(events)).Scan(&last); err != nil {
+	first, err := reserveProjectSeqs(ctx, tx, project, len(events))
+	if err != nil {
 		return err
 	}
 	for i, ev := range events {
 		if _, err := tx.ExecContext(ctx, `INSERT INTO project_events (project_id, seq, execution_id, execution_seq) VALUES ($1, $2, $3, $4)`,
-			project, last-int64(len(events))+int64(i)+1, execID, ev.Seq); err != nil {
+			project, first+int64(i), execID, ev.Seq); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// appendProjectChanges records typed changes (ADR-0074) in the transaction that commits the
+// changed resource, so a change is visible exactly when that resource is. Producers call it
+// from their own store transaction; it never commits.
+func appendProjectChanges(ctx context.Context, tx *sql.Tx, project string, changes []domain.ChangeEvent) error {
+	if len(changes) == 0 {
+		return nil
+	}
+	if project == "" {
+		return fmt.Errorf("%w: change Events need a Project", domain.ErrInvalid)
+	}
+	for _, c := range changes {
+		if err := c.Validate(); err != nil {
+			return err
+		}
+	}
+	first, err := reserveProjectSeqs(ctx, tx, project, len(changes))
+	if err != nil {
+		return err
+	}
+	for i, c := range changes {
+		if _, err := tx.ExecContext(ctx, `INSERT INTO project_events (project_id, seq, type, resource_type, resource_id, correlation_id, occurred_at, data)
+			VALUES ($1, $2, $3, $4, $5, NULLIF($6, ''), $7, $8)`,
+			project, first+int64(i), c.Type, c.ResourceType, c.ResourceID, c.CorrelationID, c.At.UTC(), string(c.Data)); err != nil {
 			return err
 		}
 	}
@@ -61,8 +100,10 @@ func (s *ExecutionStore) ReadEvents(ctx context.Context, q domain.EventQuery, no
 	}
 	page := domain.EventPage{Events: []domain.StreamEvent{}, Cursor: last, Resync: domain.ReplayResync(q.After, last, unavailable, expired)}
 	if page.Resync == nil {
-		rows, err := tx.QueryContext(ctx, `SELECT p.seq, e.execution_id, e.seq, e.kind, e.step_id, e.reason, e.at
-			FROM project_events p JOIN execution_events e ON e.execution_id = p.execution_id AND e.seq = p.execution_seq
+		// Execution rows join their Event; change rows carry their own columns (ADR-0074).
+		rows, err := tx.QueryContext(ctx, `SELECT p.seq, e.execution_id, e.seq, e.kind, e.step_id, e.reason, e.at,
+				p.type, p.resource_type, p.resource_id, p.correlation_id, p.occurred_at, p.data
+			FROM project_events p LEFT JOIN execution_events e ON e.execution_id = p.execution_id AND e.seq = p.execution_seq
 			WHERE p.project_id = $1 AND p.seq > $2 AND ($3 = '' OR p.execution_id = $3)
 			ORDER BY p.seq LIMIT $4`, q.ProjectID, q.After, q.ExecutionID, q.Limit)
 		if err != nil {
@@ -70,11 +111,22 @@ func (s *ExecutionStore) ReadEvents(ctx context.Context, q domain.EventQuery, no
 		}
 		for rows.Next() {
 			ev := domain.StreamEvent{ProjectID: q.ProjectID}
-			if err := rows.Scan(&ev.Seq, &ev.Event.ExecutionID, &ev.Event.Seq, &ev.Event.Kind, &ev.Event.StepID, &ev.Event.Reason, &ev.Event.At); err != nil {
+			var execID, kind, stepID, reason, typ, resType, resID, correlation sql.NullString
+			var execSeq sql.NullInt64
+			var at, occurred sql.NullTime
+			var data []byte
+			if err := rows.Scan(&ev.Seq, &execID, &execSeq, &kind, &stepID, &reason, &at,
+				&typ, &resType, &resID, &correlation, &occurred, &data); err != nil {
 				rows.Close()
 				return domain.EventPage{}, err
 			}
-			ev.Event.At = ev.Event.At.UTC()
+			if typ.Valid {
+				ev.Change = &domain.ChangeEvent{Type: typ.String, ResourceType: resType.String, ResourceID: resID.String,
+					CorrelationID: correlation.String, At: occurred.Time.UTC(), Data: data}
+			} else {
+				ev.Event = domain.ExecutionEvent{ExecutionID: execID.String, Seq: execSeq.Int64, Kind: kind.String,
+					StepID: stepID.String, Reason: reason.String, At: at.Time.UTC()}
+			}
 			page.Events = append(page.Events, ev)
 		}
 		err = rows.Err()
