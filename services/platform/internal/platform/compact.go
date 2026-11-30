@@ -10,6 +10,7 @@ import (
 	"github.com/rluders/amaru/services/platform/internal/adapter/httpapi"
 	"github.com/rluders/amaru/services/platform/internal/adapter/localauth"
 	"github.com/rluders/amaru/services/platform/internal/adapter/operational"
+	"github.com/rluders/amaru/services/platform/internal/adapter/projectfiles"
 	"github.com/rluders/amaru/services/platform/internal/attach"
 	"github.com/rluders/amaru/services/platform/internal/coordinator"
 	"github.com/rluders/amaru/services/platform/internal/domain"
@@ -45,6 +46,8 @@ type CompactConfig struct {
 	RecoveryOptions []coordinator.Option
 	// Zero durations select the ADR-0068 defaults.
 	StartupTimeout, ShutdownTimeout time.Duration
+	// AgentRescanInterval zero selects DefaultAgentRescanInterval (ADR-0074 §4).
+	AgentRescanInterval time.Duration
 }
 
 // Compact is the composition root of the compact Platform (ADR-0073). It wires
@@ -57,6 +60,7 @@ type Compact struct {
 	Lifecycle *Lifecycle
 	Storage   *Storage
 	Recovery  *Recovery
+	Agents    *AgentRescan
 	HTTP      *HTTP
 	stages    [][]lane.Runner
 }
@@ -72,7 +76,7 @@ func NewCompact(config CompactConfig) (*Compact, error) {
 	if shutdown == 0 {
 		shutdown = DefaultShutdownTimeout
 	}
-	if startup < 0 || shutdown < 0 {
+	if startup < 0 || shutdown < 0 || config.AgentRescanInterval < 0 {
 		return nil, errors.New("compact Platform budgets must be positive")
 	}
 	inspector := config.Inspector
@@ -93,6 +97,14 @@ func NewCompact(config CompactConfig) (*Compact, error) {
 		return nil, err
 	}
 	recovery, err := NewRecovery(storage, config.RecoveryOptions...)
+	if err != nil {
+		return nil, err
+	}
+	interval := config.AgentRescanInterval
+	if interval == 0 {
+		interval = DefaultAgentRescanInterval
+	}
+	agents, err := NewAgentRescan(storage, projectfiles.Agents{}, interval, config.Diagnostics)
 	if err != nil {
 		return nil, err
 	}
@@ -121,7 +133,8 @@ func NewCompact(config CompactConfig) (*Compact, error) {
 		return nil, err
 	}
 	return &Compact{Lifecycle: lifecycle, Storage: storage, Recovery: recovery, HTTP: h,
-		stages: [][]lane.Runner{{storage}, {schema}, {recovery}, {h}}}, nil
+		Agents: agents,
+		stages: [][]lane.Runner{{storage}, {schema}, {recovery}, {agents}, {h}}}, nil
 }
 
 // Run starts the stages and blocks until shutdown. Lane owns SIGINT and SIGTERM:
