@@ -358,7 +358,7 @@ export interface paths {
         };
         get: operations["listWorkflows"];
         put?: never;
-        /** @description The Platform assigns the id (WF-001, …). Persisted under `.Amaru/workflows/`. */
+        /** @description The Platform assigns the id (WF-001, …). Persisted under `.amaru/workflows/`. */
         post: operations["createWorkflow"];
         delete?: never;
         options?: never;
@@ -395,7 +395,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** @description The workflow file exactly as stored (`.Amaru/workflows/<id>.yaml`). Read-only preview. */
+        /** @description The workflow file exactly as stored (`.amaru/workflows/<id>.yaml`). Read-only preview. */
         get: operations["getWorkflowSource"];
         put?: never;
         post?: never;
@@ -438,7 +438,7 @@ export interface paths {
         /** @description The project's Agent catalog, ordered by id. */
         get: operations["listAgents"];
         put?: never;
-        /** @description Persisted at `.Amaru/agents/<id>.json`. Errors - invalid_request, conflict (id already exists). Retire an Agent in use with status `disabled`; an Agent no Workflow refers to can be deleted. */
+        /** @description Persisted at `.amaru/agents/<id>.yaml`. Errors - invalid_request, conflict (id already exists). Retire an Agent in use with status `disabled`; an Agent no Workflow refers to can be deleted. */
         post: operations["createAgent"];
         delete?: never;
         options?: never;
@@ -459,7 +459,7 @@ export interface paths {
         get: operations["getAgent"];
         put?: never;
         post?: never;
-        /** @description Removes `.Amaru/agents/<id>.json`; recorded revisions are kept. Errors - not_found, conflict (a Workflow step still refers to the Agent - disable it instead - or `expectedRevision` is stale). */
+        /** @description Removes `.amaru/agents/<id>.yaml`; recorded revisions are kept. Errors - not_found, conflict (a Workflow step still refers to the Agent - disable it instead - or `expectedRevision` is stale). */
         delete: operations["deleteAgent"];
         options?: never;
         head?: never;
@@ -1750,7 +1750,7 @@ export interface components {
         AgentStatus: "active" | "disabled";
         /**
          * Agent
-         * @description A reusable participant definition, stored at `.amaru/agents/<id>.json`. `skills` are Skill names, each resolved to a trusted Skill when a run starts; `requestedCapabilities` is a declaration, never enforced.
+         * @description A reusable participant definition, stored at `.amaru/agents/<id>.yaml`. `skills` are Skill names, each resolved to a trusted Skill when a run starts; `requestedCapabilities` is a declaration, never enforced.
          */
         Agent: {
             worktreeWrite?: boolean;

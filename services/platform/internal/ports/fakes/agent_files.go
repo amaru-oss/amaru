@@ -19,6 +19,7 @@ var _ ports.AgentFiles = (*AgentFiles)(nil)
 type AgentFiles struct {
 	mu      sync.Mutex
 	entries map[string]map[string]ports.AgentFile
+	refs    map[string]map[string][]string
 	// Fail, when set, is returned by every call for that root, as an unreadable directory.
 	Fail map[string]error
 }
@@ -100,4 +101,38 @@ func (f *AgentFiles) RemoveAgent(_ context.Context, root, id string) error {
 	}
 	f.Delete(root, id)
 	return nil
+}
+
+// References, keyed by root then Agent id, stands for Workflow files that name an Agent.
+func (f *AgentFiles) SetReferences(root, id string, workflows ...string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.refs == nil {
+		f.refs = map[string]map[string][]string{}
+	}
+	if f.refs[root] == nil {
+		f.refs[root] = map[string][]string{}
+	}
+	f.refs[root][id] = append([]string{}, workflows...)
+}
+
+func (f *AgentFiles) AgentReferences(_ context.Context, root, id string) ([]string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if err := f.Fail[root]; err != nil {
+		return nil, err
+	}
+	return append([]string{}, f.refs[root][id]...), nil
+}
+
+// Snapshot returns the ids present under root, for tests.
+func (f *AgentFiles) Snapshot(root string) []string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	out := []string{}
+	for id := range f.entries[root] {
+		out = append(out, id)
+	}
+	sort.Strings(out)
+	return out
 }

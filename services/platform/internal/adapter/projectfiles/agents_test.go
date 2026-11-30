@@ -128,3 +128,29 @@ func TestAgentsRefuseLinkedOrMisplacedDirectories(t *testing.T) {
 		t.Fatalf("missing root: %+v", got)
 	}
 }
+
+func TestAgentReferencesCountsValidWorkflowsOnly(t *testing.T) {
+	ctx := context.Background()
+	root := t.TempDir()
+	if refs, err := (Agents{}).AgentReferences(ctx, root, "reviewer"); err != nil || len(refs) != 0 {
+		t.Fatalf("no workflows: %v %v", refs, err)
+	}
+	dir := filepath.Join(root, ".amaru", "workflows")
+	step := func(id, agent string) string {
+		return "schemaVersion: 1\nid: " + id + "\nname: Flow\nstatus: active\nsteps:\n  - id: review\n    name: Review\n    type: agent\n    prompt: Review it.\n    agentId: " + agent + "\n"
+	}
+	write(t, filepath.Join(dir, "flow-two.yaml"), step("flow-two", "reviewer"))
+	write(t, filepath.Join(dir, "flow-one.yaml"), step("flow-one", "reviewer"))
+	write(t, filepath.Join(dir, "flow-three.yaml"), step("flow-three", "author"))
+	write(t, filepath.Join(dir, "flow-four.yaml"), "schemaVersion: [")
+	if err := os.Symlink(filepath.Join(dir, "flow-one.yaml"), filepath.Join(dir, "flow-five.yaml")); err != nil {
+		t.Fatal(err)
+	}
+	refs, err := (Agents{}).AgentReferences(ctx, root, "reviewer")
+	if err != nil || strings.Join(refs, ",") != "flow-one,flow-two" {
+		t.Fatalf("references: %v %v", refs, err)
+	}
+	if _, err := (Agents{}).AgentReferences(ctx, root, "../x"); !errors.Is(err, domain.ErrInvalid) {
+		t.Fatalf("bad id: %v", err)
+	}
+}

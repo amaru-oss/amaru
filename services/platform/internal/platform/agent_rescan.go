@@ -100,6 +100,15 @@ func (r *AgentRescan) Start(ctx context.Context) error {
 	}
 }
 
+// Definitions returns the reconciler once initialized; the Agent API must use this instance so
+// API writes and rescans share one Project lock.
+func (r *AgentRescan) Definitions(ctx context.Context) (*coordinator.AgentDefinitions, error) {
+	if err := r.WaitReady(ctx); err != nil {
+		return nil, err
+	}
+	return r.defs, nil
+}
+
 func (r *AgentRescan) WaitReady(ctx context.Context) error {
 	select {
 	case <-r.ready:

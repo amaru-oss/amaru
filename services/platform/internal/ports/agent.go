@@ -63,4 +63,8 @@ type AgentFiles interface {
 	WriteAgent(ctx context.Context, root string, a domain.Agent) error
 	// RemoveAgent removes the file; an absent file is not an error.
 	RemoveAgent(ctx context.Context, root, id string) error
+	// AgentReferences returns, ordered, the ids of valid Workflow definitions under
+	// .amaru/workflows whose steps name the Agent. Invalid Workflow files cannot run and are
+	// not counted.
+	AgentReferences(ctx context.Context, root, id string) ([]string, error)
 }
