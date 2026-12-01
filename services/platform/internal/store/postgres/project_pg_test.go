@@ -113,7 +113,7 @@ func TestAuditLogIsAppendOnlyAndGaplessInTheDatabase(t *testing.T) {
 	s := NewGrantStore(db)
 	ctx := context.Background()
 	mk := func(id string) domain.Grant {
-		return domain.Grant{ID: id, Level: domain.GrantOrganization, Subject: domain.Subject{Kind: domain.SubjectAgent, ID: "a"},
+		return domain.Grant{Reason: "needed for the test", ID: id, Level: domain.GrantOrganization, Subject: domain.Subject{Kind: domain.SubjectAgent, ID: "a"},
 			Capabilities: []domain.Capability{"mcp.call"}, GrantedBy: "u1", CreatedAt: time.Date(2026, 10, 28, 9, 0, 0, 0, time.UTC), Status: domain.GrantActive}
 	}
 	if _, err := s.Create(ctx, mk("g1")); err != nil {
@@ -150,7 +150,7 @@ func TestAuditSeqHasNoGapsUnderConcurrentWriters(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			_, err := s.Create(ctx, domain.Grant{ID: fmt.Sprintf("g%02d", i), Level: domain.GrantOrganization,
+			_, err := s.Create(ctx, domain.Grant{Reason: "needed for the test", ID: fmt.Sprintf("g%02d", i), Level: domain.GrantOrganization,
 				Subject: domain.Subject{Kind: domain.SubjectAgent, ID: "a"}, Capabilities: []domain.Capability{"mcp.call"},
 				GrantedBy: "u1", CreatedAt: time.Date(2026, 10, 28, 9, 0, 0, 0, time.UTC), Status: domain.GrantActive})
 			errs <- err
@@ -177,7 +177,7 @@ func TestAuditSeqHasNoGapsUnderConcurrentWriters(t *testing.T) {
 func TestGrantsAreAppendOnlyInTheDatabase(t *testing.T) {
 	db := migratedDB(t)
 	s := NewGrantStore(db)
-	g := domain.Grant{ID: "g1", Level: domain.GrantOrganization, Subject: domain.Subject{Kind: domain.SubjectAgent, ID: "a"},
+	g := domain.Grant{Reason: "needed for the test", ID: "g1", Level: domain.GrantOrganization, Subject: domain.Subject{Kind: domain.SubjectAgent, ID: "a"},
 		Capabilities: []domain.Capability{"mcp.call"}, GrantedBy: "u1", CreatedAt: time.Date(2026, 10, 28, 9, 0, 0, 0, time.UTC), Status: domain.GrantActive}
 	if _, err := s.Create(context.Background(), g); err != nil {
 		t.Fatal(err)

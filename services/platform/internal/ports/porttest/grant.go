@@ -12,7 +12,7 @@ import (
 
 func newGrant(t *testing.T, id string, mod func(*domain.Grant)) domain.Grant {
 	t.Helper()
-	g := domain.Grant{ID: id, Level: domain.GrantProject, ProjectID: "p1",
+	g := domain.Grant{Reason: "needed for the test", ID: id, Level: domain.GrantProject, ProjectID: "p1",
 		Subject: domain.Subject{Kind: domain.SubjectWorkflow, ID: "wf"}, Capabilities: []domain.Capability{"mcp.call", "asset.upload"},
 		Resource: domain.Resource{Type: "git_ref", Value: "refs/heads/amaru/*"}, DefinitionHash: "sha256:abc"}
 	if mod != nil {

@@ -22,7 +22,7 @@ What can be checked locally today, and how to report it.
 
 No hosted CI is configured; local results are not CI results.
 
-The [POL-003 continuation assessment](../validation/m3/2026-11-14-linux-pol-003-assessment.md) inventories existing Grant/Approval Audit writes, missing expiry/Policy mutation semantics and the #135 prerequisite absent from #16. Its fake-backed checks do not establish persistence-failure rollback or complete POL-003 acceptance.
+The [POL-003 continuation assessment](../validation/m3/2026-11-14-linux-pol-003-assessment.md) inventories existing Grant/Approval Audit writes, missing expiry/Policy mutation semantics and the #135 prerequisite absent from #16. Its fake-backed checks do not establish persistence-failure rollback or complete POL-003 acceptance. The [POL-003 audit record](../validation/m3/2026-12-01-linux-pol-003-audit.md) adds PostgreSQL forced-failure atomicity for every audited write and the [ADR-0077](../architecture/adr/0077-audit-reasons-and-scope-for-authority-changes-in-m3.md) reason rules.
 
 Native Linux TCP6 discovery and launch-code exchange have a [bounded integration record](../validation/m3/2026-11-20-linux-iam-001-ipv6-live.md). The test uses an adapter server and an explicit session cookie.
 

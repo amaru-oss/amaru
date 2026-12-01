@@ -27,7 +27,7 @@ func TestPostgresRecoveryWiresPolicyStores(t *testing.T) {
 	project := domain.ProjectKey("id:01ARZ3NDEKTSV4RRFFQ69G5FAV")
 	maintainer := domain.Principal{Kind: domain.PrincipalHuman, ID: "maint-1", Role: domain.RoleMaintainer}
 	owner := domain.Principal{Kind: domain.PrincipalHuman, ID: "owner-1", Role: domain.RoleOwner}
-	grant := domain.Grant{ID: "g-1", Level: domain.GrantProject, ProjectID: string(project),
+	grant := domain.Grant{Reason: "needed for the test", ID: "g-1", Level: domain.GrantProject, ProjectID: string(project),
 		Subject: domain.Subject{Kind: domain.SubjectWorkflow, ID: "w"}, Capabilities: []domain.Capability{"mcp.call"}}
 	submit := func(ctx context.Context, c *coordinator.Coordinator, key string) (domain.StepExecution, error) {
 		got, _, err := c.Submit(ctx, coordinator.SubmitRequest{By: coordtest.Requester, Key: key, ProjectID: string(project),

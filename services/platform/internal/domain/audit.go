@@ -2,11 +2,13 @@ package domain
 
 import (
 	"fmt"
+	"strings"
 	"time"
 )
 
 // Kinds of AuditEvent. Each is recorded in the same transaction as the change it describes
-// (FEAT-POL-003). Approval kinds are added with the Approval Step; nothing records one yet.
+// (FEAT-POL-003) and has an actor and a reason (ADR-0077). No Approval expires and no Policy
+// rule changes in M3, so neither has a kind yet.
 const (
 	AuditGrantCreated = "grant.created"
 	AuditGrantRevoked = "grant.revoked"
@@ -71,7 +73,7 @@ func GrantAuditEvent(prev *Grant, next Grant, now time.Time) (AuditEvent, error)
 		if next.Status != GrantActive {
 			return AuditEvent{}, invalid("grant %s: a new grant is active, not %s", next.ID, next.Status)
 		}
-		ev.Kind, ev.Actor, ev.ActorKind, ev.At = AuditGrantCreated, next.GrantedBy, ActorHuman, next.CreatedAt
+		ev.Kind, ev.Actor, ev.ActorKind, ev.At, ev.Reason = AuditGrantCreated, next.GrantedBy, ActorHuman, next.CreatedAt, next.Reason
 	case prev.Status != GrantActive || next.Status == GrantActive:
 		return AuditEvent{}, invalid("grant %s: %s to %s is not a lifecycle change", next.ID, prev.Status, next.Status)
 	case next.Status == GrantRevoked:
@@ -85,6 +87,15 @@ func GrantAuditEvent(prev *Grant, next Grant, now time.Time) (AuditEvent, error)
 		ev.Kind, ev.Actor, ev.ActorKind, ev.Reason = AuditGrantExpired, string(ActorPlatform), ActorPlatform, AuditReasonExpired
 	default:
 		return AuditEvent{}, fmt.Errorf("%w: grant %s: unknown status %q", ErrInvalid, next.ID, next.Status)
+	}
+	return attributed(ev)
+}
+
+// attributed refuses an AuditEvent without an actor or a reason (ADR-0077 item 1), so the change
+// it records cannot be stored without them either.
+func attributed(ev AuditEvent) (AuditEvent, error) {
+	if ev.Actor == "" || strings.TrimSpace(ev.Reason) == "" {
+		return AuditEvent{}, invalid("%s %s: an audit event needs an actor and a reason", ev.TargetType, ev.TargetID)
 	}
 	return ev, nil
 }
@@ -108,13 +119,16 @@ func ApprovalAuditEvent(prev *Approval, next Approval) (AuditEvent, error) {
 		ev.Kind, ev.Actor, ev.ActorKind, ev.At, ev.Reason = AuditApprovalApproved, d.Approver, ActorHuman, d.DecidedAt, d.Rationale
 		if next.State == ApprovalRejected {
 			ev.Kind = AuditApprovalRejected
+		} else if strings.TrimSpace(d.Rationale) == "" {
+			// An approval needs no rationale; the Evidence the approver saw is what was approved.
+			ev.Reason = "approved evidence " + d.EvidenceDigest
 		}
 	case next.State == ApprovalVoided && next.VoidedAt != nil:
 		ev.Kind, ev.Actor, ev.ActorKind, ev.At, ev.Reason = AuditApprovalVoided, string(ActorPlatform), ActorPlatform, *next.VoidedAt, next.VoidReason
 	default:
 		return AuditEvent{}, invalid("approval %s: %s to %s is not recorded", next.ID, prev.State, next.State)
 	}
-	return ev, nil
+	return attributed(ev)
 }
 
 // TrustAuditEvent returns the event that records the change from prev to next. A nil prev means
@@ -134,10 +148,10 @@ func TrustAuditEvent(prev *Trust, next Trust) (AuditEvent, error) {
 		}
 		ev.Kind, ev.Actor, ev.At, ev.Reason = AuditTrustRevoked, next.RevokedBy, *next.RevokedAt, next.RevokeReason
 	default:
-		ev.Kind, ev.Actor, ev.At = AuditTrustGranted, next.TrustedBy, next.TrustedAt
+		ev.Kind, ev.Actor, ev.At, ev.Reason = AuditTrustGranted, next.TrustedBy, next.TrustedAt, "trusted "+id
 		if next.Hash != "" {
 			ev.Reason = "trusted " + next.Hash
 		}
 	}
-	return ev, nil
+	return attributed(ev)
 }

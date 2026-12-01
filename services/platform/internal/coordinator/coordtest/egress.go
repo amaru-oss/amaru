@@ -84,7 +84,7 @@ func EgressSuite(t *testing.T, factory func(*testing.T) (ports.ExecutionStore, p
 				if mode == "wrong URL" {
 					value += "-other"
 				}
-				_, err = c.CreateGrant(ctx, "consent", owner, domain.Grant{ID: "consent", ExpiresAt: expires, Level: domain.GrantProject, ProjectID: "project", Subject: domain.Subject{Kind: domain.SubjectWorkflow, ID: flow.ID}, Capabilities: []domain.Capability{domain.CapabilityNetEgress}, Resource: domain.Resource{Type: domain.ResourceURL, Value: value}, DefinitionHash: pin.Hash})
+				_, err = c.CreateGrant(ctx, "consent", owner, domain.Grant{Reason: "needed for the test", ID: "consent", ExpiresAt: expires, Level: domain.GrantProject, ProjectID: "project", Subject: domain.Subject{Kind: domain.SubjectWorkflow, ID: flow.ID}, Capabilities: []domain.Capability{domain.CapabilityNetEgress}, Resource: domain.Resource{Type: domain.ResourceURL, Value: value}, DefinitionHash: pin.Hash})
 				if err != nil {
 					t.Fatal(err)
 				}
