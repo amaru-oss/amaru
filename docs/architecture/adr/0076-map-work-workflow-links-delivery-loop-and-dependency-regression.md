@@ -1,8 +1,8 @@
 ---
 title: Map Work Workflow links, the delivery-loop policy and dependency regression for the first Work API
-status: proposed
+status: accepted
 date: 2026-12-01
-deciders:
+deciders: Ricardo Lüders
 ---
 
 # 0076. Map Work Workflow links, the delivery-loop policy and dependency regression for the first Work API
@@ -22,6 +22,8 @@ Verified on `feat/18-wp-m3-06-public-api-events` at `6f1600a` (2026-12-01):
 | Responsibility | [WorkOwner](../../../packages/contracts/schemas/WorkOwner.json) has `kind: human` and an optional label. | ADR-0070 §1 already fixes the omitted-owner and label rules. | A principal-linked owner. No public field depends on it. |
 
 ## Decision
+
+**Accepted by the product owner on 2026-12-01.**
 
 1. **`deliveryLoop` leaves the contract.**
    - `deliveryLoop` is removed from WorkPackage and UpdateWorkPackage. `DeliveryLoopPolicy.json` is removed when nothing else references it.
@@ -76,4 +78,4 @@ With these mappings, every public Work field has a defined meaning, and ADR-0074
 
 ## Approval
 
-Proposed by: Claude Code (Opus 5.5), 2026-12-01, under #219, #191 and #18, from the product owner's answers in the #18/#219 continuation conversation (remove `deliveryLoop`, validated `workflowId`, list on the reopen Event). Not yet approved.
+Proposed by: Claude Code (Opus 5.5), 2026-12-01, under #219, #191 and #18, from the product owner's answers in the #18/#219 continuation conversation (remove `deliveryLoop`, validated `workflowId`, list on the reopen Event). Approved by: Ricardo Lüders on 2026-12-01 in the #18/#219 continuation conversation ("All approved, you can update it and continue."), recorded in PR #502.
