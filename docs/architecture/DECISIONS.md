@@ -92,18 +92,14 @@ Amaru records significant decisions as Architecture Decision Records (ADRs) in [
 | [0061](adr/0061-local-browser-authentication-wire-contract.md) | Define the compact browser authentication wire contract | accepted | 2026-11-12 |
 | [0062](adr/0062-project-bound-public-operations-and-secret-resolution.md) | Bind public operations and secret resolution to an authorized Project | accepted | 2026-11-12 |
 | [0063](adr/0063-terminal-execution-aggregation-and-failure-drain.md) | Aggregate terminal Executions and drain failed runs without discarding human waits | accepted | 2026-11-12 |
-
 | [0064](adr/0064-project-discovery-settings-live-in-platform-state.md) | Store Project discovery settings in Platform state | superseded | 2026-11-12 |
-
 | [0065](adr/0065-tool-native-skill-discovery-remains-m7.md) | Keep tool-native Skill discovery and import in M7 | accepted | 2026-11-12 |
-
 | [0066](adr/0066-platform-owned-active-project-clone.md) | Persist the active Project clone in Platform state | accepted | 2026-11-12 |
-
 | [0067](adr/0067-public-project-inspection-and-error-mapping.md) | Define public Project inspection and failure mapping | accepted | 2026-11-13 |
-
 | [0068](adr/0068-platform-process-readiness-and-bounded-shutdown.md) | Gate Platform process readiness and bound shutdown with one lifecycle owner | accepted | 2026-11-13 |
-
+| [0069](adr/0069-durable-evidence-capture-and-authorized-bundle-reads.md) | Durable Evidence capture and authorized bundle reads | accepted | 2026-11-13 |
 | [0070](adr/0070-project-scoped-work-command-contract.md) | Define Project-scoped Work ownership, keys, reopening and command concurrency | accepted | 2026-11-14 |
+| [0071](adr/0071-project-scoped-evidence-read-contract.md) | Project-scoped Evidence reads use a bounded metadata envelope | accepted | 2026-12-01 |
 | [0072](adr/0072-compact-linux-discovery-uses-one-per-user-state-directory.md) | Resolve compact Linux discovery from one per-user state directory | accepted | 2026-11-20 |
 | [0073](adr/0073-serve-the-compact-platform-from-one-composition-root.md) | Serve the compact Platform with amaru serve from one composition root | accepted | 2026-11-30 |
 | [0074](adr/0074-project-change-events-for-work-workflows-and-agents.md) | Record Work, Workflow and Agent changes as typed Events in the Project journal | accepted | 2026-11-30 |
@@ -122,5 +118,7 @@ ADRs 0002–0005 and 0008–0039 were accepted by the product owner on 2026-10-2
 ## Relationship to the prototype ADRs
 
 The earlier internal implementation has its own ADR-001…029 (two files numbered 009). They govern that codebase and are **not** Amaru decisions. They are evidence: an Amaru ADR that keeps, changes or drops a prototype decision cites it.
+
+ART-002 #124 on #19 follows [accepted ADR-0069](adr/0069-durable-evidence-capture-and-authorized-bundle-reads.md), explicitly approved by Ricardo Lüders in the repository task conversation on 2026-11-13 (America/Sao_Paulo). Approval covers Platform-owned durable capture, atomic completion/Usage/outbox before acknowledgement, scoped authorization, consistent metadata reads with separate blob availability, and Usage-first M3 sequencing. It does not approve a new public wire contract, implementation, unrelated proposals or milestone changes. #124/#19 and unmet acceptance criteria remain open; [Q61](OPEN_QUESTIONS.md#q61-durable-evidence-capture-and-authorized-bundle-reads) is closed as a decision only. The ADR records the owner's exact instruction and local article page citations. ADR-0059–0068 are allocated on the #18 API integration branch and are absent from this base; 0069 was selected across fetched origin refs, not just this directory.
 
 Numbering check for ADR-0070 (2026-11-14): fetched origin and inspected all available M3 integration refs and main histories. ADR-0069 is already accepted on #19 at `b9662a8` ([canonical file](https://github.com/rluders/amaru/blob/b9662a8/docs/architecture/adr/0069-durable-evidence-capture-and-authorized-bundle-reads.md)); it is absent from this #18 base. No 0070 or higher was found before this draft. Reserve 0070 here; do not duplicate or renumber 0069. The index lists files present on this branch, so no dangling 0069 row is added. On integration with #19/main, retain both canonical ADR files and both matching rows; reconcile additive index text if Git reports a conflict.

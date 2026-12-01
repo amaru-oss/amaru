@@ -1,0 +1,227 @@
+{
+  "metadata": {
+    "execution": {
+      "id": "exec-b",
+      "projectId": "id:01ARZ3NDEKTSV4RRFFQ69G5FAV",
+      "capability": "code.test",
+      "state": "running",
+      "createdAt": "2026-11-22T12:00:00Z",
+      "steps": [
+        {
+          "stepId": "push",
+          "name": "push",
+          "type": "tool",
+          "capability": "code.test",
+          "executable": true,
+          "state": "succeeded",
+          "startedAt": "2026-11-22T12:00:02Z",
+          "endedAt": "2026-11-22T12:00:03Z"
+        }
+      ],
+      "startedAt": "2026-11-22T12:00:01Z"
+    },
+    "terminal": false,
+    "consistency": "snapshot",
+    "steps": [
+      {
+        "stepId": "push",
+        "attemptId": "att_01",
+        "inputsHash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "skills": [
+          {
+            "name": "review",
+            "version": "1.0.0",
+            "hash": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        ],
+        "context": {
+          "format": "markdown",
+          "hash": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "createdAt": "2026-11-22T12:00:01Z",
+          "items": 2,
+          "document": "raw text"
+        },
+        "artifacts": [
+          {
+            "artifactId": "report",
+            "version": 1,
+            "hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+            "size": 120,
+            "mediaType": "application/json",
+            "path": "out/report.json",
+            "attemptId": "att_01",
+            "createdAt": "2026-11-22T12:00:03Z"
+          }
+        ],
+        "usage": [
+          {
+            "attemptId": "att_01",
+            "capturedAt": "2026-11-22T12:00:03Z",
+            "reports": [
+              {
+                "provider": "fake",
+                "model": "fake-1",
+                "inputTokens": {
+                  "source": "reported",
+                  "value": 10
+                },
+                "outputTokens": {
+                  "source": "unknown"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "events": [
+      {
+        "seq": 1,
+        "kind": "step.leased",
+        "at": "2026-11-22T12:00:01Z",
+        "stepId": "push"
+      },
+      {
+        "seq": 2,
+        "kind": "step.started",
+        "at": "2026-11-22T12:00:02Z",
+        "stepId": "push"
+      },
+      {
+        "seq": 3,
+        "kind": "step.succeeded",
+        "at": "2026-11-22T12:00:03Z",
+        "stepId": "push"
+      }
+    ],
+    "approvals": [
+      {
+        "schemaVersion": 1,
+        "id": "01J0Q8Z3X50000000000000001",
+        "projectId": "prj_01",
+        "state": "approved",
+        "gate": {
+          "kind": "step_approval",
+          "stepExecutionId": "se_01",
+          "capability": "scm.pr.create"
+        },
+        "occurrence": {
+          "stepExecutionId": "se_01",
+          "capability": "scm.pr.create",
+          "resource": {
+            "type": "pull_request",
+            "repository": "example/app",
+            "number": 12
+          }
+        },
+        "requester": {
+          "kind": "agent",
+          "id": "agent_impl",
+          "sponsor": "user_01"
+        },
+        "requirement": {
+          "minRole": "maintainer",
+          "separationOfDuties": {
+            "enabled": true,
+            "differFrom": [
+              "agentSponsor"
+            ]
+          }
+        },
+        "evidence": {
+          "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "items": [
+            {
+              "kind": "diff",
+              "hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            {
+              "kind": "check_result",
+              "id": "chk_1",
+              "hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "outcome": "passed"
+            }
+          ]
+        },
+        "requestedAt": "2026-10-26T09:00:00Z",
+        "decision": {
+          "outcome": "approved",
+          "approver": {
+            "kind": "human",
+            "id": "user_01",
+            "displayName": "Dev One",
+            "organizationRole": "admin",
+            "projectRole": "maintainer"
+          },
+          "rationale": "Diff and checks reviewed.",
+          "decidedAt": "2026-10-26T09:05:00Z"
+        }
+      }
+    ],
+    "audit": [
+      {
+        "seq": 1,
+        "at": "2026-10-26T09:00:00Z",
+        "kind": "approval.requested",
+        "actor": "policy",
+        "actorKind": "policy",
+        "targetType": "approval",
+        "targetId": "01J0Q8Z3X50000000000000001",
+        "projectId": "prj_01",
+        "reason": "scm.pr.create needs approval; requested by agent agent_impl"
+      },
+      {
+        "seq": 2,
+        "at": "2026-10-26T09:05:00Z",
+        "kind": "approval.approved",
+        "actor": "user_01",
+        "actorKind": "human",
+        "targetType": "approval",
+        "targetId": "01J0Q8Z3X50000000000000001",
+        "projectId": "prj_01",
+        "reason": "Diff and checks reviewed."
+      }
+    ],
+    "completeness": [
+      {
+        "kind": "context",
+        "stepId": "push",
+        "status": "captured"
+      },
+      {
+        "kind": "usage",
+        "stepId": "push",
+        "attemptId": "att_01",
+        "status": "captured"
+      },
+      {
+        "kind": "check",
+        "status": "unavailable",
+        "reason": "recorder_not_implemented"
+      },
+      {
+        "kind": "diff",
+        "status": "unavailable",
+        "reason": "recorder_not_implemented"
+      },
+      {
+        "kind": "log",
+        "status": "unavailable",
+        "reason": "recorder_not_implemented"
+      },
+      {
+        "kind": "workspace_snapshot",
+        "status": "unavailable",
+        "reason": "recorder_not_implemented"
+      }
+    ]
+  },
+  "metadataDigest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+  "availability": [
+    {
+      "hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "status": "available",
+      "checkedAt": "2026-11-22T12:00:04Z"
+    }
+  ]
+}

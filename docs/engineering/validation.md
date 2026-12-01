@@ -82,6 +82,10 @@ While the Platform is built on Linux, **Windows and macOS runs are deferred**: o
 ### Scope decision (product owner, 2026-11-12)
 The owner stated "Cross-platform is best effort only for now, our main target is Linux" and selected **All remaining M3** when asked whether this includes milestone exit. Linux checks remain required. Native macOS/Windows runs and recorded provider runs on those OSes are best effort and do not block remaining M3 work or M3 exit. Keep compatibility checks and record each unrun platform as **not validated**; do not mark it passed. This changes the earlier obligation to complete those runs before M3 exit, not the M4 criteria or the security baseline. See the amended [M3 roadmap](../architecture/ROADMAP.md#m3-platform-core).
 
+## Work Item directory separation (ENV-010)
+
+The [Linux ENV-010 directory-alias record](../validation/m3/2026-11-13-linux-env-010-directory-alias.md) covers refusal of aliased Work Item directories and the refreshed #19 queue. Provider directory separation and test-helper confinement evidence do not establish production Worker launch or enforced-root reporting.
+
 ## Embedded Worker boundary (ENV-001)
 
 `make check` runs the coordinator assignment and cancellation suites over both the in-process link and a shared JSON serialization stand-in, plus `TestWorkerInterfaceParity` with the actual embedded Worker and a fake Runner. The latter checks success/failure, requested cancellation before result acknowledgement, duplicate-result deduplication, and restart recovery while the old Lease is still live (idempotent re-lease or non-idempotent interruption). Repeated reconciliation preserves settled state and Events. The Worker production package imports only the ports package within the module; the architecture test enforces that boundary.
@@ -99,6 +103,48 @@ The coordinator also captures its wake subscription before inspecting queued wor
 The shared `LimitsSuite` runs over both in-process and JSON serialization links with the fake Execution store in `make check`, and against PostgreSQL in `make platform-test-pg`. It checks the default two slots per Project, independent Projects/Environments, global capacity, queued reasons and zero-as-uncapped configuration. For each scope, simultaneous Worker offers compete for one slot while the other two limits also apply. Success, failure and acknowledged cancellation free capacity once; a cancel request alone keeps the held slot. Duplicate results preserve Events and cannot admit an extra assignment. Startup reconciliation removes a lost running Lease; a repeated reconciliation does not release capacity again.
 
 This is one coordinator serving multiple Worker sessions, not distributed scheduling across Platform processes. All leased/running Steps currently count, including non-agent Steps; agent-only accounting and per-Project overrides are not implemented. A zero limit means uncapped, not disabled; zero Worker credit is tested separately. Queued state/reasons are verified through the store, not a client UI. See the [Linux EXE-006 record](../validation/m3/2026-11-12-linux-exe-006.md) for evidence and limitations.
+
+The [Linux ART-002 Step-attribution record](../validation/m3/2026-11-13-linux-art-002-step-attribution.md) covers rejection of unknown Step references in Evidence Events and Approval gates. It does not establish API access isolation or snapshot consistency.
+
+## Usage capture (ART-002 bounded slice)
+
+The [Linux Usage capture record](../validation/m3/2026-11-13-linux-art-002-usage-capture.md) covers Worker-result mapping, fenced attribution, atomic completion/capture/publication intent, replay conflicts and explicit unknown values. This does not establish public Event delivery, authorized API exposure, a consistent bundle snapshot or full ART-002 acceptance.
+
+
+## Internal Evidence read scope (ART-002)
+
+The [Linux read-scope record](../validation/m3/2026-11-14-linux-art-002-read-scope.md) covers one PostgreSQL transaction for all currently recorded bundle metadata, concurrent commits, audit pagination, cancellation and rollback. Lifecycle fakes run in `make check`; PostgreSQL cases require `make platform-test-pg`. This is internal metadata consistency evidence only: authorization, API exposure, blob availability and full ART-002 acceptance remain unvalidated.
+
+The [audit-page validation record](../validation/m3/2026-11-14-linux-art-002-audit-pages.md) covers rejection of oversized, duplicate, descending and non-advancing pages by the Evidence Reader. This does not bound the total audit history or complete the ART-002 walkthrough.
+
+The [Step-identity validation record](../validation/m3/2026-11-14-linux-art-002-step-identity.md) covers rejection of empty/duplicate Step IDs and duplicate contexts by the shared Evidence assembler. This does not establish new recorder or public API acceptance.
+
+The [context-gap record](../validation/m3/2026-11-14-linux-art-002-context-gaps.md)
+covers explicit per-Step and bundle reporting of absent recorded context,
+including terminal Executions. It does not infer why context is absent or
+establish recorder completeness or public API acceptance.
+
+The [internal multi-Step walkthrough record](../validation/m3/2026-11-14-linux-art-002-multi-step-walkthrough.md) covers Coordinator/store/Reader composition with fake Worker results, context, explicit Artifact ingest, Approval/Audit, Usage, ordered Events and an explicitly cancelled terminal bundle. It records the #19 base's missing normal Execution completion, absent gated-Step context and remaining recorder gaps. It does not complete #124 or the parent #19 audit chain.
+
+The [Artifact replay conflict record](../validation/m3/2026-11-14-linux-art-002-artifact-replay.md) covers fake/PostgreSQL capture-key replay rejection and changed-byte ingester retries with fake/filesystem blobs. It preserves original versions and exact replays; full ART-002 acceptance remains open.
+
+The [bundle ownership record](../validation/m3/2026-11-14-linux-art-002-bundle-ownership.md) covers isolation of the assembled, hashed Evidence from later changes to its input records. It does not make the returned Go value immutable or complete ART-002 acceptance.
+
+The [public read contract proposal record](../validation/m3/2026-11-14-linux-art-002-read-contract-proposal.md) records #400 exact-head review/merge and the next proposed decision in ADR-0071. It provides no runtime Evidence API acceptance; owner approval and implementation remain required.
+
+The [Evidence API record](../validation/m3/2026-12-01-linux-art-002-evidence-api.md) covers `getExecutionEvidence` (ADR-0071): the projection, completeness, digest, availability, limits and error mapping, with fake stores and on PostgreSQL across two Projects.
+
+The [definition integrity record](../validation/m3/2026-11-14-linux-art-002-definition-integrity.md)
+covers rejection of damaged pinned Workflow definitions during internal Evidence
+assembly and Reader error propagation. It does not establish definition
+authenticity, public API access or complete ART-002 acceptance.
+
+The [context integrity record](../validation/m3/2026-11-14-linux-art-002-context-integrity.md)
+covers rejection of damaged recorded Step contexts during internal Evidence assembly
+and Reader error propagation. It does not establish context authenticity, item-level
+integrity, public access or complete ART-002 acceptance.
+
+The [timeout Usage validation record](../validation/m3/2026-11-14-linux-art-002-timeout-usage.md) covers Worker-reported timeout capture/replay and refusal of late enrichment after a Platform-settled timeout. This is shared fake/PostgreSQL acceptance evidence for existing behavior, not full ART-002 acceptance.
 
 ### Local authentication (IAM-001)
 

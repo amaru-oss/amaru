@@ -3,11 +3,13 @@ package worktree_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -181,6 +183,39 @@ func tree(t *testing.T, dir string) string {
 		return nil
 	})
 	return b.String()
+}
+
+func TestWorktreeDirectoryCannotAliasAnotherWorkItem(t *testing.T) {
+	e := newPrepared(t)
+	alias := filepath.Join(e.root, "WI-002")
+	if err := os.Symlink(e.wt, alias); err != nil {
+		t.Skipf("directory symlink unavailable: %v", err)
+	}
+	ws := domain.Workspace{Key: "WI-002", Branch: e.ws.Branch, Base: e.ws.Base}
+	before := tree(t, e.wt)
+	head := git(t, e.wt, "rev-parse", "HEAD")
+	commands := len(e.rec.argv)
+	for name, run := range map[string]func() error{
+		"Dir":         func() error { _, err := e.r.Dir(ws); return err },
+		"Confinement": func() error { _, err := e.r.Confinement(context.Background(), ws); return err },
+		"Prepare":     func() error { _, err := e.r.Prepare(context.Background(), ws.Key, ws.Branch); return err },
+		"Head":        func() error { _, err := e.r.Head(context.Background(), ws); return err },
+		"Changed":     func() error { _, err := e.r.Changed(context.Background(), ws); return err },
+		"Sync":        func() error { _, err := e.r.Sync(context.Background(), ws, true); return err },
+		"Remove":      func() error { _, err := e.r.Remove(context.Background(), ws, true); return err },
+	} {
+		t.Run(name, func(t *testing.T) {
+			if err := run(); !errors.Is(err, domain.ErrInvalid) {
+				t.Errorf("got %v, want ErrInvalid for an aliased Work Item directory", err)
+			}
+		})
+	}
+	if len(e.rec.argv) != commands {
+		t.Error("aliased Work Item reached git")
+	}
+	if tree(t, e.wt) != before || git(t, e.wt, "rev-parse", "HEAD") != head {
+		t.Error("the other Work Item changed")
+	}
 }
 
 func TestPrepareCreatesOneWorktreePerWorkItemOutsideTheCheckout(t *testing.T) {
@@ -717,13 +752,21 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
-func TestAgentInItsWorktreeCannotWriteTheCheckout(t *testing.T) {
+func TestAgentInItsWorktreeCannotWriteOutsideIt(t *testing.T) {
 	e := newEnv(t)
 	ws := domain.Workspace{Key: "WI-1", Branch: branch, Base: "main"}
 	if _, err := e.r.Prepare(context.Background(), ws.Key, ws.Branch); err != nil {
 		t.Fatal(err)
 	}
-	c, err := e.r.Confinement(ws)
+	sibling, err := e.r.Prepare(context.Background(), "WI-2", "feature/wi-2")
+	if err != nil {
+		t.Fatal(err)
+	}
+	siblingDir, err := e.r.Dir(sibling)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := e.r.Confinement(context.Background(), ws)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -737,8 +780,8 @@ func TestAgentInItsWorktreeCannotWriteTheCheckout(t *testing.T) {
 	if err != nil {
 		t.Skip("no sh")
 	}
-	run := func(script string) (string, error) {
-		p, err := runner.Start(context.Background(), ports.ProcSpec{Path: sh, Args: []string{"-c", script}, Dir: dir, Confine: &c})
+	run := func(script string, targets ...string) (string, error) {
+		p, err := runner.Start(context.Background(), ports.ProcSpec{Path: sh, Args: append([]string{"-c", script, "sh"}, targets...), Dir: dir, Confine: &c})
 		if err != nil {
 			return "", err
 		}
@@ -746,18 +789,24 @@ func TestAgentInItsWorktreeCannotWriteTheCheckout(t *testing.T) {
 		p.Wait()
 		return string(out), nil
 	}
-	out, err := run("echo hi > in-worktree && echo wrote-inside; echo x > " + filepath.Join(e.repo, "in-checkout") + " 2>/dev/null || echo blocked-checkout")
+	checkoutFile := filepath.Join(e.repo, "in-checkout")
+	siblingFile := filepath.Join(siblingDir, "in-sibling")
+	out, err := run(`echo hi > in-worktree && echo wrote-inside
+{ echo x > "$1"; } 2>/dev/null || echo blocked-checkout
+{ echo x > "$2"; } 2>/dev/null || echo blocked-sibling`, checkoutFile, siblingFile)
 	if errors.Is(err, ports.ErrConfinementUnavailable) {
 		t.Skipf("write confinement is not available on this host: %v", err)
 	}
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out, "wrote-inside") || !strings.Contains(out, "blocked-checkout") {
+	if !strings.Contains(out, "wrote-inside") || !strings.Contains(out, "blocked-checkout") || !strings.Contains(out, "blocked-sibling") {
 		t.Fatalf("agent output %q", out)
 	}
-	if _, err := os.Stat(filepath.Join(e.repo, "in-checkout")); err == nil {
-		t.Fatal("the agent wrote into the Project checkout")
+	for _, path := range []string{checkoutFile, siblingFile} {
+		if _, err := os.Stat(path); !errors.Is(err, os.ErrNotExist) {
+			t.Fatalf("path outside the assigned worktree must stay absent: %v", err)
+		}
 	}
 	if _, err := os.Stat(filepath.Join(dir, "in-worktree")); err != nil {
 		t.Fatalf("the agent could not write in its worktree: %v", err)
@@ -770,5 +819,185 @@ func TestAgentInItsWorktreeCannotWriteTheCheckout(t *testing.T) {
 	}
 	if !errors.Is(err, ports.ErrInvalidConfinement) {
 		t.Fatalf("the Project checkout as a writable root must be refused: %v", err)
+	}
+}
+
+func TestWorktreeOperationsRefuseMismatchedCheckout(t *testing.T) {
+	for _, scenario := range []string{"foreign repository", "foreign linked worktree", "different branch", "detached HEAD", "different base"} {
+		t.Run(scenario, func(t *testing.T) {
+			ctx := context.Background()
+			e := newPrepared(t)
+			switch scenario {
+			case "foreign repository", "foreign linked worktree":
+				if err := os.Rename(e.wt, e.wt+"-original"); err != nil {
+					t.Fatal(err)
+				}
+				if scenario == "foreign repository" {
+					git(t, e.root, "clone", "-q", "-b", branch, e.origin, e.wt)
+				} else {
+					git(t, e.other, "fetch", "-q", "origin", branch)
+					git(t, e.other, "worktree", "add", "-q", "-b", branch, e.wt, e.implSHA)
+				}
+			case "different branch":
+				git(t, e.wt, "checkout", "-q", "-b", "other")
+			case "detached HEAD":
+				git(t, e.wt, "checkout", "-q", "--detach")
+			case "different base":
+				e.ws.Base = "another-base"
+			}
+			operations := map[string]func() error{
+				"Confinement": func() error { _, err := e.r.Confinement(ctx, e.ws); return err },
+				"Sync":        func() error { _, err := e.r.Sync(ctx, e.ws, true); return err },
+				"Remove":      func() error { _, err := e.r.Remove(ctx, e.ws, true); return err },
+			}
+			if scenario != "different base" {
+				operations["Prepare"] = func() error { _, err := e.r.Prepare(ctx, e.ws.Key, e.ws.Branch); return err }
+			}
+			for name, run := range operations {
+				if err := run(); !errors.Is(err, domain.ErrConflict) {
+					t.Errorf("%s result = %v, want ErrConflict", name, err)
+				}
+			}
+			if got := git(t, e.wt, "rev-parse", "HEAD"); got != e.implSHA {
+				t.Fatalf("checkout HEAD = %s, want %s", got, e.implSHA)
+			}
+		})
+	}
+}
+
+func TestChangedPreservesGitPaths(t *testing.T) {
+	e := newPrepared(t)
+	names := []string{" leading-and-trailing ", "unicode-é.txt"}
+	if runtime.GOOS == "windows" {
+		names[0] = " leading-space.txt"
+	}
+	for _, name := range names {
+		write(t, filepath.Join(e.wt, name), "changed\n")
+	}
+	commitAll(t, e.wt, "unusual filenames")
+	got, err := e.r.Changed(context.Background(), e.ws)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range names {
+		if !slices.Contains(got, name) {
+			t.Errorf("missing exact path %q in %q", name, got)
+		}
+	}
+}
+
+type longDiffRunner struct {
+	ports.ProcessRunner
+}
+
+func (r longDiffRunner) Start(ctx context.Context, spec ports.ProcSpec) (ports.Proc, error) {
+	if subcommand(spec.Args) == "diff" {
+		return outputProc{output: strings.NewReader(strings.Repeat("path\x00", 1<<20))}, nil
+	}
+	return r.ProcessRunner.Start(ctx, spec)
+}
+
+type outputProc struct {
+	ports.Proc
+	output io.Reader
+}
+
+func (p outputProc) Stdout() io.Reader  { return p.output }
+func (p outputProc) Stderr() io.Reader  { return strings.NewReader("") }
+func (p outputProc) Wait() (int, error) { return 0, nil }
+
+func TestChangedRejectsTruncatedPathList(t *testing.T) {
+	e := newPrepared(t)
+	e.rec.inner = longDiffRunner{e.rec.inner}
+	got, err := e.r.Changed(context.Background(), e.ws)
+	if err == nil || got != nil {
+		t.Fatalf("Changed returned %d entries and error %v for oversized output", len(got), err)
+	}
+}
+
+func TestChangedIncludesBothEndpointsOfRename(t *testing.T) {
+	e := newPrepared(t)
+	git(t, e.wt, "mv", "shared.txt", "renamed.txt")
+	commitAll(t, e.wt, "rename a base file")
+	for _, setting := range []string{"true", "false"} {
+		git(t, e.wt, "config", "diff.renames", setting)
+		got, err := e.r.Changed(context.Background(), e.ws)
+		want := []string{"feature.txt", "renamed.txt", "shared.txt"}
+		if err != nil || !slices.Equal(got, want) {
+			t.Errorf("diff.renames=%s: Changed = %q, %v; want %q", setting, got, err, want)
+		}
+	}
+}
+
+func TestConfinementRequiresPreparedWorktree(t *testing.T) {
+	e := newEnv(t)
+	ws := domain.Workspace{Key: "missing", Branch: branch, Base: e.r.Base()}
+	if _, err := e.r.Confinement(context.Background(), ws); !errors.Is(err, domain.ErrNotFound) {
+		t.Fatalf("got %v, want ErrNotFound for an unprepared Work Item", err)
+	}
+	if err := os.Mkdir(filepath.Join(e.root, ws.Key), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.r.Confinement(context.Background(), ws); !errors.Is(err, domain.ErrConflict) {
+		t.Fatalf("got %v, want ErrConflict for an unrelated directory", err)
+	}
+}
+
+type gitOutputRunner struct {
+	ports.ProcessRunner
+	command string
+	output  string
+}
+
+func (r gitOutputRunner) Start(ctx context.Context, spec ports.ProcSpec) (ports.Proc, error) {
+	if subcommand(spec.Args) == r.command {
+		return outputProc{output: strings.NewReader(r.output)}, nil
+	}
+	return r.ProcessRunner.Start(ctx, spec)
+}
+
+func TestHeadRejectsIncompleteStatusOutput(t *testing.T) {
+	for _, output := range []string{"??", "?? file", "??-file\x00", "R  move.txt\x00"} {
+		t.Run(fmt.Sprintf("%q", output), func(t *testing.T) {
+			e := newPrepared(t)
+			e.rec.inner = gitOutputRunner{ProcessRunner: e.rec.inner, command: "status", output: output}
+			got, err := e.r.Head(context.Background(), e.ws)
+			if err == nil || got != (domain.WorktreeHead{}) {
+				t.Fatalf("Head reported partial status: %+v, %v", got, err)
+			}
+		})
+	}
+}
+
+func TestChangedRejectsIncompletePathOutput(t *testing.T) {
+	for _, output := range []string{"first.txt\x00partial", "first.txt\x00\x00"} {
+		t.Run(fmt.Sprintf("%q", output), func(t *testing.T) {
+			e := newPrepared(t)
+			e.rec.inner = gitOutputRunner{ProcessRunner: e.rec.inner, command: "diff", output: output}
+			got, err := e.r.Changed(context.Background(), e.ws)
+			if err == nil || got != nil {
+				t.Fatalf("Changed reported partial paths: %q, %v", got, err)
+			}
+		})
+	}
+}
+
+func TestSyncAbortsMergeWithIncompleteConflictPaths(t *testing.T) {
+	e := newPrepared(t)
+	write(t, filepath.Join(e.wt, "shared.txt"), "one\nBRANCH\nthree\n")
+	sha := commitAll(t, e.wt, "WI-001: edit shared")
+	git(t, e.wt, "push", "-q", "origin", branch)
+	e.moveBase("shared.txt", "one\nBASE\nthree\n")
+	e.rec.inner = gitOutputRunner{ProcessRunner: e.rec.inner, command: "diff", output: "shared.txt"}
+
+	got, err := e.r.Sync(context.Background(), e.ws, true)
+	if err == nil || len(got.Conflicts) != 0 || got.Merged || got.Pushed {
+		t.Fatalf("Sync = %+v, %v", got, err)
+	}
+	if head := git(t, e.wt, "rev-parse", "HEAD"); head != sha {
+		t.Fatalf("local head = %s, want %s", head, sha)
+	}
+	if status := git(t, e.wt, "status", "--porcelain"); status != "" {
+		t.Fatalf("worktree left dirty: %q", status)
 	}
 }
