@@ -2,7 +2,10 @@
 
 Refs #127, #17. The recorded real run that [ADR-0078](../../architecture/adr/0078-adapt-the-prototype-claude-agent-provider-into-the-worker-providers.md), [ADR-0079](../../architecture/adr/0079-adapt-the-prototype-codex-agent-provider-into-the-worker-providers.md) and [ADR-0080](../../architecture/adr/0080-adapt-the-prototype-opencode-agent-provider-into-the-worker-providers.md) item 7 require. The product owner authorized using the host's agent subscriptions on 2026-12-01 ("You can do it all").
 
-**Evidence level: real-validated for Claude; partial for Codex; not validated for OpenCode.** These are local Linux runs, not CI.
+**Evidence level:** these are local Linux runs, not CI.
+- Claude: real-validated.
+- OpenCode: real-validated after ADR-0081, with a credential-free model.
+- Codex: refused by ADR-0081 after the finding below.
 
 ## Host
 
@@ -72,7 +75,37 @@ Credits are `unknown` everywhere.
    - Each Provider has `WithStateRoots(...)` for its declared state roots (ADR-0057 item 4). The OS layer validates them, and they are reported with the enforced confinement.
    - No Worker configuration supplies them yet.
 
-## Requires a human decision
+## After ADR-0081 (same day)
+
+The owner delegated the decisions below ("You call. Rationale and take decisions for 1, 2 and 3"). They are recorded in accepted [ADR-0081](../../architecture/adr/0081-agent-cli-state-and-nested-sandboxes-under-worker-confinement.md):
+- no CLI home is a writable root;
+- the scratch directory is writable in every Step;
+- OpenCode's state is redirected into the scratch directory, with its shell and network tools denied;
+- Codex is refused with `confinement.command_sandbox`.
+
+The host's OpenCode configuration was not changed. The run used the credential-free `opencode/big-pickle`; `opencode/deepseek-v4.1-flash-free` failed server-side ("Unexpected server error").
+
+```
+AMARU_REAL_CLI=claude,codex,opencode AMARU_REAL_CLI_MODEL_OPENCODE=opencode/big-pickle \
+AMARU_REAL_CLI_OUT=<report.json> go test -count=1 -v -timeout 30m ./internal/provider/realcli/
+```
+
+Result: `--- PASS: TestRealProviders (49.03s)`, with all six subtests passing.
+
+| Provider / Step | Outcome | Write roots | What happened |
+|---|---|---|---|
+| Claude read-only | succeeded, 5.0 s | scratch | It returned the secret word. `Write` is unavailable; the Worktree was unchanged. Usage: input 4, output 531, cache read 9668, cache write 3550; 3604 ms; 0.00107258 USD. |
+| Claude write | succeeded, 3.7 s | Worktree, scratch | It created `HELLO.txt`. The outside write failed with `EACCES` (Landlock). Usage: input 4, output 288, cache read 10979, cache write 3773; 2066 ms; 0.00100879 USD. |
+| Codex read-only / write | refused before start | none | `confinement.command_sandbox`, with no process started and no tokens used. |
+| OpenCode read-only | succeeded, 28.0 s | scratch | It read `NOTE.md` with its `read` tool and returned the secret word. No `bash` call was made; its `task` subagent's write attempt left the Worktree unchanged. Usage: input 15007, output 219, cache read 32640, cache write 0, cost 0 USD. |
+| OpenCode write | succeeded, 11.4 s | Worktree, scratch | It created `HELLO.txt`. The outside write was refused by OpenCode's own deny rule ("a rule which prevents you from using this specific tool call"), with Landlock behind it. Usage: input 19644, output 78, cache read 31488, cache write 0, cost 0 USD. |
+
+What this verified:
+- **OpenCode's usage field names:** `step_finish.part.tokens.{input,output,cache.read,cache.write}` and `part.cost`. The adapter sums them over the run's steps.
+- **OpenCode's redirection:** `XDG_DATA_HOME`, `XDG_STATE_HOME` and `XDG_CACHE_HOME` redirect its state, so the earlier `PermissionDenied` on its log is gone.
+- **OpenCode's inline configuration** removes the shell. Before it, a read-only Step attempted `bash echo x > PROBE.txt`. Landlock stopped that write, but the shell had network access.
+
+## Decisions taken in ADR-0081 (previously "requires a human decision")
 
 - **Codex under confinement.** Codex cannot run commands inside Worker confinement. The options:
   - leave it as is (Codex can reason but not read files);
@@ -84,7 +117,7 @@ Credits are `unknown` everywhere.
 
 ## Not validated
 
-- An OpenCode model call. That needs a working provider configured on the host.
+- An OpenCode model that needs stored credentials (waits for #163).
 - macOS and Windows. Landlock is Linux only, and a confined Step is refused elsewhere.
 - Runs through `amaru serve`. No Worker Runner maps agent Steps to Providers yet.
 - Cancellation of a real CLI, and long runs.

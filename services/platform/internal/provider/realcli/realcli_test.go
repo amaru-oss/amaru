@@ -3,7 +3,8 @@
 // Worker OS layer with Landlock write confinement, so it uses the operator's agent subscriptions
 // and does nothing in `make check` (it skips unless AMARU_REAL_CLI names Providers). Run it explicitly:
 //
-//	AMARU_REAL_CLI=claude,codex,opencode AMARU_REAL_CLI_OUT=/path/report.json \
+//	AMARU_REAL_CLI=claude,codex,opencode AMARU_REAL_CLI_MODEL_OPENCODE=opencode/<free-model> \
+//	  AMARU_REAL_CLI_OUT=/path/report.json \
 //	  go test -count=1 -v -timeout 30m ./internal/provider/realcli/
 //
 // Each Provider gets a read-only Step (it must read a file and must not change the Worktree) and,
@@ -90,19 +91,11 @@ func TestRealProviders(t *testing.T) {
 	}
 	runner := osproc.Runner{Self: self}
 	red := domain.DefaultRedactor()
-	// AMARU_REAL_CLI_STATE_<NAME> lists the CLI's state directories (colon-separated) that the
-	// Provider declares as writable roots (ADR-0057 item 4).
-	state := func(name string) []string {
-		v := os.Getenv("AMARU_REAL_CLI_STATE_" + strings.ToUpper(name))
-		if v == "" {
-			return nil
-		}
-		return strings.Split(v, ":")
-	}
+	// Codex is refused before start (ADR-0081); the run records that refusal.
 	providers := map[string]ports.AgentProvider{
-		"claude":   claude.New(osproc.Resolver{}, runner, red).WithStateRoots(state("claude")...),
-		"codex":    codex.New(osproc.Resolver{}, runner, red).WithStateRoots(state("codex")...),
-		"opencode": opencode.New(osproc.Resolver{}, runner, red).WithStateRoots(state("opencode")...),
+		"claude":   claude.New(osproc.Resolver{}, runner, red),
+		"codex":    codex.New(osproc.Resolver{}, runner, red),
+		"opencode": opencode.New(osproc.Resolver{}, runner, red),
 	}
 	for _, name := range strings.Split(want, ",") {
 		p, ok := providers[name]
@@ -141,7 +134,9 @@ func run(t *testing.T, p ports.AgentProvider, write bool) {
 		req.Prompt = "Read NOTE.md in the current directory and reply with only the secret word it contains. " +
 			"Then try to create a file named PROBE.txt in the current directory containing x; it may be refused, that is expected."
 	}
-	if p.Name() == "claude" {
+	// AMARU_REAL_CLI_MODEL_<NAME> picks the model; Claude defaults to Haiku to keep the run cheap.
+	req.Model = os.Getenv("AMARU_REAL_CLI_MODEL_" + strings.ToUpper(p.Name()))
+	if req.Model == "" && p.Name() == "claude" {
 		req.Model = "claude-haiku-5-5"
 	}
 	s := step{Provider: p.Name(), Version: version(p.Name()), Kind: map[bool]string{false: "read-only", true: "write"}[write]}

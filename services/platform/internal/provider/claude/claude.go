@@ -58,18 +58,6 @@ type Provider struct {
 	res ports.ExecutableResolver
 	run ports.ProcessRunner
 	red domain.Redactor
-	// state are the Provider-declared writable roots beyond the Worktree or scratch directory:
-	// the CLI's own state, log or cache directories (ADR-0057 item 4). They come from the
-	// Worker's configuration, are validated by the OS layer and reported with the confinement.
-	state []string
-}
-
-// WithStateRoots declares the CLI's own state directories as writable roots (ADR-0057 item 4).
-// Each must be an existing absolute directory; the OS layer refuses the home directory, its
-// ancestors and ~/.ssh.
-func (p *Provider) WithStateRoots(roots ...string) *Provider {
-	p.state = append([]string(nil), roots...)
-	return p
 }
 
 // New returns the Provider. red redacts error details before they are reported.
@@ -112,7 +100,7 @@ func (p *Provider) Start(ctx context.Context, req ports.AgentRequest, sink ports
 	if err != nil {
 		return nil, fmt.Errorf("claude: %w", err)
 	}
-	spec := ports.ProcSpec{Path: path, Args: Args(req), Dir: req.Worktree, Stdin: cliagent.Stdin(req), Confine: cliagent.Confinement(req, p.state...)}
+	spec := ports.ProcSpec{Path: path, Args: Args(req), Dir: req.Worktree, Stdin: cliagent.Stdin(req), Confine: cliagent.Confinement(req)}
 	return cliagent.Start(ctx, p.run, spec, sink, cliagent.Spec{Name: Name, Model: req.Model, Parse: newParser(), Redactor: p.red})
 }
 

@@ -30,6 +30,9 @@ const (
 	RefusalWorktreeCommands = "confinement.worktree_commands"
 	// RefusalMCP: MCP servers need the Worker-side gateway (ADR-0035), which does not exist yet.
 	RefusalMCP = "confinement.mcp"
+	// RefusalCommandSandbox: the CLI's own command sandbox cannot run inside the Worker's
+	// confinement, so the agent could not use its tools (ADR-0081: Codex).
+	RefusalCommandSandbox = "confinement.command_sandbox"
 	// RefusalConfinementUnavailable: the ProcessRunner cannot enforce write confinement on this
 	// host (ErrConfinementUnavailable, ADR-0057). No process was started.
 	RefusalConfinementUnavailable = "confinement.unavailable"
@@ -61,9 +64,10 @@ type AgentRequest struct {
 	Model string
 	// Worktree is the absolute directory of the Work Item's worktree; the CLI runs in it.
 	Worktree string
-	// ScratchDir is an absolute, existing, per-attempt directory the Worker owns. It is the only
-	// writable root of a read-only run, so the Worktree is not writable at OS level (ADR-0057
-	// item 5), and where a Provider writes per-run files.
+	// ScratchDir is an absolute, existing, per-attempt directory the Worker owns and removes with
+	// the attempt. It is writable in every run: the only writable root of a read-only run (so the
+	// Worktree is not writable at OS level, ADR-0057 item 5) and beside the Worktree in a write
+	// run. A Provider points its CLI's state, cache and data directories into it (ADR-0081).
 	ScratchDir string
 	// WorktreeWrite lets the agent edit files in the Worktree; the run is then confined to it.
 	WorktreeWrite bool

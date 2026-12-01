@@ -11,10 +11,12 @@
 // added to argv. Isolation is ambient: Codex reads the user's own configuration (ADR-0079 item 6),
 // which the owner accepted for read-only Steps without MCP until isolation is verified (item 8).
 //
-// Recorded run (2026-12-01, codex-cli 0.172.0, docs/validation/m3/2026-12-01-linux-cap-002-real-cli.md):
-// the flags and event shapes are accepted and parsed; under the Worker's Landlock confinement
-// Codex's own command sandbox (bubblewrap) cannot set up its user namespace, so Codex runs no shell
-// command in a confined Step. Codex needs its home directory (~/.codex) as a declared state root.
+// Refused (ADR-0081): every Step is refused with confinement.command_sandbox. The recorded run
+// (2026-12-01, codex-cli 0.172.0, docs/validation/m3/2026-12-01-linux-cap-002-real-cli.md) showed
+// that Codex's own command sandbox (bubblewrap) cannot set up its user namespace under the
+// Worker's Landlock confinement, so a confined Codex runs no command and cannot read the Worktree,
+// and that Codex needs its whole home writable, which ADR-0081 forbids. The flags and event
+// shapes it accepted are kept here for a later decision.
 //
 // Adapted from the earlier internal implementation's provider/codex at commit c8a2f6e
 // (ADR-0079); see PROVENANCE.md.
@@ -44,17 +46,15 @@ type Provider struct {
 	res ports.ExecutableResolver
 	run ports.ProcessRunner
 	red domain.Redactor
-	// state are the Provider-declared writable roots beyond the Worktree or scratch directory:
-	// the CLI's own state, log or cache directories (ADR-0057 item 4). They come from the
-	// Worker's configuration, are validated by the OS layer and reported with the confinement.
-	state []string
+	// verified is set only by the real-run harness that reproduces the ADR-0081 finding.
+	verified bool
 }
 
-// WithStateRoots declares the CLI's own state directories as writable roots (ADR-0057 item 4).
-// Each must be an existing absolute directory; the OS layer refuses the home directory, its
-// ancestors and ~/.ssh.
-func (p *Provider) WithStateRoots(roots ...string) *Provider {
-	p.state = append([]string(nil), roots...)
+// WithVerifiedCommandSandbox lets Steps start. It exists for the recorded real-run harness only:
+// no Worker configuration sets it until a recorded run shows Codex's command sandbox working
+// inside Worker confinement (ADR-0081).
+func (p *Provider) WithVerifiedCommandSandbox() *Provider {
+	p.verified = true
 	return p
 }
 
@@ -80,6 +80,8 @@ func (p *Provider) Start(ctx context.Context, req ports.AgentRequest, sink ports
 		return nil, fmt.Errorf("codex: %w", err)
 	}
 	switch {
+	case !p.verified:
+		return nil, cliagent.Refuse(Name, ports.RefusalCommandSandbox, "codex's command sandbox cannot run inside Worker confinement (ADR-0081)")
 	case req.WorktreeWrite:
 		return nil, cliagent.Refuse(Name, ports.RefusalWorktreeWrite, "codex runs read-only Steps only (ADR-0079)")
 	case len(req.WorktreeCommands) > 0:
@@ -91,7 +93,7 @@ func (p *Provider) Start(ctx context.Context, req ports.AgentRequest, sink ports
 	if err != nil {
 		return nil, fmt.Errorf("codex: %w", err)
 	}
-	spec := ports.ProcSpec{Path: path, Args: Args(req), Dir: req.Worktree, Stdin: cliagent.Stdin(req), Confine: cliagent.Confinement(req, p.state...)}
+	spec := ports.ProcSpec{Path: path, Args: Args(req), Dir: req.Worktree, Stdin: cliagent.Stdin(req), Confine: cliagent.Confinement(req)}
 	return cliagent.Start(ctx, p.run, spec, sink, cliagent.Spec{Name: Name, Model: req.Model, Parse: parse, Redactor: p.red})
 }
 
