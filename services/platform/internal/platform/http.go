@@ -8,6 +8,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -28,13 +29,16 @@ type HTTPConfig struct {
 	Handler                       func(*localauth.Auth) (http.Handler, error)
 }
 
-// HTTP owns one bound listener, ephemeral Auth and private discovery publication.
+// HTTP owns its loopback listeners (127.0.0.1, and [::1] on the same port when available),
+// ephemeral Auth and private discovery publication.
 // Register last, after prerequisite stages. Like the other owners, it is single-use.
 type HTTP struct {
 	config                        HTTPConfig
 	ready, started, served        chan struct{}
 	initErr                       error
 	listener                      net.Listener
+	listener6                     net.Listener // [::1] on the same port, when the host has IPv6 loopback
+	served6                       chan struct{}
 	server                        *http.Server
 	auth                          *localauth.Auth
 	publication                   *discovery.Publication
@@ -65,12 +69,12 @@ func (h *HTTP) Start(ctx context.Context) error {
 		h.initErr = err
 		return err
 	}
-	listener, err := net.Listen("tcp4", "127.0.0.1:0")
+	listener, listener6, err := listenLoopback()
 	if err != nil {
 		h.initErr = err
 		return err
 	}
-	h.listener = listener
+	h.listener, h.listener6 = listener, listener6
 	h.auth, err = localauth.New(listener.Addr())
 	if err != nil {
 		h.initErr = err
@@ -159,6 +163,27 @@ func (h *HTTP) Start(ctx context.Context) error {
 		}()
 		_ = h.server.Serve(&httpListener{Listener: listener, entered: entered, owner: h})
 	}()
+	h.served6 = make(chan struct{})
+	if listener6 == nil {
+		close(h.served6)
+	} else {
+		entered6 := make(chan struct{})
+		go func() {
+			defer close(h.served6)
+			defer func() {
+				_ = recover()
+			}()
+			_ = h.server.Serve(&httpListener{Listener: listener6, entered: entered6, owner: h})
+		}()
+		select {
+		case <-entered6:
+		case <-h.served6:
+			return errors.New("HTTP serving exited during initialization")
+		case <-ctx.Done():
+			h.initErr = ctx.Err()
+			return h.initErr
+		}
+	}
 	select {
 	case <-entered:
 	case <-h.served:
@@ -197,7 +222,42 @@ func (h *HTTP) Start(ctx context.Context) error {
 		return nil
 	case <-h.served:
 		return errors.New("HTTP serving exited unexpectedly")
+	case <-h.servedIPv6():
+		return errors.New("HTTP serving exited unexpectedly")
 	}
+}
+
+// servedIPv6 is closed when [::1] serving exits; without an IPv6 listener it never is, so it
+// cannot end the serving lifetime.
+func (h *HTTP) servedIPv6() <-chan struct{} {
+	if h.listener6 == nil {
+		return nil
+	}
+	return h.served6
+}
+
+// listenLoopback binds 127.0.0.1 and, when the host has an IPv6 loopback, [::1] on the same
+// port (ADR-0034), so a browser that resolves localhost to either address reaches this
+// Instance. A port another process already holds on ::1 is never shared: the pair is retried on
+// a new port. Discovery publishes the IPv4 endpoint either way.
+func listenLoopback() (v4, v6 net.Listener, err error) {
+	probe, err := net.Listen("tcp6", "[::1]:0")
+	if err != nil {
+		v4, err = net.Listen("tcp4", "127.0.0.1:0")
+		return v4, nil, err
+	}
+	_ = probe.Close()
+	for range 16 {
+		if v4, err = net.Listen("tcp4", "127.0.0.1:0"); err != nil {
+			return nil, nil, err
+		}
+		port := v4.Addr().(*net.TCPAddr).Port
+		if v6, err = net.Listen("tcp6", net.JoinHostPort("::1", strconv.Itoa(port))); err == nil {
+			return v4, v6, nil
+		}
+		_ = v4.Close()
+	}
+	return nil, nil, errors.New("no loopback port is free on both 127.0.0.1 and ::1")
 }
 
 // httpListener signals that Serve has initialized and reached Accept before
@@ -313,10 +373,15 @@ func (h *HTTP) stop(ctx context.Context) error {
 			h.cancelRequests()
 			_ = h.server.Close()
 		}
-		select {
-		case <-h.served:
-		case <-ctx.Done():
-			return errors.Join(err, ctx.Err())
+		for _, served := range []chan struct{}{h.served, h.served6} {
+			if served == nil {
+				continue
+			}
+			select {
+			case <-served:
+			case <-ctx.Done():
+				return errors.Join(err, ctx.Err())
+			}
 		}
 		select {
 		case <-h.drained:
@@ -326,6 +391,9 @@ func (h *HTTP) stop(ctx context.Context) error {
 	}
 	if h.listener != nil {
 		_ = h.listener.Close()
+	}
+	if h.listener6 != nil {
+		_ = h.listener6.Close()
 	}
 	if h.cancelRequests != nil {
 		h.cancelRequests()

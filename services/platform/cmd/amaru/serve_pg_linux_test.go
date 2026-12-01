@@ -9,7 +9,9 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"github.com/coder/websocket"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -242,6 +244,59 @@ func TestServeRunsTheCompactPlatform(t *testing.T) {
 	var project struct{ ID string }
 	if code != 200 || json.Unmarshal([]byte(body), &project) != nil || project.ID == "" {
 		t.Fatalf("browser attach: %d %s", code, body)
+	}
+	// The launch code is single use (#92).
+	if code, _, resp := serveCall(t, info, "GET", strings.TrimPrefix(launch, info.Endpoint), "", nil); code == 303 || len(resp.Cookies()) != 0 {
+		t.Fatalf("replayed launch code: %d", code)
+	}
+	// The browser session opens the Project event stream only from an allowed Origin, and logout
+	// closes the open socket with policy violation (ADR-0034, ADR-0075).
+	events := strings.Replace(info.Endpoint, "http://", "ws://", 1) + "/v1/projects/" + url.PathEscape(project.ID) + "/events"
+	dial := func(origin string) (*websocket.Conn, *http.Response, error) {
+		ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+		defer cancel()
+		header := http.Header{"Cookie": {cookies[0].String()}}
+		if origin != "" {
+			header.Set("Origin", origin)
+		}
+		return websocket.Dial(ctx, events, &websocket.DialOptions{HTTPHeader: header})
+	}
+	for name, origin := range map[string]string{"foreign Origin": "http://hostile.invalid", "no Origin": ""} {
+		if conn, resp, err := dial(origin); err == nil || resp == nil || resp.StatusCode != 403 {
+			if conn != nil {
+				_ = conn.CloseNow()
+			}
+			t.Fatalf("%s upgraded: %v", name, err)
+		}
+	}
+	socket, _, err := dial(info.Endpoint)
+	if err != nil {
+		t.Fatal("cookie event stream:", err)
+	}
+	defer socket.CloseNow()
+	readCtx, stopRead := context.WithTimeout(t.Context(), 10*time.Second)
+	defer stopRead()
+	if _, hello, err := socket.Read(readCtx); err != nil || !strings.Contains(string(hello), `"type":"hello"`) {
+		t.Fatalf("hello: %s %v", hello, err)
+	}
+	if code, _, _ := serveCall(t, info, "DELETE", "/v1/auth/session", "", func(r *http.Request) {
+		browser(r)
+		r.Header.Set("Origin", info.Endpoint)
+		r.Header.Set("X-Amaru-CSRF", session.CSRF)
+	}); code != 204 {
+		t.Fatalf("logout: %d", code)
+	}
+	if _, _, err := socket.Read(readCtx); websocket.CloseStatus(err) != websocket.StatusPolicyViolation {
+		t.Fatalf("socket after logout: %v", err)
+	}
+	// The Instance also listens on ::1 at the published port, with the same Host guard (ADR-0034).
+	if probe, err := net.Listen("tcp6", "[::1]:0"); err == nil {
+		_ = probe.Close()
+		endpoint, _ := url.Parse(info.Endpoint)
+		v6 := discovery.Info{Endpoint: "http://" + net.JoinHostPort("::1", endpoint.Port())}
+		if code, _, _ := serveCall(t, v6, "GET", "/v1/projects", "", native); code != 200 {
+			t.Fatalf("::1 listener: %d", code)
+		}
 	}
 	stopServe(t, cmd, state, syscall.SIGTERM)
 	first := stderr.String()
