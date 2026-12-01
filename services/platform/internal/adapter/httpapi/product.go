@@ -32,6 +32,8 @@ type ProductConfig struct {
 	Agents *coordinator.AgentDefinitions
 	// Workflows serves the Workflow catalog; it must be the instance the definition rescan uses.
 	Workflows *coordinator.WorkflowDefinitions
+	// Work serves Work Packages and Work Items; its Workflow lookup must be Workflows.
+	Work *coordinator.WorkService
 	// Version is the Platform version the event stream's Hello reports.
 	Version string
 	// Stream bounds the events stream; zero fields take the ADR-0075 defaults.
@@ -45,12 +47,12 @@ type productRoute struct {
 }
 
 // ProductHandler assembles every served product adapter behind one router bound to auth:
-// Projects, settings, Agents, Workflows, Approvals, Executions, Execution Events and the Project event stream. Each adapter keeps its own
+// Projects, settings, Agents, Workflows, Work, Approvals, Executions, Execution Events and the Project event stream. Each adapter keeps its own
 // guard and authorized application boundary; one ProjectAccess serves the Project-scoped
 // routes. A request matching no served route answers the contract's `not_found`. Health and
 // authentication routes are served by the Platform HTTP owner and auth, not here.
 func ProductHandler(auth *localauth.Auth, config ProductConfig) (http.Handler, error) {
-	if auth == nil || config.Coordinator == nil || config.Projects == nil || config.Inspector == nil || config.Events == nil || config.ReplayWindow <= 0 || config.Agents == nil || config.Workflows == nil || strings.TrimSpace(config.Version) == "" {
+	if auth == nil || config.Coordinator == nil || config.Projects == nil || config.Inspector == nil || config.Events == nil || config.ReplayWindow <= 0 || config.Agents == nil || config.Workflows == nil || config.Work == nil || strings.TrimSpace(config.Version) == "" {
 		return nil, domain.ErrInvalid
 	}
 	access, err := coordinator.NewProjectAccess(config.Coordinator, config.Projects, auth.Principal)
@@ -104,6 +106,10 @@ func productRoutes(auth *localauth.Auth, access *coordinator.ProjectAccess, conf
 	if err != nil {
 		return nil, err
 	}
+	work, err := WorkHandler(auth, access, config.Work)
+	if err != nil {
+		return nil, err
+	}
 	stream, err := EventStreamHandler(auth, access, config.Events, config.ReplayWindow, config.Version, config.Stream)
 	if err != nil {
 		return nil, err
@@ -113,6 +119,7 @@ func productRoutes(auth *localauth.Auth, access *coordinator.ProjectAccess, conf
 		{eventStreamPatterns, stream},
 		{agentPatterns, agents},
 		{workflowPatterns, workflows},
+		{workPatterns, work},
 		{settingsPatterns, settings},
 		{approvalPatterns, approvals},
 		{executionPatterns, executions},

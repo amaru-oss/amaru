@@ -337,7 +337,7 @@ func TestServeAnswersTheSDKWithinTheContract(t *testing.T) {
 		t.Fatal(err)
 	}
 	// The stream frames went through the same contract check (ADR-0075).
-	for _, frame := range []string{`"status":101,"frame":{"type":"hello"`, `"type":"agent.changed"`, `"type":"workflow.changed"`, `"frame":{"type":"resync_required"`} {
+	for _, frame := range []string{`"status":101,"frame":{"type":"hello"`, `"type":"agent.changed"`, `"type":"workflow.changed"`, `"type":"work.package.changed"`, `"type":"work.item.changed"`, `"regressedDependents":["`, `"frame":{"type":"resync_required"`} {
 		if !bytes.Contains(data, []byte(frame)) {
 			t.Fatalf("no captured stream frame %s", frame)
 		}

@@ -9,13 +9,11 @@
     "summary",
     "status",
     "createdAt",
+    "version",
     "updatedAt"
   ],
   "additionalProperties": false,
   "properties": {
-    "deliveryLoop": {
-      "$ref": "DeliveryLoopPolicy.json"
-    },
     "id": {
       "$ref": "WorkPackageId.json"
     },
@@ -30,6 +28,11 @@
     },
     "status": {
       "$ref": "WorkPackageStatus.json"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Domain revision of this record: 1 on create, one more on every update (ADR-0070 §4). Not an Event cursor."
     },
     "createdAt": {
       "$ref": "Timestamp.json"

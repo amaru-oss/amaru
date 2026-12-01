@@ -131,9 +131,14 @@ func NewCompact(config CompactConfig) (*Compact, error) {
 			if err != nil {
 				return nil, err
 			}
+			// Work links Workflows through the same rescanned definitions the API serves.
+			work, err := coordinator.NewWorkService(postgres.NewWorkStore(db), flows, time.Now, nil)
+			if err != nil {
+				return nil, err
+			}
 			return httpapi.ProductHandler(auth, httpapi.ProductConfig{
 				Coordinator: c, Projects: postgres.NewProjectStore(db), Inspector: inspector,
-				Events: postgres.NewExecutionStore(db), ReplayWindow: domain.CompactReplayWindow, Agents: defs, Workflows: flows,
+				Events: postgres.NewExecutionStore(db), ReplayWindow: domain.CompactReplayWindow, Agents: defs, Workflows: flows, Work: work,
 				Version: config.Version, Stream: httpapi.StreamOptions{Diagnose: streamDiagnostics(config.Diagnostics)},
 			})
 		},
