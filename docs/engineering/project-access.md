@@ -50,13 +50,15 @@ The compact clone-location lookup uses the persisted binding described below, ne
 
 The [committed Workflow validation record](../validation/m3/2026-11-12-linux-prj-002-workflows.md) adds two attached temporary Git Projects with matching Workflow/Step names, separate pinned definitions, foreign commit/root rejection, concurrent old-revision replay and invalid-content isolation. It does not exercise dispatch or a public transport.
 
-Remaining #191 work includes product startup/settings composition and other Project-selected definitions, Work dependencies, matching secret names with exact-scope resolution and Policy/Approval delivery, production Provider-unavailability handling and composed API/SDK acceptance. An encrypted production secret backend and authorized assignment delivery remain open gates; fake secret resolution alone cannot close #191. #191, #18 and M3 remain open. Linux is required; macOS/Windows are best effort and unvalidated by this slice.
+The current state of every #191 criterion, with what remains and who owns it, is in [#191 acceptance evidence](#191-acceptance-evidence).
 
 ## Independent Step progress
 
 `TestProjectsProgressIndependently` composes the actual coordinator and single-slot embedded Worker with fake storage and Runner outcomes over both in-process and JSON serialization links. One Project retains a pending `git.push` Approval while another Execution in that Project fails, reports a fake unavailable Provider, or panics. A second Project completes its Step, then completes another after coordinator/Worker recreation over retained fake state. Matching Step names stay separate. Default Policy remains active; trust is an explicit test-only precondition.
 
 Every result is delivered twice and both accepted/duplicate acknowledgements are observed. Existing Step records, Approvals and Events remain unchanged after restart and unrelated work; each completed Step has one terminal Event. This is fake-backed integration evidence for Step progress, not real Provider discovery, a remote transport, durable process recovery or public API acceptance. See the [Linux progress record](../validation/m3/2026-11-12-linux-prj-002-progress.md).
+
+**On PostgreSQL with the real process owners (2026-12-01).** `TestPostgresProjectsProgressIndependently` runs `Storage`, `Schema`, `Recovery`, `Session` and the embedded Worker under `Lifecycle` with a test Runner and one slot per Project. Project A waits for an Approval, fails on an unavailable fake Provider, holds its only slot with a stuck Step and queues another behind it (`limit:project`). Project B completes meanwhile; each Project lists only its own Executions, and Project A's Execution and command key are refused through Project B. After a restart on the same database, the stuck Step is `interrupted`, Project A's queued Step runs, Project B completes more work, and the waiting, failed and completed Executions are unchanged ([PostgreSQL progress record](../validation/m3/2026-12-01-linux-prj-002-progress-postgres.md)).
 
 The verification identified the missing terminal parent aggregation tracked in [#335](https://github.com/rluders/amaru/issues/335). The subsequent [Execution completion fix](execution-lifecycle.md) implements accepted ADR-0063, with separate regression and PostgreSQL evidence. The original #334 slice changed no runtime behavior and did not establish full lifecycle acceptance. #191 remains open for its other gates.
 
@@ -249,6 +251,26 @@ The `amaru serve` SDK test runs two attached Projects through the real process o
 - **Work:** Project B gets its own key prefix. Project A cannot depend on Project B's Item, and Project A's command key sent to Project B is `conflict`.
 - **Event streams:** a follower of each Project sees only that Project's changes, live and after a restart.
 - **Unavailable folder:** while Project A's attached folder is moved away, Project A's folder-backed reads (list, detail, Agents, Workflows, a Work `workflowId` check) answer `conflict` without detail (ADR-0067), while its settings and Work stay readable. Project B keeps reading, writing and streaming, and the background rescan keeps recording Project B's edits and logs one fixed `definitions`/`rescan_failed` record that names no folder. When the folder returns, Project A answers again with its definitions unchanged.
+
+## #191 acceptance evidence
+
+State on 2026-12-01, after the #191 gap audit. Evidence levels follow [validation](validation.md#evidence-levels).
+
+| #191 requirement | Evidence | Level |
+|---|---|---|
+| Settings isolated per Project | The `amaru serve` SDK test sets Project A and Project B differently and reads both back across a restart; Project A's settings stay readable while its folder is unavailable ([serve record](../validation/m3/2026-11-30-linux-serve-sdk-contract.md), [two-Project record](../validation/m3/2026-12-01-linux-prj-002-two-projects-serve.md)) | real-validated |
+| Executions isolated per Project | `ProjectAccess` tests (foreign ids, replay, conflicting keys, cursors; [access record](../validation/m3/2026-11-12-linux-prj-002-access.md)); PostgreSQL with the real owners lists each Project's own Executions and refuses the other Project's id and key ([PostgreSQL progress record](../validation/m3/2026-12-01-linux-prj-002-progress-postgres.md)); `amaru serve` answers 404 for foreign ids | integration-tested (PostgreSQL); real-validated for reads only |
+| Event streams isolated per Project | A follower of each Project through `amaru serve` sees only its own changes, live and after a restart ([two-Project record](../validation/m3/2026-12-01-linux-prj-002-two-projects-serve.md)) | real-validated (change Events); Execution Events with fakes |
+| Work and definitions scoped by Project; similarly named definitions | Same-named Agents and Workflows keep separate revisions through `amaru serve`; Work keys, Packages and dependencies stay in their Project; a cross-Project dependency or command key is refused ([two-Project record](../validation/m3/2026-12-01-linux-prj-002-two-projects-serve.md), [Work API record](../validation/m3/2026-12-01-linux-work-api.md)); same-named committed Workflows dispatch separately ([dispatch record](../validation/m3/2026-11-13-linux-prj-002-workflow-dispatch.md)) | real-validated (definitions, Work); integration-tested (dispatch) |
+| One Project's failure, wait or saturation does not stop others | PostgreSQL with the real owners: Approval wait, unavailable fake Provider, slot saturation and restart in Project A while Project B completes ([PostgreSQL progress record](../validation/m3/2026-12-01-linux-prj-002-progress-postgres.md)); `amaru serve`: Project A's folder unavailable while Project B reads, writes, streams and is rescanned ([two-Project record](../validation/m3/2026-12-01-linux-prj-002-two-projects-serve.md)); fakes: Runner panic and invalid committed content ([progress record](../validation/m3/2026-11-12-linux-prj-002-progress.md), [dispatch record](../validation/m3/2026-11-13-linux-prj-002-workflow-dispatch.md)) | integration-tested (PostgreSQL); real-validated for definitions |
+| F-10: two Projects with the same secret name | Exact `(Organization, Project, name)` resolution with no fallback, with real authentication ([resolution record](../validation/m3/2026-11-12-linux-prj-002-secret-resolution.md), [auth record](../validation/m3/2026-11-12-linux-prj-002-secret-auth.md)) | integration-tested (fake index) |
+
+**Owned elsewhere, not #191 gaps:**
+- Running Executions in `amaru serve` and real Provider unavailability need a production Step runner and Provider selection ([#17](https://github.com/rluders/amaru/issues/17)); ADR-0073 composes no Execution stage until then.
+- The production secret backend, value delivery and first-use Policy belong to POL-007 ([#163](https://github.com/rluders/amaru/issues/163)); #191's rule, resolve by Project plus name and never fall back, holds at the resolver.
+- Public `createExecution` and `runWorkflow` routes stay pending under #18 (see [Product handler assembly](#product-handler-assembly)).
+
+**Not validated for #191:** a browser client, crash injection (as opposed to a graceful stop), macOS, Windows and CI. Closing #191 is the product owner's call.
 
 ## Work contract proposal (#191)
 
