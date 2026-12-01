@@ -1,8 +1,8 @@
 ---
 title: Adapt the prototype Codex agent provider into the Worker providers, refusing requested writes and tools it cannot enforce
-status: proposed
+status: accepted
 date: 2026-12-01
-deciders:
+deciders: Ricardo Lüders
 ---
 
 # 0079. Adapt the prototype Codex agent provider into the Worker providers, refusing requested writes and tools it cannot enforce
@@ -51,9 +51,9 @@ deciders:
    - **New:** (a) a Step with `WorktreeWrite` is refused with the POL-006 reason and the fake runner records zero process starts; (b) the same for `WorktreeCommands` and for MCP servers; (c) a read-only Step starts with `Confine` that excludes the Worktree; (d) `ErrConfinementUnavailable` from the runner gives a typed refusal; (e) `turn.completed` with usage gives a `UsageReport` that validates against `UsageReport.json`; (f) without usage, every field is `unknown`; (g) an unknown or malformed event line is ignored; (h) a failure followed by a success event stays a failure; (i) argv and env contain no prompt, instruction text or secret; (j) `cliagent` lifecycle tests of its own (cancel, unreadable stream, stderr redaction), since the prototype has none.
 6. **Isolation record.** The Agent snapshot records `ambient` for Codex runs. Whether an `ambient` Provider may run an agent Step at all under AGT-003 is item 8. A private Codex home for strict isolation is out of scope until the open points of the prototype spike are verified by a recorded run.
 7. **Renames** follow the [glossary term map](../../product/GLOSSARY.md#2-term-mapping-from-predecessor-repositories): Runtime → Worker, Workspace (agent worktree) → Worktree, `WorkspaceWrite` / `WorkspaceCommands` → `WorktreeWrite` / `WorktreeCommands`. No `weave` identifier is carried except in `PROVENANCE.md`.
-8. **Requires human decision.** (a) That ADR-0079 and ADR-0080 together cover `cliagent` (alternative: a separate migration ADR). (b) Whether an `ambient` Provider may run read-only agent Steps in M3, given #113 forbids inheriting undeclared host tools; proposed: allowed only for read-only Steps without MCP, with `ambient` shown on the Step, until isolation is verified.
+8. **Decided by the owner on 2026-12-01 (as proposed here).** (a) That ADR-0079 and ADR-0080 together cover `cliagent` (alternative: a separate migration ADR). (b) Whether an `ambient` Provider may run read-only agent Steps in M3, given #113 forbids inheriting undeclared host tools; proposed: allowed only for read-only Steps without MCP, with `ambient` shown on the Step, until isolation is verified.
 9. **Real validation is separate.** A dated run with the exact `codex --version`, host OS, kernel and Landlock ABI records: the read-only flags are accepted, a read-only Step cannot write the Worktree, and the `turn.completed` usage shape. Fixtures for tests (e) and (f) are captured from it.
-10. **Gate.** No file from the source is added until this ADR is `accepted` with a recorded approval. Merging this draft is not acceptance; issue #81 stays open until the decision.
+10. **Gate.** No file from the source is added until this ADR is `accepted` with a recorded approval. Met on 2026-12-01: this ADR is accepted, so the implementing issues may move the listed files; issue #81 can close.
 
 ## Readiness criteria
 | # | Criterion | State | Evidence |
@@ -63,16 +63,16 @@ deciders:
 | 3 | Accepted Amaru target and boundary decisions | **Met** | ADR-0007, 0013, 0032, 0033, 0035, 0041, 0053, 0057 accepted. POL-006 refusal is specified in #190, not implemented |
 | 4 | Existing Amaru contracts and fixtures | **Partial** | Present: process port, `worker/osproc`, `UsageReport.json`, `UsageSource.json`, domain `ValidModel`, `WorktreeWrite`, `WorktreeCommands`, `ToolIsolation`. Missing: agent Provider port, agent-run Capability, usage in the Worker `Result` (#127) |
 | 5 | Self-contained Amaru behavior tests | **Met by plan** | Item 5 |
-| 6 | Real validation | **Not met (gap for owner acceptance)** | No real run; `codex-cli 0.172.0` is installed on the drafting host, version only. Item 9 lists what to record |
+| 6 | Real validation | **Not met (gap accepted by the owner)** | No real run; `codex-cli 0.172.0` is installed on the drafting host, version only. Item 9 lists what to record |
 | 7 | Licensing and provenance | **Met** | The source is MIT, © Ricardo Lüders, and the holder consents to relicensing ([ADR-0026](0026-fair-code-community-license-with-commercial-licensing.md)). No license file or text is changed |
-| 8 | Recorded owner approval | **Not met** | Pending product-owner acceptance of component (including `cliagent`), disposition, commit and history option |
+| 8 | Recorded owner approval | **Met** | Product owner accepted component (including `cliagent`), disposition, commit and history option on 2026-12-01 (Approval section) |
 
 ## Consequences
 - **Easier:** Codex read-only runs keep a tested parser and stdin-only delivery; usage tokens are recorded instead of dropped.
 - **Harder:** Codex cannot run write Steps, worktree commands or MCP in M3; a Workflow that asks for them on Codex is refused, not degraded. Adding a write mode needs a new ADR and a real run.
 - **Security:** no silent scope mismatch: requested writes and tools are refused before any process starts; no approval-bypass flag; Worktree protected by OS confinement even on read-only runs; stderr redacted.
 - **Maintenance:** single owner; prototype frozen; `cliagent` gains its own tests. Vendor drift shows up only in recorded real runs.
-- **Follow-up:** decide item 8; record the real run; revisit strict isolation through a private Codex home once verified.
+- **Follow-up:** record the real run; revisit strict isolation through a private Codex home once verified.
 
 ## Alternatives considered
 - **Move unchanged:** keeps the silent read-only substitution for requested writes, which #127 and #190 forbid.
@@ -81,4 +81,4 @@ deciders:
 - **Inline `cliagent` into each adapter:** duplicates the lifecycle and failure classification in two packages.
 
 ## Approval
-Proposed by: Claude Code (Opus 5.5), 2026-12-01, for #80/#81/#82 under #17. Approved by: pending product-owner acceptance.
+Proposed by: Claude Code (Opus 5.5), 2026-12-01, for #80/#81/#82 under #17. Approved by: Ricardo Lüders on 2026-12-01 in the M3 delivery conversation ("Accept all ADRs."), accepting the decision, the proposed answers to item 8 and the open real-validation gap (readiness criterion 6); recorded in the PR that sets this status.

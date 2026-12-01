@@ -1,8 +1,8 @@
 ---
 title: Adapt the prototype OpenCode agent provider into the Worker providers, separating stream parsing from restrictions that need new enforcement
-status: proposed
+status: accepted
 date: 2026-12-01
-deciders:
+deciders: Ricardo Lüders
 ---
 
 # 0080. Adapt the prototype OpenCode agent provider into the Worker providers, separating stream parsing from restrictions that need new enforcement
@@ -46,8 +46,8 @@ deciders:
    - **New:** (a) a write Step starts with `Confine` whose only writable root is the Worktree; (b) a read-only Step's `Confine` excludes the Worktree; (c) `ErrConfinementUnavailable` from the runner gives a typed refusal with zero process starts; (d) `WorktreeCommands` and MCP servers are refused with zero process starts; (e) cancel ends the run as cancelled (missing in the prototype); (f) an unknown or malformed event line is ignored; (g) a stream with no usage gives every `UsageReport` field `unknown`, and one with usage (from the real-run capture) gives `reported` values that validate against `UsageReport.json`; (h) argv and env contain no prompt, instruction text or secret.
 6. **Renames** follow the [glossary term map](../../product/GLOSSARY.md#2-term-mapping-from-predecessor-repositories): Runtime → Worker, Workspace (agent worktree) → Worktree, `WorkspaceWrite` / `WorkspaceCommands` → `WorktreeWrite` / `WorktreeCommands`. No `weave` identifier is carried except in `PROVENANCE.md`.
 7. **Real validation is separate.** A dated run with the exact `opencode --version`, its configuration, host OS, kernel and Landlock ABI records: the flags are accepted, stdin delivery works, a read-only Step cannot write the Worktree, a write Step cannot write outside it, and which usage fields the stream carries. Historical flags are not evidence.
-8. **Requires human decision.** Whether an `ambient` Provider may run agent Steps in M3 while #113 forbids inheriting undeclared host tools (same question as ADR-0079 item 8b). Proposed: allowed for Steps without MCP or worktree commands, with `ambient` shown on the Step, until per-Step configuration isolation is verified.
-9. **Gate.** No file from the source is added until this ADR is `accepted` with a recorded approval. Merging this draft is not acceptance; issue #82 stays open until the decision.
+8. **Decided by the owner on 2026-12-01 (as proposed here).** Whether an `ambient` Provider may run agent Steps in M3 while #113 forbids inheriting undeclared host tools (same question as ADR-0079 item 8b). Proposed: allowed for Steps without MCP or worktree commands, with `ambient` shown on the Step, until per-Step configuration isolation is verified.
+9. **Gate.** No file from the source is added until this ADR is `accepted` with a recorded approval. Met on 2026-12-01: this ADR is accepted, so the implementing issues may move the listed files; issue #82 can close.
 
 ## Readiness criteria
 | # | Criterion | State | Evidence |
@@ -57,16 +57,16 @@ deciders:
 | 3 | Accepted Amaru target and boundary decisions | **Met** | ADR-0007, 0013, 0032, 0033, 0035, 0041, 0053, 0057 accepted. POL-006 refusal is specified in #190, not implemented |
 | 4 | Existing Amaru contracts and fixtures | **Partial** | Present: process port, `worker/osproc`, `UsageReport.json`, `UsageSource.json`, domain `ValidModel`, `WorktreeWrite`, `WorktreeCommands`, `ToolIsolation`. Missing: agent Provider port, agent-run Capability, usage in the Worker `Result` (#127) |
 | 5 | Self-contained Amaru behavior tests | **Met by plan** | Item 5 |
-| 6 | Real validation | **Not met (gap for owner acceptance)** | No real run; `opencode` 1.18.32 is installed on the drafting host, version only. Item 7 lists what to record |
+| 6 | Real validation | **Not met (gap accepted by the owner)** | No real run; `opencode` 1.18.32 is installed on the drafting host, version only. Item 7 lists what to record |
 | 7 | Licensing and provenance | **Met** | The source is MIT, © Ricardo Lüders, and the holder consents to relicensing ([ADR-0026](0026-fair-code-community-license-with-commercial-licensing.md)). No license file or text is changed |
-| 8 | Recorded owner approval | **Not met** | Pending product-owner acceptance of component, disposition, commit and history option |
+| 8 | Recorded owner approval | **Met** | Product owner accepted component, disposition, commit and history option on 2026-12-01 (Approval section) |
 
 ## Consequences
 - **Easier:** OpenCode keeps a tested parser and stdin delivery; filesystem write limits come from the Worker and do not depend on the user's OpenCode configuration.
 - **Harder:** every OpenCode Step needs Landlock on Linux or is refused; worktree commands and MCP are refused; configuration and session isolation is new work with no prototype code to start from.
 - **Security:** no auto-approval; requested restrictions are enforced by the Worker or refused before start; a read-only Agent cannot write the Worktree. Tool, command and network restrictions are not claimed.
 - **Maintenance:** single owner; prototype frozen. Vendor drift shows up only in recorded real runs.
-- **Follow-up:** decide item 8; record the real run; design per-Step configuration isolation once its mechanism is verified.
+- **Follow-up:** record the real run; design per-Step configuration isolation once its mechanism is verified.
 
 ## Alternatives considered
 - **Move unchanged:** relies on the user's OpenCode permissions for writes and tools, which #127, #113 and #190 forbid.
@@ -74,4 +74,4 @@ deciders:
 - **Generate an OpenCode permission config per run:** the mechanism and its precedence over the user's configuration are unverified; it would still be a vendor claim, not enforcement.
 
 ## Approval
-Proposed by: Claude Code (Opus 5.5), 2026-12-01, for #80/#81/#82 under #17. Approved by: pending product-owner acceptance.
+Proposed by: Claude Code (Opus 5.5), 2026-12-01, for #80/#81/#82 under #17. Approved by: Ricardo Lüders on 2026-12-01 in the M3 delivery conversation ("Accept all ADRs."), accepting the decision, the proposed answers to item 8 and the open real-validation gap (readiness criterion 6); recorded in the PR that sets this status.

@@ -1,8 +1,8 @@
 ---
 title: Adapt the prototype Claude agent provider into the Worker providers, with Worker-enforced confinement and usage parsing
-status: proposed
+status: accepted
 date: 2026-12-01
-deciders:
+deciders: Ricardo Lüders
 ---
 
 # 0078. Adapt the prototype Claude agent provider into the Worker providers, with Worker-enforced confinement and usage parsing
@@ -60,8 +60,8 @@ deciders:
    - **New:** (a) `result` line with token and cost fields gives a `UsageReport` with `reported` values that validates against `UsageReport.json`; (b) `result` line without them gives `unknown` for each field, never `0`; (c) a write Step is started with `Confine` whose only writable root is the Worktree; (d) a read-only Step's `Confine` excludes the Worktree; (e) a fake runner returning `ErrConfinementUnavailable` gives a typed refusal and the fake records that the process started zero times; (f) `WorktreeCommands` without proven command sandboxing, and MCP servers without the gateway, are refused with zero process starts; (g) captured argv and env contain no prompt, instruction text or secret; (h) a malformed or unknown stream line is ignored and the run still ends on the `result` line; (i) the stderr tail is redacted.
 6. **Renames** follow the [glossary term map](../../product/GLOSSARY.md#2-term-mapping-from-predecessor-repositories): Runtime → Worker, Workspace (agent worktree) → Worktree, `WorkspaceWrite` / `WorkspaceCommands` → `WorktreeWrite` / `WorktreeCommands`, prototype per-agent Execution → Step Execution. No `weave` identifier is carried except in `PROVENANCE.md`.
 7. **Real validation is separate.** Before the adapter is called supported, a dated run with the exact `claude --version`, host OS, kernel and Landlock ABI records: the flags are accepted, the read-only and write runs are confined as tests (c) and (d) expect, the tool-isolation claim holds, the vendor command sandbox fails closed when unavailable, and the token and cost field names of the `result` line. Fixture streams for tests (a) and (b) are captured from that run.
-8. **Requires human decision.** Whether a Step may load Claude settings committed in the repository (`--setting-sources project,local` keeps them; the alternative drops them and loses project hooks the user may rely on). Proposed: drop them for agent Steps, because a repository can then change an agent's tools without a recorded Agent change.
-9. **Gate.** No file from the source is added to this repository until this ADR is `accepted` with a recorded approval. Only then do #127, #113, #189 and #190 move this code. Merging this draft is not acceptance; issue #80 stays open until the decision.
+8. **Decided by the owner on 2026-12-01 (as proposed here).** Whether a Step may load Claude settings committed in the repository (`--setting-sources project,local` keeps them; the alternative drops them and loses project hooks the user may rely on). Proposed: drop them for agent Steps, because a repository can then change an agent's tools without a recorded Agent change.
+9. **Gate.** No file from the source is added to this repository until this ADR is `accepted` with a recorded approval. Only then do #127, #113, #189 and #190 move this code. Met on 2026-12-01: this ADR is accepted, so the implementing issues may move the listed files; issue #80 can close.
 
 ## Readiness criteria
 | # | Criterion | State | Evidence |
@@ -71,16 +71,16 @@ deciders:
 | 3 | Accepted Amaru target and boundary decisions | **Met** | ADR-0007, 0013, 0032, 0033, 0035, 0041, 0053, 0057 are accepted. POL-005 and POL-006 behavior is specified in #189 and #190 and not implemented |
 | 4 | Existing Amaru contracts and fixtures | **Partial** | Present: `ports/process.go`, `worker/osproc`, `UsageReport.json`, `UsageSource.json`, UsageReport fixtures, domain `ValidModel`, `WorktreeWrite`, `WorktreeCommands`, `ToolIsolation`. Missing: the agent Provider port, an agent-run Capability and usage in the Worker `Result`; #127 defines them with fakes |
 | 5 | Self-contained Amaru behavior tests | **Met by plan** | Item 5; becomes evidence in #127, #113, #189, #190 |
-| 6 | Real validation | **Not met (gap for owner acceptance)** | No real run. Historical prototype checks (claude 2.1.287-2.1.296) are not evidence. Item 7 lists what the recorded run must show |
+| 6 | Real validation | **Not met (gap accepted by the owner)** | No real run. Historical prototype checks (claude 2.1.287-2.1.296) are not evidence. Item 7 lists what the recorded run must show |
 | 7 | Licensing and provenance | **Met** | The source is MIT, © Ricardo Lüders, and the holder consents to relicensing ([ADR-0026](0026-fair-code-community-license-with-commercial-licensing.md)). No license file or text is changed; provenance per item 3 |
-| 8 | Recorded owner approval | **Not met** | Pending product-owner acceptance of component, disposition, commit and history option |
+| 8 | Recorded owner approval | **Met** | Product owner accepted component, disposition, commit and history option on 2026-12-01 (Approval section) |
 
 ## Consequences
 - **Easier:** the Claude adapter starts from a tested stream parser, stdin-only prompt delivery, model validation and tool-isolation flags; usage is captured from the first Amaru run instead of being lost (F-41).
 - **Harder:** every run needs Landlock confinement on Linux or is refused, so Steps on hosts without it do not run. Worktree commands and MCP stay refused until #189 and the MCP gateway deliver their evidence. Vendor flag drift is caught only by the recorded real run, not by `make check`.
 - **Security:** the guarantee is the Worker's OS confinement, not a vendor permission mode; no `--dangerously-skip-permissions` or other approval bypass is added; prompts and instructions never reach argv; stderr is redacted before reporting; MCP configs hold no secrets.
 - **Maintenance:** single owner (the Platform owner); the prototype copy is frozen. No secrets or personal data are transferred (scanned in each PR). Amaru promises no compatibility with prototype run records.
-- **Follow-up:** record the real run (item 7); decide item 8; update the private migration inventory after acceptance.
+- **Follow-up:** record the real run (item 7); update the private migration inventory after acceptance.
 
 ## Alternatives considered
 - **Move the package unchanged:** keeps vendor permission as the only write guarantee, a constant `ConfinesShell`, direct MCP server launch, the Godot allowance and F-41.
@@ -89,4 +89,4 @@ deciders:
 - **Trust the vendor sandbox for writes:** contradicts ADR-0057, which makes the Worker enforce and refuse.
 
 ## Approval
-Proposed by: Claude Code (Opus 5.5), 2026-12-01, for #80/#81/#82 under #17. Approved by: pending product-owner acceptance.
+Proposed by: Claude Code (Opus 5.5), 2026-12-01, for #80/#81/#82 under #17. Approved by: Ricardo Lüders on 2026-12-01 in the M3 delivery conversation ("Accept all ADRs."), accepting the decision, the proposed answers to item 8 and the open real-validation gap (readiness criterion 6); recorded in the PR that sets this status.
