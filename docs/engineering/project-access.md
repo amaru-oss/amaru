@@ -242,6 +242,14 @@ This is integration evidence for the application-to-Worker path, not public Work
 
 This extends the committed Workflow composition evidence under accepted ADR-0062 without changing runtime, contracts or default limits. See the [Linux saturation record](../validation/m3/2026-11-14-linux-prj-002-slot-isolation.md) for checks, the negative probe and remaining Work contract decisions. Fake storage and fake Provider outcomes do not establish PostgreSQL, product startup, public Workflow transport or full #191/#18 acceptance.
 
+### Two Projects through `amaru serve`
+
+The `amaru serve` SDK test runs two attached Projects through the real process over PostgreSQL ([record](../validation/m3/2026-12-01-linux-prj-002-two-projects-serve.md)).
+- **Same-named definitions:** Project B creates an Agent with Project A's id and gets its own revision history, and adds a Workflow file with Project A's Workflow id, which the background rescan records with its own revisions.
+- **Work:** Project B gets its own key prefix. Project A cannot depend on Project B's Item, and Project A's command key sent to Project B is `conflict`.
+- **Event streams:** a follower of each Project sees only that Project's changes, live and after a restart.
+- **Unavailable folder:** while Project A's attached folder is moved away, Project A's folder-backed reads (list, detail, Agents, Workflows, a Work `workflowId` check) answer `conflict` without detail (ADR-0067), while its settings and Work stay readable. Project B keeps reading, writing and streaming, and the background rescan keeps recording Project B's edits and logs one fixed `definitions`/`rescan_failed` record that names no folder. When the folder returns, Project A answers again with its definitions unchanged.
+
 ## Work contract proposal (#191)
 
 [ADR-0070](../architecture/adr/0070-project-scoped-work-command-contract.md) is **accepted** (Ricardo Lüders, 2026-11-22): omitted human-kind owner, Instance-unique allocated display prefixes, explicit reopen reason/history, and command keys plus optimistic versions. It specifies immutable Project ownership, same-Project dependencies and atomic Work/outcome/Event writes under accepted ADR-0058. [Q68](../architecture/OPEN_QUESTIONS.md#q68-project-scoped-work-contract-and-unresolved-mappings) tracks the unresolved principal, optional-field and dependency-regression mappings. Acceptance authorizes implementation of the approved choices; nothing is implemented yet, so this is not public Work behavior. Schemas, fixtures, SDK, application and storage remain unchanged; #191/#18/M3 remain open.

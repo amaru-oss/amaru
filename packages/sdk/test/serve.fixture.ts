@@ -5,7 +5,7 @@
 // Projects and changes one setting; phase "read" runs after a restart with the new administrator secret and
 // requires the same durable state.
 import assert from "node:assert/strict";
-import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createClient, EventStream } from "../src/index.ts";
 import type { components, SocketLike } from "../src/index.ts";
@@ -122,11 +122,11 @@ const native = (url: string): SocketLike => {
   ws.onerror = (ev) => socket.onerror?.(ev);
   return socket;
 };
-const follow = (since?: number) => {
+const follow = (since?: number, projectId = projects[0]!.id) => {
   const seen: Seen[] = [];
   const resyncs: Array<{ reason: string; resumeFrom: number }> = [];
   const stream = new EventStream({
-    baseUrl: endpoint, projectId: projects[0]!.id, since, webSocket: native,
+    baseUrl: endpoint, projectId, since, webSocket: native,
     onEvent: (e) => {
       // Catalog changes carry ids; Work changes carry one id, and a reopen lists its running dependents.
       const data = e.data as { ids?: string[]; id?: string; regressedDependents?: string[] };
@@ -149,6 +149,8 @@ const writeChanges = [
   ...Array(3).fill("workflow.changed release-check"), "workflow.changed hotfix",
 ];
 const followers = phase === "write" ? [follow(), follow()] : [];
+// Project B is followed on its own stream; none of Project A's changes may reach it.
+const bFollower = phase === "write" ? follow(undefined, projects[1]!.id) : follow(0, projects[1]!.id);
 
 // Agents (#219, ADR-0074): two clients and a person editing files in Project A's working tree.
 // A stale edit is a conflict and never overwrites the other client's newer field; a valid file
@@ -347,6 +349,88 @@ if (phase === "write") {
   workChanges.push(`work.item.changed ${z.id}`);
 }
 
+// Two Projects (#191): Project B uses the same Agent and Workflow ids as Project A, has its own Work and its
+// own stream, and keeps working while Project A's attached folder is unavailable.
+const projectB = projects[1]!.id;
+const rootA = env("AMARU_SDK_ROOT_A");
+const bChanges: string[] = [];
+const inB = (id?: string) => ({ params: { path: id ? { projectId: projectB, id } : { projectId: projectB } } });
+const bAgents = async (status = 200) => await expect("GET", "/projects/{projectId}/agents", status, await client.GET("/projects/{projectId}/agents", inB()));
+const bFlows = async () => (await expect("GET", "/projects/{projectId}/workflows", 200, await client.GET("/projects/{projectId}/workflows", inB()))).data!;
+const bItems = async () => (await expect("GET", "/projects/{projectId}/work-items", 200, await client.GET("/projects/{projectId}/work-items", inB()))).data!;
+if (phase === "write") {
+  const agent = await expect("POST", "/projects/{projectId}/agents", 201, await other.POST("/projects/{projectId}/agents", {
+    ...inB(), body: { name: "Code Reviewer", instructions: "Review B." },
+  }));
+  assert.equal(agent.data!.revision, 1, "the same id starts its own history in Project B");
+  assert.equal((await getAgent("code-reviewer")).data!.instructions === "Review B.", false, "Project A's Agent is untouched");
+  bChanges.push("agent.changed code-reviewer");
+  // Command keys share one Instance namespace and the Project is part of the request: Project A's key and
+  // body sent to Project B conflict, and Project A's outcome is not disclosed (ADR-0070 §4).
+  const reused = await expect("POST", "/projects/{projectId}/work-packages", 409, await client.POST("/projects/{projectId}/work-packages", {
+    ...inB(), body: { idempotencyKey: "work-pkg", title: "Controls" },
+  }));
+  assert.equal(code(reused.error), "conflict");
+  const pkgB = (await expect("POST", "/projects/{projectId}/work-packages", 201, await client.POST("/projects/{projectId}/work-packages", {
+    ...inB(), body: { idempotencyKey: "work-pkg-b", title: "Controls" },
+  }))).data!;
+  const b1 = (await expect("POST", "/projects/{projectId}/work-items", 201, await client.POST("/projects/{projectId}/work-items", {
+    ...inB(), body: { idempotencyKey: "work-b1", packageId: pkgB.id, title: "Jump" },
+  }))).data!;
+  assert.match(b1.key, /^P2-1$/, "Project B has its own prefix");
+  bChanges.push(`work.package.changed ${pkgB.id}`, `work.item.changed ${b1.id}`);
+  // Project A cannot depend on Project B's Item.
+  const pkgA = (await listPackages())[0]!.id;
+  assert.equal(code((await expect("POST", "/projects/{projectId}/work-items", 400, await client.POST("/projects/{projectId}/work-items", {
+    params: { path: { projectId } }, body: { idempotencyKey: "work-cross", packageId: pkgA, title: "Cross", dependsOn: [b1.id] },
+  }))).error), "invalid_request");
+
+  // Project A's folder becomes unavailable. Its folder-backed reads answer conflict with no detail
+  // (ADR-0067); its Platform-held state stays readable; Project B is unaffected.
+  const agentsA = await listAgents();
+  await rename(rootA, rootA + ".away");
+  assert.equal(code((await expect("GET", "/projects", 409, await client.GET("/projects"))).error), "conflict");
+  assert.equal(code((await expect("GET", "/projects/{projectId}", 409, await client.GET("/projects/{projectId}", { params: { path: { projectId } } }))).error), "conflict");
+  assert.equal(code((await expect("GET", "/projects/{projectId}/agents", 409, await client.GET("/projects/{projectId}/agents", { params: { path: { projectId } } }))).error), "conflict");
+  assert.equal(code((await expect("GET", "/projects/{projectId}/workflows", 409, await client.GET("/projects/{projectId}/workflows", { params: { path: { projectId } } }))).error), "conflict");
+  assert.equal(code((await expect("POST", "/projects/{projectId}/work-items", 409, await client.POST("/projects/{projectId}/work-items", {
+    params: { path: { projectId } }, body: { idempotencyKey: "work-away", packageId: pkgA, title: "Away", workflowId: "release-check" },
+  }))).error), "conflict", "a Workflow link cannot be checked while the folder is unavailable");
+  assert.equal((await listItems()).length, 2, "Project A's Work stays readable");
+  await settings(projectId, true);
+  await detail(projects[1]!);
+  assert.equal((await bAgents()).data!.length, 1);
+  // A person adds a Workflow file to Project B; the background rescan records it although Project A fails.
+  const bFlowsDir = join(env("AMARU_SDK_ROOT_B"), ".amaru", "workflows");
+  await mkdir(bFlowsDir, { recursive: true });
+  await writeFile(join(bFlowsDir, "release-check.yaml"), "schemaVersion: 1\nid: release-check\nname: Release B\nstatus: active\nsteps:\n  - id: ship\n    name: Ship\n    type: approval\n    prompt: Ship it?\n");
+  bChanges.push("workflow.changed release-check");
+  await until("the background rescan of Project B", () => bFollower.seen.length >= bChanges.length);
+  const b2 = (await expect("POST", "/projects/{projectId}/work-items", 201, await client.POST("/projects/{projectId}/work-items", {
+    ...inB(), body: { idempotencyKey: "work-b2", packageId: pkgB.id, title: "Crouch", workflowId: "release-check" },
+  }))).data!;
+  assert.equal(b2.key, "P2-2");
+  bChanges.push(`work.item.changed ${b2.id}`);
+  // At least one background pass runs while Project A is away, so its failure is logged.
+  await new Promise((r) => setTimeout(r, 2_500));
+  await rename(rootA + ".away", rootA);
+  assert.deepEqual(await listAgents(), agentsA, "Project A recovers with its definitions unchanged");
+  assert.equal((await list()).length, 2);
+  const flowsB = await bFlows();
+  assert.deepEqual(flowsB.map((w) => [w.id, w.name, w.revision]), [["release-check", "Release B", 1]]);
+  assert.equal((await getFlow("release-check")).data!.name, "Release", "Project A's Workflow of the same id is its own");
+  await until("Project B's changes", () => bFollower.seen.length >= bChanges.length);
+  assert.deepEqual(changes(bFollower.seen), bChanges, "Project B's stream carries only Project B's changes");
+  await writeFile(snapshot + ".b", JSON.stringify({ agents: (await bAgents()).data, flows: flowsB, items: await bItems(), seen: bFollower.seen }), { mode: 0o600 });
+} else {
+  const saved = JSON.parse(await readFile(snapshot + ".b", "utf8"));
+  assert.deepEqual((await bAgents()).data, saved.agents, "Project B's Agents survive the restart");
+  assert.deepEqual(await bFlows(), saved.flows, "Project B's Workflows survive the restart");
+  assert.deepEqual(await bItems(), saved.items, "Project B's Work survives the restart");
+  await until("Project B's replay", () => bFollower.seen.length >= saved.seen.length);
+  assert.deepEqual(bFollower.seen, saved.seen, "Project B's stream replays only its own changes");
+}
+
 // Both clients saw every committed change, in cursor order, without reloading; seq only grows.
 if (phase === "write") {
   const expected = [...writeChanges, ...workChanges];
@@ -377,7 +461,7 @@ if (phase === "write") {
   assert.equal(ahead.resyncs[0]!.resumeFrom, replay.seen.at(-1)!.seq);
   followers.push(replay, resumed, ahead);
 }
-for (const f of followers) {
+for (const f of [...followers, bFollower]) {
   f.stream.stop();
   await f.done;
 }
