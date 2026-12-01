@@ -68,6 +68,10 @@ func (s *AgentStore) AppendAgent(_ context.Context, project domain.ProjectKey, v
 func (s *ExecutionStore) appendChanges(project string, changes []domain.ChangeEvent) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.appendChangesLocked(project, changes)
+}
+
+func (s *ExecutionStore) appendChangesLocked(project string, changes []domain.ChangeEvent) {
 	for _, c := range changes {
 		c := clone(c)
 		s.stream[project] = append(s.stream[project], recordedEvent{

@@ -106,9 +106,26 @@ var ulidRe = regexp.MustCompile(`^[0-9A-HJKMNP-TV-Z]{26}$`)
 var workKeyRe = regexp.MustCompile(`^([A-Z][A-Z0-9]{1,9})-([1-9][0-9]{0,8})$`)
 
 // WorkKey is the display key of a Work Item, `<PROJECTKEY>-<n>`, unique per Instance. It is for
-// people to read and cite; the ULID is the identity. Allocating the next number needs storage
-// and arrives with the store (WP-M3-02).
+// people to read and cite; the ULID is the identity. The WorkStore allocates it (ADR-0070 §2):
+// the prefix is reserved per Project from an Instance counter (WorkPrefix), and n counts the
+// Project's Items from 1 to MaxWorkItemNumber.
 type WorkKey string
+
+// MaxWorkItemNumber is the largest Item number in a display key. Allocation never wraps.
+const MaxWorkItemNumber = 999999999
+
+// MaxWorkPrefixCounter is the largest Instance prefix counter: nine base-36 digits.
+const MaxWorkPrefixCounter int64 = 101559956668415 // 36^9 - 1
+
+// WorkPrefix formats the display prefix reserved by Instance counter n (ADR-0070 §2): `P`
+// followed by n in uppercase base 36, for example P1, P2, PA. n outside 1..MaxWorkPrefixCounter
+// is ErrExhausted.
+func WorkPrefix(n int64) (string, error) {
+	if n < 1 || n > MaxWorkPrefixCounter {
+		return "", fmt.Errorf("%w: work key prefix counter %d", ErrExhausted, n)
+	}
+	return "P" + strings.ToUpper(strconv.FormatInt(n, 36)), nil
+}
 
 // NewWorkKey formats a display key from a project prefix and a sequence number.
 func NewWorkKey(prefix string, n int) (WorkKey, error) {
@@ -132,11 +149,14 @@ func (k WorkKey) Prefix() string {
 }
 
 // WorkPackage groups Work Items under a goal.
+//
+// Version is the ADR-0070 §4 domain revision: 1 on create, one more on every update.
 type WorkPackage struct {
 	ID        string            `json:"id"`
 	Title     string            `json:"title"`
 	Summary   string            `json:"summary"`
 	Status    WorkPackageStatus `json:"status"`
+	Version   int               `json:"version"`
 	CreatedAt time.Time         `json:"createdAt"`
 	UpdatedAt time.Time         `json:"updatedAt"`
 }
@@ -158,8 +178,10 @@ func (p *WorkPackage) SetStatus(now time.Time, to WorkPackageStatus, by Actor) e
 const MaxDependsOn = 20
 
 // WorkItem is a human-owned unit of intended work. It does not start until every Work Item in
-// DependsOn is done. The Workflow link, the external issue link and delivery-loop state are
-// separate features and are not modelled here.
+// DependsOn is done. WorkflowID optionally links a Workflow of the same Project by id (ADR-0076
+// §2); whether it exists is checked by the command that sets it, not here. Version is the
+// ADR-0070 §4 domain revision. The external issue link and delivery-loop state are separate
+// features and are not modelled here.
 type WorkItem struct {
 	ID            string         `json:"id"`
 	Key           WorkKey        `json:"key"`
@@ -170,6 +192,8 @@ type WorkItem struct {
 	BlockedReason string         `json:"blockedReason,omitempty"`
 	Owner         WorkOwner      `json:"owner"`
 	DependsOn     []string       `json:"dependsOn,omitempty"`
+	WorkflowID    string         `json:"workflowId,omitempty"`
+	Version       int            `json:"version"`
 	CreatedAt     time.Time      `json:"createdAt"`
 	UpdatedAt     time.Time      `json:"updatedAt"`
 }
@@ -227,6 +251,8 @@ func (w WorkItem) Validate() error {
 		return invalid("blockedReason is too long")
 	case w.Status != WIBlocked && w.BlockedReason != "":
 		return invalid("blockedReason is only allowed while status is blocked")
+	case w.WorkflowID != "" && !ValidWorkflowID(w.WorkflowID):
+		return invalid("workflowId is not a Workflow id")
 	}
 	return checkDependsOn(w.ID, w.DependsOn)
 }
