@@ -288,7 +288,7 @@ func TestExecutionRoutesMatchOpenAPI(t *testing.T) {
 	if err := yaml.Unmarshal(data, &doc); err != nil {
 		t.Fatal(err)
 	}
-	served := append(slices.Clone(executionPatterns), executionEventPatterns...)
+	served := slices.Concat(executionPatterns, executionEventPatterns, evidencePatterns)
 	for _, pattern := range served {
 		method, target, _ := strings.Cut(pattern, " ")
 		if _, ok := doc.Paths[strings.TrimPrefix(target, "/v1")][strings.ToLower(method)]; !ok {

@@ -279,6 +279,24 @@ func (s *ExecutionStore) Commit(ctx context.Context, c ports.ExecutionChange) (p
 		}
 	}
 
+	if c.Capture != nil {
+		var state, attempt string
+		var fence uint64
+		var version int64
+		err := tx.QueryRowContext(ctx, `SELECT state,attempt_id,fence_token,version FROM step_executions WHERE id=$1 AND execution_id=$2 FOR UPDATE`, c.Capture.StepID, execID).Scan(&state, &attempt, &fence, &version)
+		if err != nil {
+			return ports.ExecutionChange{}, err
+		}
+		if len(c.Steps) != 1 || c.Steps[0].ID != c.Capture.StepID {
+			return ports.ExecutionChange{}, fmt.Errorf("%w: capture requires one step", domain.ErrInvalid)
+		}
+		if c.Steps[0].Version != version {
+			return ports.ExecutionChange{}, domain.ErrConflict
+		}
+		if state != "running" || attempt != c.Capture.AttemptID || fence != c.Capture.FenceToken {
+			return ports.ExecutionChange{}, fmt.Errorf("%w: capture requires running lease", domain.ErrInvalid)
+		}
+	}
 	// Steps are written in id order (a stable lock order); the result keeps the caller's order.
 	order := make([]int, len(c.Steps))
 	for i := range order {
@@ -321,6 +339,20 @@ func (s *ExecutionStore) Commit(ctx context.Context, c ports.ExecutionChange) (p
 		}
 	}
 
+	if c.Capture != nil {
+		var project, environment string
+		if err := tx.QueryRowContext(ctx, `SELECT project_id, environment_id FROM executions WHERE id=$1`, execID).Scan(&project, &environment); err != nil {
+			return ports.ExecutionChange{}, err
+		}
+		e := domain.Execution{ID: execID, ProjectID: project, EnvironmentID: environment}
+		if err := c.ValidateCapture(e); err != nil {
+			return ports.ExecutionChange{}, err
+		}
+		if err := insertCapture(ctx, tx, *c.Capture); err != nil {
+			return ports.ExecutionChange{}, err
+		}
+		out.Capture = c.Capture
+	}
 	first := lastSeq - int64(len(c.Events))
 	for i, ev := range c.Events {
 		ev.ExecutionID, ev.Seq = execID, first+int64(i)+1
@@ -367,13 +399,16 @@ func (s *ExecutionStore) Get(ctx context.Context, id string) (domain.Execution, 
 		return domain.Execution{}, nil, fmt.Errorf("postgres: get execution: %w", err)
 	}
 	defer tx.Rollback()
+	return getExecution(ctx, tx, id)
+}
 
+func getExecution(ctx context.Context, q metadataQuery, id string) (domain.Execution, []domain.StepExecution, error) {
 	var e domain.Execution
 	var state string
 	var started, ended sql.NullTime
 	var code, msg, defWorkflow, defRevision, defHash, defSnapshot, defCloneRoot sql.NullString
 	var requestedBy []byte
-	err = tx.QueryRowContext(ctx,
+	err := q.QueryRowContext(ctx,
 		`SELECT id, version, state, created_at, started_at, ended_at, error_code, error_message, project_id, environment_id,
 		   definition_workflow, definition_revision, definition_hash, definition_snapshot, requested_by, trigger_kind, definition_clone_root FROM executions WHERE id = $1`, id).
 		Scan(&e.ID, &e.Version, &state, &e.CreatedAt, &started, &ended, &code, &msg, &e.ProjectID, &e.EnvironmentID,
@@ -395,7 +430,7 @@ func (s *ExecutionStore) Get(ctx context.Context, id string) (domain.Execution, 
 		e.Error = &domain.ExecError{Code: code.String, Message: msg.String}
 	}
 
-	rows, err := tx.QueryContext(ctx,
+	rows, err := q.QueryContext(ctx,
 		`SELECT id, execution_id, version, state, reason, started_at, ended_at, error_code, error_message,
 		   idempotent, remote_job_id, remote_job_resumable, lease_owner, lease_expires_at, agent,
 		   capability, inputs, attempt_id, fence_token, timeout_seconds, skills
@@ -478,13 +513,17 @@ func (s *ExecutionStore) Events(ctx context.Context, id string) ([]domain.Execut
 		return nil, fmt.Errorf("postgres: events: %w", err)
 	}
 	defer tx.Rollback()
+	return executionEvents(ctx, tx, id)
+}
+
+func executionEvents(ctx context.Context, q metadataQuery, id string) ([]domain.ExecutionEvent, error) {
 	var one int
-	if err := tx.QueryRowContext(ctx, `SELECT 1 FROM executions WHERE id = $1`, id).Scan(&one); errors.Is(err, sql.ErrNoRows) {
+	if err := q.QueryRowContext(ctx, `SELECT 1 FROM executions WHERE id = $1`, id).Scan(&one); errors.Is(err, sql.ErrNoRows) {
 		return nil, fmt.Errorf("%w: execution %s", domain.ErrNotFound, id)
 	} else if err != nil {
 		return nil, fmt.Errorf("postgres: events: %w", err)
 	}
-	rows, err := tx.QueryContext(ctx,
+	rows, err := q.QueryContext(ctx,
 		`SELECT execution_id, seq, kind, step_id, reason, at FROM execution_events WHERE execution_id = $1 ORDER BY seq`, id)
 	if err != nil {
 		return nil, fmt.Errorf("postgres: events: %w", err)
