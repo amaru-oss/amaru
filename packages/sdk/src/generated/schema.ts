@@ -1380,10 +1380,10 @@ export interface components {
             /** @enum {unknown} */
             status: "captured" | "pending" | "unavailable" | "expired" | "not_applicable";
             /**
-             * @description Why the Evidence is not captured. Clients show an unknown future value as unknown.
+             * @description Why the Evidence is not captured. `not_recorded`: the Step ended and the Platform holds no record of this kind, without knowing why. Clients show an unknown future value as unknown.
              * @enum {unknown}
              */
-            reason?: "recorder_not_implemented" | "producer_failed" | "not_yet_produced";
+            reason?: "recorder_not_implemented" | "producer_failed" | "not_yet_produced" | "not_recorded";
         } & unknown;
         EvidenceMetadata: {
             execution: components["schemas"]["Execution"];
@@ -1495,10 +1495,10 @@ export interface components {
                     /** @enum {unknown} */
                     status: "captured" | "pending" | "unavailable" | "expired" | "not_applicable";
                     /**
-                     * @description Why the Evidence is not captured. Clients show an unknown future value as unknown.
+                     * @description Why the Evidence is not captured. `not_recorded`: the Step ended and the Platform holds no record of this kind, without knowing why. Clients show an unknown future value as unknown.
                      * @enum {unknown}
                      */
-                    reason?: "recorder_not_implemented" | "producer_failed" | "not_yet_produced";
+                    reason?: "recorder_not_implemented" | "producer_failed" | "not_yet_produced" | "not_recorded";
                 } & unknown;
                 BlobAvailability: {
                     hash: components["schemas"]["Digest"];

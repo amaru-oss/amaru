@@ -350,11 +350,12 @@
           ]
         },
         "reason": {
-          "description": "Why the Evidence is not captured. Clients show an unknown future value as unknown.",
+          "description": "Why the Evidence is not captured. `not_recorded`: the Step ended and the Platform holds no record of this kind, without knowing why. Clients show an unknown future value as unknown.",
           "enum": [
             "recorder_not_implemented",
             "producer_failed",
-            "not_yet_produced"
+            "not_yet_produced",
+            "not_recorded"
           ]
         }
       },

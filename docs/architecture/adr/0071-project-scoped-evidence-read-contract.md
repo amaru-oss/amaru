@@ -140,6 +140,10 @@ This supplements ADR-0069 and supersedes no accepted decision.
      Event reasons are not returned until their text is reviewed for public use.
    - Completeness kinds are the internal gap kinds: `context`, `diff`, `log`,
      `check`, `usage` and `workspace_snapshot`.
+   - The reason `not_recorded` is added: a Step ended and the Platform holds no
+     record of that kind (context or Usage) for its current attempt, and does
+     not know why. Using `producer_failed` there would claim a failure nobody
+     observed.
    - Blob availability covers Artifact versions only, because they are the
      only metadata that references stored bytes.
    - The schemas are added in a contract-only change before the route is
