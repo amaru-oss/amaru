@@ -69,7 +69,7 @@ await stream.start();          // resolves after stop() or on an incompatible pr
 Behavior, all from the contract text and covered by `test/events.test.ts`:
 
 - Reconnects after a drop with `since=<last delivered seq>`; events with `seq` at or below the cursor are dropped (delivery is at-least-once, the handler may see a replay only if it threw).
-- A gap in a Project stream (`seq` not `cursor + 1`) closes the connection and replays from the cursor. With `executionId` set, `seq` is not gap-free and the check is off.
+- `seq` may skip numbers: the Platform does not send event kinds that have no public shape ([ADR-0075](../../docs/architecture/adr/0075-serve-the-project-event-stream-over-websocket.md)). A skip is delivered as is; it is not treated as loss. Loss across connections is the server's to report with `ResyncRequired`.
 - `ResyncRequired`, or a Hello whose `lastSeq` is below the cursor (Platform restarted or restored): `onResync` runs first (events are not delivered meanwhile), then the stream resumes from `resumeFrom`.
 - A Hello with another `protocolVersion` than 1 stops the stream (`incompatible`); no retry.
 - Backoff `min(500 · 2^n, 15000)` ms, `maxAttempts` (default 8) consecutive failures give `unavailable`; `retryNow()` skips the wait or leaves that state. A connection that received Hello resets the count.
@@ -79,7 +79,7 @@ The earlier plugin's `connection.ts` was read as a behavioral reference only ([A
 
 ## Evidence
 
-Unit-tested with fake `fetch` and fake sockets; compatibility also integration-tested with a Node HTTP server bound to Linux loopback, including mismatch and redirect rejection with no mutation. See the [#106 evidence record](../../docs/validation/m3/2026-11-12-linux-api-005-compatibility.md). **Not validated** against the full composed Platform API, a real WebSocket server, a browser, native macOS/Windows, or Node 22. Query-token WebSocket transport was removed under #92/ADR-0034. Native callers provide a header-capable `webSocket` factory; browsers use ambient same-origin session cookies.
+Unit-tested with fake `fetch` and fake sockets; compatibility also integration-tested with a Node HTTP server bound to Linux loopback, including mismatch and redirect rejection with no mutation. See the [#106 evidence record](../../docs/validation/m3/2026-11-12-linux-api-005-compatibility.md). `EventStream` is integration-tested against the real `events` WebSocket of `amaru serve` on Linux with Node 25.7.0 (`test/serve.fixture.ts`): two clients follow Project A and see the same committed Agent and Workflow changes, a restarted Platform replays the same frames, a client resumes from its cursor, and a cursor ahead of the journal resyncs ([event stream record](../../docs/validation/m3/2026-11-30-linux-event-stream.md)). There, the native factory is Node's built-in `WebSocket` with its non-standard `{ headers }` option, which sends the Authorization header and no Origin; that option is verified on Node 25.7.0 only. **Not validated** in a browser, on native macOS/Windows, or on Node 22. Query-token WebSocket transport was removed under #92/ADR-0034. Native callers provide a header-capable `webSocket` factory; browsers use ambient same-origin session cookies.
 
 ## Dependencies
 

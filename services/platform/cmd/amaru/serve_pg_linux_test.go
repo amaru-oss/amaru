@@ -336,6 +336,18 @@ func TestServeAnswersTheSDKWithinTheContract(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// The stream frames went through the same contract check (ADR-0075).
+	for _, frame := range []string{`"status":101,"frame":{"type":"hello"`, `"type":"agent.changed"`, `"type":"workflow.changed"`, `"frame":{"type":"resync_required"`} {
+		if !bytes.Contains(data, []byte(frame)) {
+			t.Fatalf("no captured stream frame %s", frame)
+		}
+	}
+	// Each phase logged admitted streams with the fixed operation and nothing about their content.
+	for _, out := range outputs {
+		if !strings.Contains(out, `"operation":"events.stream","outcome":"ok","cause":"admitted"`) {
+			t.Fatalf("no events.stream diagnostic:\n%s", out)
+		}
+	}
 	for _, secret := range append(secrets, password) {
 		if bytes.Contains(data, []byte(secret)) {
 			t.Fatal("captured responses contain a secret")

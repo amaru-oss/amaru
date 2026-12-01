@@ -84,9 +84,12 @@ type ResyncRequired struct {
 	ResumeFrom int64  `json:"resumeFrom"`
 }
 
+// EventPage is one committed snapshot. Cursor is where the next read resumes; Last is the
+// snapshot's Project high-water mark, whatever the filter or page size.
 type EventPage struct {
 	Events []StreamEvent
 	Cursor int64
+	Last   int64
 	Resync *ResyncRequired
 }
 

@@ -18,7 +18,7 @@ License: Apache-2.0 for contract packages is decided in [ADR-0026](../../docs/ar
 | `baseline/worker-v1.binpb` | Buf image that `buf breaking` compares against (see below). |
 | `routeguard/` | Reusable route-drift guard for the Platform's tests (M3). |
 | `fixtures/` | Shared fixture corpus (`manifest.json` and `<group>/v1/<Type>/<name>.json`), see [Fixtures](#fixtures). |
-| `served_test.go` | Opt-in check of responses captured from a running Platform: each body must match the schema OpenAPI declares for its operation and status. Skips unless `AMARU_CONTRACT_CAPTURES` is set; the PostgreSQL-tagged `amaru serve` test sets it. |
+| `served_test.go` | Opt-in check of responses captured from a running Platform: each body must match the schema OpenAPI declares for its operation and status, and each recorded stream frame must match `events/Frame.json`. Skips unless `AMARU_CONTRACT_CAPTURES` is set; the PostgreSQL-tagged `amaru serve` test sets it. |
 | `fixtures_test.go`, `test/fixtures.test.ts` | The Go and TypeScript suites that read the corpus. `package.json`, `pnpm-lock.yaml` and `tsconfig.json` are their test tooling only (not published; the SDK is WP-M2-02). |
 | `contract_test.go` | Structural checks: unique `$id`s, every `$ref` resolves, unique `operationId`s, no prototype names. |
 

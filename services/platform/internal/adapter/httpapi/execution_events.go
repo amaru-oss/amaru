@@ -147,15 +147,18 @@ type wireResource struct {
 	ID   string `json:"id"`
 }
 
+// wireEvent is the EventBase envelope. Execution Events always carry executionId; change
+// Events never do and may carry the command's correlationId.
 type wireEvent struct {
-	ID          string       `json:"id"`
-	Seq         int64        `json:"seq"`
-	Type        string       `json:"type"`
-	Time        string       `json:"time"`
-	ProjectID   string       `json:"projectId"`
-	ExecutionID string       `json:"executionId"`
-	Resource    wireResource `json:"resource"`
-	Data        any          `json:"data"`
+	ID            string       `json:"id"`
+	Seq           int64        `json:"seq"`
+	Type          string       `json:"type"`
+	Time          string       `json:"time"`
+	ProjectID     string       `json:"projectId"`
+	ExecutionID   string       `json:"executionId,omitempty"`
+	Resource      wireResource `json:"resource"`
+	CorrelationID string       `json:"correlationId,omitempty"`
+	Data          any          `json:"data"`
 }
 
 type wireLifecycleData struct {

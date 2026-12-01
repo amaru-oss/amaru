@@ -134,6 +134,7 @@ func NewCompact(config CompactConfig) (*Compact, error) {
 			return httpapi.ProductHandler(auth, httpapi.ProductConfig{
 				Coordinator: c, Projects: postgres.NewProjectStore(db), Inspector: inspector,
 				Events: postgres.NewExecutionStore(db), ReplayWindow: domain.CompactReplayWindow, Agents: defs, Workflows: flows,
+				Version: config.Version, Stream: httpapi.StreamOptions{Diagnose: streamDiagnostics(config.Diagnostics)},
 			})
 		},
 	})
@@ -149,4 +150,14 @@ func NewCompact(config CompactConfig) (*Compact, error) {
 // a signal or ctx cancellation returns nil only after a clean, bounded teardown.
 func (c *Compact) Run(ctx context.Context) error {
 	return c.Lifecycle.Run(ctx, c.stages...)
+}
+
+// streamDiagnostics reports the events stream's fixed outcome and cause without blocking it.
+func streamDiagnostics(out chan<- operational.Record) func(outcome, cause string) {
+	return func(outcome, cause string) {
+		select {
+		case out <- operational.Record{Operation: "events.stream", Outcome: outcome, Cause: cause}:
+		default: // a nil or full queue drops the record; it must never block a stream
+		}
+	}
 }

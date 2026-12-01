@@ -2,7 +2,8 @@ package contracts_test
 
 // Served responses (#18): a client that drove a running Platform writes one JSON line per response,
 // {"method","path","status","body"}, with path as the OpenAPI template. Each body must validate against the
-// schema OpenAPI declares for that operation and status (or its default response). Opt-in: the
+// schema OpenAPI declares for that operation and status (or its default response). A stream frame is recorded
+// as {"method","path","status":101,"frame"} and must validate against events/Frame.json. Opt-in: the
 // PostgreSQL-tagged `amaru serve` test sets AMARU_CONTRACT_CAPTURES; without it the test skips.
 
 import (
@@ -22,6 +23,7 @@ type capture struct {
 	Path   string          `json:"path"`
 	Status int             `json:"status"`
 	Body   json.RawMessage `json:"body"`
+	Frame  json.RawMessage `json:"frame"`
 }
 
 // responseSchema resolves the schema id OpenAPI declares for one operation and status.
@@ -82,7 +84,7 @@ func TestServedResponsesMatchTheContract(t *testing.T) {
 	c := compiler(t)
 	scanner := bufio.NewScanner(f)
 	scanner.Buffer(make([]byte, 0, 64*1024), 4<<20)
-	n := 0
+	n, frames := 0, 0
 	for scanner.Scan() {
 		n++
 		var got capture
@@ -90,6 +92,11 @@ func TestServedResponsesMatchTheContract(t *testing.T) {
 			t.Fatalf("capture %d: %v", n, err)
 		}
 		id, err := responseSchema(doc, got)
+		if got.Frame != nil {
+			frames++
+			id, err = frameSchema(doc, got)
+			got.Body = got.Frame
+		}
 		if err != nil {
 			t.Errorf("capture %d: %v", n, err)
 			continue
@@ -113,5 +120,18 @@ func TestServedResponsesMatchTheContract(t *testing.T) {
 	if n == 0 {
 		t.Fatal("no captured responses")
 	}
-	t.Logf("%d served responses match their OpenAPI schemas", n)
+	t.Logf("%d served responses, %d of them stream frames, match their OpenAPI schemas", n, frames)
+}
+
+// frameSchema checks that a frame belongs to a documented WebSocket upgrade (a 101 response) and returns the
+// Frame schema.
+func frameSchema(doc map[string]any, c capture) (string, error) {
+	paths, _ := doc["paths"].(map[string]any)
+	item, _ := paths[c.Path].(map[string]any)
+	op, _ := item[strings.ToLower(c.Method)].(map[string]any)
+	responses, _ := op["responses"].(map[string]any)
+	if _, ok := responses["101"]; !ok || c.Status != 101 || c.Body != nil {
+		return "", fmt.Errorf("%s %s is not a documented stream", c.Method, c.Path)
+	}
+	return idBase + "events/Frame.json", nil
 }

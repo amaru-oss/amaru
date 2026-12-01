@@ -268,6 +268,10 @@ func (h *HTTP) Stop(ctx context.Context) error {
 	}
 }
 
+// streamCloseGrace bounds how long shutdown waits for WebSocket handlers to close their
+// streams with a going-away frame before closing the remaining connections.
+const streamCloseGrace = time.Second
+
 func (h *HTTP) stop(ctx context.Context) error {
 	// Start retains resources until Stop, including on partial initialization.
 	select {
@@ -285,11 +289,20 @@ func (h *HTTP) stop(ctx context.Context) error {
 		connections = append(connections, conn)
 	}
 	h.mu.Unlock()
-	for _, conn := range connections {
-		_ = conn.Close()
-	}
+	// Streams first get a short grace to send their going-away close frame; any socket still
+	// open afterwards is closed at the transport.
 	if h.cancelStreams != nil {
 		h.cancelStreams()
+	}
+	grace := time.NewTimer(streamCloseGrace)
+	select {
+	case <-h.drained:
+	case <-grace.C:
+	case <-ctx.Done():
+	}
+	grace.Stop()
+	for _, conn := range connections {
+		_ = conn.Close()
 	}
 	var err error
 	if h.server != nil {
