@@ -50,7 +50,7 @@ Common rules for every file below:
 |---|---|
 | Purpose | One Workflow: a DAG of Steps ([DOMAIN_MODEL](DOMAIN_MODEL.md)). |
 | Owner | Project maintainers. |
-| Fields (proposed) | `schemaVersion`, `id`, `name`, `description`, `variables[]` = `{name, default}`, `steps[]` = `{id, name, type, capability, prompt, input{}, agent, team, role, reviews}`, `edges[]` = `{from, fromPort, to, toPort}`, `triggers[]` (webhook Trigger = `{id, inputs[], secret}`). Editor layout (node positions) lives in an optional `layout:` block so diffs of logic stay clean. |
+| Fields | Implemented (`internal/workflowdef`; owner decisions 2026-11-30 under [ADR-0074](adr/0074-project-change-events-for-work-workflows-and-agents.md)): `schemaVersion` (1), `id` (a lowercase slug equal to the file name), `name`, `description`, `status`, `type` (`pipeline` or `task`; omitted means `pipeline`), `variables[]` = `{name, value}`, `steps[]` = `{id, name, type, capability, prompt, input{}, agentId, timeoutSeconds, teamId, role, reviews}`, `edges[]`, optional `layout:` = `{nodes: {<step id>: {x, y}}}`. Revision, hash and timestamps are Platform-recorded. Proposed and not parsed yet: `triggers[]`. Earlier proposal: `variables[]` = `{name, default}`, `steps[]` = `{id, name, type, capability, prompt, input{}, agent, team, role, reviews}`, `edges[]` = `{from, fromPort, to, toPort}`, `triggers[]` (webhook Trigger = `{id, inputs[], secret}`). Editor layout (node positions) lives in an optional `layout:` block so diffs of logic stay clean. |
 | References | `capability` names a Capability, never a vendor or tool ([AGENTS.md](../../AGENTS.md)). `agent` is an Agent id (Project or Organization). `team` is a Team **slug**. |
 | Stays in Platform | Execution state, Step state, Approvals, Lease assignments. |
 | Validation | Schema; unique step ids; edges reference existing steps and form a DAG; every `agent` resolves; every `team` slug exists (§6); `reviews` points to an earlier step. |
@@ -60,9 +60,9 @@ Common rules for every file below:
 | Aspect | Specification |
 |---|---|
 | Purpose | Agent: instructions, model/provider preference, Skill and Playbook references, requested Capabilities, tool scope. Template: parametrized Workflow plus the Agents it needs. |
-| Fields (proposed, Agent) | `schemaVersion`, `id`, `name`, `role`, `instructions`, `skills[]`, `playbooks[]`, `requestedCapabilities[]`, `providerPreference[]`, `model`, `models{}`, `workspaceWrite`, `workspaceCommands[]`, `mcp[] = {server, tools[]}`. |
+| Fields (Agent) | Implemented (`internal/agentdef`, owner decision 2026-11-30 under [ADR-0074](adr/0074-project-change-events-for-work-workflows-and-agents.md)): `schemaVersion` (1), `id` (must equal the file name), `name`, `role`, `instructions`, `requestedCapabilities[]`, `providerPreference[]`, `model`, `models{}`, `worktreeWrite`, `worktreeCommands[]`, `status` (`active` or `disabled`; omitted means `active`). Revision, content hash and timestamps are recorded by the Platform, never in the file. Still proposed: `skills[]`, `playbooks[]`, `mcp[] = {server, tools[]}`; the current parser refuses them as unknown fields. |
 | Stays in Platform | Organization Agents; Agent **snapshots** per Execution (run history); trust in an Agent's Skills and MCP servers (a Platform decision bound to a content hash, see §5.4). |
-| Validation | Schema; Skill/Playbook references resolve by path; `workspaceWrite` and `mcp` are *requests* that Policy still gates. |
+| Validation | Schema; Skill/Playbook references resolve by path; `worktreeWrite` and `mcp` are *requests* that Policy still gates. |
 | Import | Direct field mapping; prototype `status` and timestamps are not carried (Git history replaces them). |
 
 ### 3.4 `repositories.yaml` (Linked repositories)

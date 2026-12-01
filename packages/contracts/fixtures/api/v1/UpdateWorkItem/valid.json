@@ -1,4 +1,6 @@
 {
+  "idempotencyKey": "update-3",
+  "expectedVersion": 1,
   "status": "blocked",
   "blockedReason": "Waiting"
 }

@@ -4,7 +4,7 @@
 
 | Command | Key input | Normalized request identity |
 |---|---|---|
-| `Submit` (`execution.submit`) | `SubmitRequest.Key` | Project and Environment IDs; principal including sponsor and role; trigger (empty becomes `manual`); planned Step specs in order, including inputs, timeout and Skills; pinned Workflow snapshot and revision; variable overrides. Map keys use Go JSON's sorted encoding; Step inputs remain exact bytes. |
+| `Submit` (`execution.submit`) | `SubmitRequest.Key` | Project and Environment IDs; principal including sponsor and role; trigger (empty becomes `manual`); planned Step specs in order, including inputs, timeout and Skills; pinned Workflow snapshot and revision; variable overrides. The trusted selected clone root is excluded: replay preserves the first Execution's provenance after reattach. Map keys use Go JSON's sorted encoding; Step inputs remain exact bytes. |
 | `Cancel` (`execution.cancel`) | `CancelRequest.Key` | Execution ID, exact reason, Actor kind and Policy authority, authenticated human `ActorID`. |
 | `DecideApproval` (`approval.decide`) | `DecideRequest.Key` | Approval ID, principal including role, outcome, exact rationale and Evidence digest. |
 | `CreateGrant` (`grant.create`) | required `key` argument | Principal and Grant content after `NewGrant` normalization: ID, level, Project, subject, ordered Capabilities, resource, definition hash and expiry. Server-owned version, creation time, status and revocation fields are reset; creation time is excluded. |
@@ -36,3 +36,5 @@ The proposed v1 HTTP bodies `CreateExecution`, `RunWorkflow`, `CancelExecution` 
 The [Linux EXE-005 record](../validation/m3/2026-11-12-linux-exe-005.md) identifies the implementation commit, commands and observed results.
 
 These checks do not establish a serving HTTP API, multi-Organization authorization, real Provider side effects, PostgreSQL/power-loss recovery, or native macOS/Windows behavior.
+
+The compact [Project access boundary](project-access.md) rechecks authenticated Project ownership before invoking Submit, Cancel or DecideApproval, including replay. It derives actor identity from `localauth.Auth.Principal`. Other internal coordinator methods remain trusted APIs and are not authorized public endpoints. The existing command-key namespace is unchanged.

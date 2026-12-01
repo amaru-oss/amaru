@@ -3,6 +3,7 @@ package porttest
 import (
 	"context"
 	"errors"
+	"slices"
 	"sync"
 	"testing"
 	"time"
@@ -50,6 +51,44 @@ func ExecutionStore(t *testing.T, newStore func(t *testing.T) ports.ExecutionSto
 		}
 		if len(gs) != 3 || gs[0].ID != "b" || gs[1].ID != "a" || gs[2].ID != "c" {
 			t.Fatalf("steps not in creation order: %+v", gs)
+		}
+	})
+
+	t.Run("read-only Step checks reject stale snapshots atomically", func(t *testing.T) {
+		store := newStore(t)
+		e, ss := newExec("guarded", "s0", "s1")
+		e, ss = mustCreate(t, store, e, ss)
+		if err := ss[0].Plan(); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := store.Commit(ctx, ports.ExecutionChange{Steps: ss[:1]}); err != nil {
+			t.Fatal(err)
+		}
+		if err := e.Start(t0); err != nil {
+			t.Fatal(err)
+		}
+		rec := domain.CommandRecord{Name: "guard-test", Key: "key", Fingerprint: "fp", Result: []byte(`{}`), At: t0}
+		_, err := store.Commit(ctx, ports.ExecutionChange{Execution: &e, CheckSteps: ss, Steps: ss[1:],
+			Events: []domain.ExecutionEvent{{Kind: "test.guarded", At: t0}}, Command: &rec})
+		if !errors.Is(err, domain.ErrConflict) {
+			t.Fatalf("stale snapshot: %v", err)
+		}
+		after, steps, err := store.Get(ctx, e.ID)
+		if err != nil || after.State != domain.ExecQueued || after.Version != 1 || steps[1].Version != 1 {
+			t.Fatalf("partial write %+v %+v %v", after, steps, err)
+		}
+		if evs, _ := store.Events(ctx, e.ID); len(evs) != 0 {
+			t.Fatal("rejected guard appended Events")
+		}
+		if _, err := store.Command(ctx, rec.Name, rec.Key); !errors.Is(err, domain.ErrNotFound) {
+			t.Fatalf("rejected guard saved command: %v", err)
+		}
+		if _, err := store.Commit(ctx, ports.ExecutionChange{Execution: &after, CheckSteps: steps}); err != nil {
+			t.Fatal(err)
+		}
+		_, checked, _ := store.Get(ctx, e.ID)
+		if checked[0].Version != steps[0].Version || checked[1].Version != steps[1].Version {
+			t.Fatal("read-only guard changed Step versions")
 		}
 	})
 
@@ -580,6 +619,33 @@ func ExecutionStore(t *testing.T, newStore func(t *testing.T) ports.ExecutionSto
 		}
 		if a, err := s.Active(ctx); err != nil || len(a) != 0 {
 			t.Fatalf("active after the Execution finished: %+v, %v", a, err)
+		}
+	})
+
+	t.Run("a Project's Executions, newest first, isolated from other Projects", func(t *testing.T) {
+		s := newStore(t)
+		for _, c := range []struct {
+			id, project string
+			at          time.Time
+		}{{"e1", "p1", t0}, {"e2", "p1", t0.Add(time.Minute)}, {"e3", "p1", t0.Add(time.Minute)}, {"e4", "p2", t0.Add(time.Hour)}, {"e5", "", t0}} {
+			e, steps := newExec(c.id, c.id+".s")
+			e.ProjectID, e.CreatedAt = c.project, c.at
+			mustCreate(t, s, e, steps)
+		}
+		// A finished Execution is still listed.
+		got, _, _ := s.Get(ctx, "e1")
+		if err := got.Finish(t0, domain.ExecCancelled, nil); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.Commit(ctx, ports.ExecutionChange{Execution: &got}); err != nil {
+			t.Fatal(err)
+		}
+		r := reopen(t, s)
+		for project, want := range map[string][]string{"p1": {"e3", "e2", "e1"}, "p2": {"e4"}, "unknown": {}} {
+			ids, err := r.ProjectExecutions(ctx, project)
+			if err != nil || ids == nil || !slices.Equal(ids, want) {
+				t.Fatalf("%s: %v, %v; want %v", project, ids, err, want)
+			}
 		}
 	})
 }

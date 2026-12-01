@@ -2,10 +2,26 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://amaru.invalid/contracts/v1/schemas/UpdateWorkItem.json",
   "title": "UpdateWorkItem",
+  "description": "A patch of one Work Item. It must change at least one field besides the command metadata. Omitted fields are kept; an empty dependsOn clears the dependencies, and an empty workflowId clears the link.",
   "type": "object",
-  "minProperties": 1,
+  "required": [
+    "idempotencyKey",
+    "expectedVersion"
+  ],
+  "minProperties": 3,
   "additionalProperties": false,
   "properties": {
+    "idempotencyKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Caller-generated key for one command request; a retry with the same request returns the original outcome, and conflicting reuse is conflict (ADR-0058, ADR-0070 §4)."
+    },
+    "expectedVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The version the caller read; any other stored version is conflict and nothing changes (ADR-0070 §4)."
+    },
     "dependsOn": {
       "type": "array",
       "maxItems": 20,
@@ -22,7 +38,8 @@
         {
           "const": ""
         }
-      ]
+      ],
+      "description": "A Workflow of the same Project whose recorded head is not deleted, or empty to clear the link (ADR-0076 §2)."
     },
     "title": {
       "type": "string",
@@ -42,6 +59,12 @@
     },
     "owner": {
       "$ref": "WorkOwner.json"
+    },
+    "reopenReason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "description": "Required exactly when a done Work Item moves to in_progress, and refused otherwise; surrounding whitespace is trimmed and the rest must not be empty. Recorded on the work.item.changed Event, not on the Item (ADR-0070 §3)."
     }
   }
 }

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/rluders/amaru/services/platform/internal/domain"
 	"github.com/rluders/amaru/services/platform/internal/ports"
@@ -30,7 +31,7 @@ func (c *Coordinator) wake() <-chan struct{} {
 const maxEditAttempts = 4
 
 // Serve runs one Worker session over link until the context ends or the link closes (both return
-// nil). It is the Platform's half of the pull protocol: a Worker's Offer gives it credit, Queued
+// nil). Unrelated failures remain errors even during shutdown. It is the Platform's half of the pull protocol: a Worker's Offer gives it credit, Queued
 // Steps are leased to it, one attempt per Lease, and each reply of the Worker is applied.
 //
 // Every state change is committed to the store before the message that announces it is sent, so
@@ -38,15 +39,38 @@ const maxEditAttempts = 4
 //
 // workerID names the Worker in the Lease. The embedded Worker and a remote one differ only in the
 // link: identity and authentication of remote Workers (ADR-0024) are not implemented.
-func (c *Coordinator) Serve(ctx context.Context, link ports.PlatformLink, workerID string) error {
+func (c *Coordinator) Serve(ctx context.Context, link ports.PlatformLink, workerID string) (err error) {
+	defer func() {
+		// Normalize this session's cancellation at every exit, preserving unrelated failures.
+		if ctx.Err() != nil && errors.Is(err, ctx.Err()) {
+			err = nil
+		}
+	}()
 	msgs := make(chan ports.WorkerMessage)
 	errc := make(chan error, 1)
 	pumpCtx, stop := context.WithCancel(ctx)
-	defer stop()
+	pumpDone := make(chan struct{})
+	var pumpErr error // read only after pumpDone joins its writer
+	defer func() {
+		stop()
+		<-pumpDone
+		if err == nil && pumpErr != nil && !errors.Is(pumpErr, ports.ErrLinkClosed) &&
+			!(ctx.Err() != nil && errors.Is(pumpErr, ctx.Err())) {
+			err = pumpErr
+		}
+	}()
 	go func() {
+		defer close(pumpDone)
+		defer func() {
+			if recover() != nil {
+				pumpErr = errors.New("Worker receive pump panicked")
+				errc <- pumpErr
+			}
+		}()
 		for {
 			m, err := link.Receive(pumpCtx)
 			if err != nil {
+				pumpErr = err
 				errc <- err
 				return
 			}
@@ -73,6 +97,8 @@ func (c *Coordinator) Serve(ctx context.Context, link ports.PlatformLink, worker
 		}
 	}()
 	for {
+		// Subscribe before checking work so a concurrent enqueue cannot lose its wake.
+		wake := c.wake()
 		// Hand out work first: a Step may have been queued while no message arrived.
 		for credit > 0 {
 			attempt, err := c.assignOne(ctx, link, workerID)
@@ -91,11 +117,11 @@ func (c *Coordinator) Serve(ctx context.Context, link ports.PlatformLink, worker
 		case <-ctx.Done():
 			return nil
 		case err := <-errc:
-			if errors.Is(err, ports.ErrLinkClosed) || ctx.Err() != nil {
+			if errors.Is(err, ports.ErrLinkClosed) {
 				return nil
 			}
 			return err
-		case <-c.wake():
+		case <-wake:
 		case m := <-cancelCh:
 			if err := send(ctx, link, m); err != nil {
 				return err
@@ -144,7 +170,7 @@ func (c *Coordinator) assignOne(ctx context.Context, link ports.PlatformLink, wo
 		return "", err
 	}
 	if err := link.Send(ctx, asg); err != nil {
-		if errors.Is(err, ports.ErrLinkClosed) || ctx.Err() != nil {
+		if errors.Is(err, ports.ErrLinkClosed) {
 			return "", nil
 		}
 		return "", err
@@ -240,12 +266,10 @@ func (c *Coordinator) onAccept(ctx context.Context, link ports.PlatformLink, m p
 		ch := &change{events: []domain.ExecutionEvent{{Kind: domain.EventStepStarted, StepID: st.ID, At: now}}}
 		switch e.State {
 		case domain.ExecQueued:
-			ch.exec = true
 			if err := e.Start(now); err != nil {
 				return nil, err
 			}
 		case domain.ExecWaiting:
-			ch.exec = true
 			if err := e.Resume(); err != nil {
 				return nil, err
 			}
@@ -279,6 +303,9 @@ func (c *Coordinator) onReject(ctx context.Context, m ports.RejectAttempt) error
 		return nil // nothing to undo
 	}
 	if err == nil {
+		if err := c.settle(ctx, ref.ExecutionID); err != nil {
+			return err
+		}
 		c.Wake() // another Worker may take it
 	}
 	return err
@@ -356,7 +383,7 @@ func (c *Coordinator) onResult(ctx context.Context, link ports.PlatformLink, m p
 	if err != nil {
 		return err
 	}
-	if err := c.settleCancel(ctx, ref.ExecutionID); err != nil {
+	if err := c.settle(ctx, ref.ExecutionID); err != nil {
 		return err
 	}
 	c.Wake() // a finished Step frees a slot a queued Step may be waiting for
@@ -369,15 +396,14 @@ func revoke(ctx context.Context, link ports.PlatformLink, attemptID, reason stri
 
 // send treats a closed link as the end of the session, not as a failure of the coordinator.
 func send(ctx context.Context, link ports.PlatformLink, m ports.PlatformMessage) error {
-	if err := link.Send(ctx, m); err != nil && !errors.Is(err, ports.ErrLinkClosed) && ctx.Err() == nil {
+	if err := link.Send(ctx, m); err != nil && !errors.Is(err, ports.ErrLinkClosed) {
 		return err
 	}
 	return nil
 }
 
-// change is what an edit wants committed besides the Step: the Execution (when exec is set) and events.
+// change carries the Events committed with an edit. The parent version always participates.
 type change struct {
-	exec   bool
 	events []domain.ExecutionEvent
 }
 
@@ -399,6 +425,8 @@ func (c *Coordinator) edit(ctx context.Context, ref ports.StepRef, fn func(*doma
 		if idx < 0 {
 			return fmt.Errorf("%w: step %s", domain.ErrNotFound, ref.StepID)
 		}
+		snapshot := append([]domain.StepExecution(nil), steps...)
+		parentState := e.State
 		ch, err := fn(&e, &steps[idx])
 		if err != nil {
 			return err
@@ -406,10 +434,26 @@ func (c *Coordinator) edit(ctx context.Context, ref ports.StepRef, fn func(*doma
 		if ch == nil {
 			return nil
 		}
-		w := ports.ExecutionChange{Steps: []domain.StepExecution{steps[idx]}, Events: ch.events}
-		if ch.exec {
-			w.Execution = &e
+		if steps[idx].State == domain.StepLeased && snapshot[idx].State == domain.StepQueued {
+			stopping, err := c.stopping(ctx, e, snapshot)
+			if err != nil {
+				return err
+			}
+			if stopping {
+				return fmt.Errorf("%w: execution is draining", domain.ErrInvalidTransition)
+			}
 		}
+		if e.State == domain.ExecRunning && slices.ContainsFunc(steps, func(st domain.StepExecution) bool {
+			return st.State == domain.StepInterrupted || st.State == domain.StepTimedOut
+		}) {
+			if err := e.Wait(); err != nil {
+				return err
+			}
+			if parentState != domain.ExecWaiting {
+				ch.events = append(ch.events, domain.ExecutionEvent{Kind: domain.EventExecWaiting, At: c.now()})
+			}
+		}
+		w := ports.ExecutionChange{Execution: &e, CheckSteps: snapshot, Steps: []domain.StepExecution{steps[idx]}, Events: ch.events}
 		if _, err := c.store.Commit(ctx, w); !errors.Is(err, domain.ErrConflict) {
 			return err
 		}

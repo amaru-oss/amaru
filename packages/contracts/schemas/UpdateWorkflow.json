@@ -2,9 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://amaru.invalid/contracts/v1/schemas/UpdateWorkflow.json",
   "title": "UpdateWorkflow",
-  "description": "Fields present replace the stored value; `steps`/`variables` replace the whole list.",
+  "description": "Fields present replace the stored value; `steps`/`variables`/`edges` replace the whole list. The id is immutable (not accepted). `expectedRevision` is required.",
   "type": "object",
-  "minProperties": 1,
+  "minProperties": 2,
   "additionalProperties": false,
   "properties": {
     "name": {
@@ -45,6 +45,14 @@
     },
     "layout": {
       "$ref": "WorkflowLayout.json"
+    },
+    "expectedRevision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The revision the caller read; another revision is a conflict."
     }
-  }
+  },
+  "required": [
+    "expectedRevision"
+  ]
 }

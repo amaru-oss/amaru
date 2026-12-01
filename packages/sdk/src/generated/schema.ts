@@ -11,11 +11,78 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Liveness + versions. The only route reachable without a token. */
+        /**
+         * Liveness + versions. Unauthenticated, Host-checked health probe.
+         * @description Before aggregate readiness or during shutdown, admission returns 503 with the existing internal Error envelope; no healthy metadata is advertised.
+         */
         get: operations["getHealth"];
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/launch-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Native CLI/Desktop only; issue a single-use 256-bit code, valid for 60 seconds.
+         * @description Empty body. Administrator bearer only, no Cookie or Origin. All auth responses use no-store and no-referrer.
+         */
+        post: operations["createLaunchCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/launch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Exchange one launch code for an eight-hour absolute browser session.
+         * @description Exact bound Host required. Consume once, set host-only HttpOnly SameSite=Strict Path=/ cookie and redirect to /. No redirect parameter. Secure where permitted on loopback. No-store and no-referrer, including errors.
+         */
+        get: operations["exchangeLaunchCode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read CSRF token and absolute expiry of an existing browser session; never renew.
+         * @description Cookie only. No-store and no-referrer. No foreign-Origin response or wildcard CORS.
+         */
+        get: operations["getSession"];
+        put?: never;
+        post?: never;
+        /**
+         * Revoke only this browser session and expire its cookie.
+         * @description Cookie plus exact allowed Origin and matching X-Amaru-CSRF required. No-store and no-referrer.
+         */
+        delete: operations["deleteSession"];
         options?: never;
         head?: never;
         patch?: never;
@@ -28,10 +95,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Projects attached to this Platform. */
+        /**
+         * Projects attached to this Platform.
+         * @description Requires the current human Instance administrator. Inspects one captured active clone per Project using bounded read-only Git. Returns all attached Projects ordered by stored name then id, or no results. 409 conflict when a known Project has an unavailable/mismatched clone or invalid config; other store/process failures are 500 internal. Errors are redacted. Reads never change clone selection.
+         */
         get: operations["listProjects"];
         put?: never;
-        /** Attach a project root (idempotent). 400 invalid_request when root is not an absolute existing directory. */
+        /**
+         * Attach a usable Git Project root (idempotent).
+         * @description Requires the current human Instance administrator. 400 invalid_request for an invalid body, non-absolute, missing or unusable root/repository/config; 409 conflict if another identity owns the root; other store/process failures are 500 internal. Errors are redacted. Inspection uses bounded read-only Git without network or hooks. Reattach preserves stored metadata/settings/history and selects this canonical clone. A committed attach remains committed if authorization is lost before the response; retry explicitly selects that clone again. Optional branch, remote and repositories fields are omitted. No execution authority is granted.
+         */
         post: operations["attachProject"];
         delete?: never;
         options?: never;
@@ -49,7 +122,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** @description `git.remote` is the origin URL read from `.git/config` with credentials removed. It is read from the file system only (no git process, no network) and is untrusted text. */
+        /** @description Requires the current human Instance administrator. Returns stored metadata and one captured active clone inspected through bounded read-only Git, without network or hooks. Unknown or malformed Project ids are 404 not_found; known unavailable/mismatched clones or invalid config are 409 conflict; other store/process failures are 500 internal. Errors are redacted; no other root is substituted. config.present refers to a regular committed .amaru/config.yaml blob at inspected HEAD; dirty working-tree edits are ignored. Successful inspection has git.present true. Optional branch, remote and repositories fields are omitted. */
         get: operations["getProject"];
         put?: never;
         post?: never;
@@ -164,7 +237,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** @description Persisted events of one Execution, oldest first, up to `limit` (default 1000, max 5000) after the cursor `after` (a `seq`). Unlike the live stream this survives Platform restarts and buffer eviction. Page with `nextCursor`. */
+        /** @description Persisted events of one Execution, oldest first, up to `limit` (default 1000, max 1000) after the Project cursor `after` (a `seq`). Unlike the live stream this survives Platform restarts and buffer eviction. Page with `nextCursor`. Internal journal entries without a public event shape are omitted, so `seq` values may skip; `nextCursor` still advances past them. A cursor outside the retained window answers `resync` with no events: reload state through the HTTP queries, then resume from `resync.resumeFrom`. */
         get: operations["listExecutionEvents"];
         put?: never;
         post?: never;
@@ -184,7 +257,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** @description WebSocket upgrade, one stream per Project. The first frame is `Hello`, then `Event` frames with strictly increasing `seq` (the per-Project cursor; every event carries `id`, `projectId`, `resource` and optional `correlationId`). `since=<seq>` replays retained events with seq > since. When the cursor cannot be served the server sends one `ResyncRequired` frame and the client reloads state through the HTTP queries, then resumes from `resumeFrom`. The token is sent as an `Authorization: Bearer` header or `?token=` (browsers cannot set WebSocket headers). */
+        /** @description WebSocket upgrade, one stream per Project. The first frame is `Hello`, then `Event` frames with strictly increasing `seq` (the per-Project cursor; every event carries `id`, `projectId`, `resource` and optional `correlationId`). `seq` may skip numbers: event kinds without a public shape are not delivered, and a skip is not loss. `since=<seq>` replays retained events with seq > since. When the cursor cannot be served the server sends one `ResyncRequired` frame and closes normally (1000); the client reloads state through the HTTP queries, then resumes from `resumeFrom`. Clients send no data messages. Native clients use an Authorization bearer header without Origin or Cookie. Browsers use the same-origin session cookie and an allowed Origin. Query token parameters are rejected. The server closes the socket with 1008 when the session expires, logs out or loses access, with 1013 when the client cannot keep up, and with 1001 on shutdown; the client resumes with `since`. Beyond the Instance's stream limits the upgrade answers 429 `rate_limited`. */
         get: operations["events"];
         put?: never;
         post?: never;
@@ -206,7 +279,7 @@ export interface paths {
         };
         get: operations["listWorkPackages"];
         put?: never;
-        /** @description The Platform assigns the id (a ULID). New packages start as `planned`. */
+        /** @description The Platform assigns the id (a ULID). New packages start as `planned` at version 1. A retry with the same `idempotencyKey` and request returns the original package with the same status; the same key with another request, in any Project, is `conflict` (ADR-0070 §4). The commit emits one `work.package.changed` Event. */
         post: operations["createWorkPackage"];
         delete?: never;
         options?: never;
@@ -230,6 +303,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /** @description Applies the patch to the version the caller read (`expectedVersion`); any other stored version is `conflict` and nothing changes. Only a human sets the status, along its documented edges; another move is `conflict`. Success increments `version` once and emits one `work.package.changed` Event. Errors - invalid_request, not_found (unknown or another Project's package), conflict. */
         patch: operations["updateWorkPackage"];
         trace?: never;
     };
@@ -245,7 +319,7 @@ export interface paths {
         };
         get: operations["listWorkItems"];
         put?: never;
-        /** @description The Platform assigns the id (a ULID) and the display key (`<PROJECTKEY>-<n>`, unique per Instance). Errors - invalid_request, not_found (unknown package). */
+        /** @description The Platform assigns the id (a ULID) and the display key (`P<counter>-<n>`, unique per Instance and never reused; ADR-0070 §2). New items start as `todo` at version 1. An omitted owner is `{"kind":"human"}`. A retry with the same `idempotencyKey` and request returns the original item and key. The commit emits one `work.item.changed` Event. Errors - invalid_request (including a `workflowId` that names no live Workflow of the Project, or a dependency outside it), not_found (unknown or another Project's package), conflict (a reused key, or no key left to allocate). */
         post: operations["createWorkItem"];
         delete?: never;
         options?: never;
@@ -269,7 +343,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** @description Status is set by the user and never derived from executions. `blockedReason` is only kept while status is `blocked`. */
+        /** @description Status is set by the user and never derived from executions. `blockedReason` is only kept while status is `blocked`. The patch applies to `expectedVersion`; another stored version is `conflict` and nothing changes. Dependency changes apply before a status change, and starting an item whose dependencies are not all done is `conflict`. Reopening a done item (`done` → `in_progress`) needs `reopenReason`, which the `work.item.changed` Event records with the running dependents (`regressedDependents`); they are not changed. Errors - invalid_request, not_found, conflict. */
         patch: operations["updateWorkItem"];
         trace?: never;
     };
@@ -285,7 +359,7 @@ export interface paths {
         };
         get: operations["listWorkflows"];
         put?: never;
-        /** @description The Platform assigns the id (WF-001, …). Persisted under `.Amaru/workflows/`. */
+        /** @description Persisted at `.amaru/workflows/<id>.yaml`; the id is the body's `id` or derived from `name`. Errors - invalid_request, conflict (id already exists, or an unrecorded file is present). */
         post: operations["createWorkflow"];
         delete?: never;
         options?: never;
@@ -306,9 +380,11 @@ export interface paths {
         get: operations["getWorkflow"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** @description Removes `.amaru/workflows/<id>.yaml`; recorded revisions are kept. Errors - not_found, conflict (`expectedRevision` is stale, or the file has an unrecorded or invalid edit). */
+        delete: operations["deleteWorkflow"];
         options?: never;
         head?: never;
+        /** @description The body names the `expectedRevision` the caller read. Errors - not_found, invalid_request, conflict (the Workflow is at another revision, is deleted, or its file has an unrecorded or invalid edit). */
         patch: operations["updateWorkflow"];
         trace?: never;
     };
@@ -322,7 +398,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** @description The workflow file exactly as stored (`.Amaru/workflows/<id>.yaml`). Read-only preview. */
+        /** @description The workflow file exactly as stored in the active clone (`.amaru/workflows/<id>.yaml`), after a rescan. Read-only preview; an invalid file is still returned so it can be fixed. */
         get: operations["getWorkflowSource"];
         put?: never;
         post?: never;
@@ -365,7 +441,7 @@ export interface paths {
         /** @description The project's Agent catalog, ordered by id. */
         get: operations["listAgents"];
         put?: never;
-        /** @description Persisted at `.Amaru/agents/<id>.json`. Errors - invalid_request, conflict (id already exists). Retire an Agent in use with status `disabled`; an Agent no Workflow refers to can be deleted. */
+        /** @description Persisted at `.amaru/agents/<id>.yaml`. Errors - invalid_request, conflict (id already exists). Retire an Agent in use with status `disabled`; an Agent no Workflow refers to can be deleted. */
         post: operations["createAgent"];
         delete?: never;
         options?: never;
@@ -386,7 +462,7 @@ export interface paths {
         get: operations["getAgent"];
         put?: never;
         post?: never;
-        /** @description Removes `.Amaru/agents/<id>.json`; recorded revisions are kept. Errors - not_found, conflict (a Workflow step still refers to the Agent - disable it instead - or `expectedRevision` is stale). */
+        /** @description Removes `.amaru/agents/<id>.yaml`; recorded revisions are kept. Errors - not_found, conflict (a Workflow step still refers to the Agent - disable it instead - or `expectedRevision` is stale). */
         delete: operations["deleteAgent"];
         options?: never;
         head?: never;
@@ -445,7 +521,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** @description The project's Amaru switches (`.Amaru/settings.json`); all off by default. */
+        /** @description The project's Platform-owned discovery preferences (ADR-0064); all off by default. */
         get: operations["getSettings"];
         put?: never;
         post?: never;
@@ -582,7 +658,30 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** LaunchCode */
+        LaunchCode: {
+            code: string;
+            expiresAt: components["schemas"]["Timestamp"];
+        };
+        /** BrowserSession */
+        BrowserSession: {
+            csrfToken: string;
+            expiresAt: components["schemas"]["Timestamp"];
+        };
         StreamFrame: components["schemas"]["Frame"];
+        /**
+         * ErrorCode
+         * @enum {unknown}
+         */
+        ErrorCode: "invalid_request" | "unauthorized" | "forbidden_origin" | "forbidden" | "not_found" | "provider_unavailable" | "protocol_mismatch" | "conflict" | "rate_limited" | "needs_grant" | "internal";
+        /** Error */
+        Error: {
+            error: {
+                code: components["schemas"]["ErrorCode"];
+                message: string;
+                details?: Record<string, never>;
+            };
+        };
         /**
          * ProtocolVersion
          * @constant
@@ -602,26 +701,13 @@ export interface components {
             startedAt: components["schemas"]["Timestamp"];
             uptimeSec: number;
         };
-        /**
-         * ErrorCode
-         * @enum {unknown}
-         */
-        ErrorCode: "invalid_request" | "unauthorized" | "forbidden_origin" | "forbidden" | "not_found" | "provider_unavailable" | "protocol_mismatch" | "conflict" | "rate_limited" | "needs_grant" | "internal";
-        /** Error */
-        Error: {
-            error: {
-                code: components["schemas"]["ErrorCode"];
-                message: string;
-                details?: Record<string, never>;
-            };
-        };
         /** Project */
         Project: {
             id: string;
             name: string;
             /** @description Absolute native path of the project root. Informational; identity is `id`. */
             root: string;
-            /** @description External Git repositories linked in .amaru/project.yaml. An entry with `error` is never used. */
+            /** @description External Git repositories linked in .amaru/repositories.yaml. An entry with `error` is never used. Omitted by the initial Project inspection implementation. */
             repositories?: {
                 id: string;
                 path: string;
@@ -629,13 +715,17 @@ export interface components {
                 error?: string;
             }[];
             config: {
+                /** @description Whether a regular .amaru/config.yaml blob exists at the inspected HEAD. Dirty working-tree edits are ignored; malformed or unsafe config fails inspection. */
                 present: boolean;
+                /** @description Relative committed config path, .amaru/config.yaml when present. */
                 path?: string;
             };
             git: {
+                /** @description True after successful bounded read-only Git inspection. Unavailable or unusable Git fails the operation. */
                 present: boolean;
+                /** @description Optional inspected branch; omitted by the initial implementation. */
                 branch?: string;
-                /** @description URL of the origin remote read from .git/config, credentials removed. Untrusted project text; never contacted. */
+                /** @description Optional sanitized origin URL, never contacted. Omitted by the initial implementation; raw remotes are never disclosed. */
                 remote?: string;
             };
         };
@@ -646,10 +736,10 @@ export interface components {
         ProjectList: components["schemas"]["Project"][];
         /**
          * AttachProject
-         * @description POST /projects body. Idempotent: the same canonical root always yields the same project.
+         * @description POST /projects body. Reattaching a usable clone preserves stored Project metadata and atomically selects that clone; last committed attach wins. A root owned by another identity is a conflict.
          */
         AttachProject: {
-            /** @description Absolute native path of an existing directory (the vault root). */
+            /** @description Absolute native path of an existing directory in a non-bare, non-shallow Git repository with a commit and valid Project identity/config. Canonical repository root is selected; no execution permission is granted. */
             root: string;
         };
         /**
@@ -781,7 +871,10 @@ export interface components {
          * @description Stable internal id of a Work Item: a ULID. Never reused.
          */
         WorkItemId: string;
-        /** WorkflowId */
+        /**
+         * WorkflowId
+         * @description Lowercase slug that names the file `.amaru/workflows/<id>.yaml`, e.g. release-check. Immutable.
+         */
         WorkflowId: string;
         /**
          * StepType
@@ -994,8 +1087,10 @@ export interface components {
             checkout?: components["schemas"]["Checkout"];
             id: string;
             projectId: string;
-            capability: components["schemas"]["CapabilityId"];
-            providerId: string;
+            /** @description Capability of the Execution's only Step. Absent when the Execution has more than one Step; `steps` is authoritative. */
+            capability?: components["schemas"]["CapabilityId"];
+            /** @description Provider that ran the Execution's only Step, when the Platform recorded it. Absent otherwise. */
+            providerId?: string;
             /** @description What was requested. Present on executions created by this Platform; user-authored text, never credentials. */
             input?: {
                 prompt?: string;
@@ -1013,7 +1108,7 @@ export interface components {
             workflowId?: components["schemas"]["WorkflowId"];
             /** @description Project-relative files the execution produced (asset.generate; workflow runs: the union of step outputs). Absent otherwise. */
             outputs?: string[];
-            /** @description Ordered Step Executions of a workflow run. Absent for executions not started from a workflow. */
+            /** @description Ordered Step Executions of the run, in planned order: the authoritative description of what the Execution runs. getExecution and cancelExecution responses include them. */
             steps?: components["schemas"]["StepExecution"][];
         } & (unknown & unknown & unknown);
         /** ExecutionList */
@@ -1044,7 +1139,7 @@ export interface components {
         Ulid: string;
         /**
          * EventBase
-         * @description Common fields of every persisted event (WRK-003). `seq` is the per-Project cursor: strictly increasing, gap-free per Project, and the value a client sends to resume. `id` is stable across redelivery (clients deduplicate on it). `resource` names what the event is about; `correlationId` links events caused by the same request or Execution.
+         * @description Common fields of every persisted event (WRK-003). `seq` is the per-Project cursor: strictly increasing, and the value a client sends to resume. It may skip numbers on the wire, because event kinds without a public shape are not delivered (ADR-0075); a skipped number is not a lost event. `id` is stable across redelivery (clients deduplicate on it). `resource` names what the event is about; `correlationId` links events caused by the same request or Execution.
          */
         EventBase: {
             id: components["schemas"]["Ulid"];
@@ -1156,28 +1251,50 @@ export interface components {
         };
         /**
          * CatalogChanged
-         * @description Agent or Team files were edited, added or removed outside the Platform; `ids` are the ones that changed. Clients refetch the list.
+         * @description Agent, Workflow or Team definitions changed, through the API or on disk; `ids` are the ones that changed. Clients refetch the list (ADR-0074).
          */
         CatalogChanged: components["schemas"]["EventBase"] & {
             /** @enum {unknown} */
-            type?: "agent.changed" | "team.changed";
+            type?: "agent.changed" | "workflow.changed" | "team.changed";
             data?: {
                 ids: string[];
             };
         };
         /**
          * WorkChanged
-         * @description A Work Package or Work Item was created or updated.
+         * @description A Work Package or Work Item was created or updated by a committed command (ADR-0074 §2). Clients apply the versioned data or refetch.
          */
-        WorkChanged: components["schemas"]["EventBase"] & {
+        WorkChanged: components["schemas"]["EventBase"] & ({
             /** @enum {unknown} */
             type?: "work.package.changed" | "work.item.changed";
             data?: {
+                /** @description The Work Package or Work Item id. */
                 id: string;
+                /** @description The Package of a Work Item; absent for a Work Package. */
                 packageId?: string;
+                /**
+                 * @description What the command did. No API deletes Work yet, so deleted is not produced (ADR-0074 §2).
+                 * @enum {unknown}
+                 */
+                change: "created" | "updated" | "deleted";
+                /** @description The version the command produced, or for deleted the last version (ADR-0070 §4). */
+                version: number;
+                /** @description The status after the change: a WorkPackageStatus or WorkItemStatus. */
                 status: string;
+                /** @description Present only when the status changed. */
+                previousStatus?: string;
+                /** @description The trimmed reason of a done → in_progress move of a Work Item, and only then (ADR-0070 §3). */
+                reopenReason?: string;
+                /** @description On a reopened Work Item only: the in_progress Work Items of the same Project that depend on it, sorted ascending. They are not changed (ADR-0076 §4). */
+                regressedDependents?: string[];
+                /** @description Who made the change: the authenticated human. A label is display text when one is known, never a credential. */
+                actor: {
+                    /** @constant */
+                    kind: "human";
+                    label?: string;
+                };
             };
-        };
+        } & (unknown & unknown & unknown));
         /**
          * DeliveryLoopDecisionEvent
          * @description The delivery loop recorded a decision.
@@ -1356,55 +1473,24 @@ export interface components {
          */
         Event: components["schemas"]["ExecutionLifecycle"] | components["schemas"]["ExecutionFailed"] | components["schemas"]["ExecutionOutput"] | components["schemas"]["ExecutionProgress"] | components["schemas"]["ExecutionStep"] | components["schemas"]["ArtifactGenerated"] | components["schemas"]["PlatformState"] | components["schemas"]["CatalogChanged"] | components["schemas"]["WorkChanged"] | components["schemas"]["DeliveryLoopDecisionEvent"] | components["schemas"]["CheckoutEvent"] | components["schemas"]["PullRequestEvent"] | components["schemas"]["CheckEvent"] | components["schemas"]["IssueEvent"] | components["schemas"]["ReconcileCompleted"] | components["schemas"]["ApprovalEvent"] | components["schemas"]["PolicyEvaluated"] | components["schemas"]["GrantChanged"] | components["schemas"]["UsageRecorded"] | components["schemas"]["ResultRejectedStale"];
         /**
+         * ResyncRequired
+         * @description Sent instead of replay when the requested cursor cannot be served (older than retained history, or ahead of `lastSeq`). The client must reload state through the HTTP API and resume from `resumeFrom`.
+         */
+        ResyncRequired: {
+            /** @constant */
+            type: "resync_required";
+            /** @enum {unknown} */
+            reason: "cursor_too_old" | "cursor_ahead" | "history_unavailable";
+            resumeFrom: number;
+        };
+        /**
          * EventList
-         * @description Persisted events of one Project or Execution, oldest first. `nextCursor` is the `seq` to resume from.
+         * @description Persisted events of one Project or Execution, oldest first. `nextCursor` is the `seq` to resume from. When the requested cursor cannot be served the list carries `resync` and no events (no partial history alongside it).
          */
         EventList: {
             events: components["schemas"]["Event"][];
             nextCursor?: number;
-        };
-        /** LocalCheck */
-        LocalCheck: {
-            name: string;
-            /** @description argv. command[0] is a bare executable name found on the Platform's PATH; no shell, no expansion. */
-            command: string[];
-            /** @description Worktree-relative directory; default the worktree root. */
-            dir?: string;
-            /** @description 0 = 600. */
-            timeoutSec?: number;
-        };
-        /**
-         * LocalChecksPolicy
-         * @description Validation commands the Platform runs in the item's worktree against the committed head before the review (Cycle 6). Local results are never recorded as hosted CI. The command lines come only from this policy.
-         */
-        LocalChecksPolicy: {
-            checks: components["schemas"]["LocalCheck"][];
-            /** @description Starts allowed per commit and configuration, restarts included. 0 = 3. */
-            maxRuns?: number;
-        };
-        /**
-         * DeliveryLoopPolicy
-         * @description Opts a Work Package into autonomous execution.
-         */
-        DeliveryLoopPolicy: {
-            enabled: boolean;
-            maxAttempts?: number;
-            reviewWorkflowId?: components["schemas"]["WorkflowId"];
-            /** @description Project-relative Git repository directory; empty or . = the project root. */
-            repo?: string;
-            /** @description Wait for the host's CI checks before the review; repair recoverable failures (bounded by maxRepairs). */
-            requireChecks?: boolean;
-            maxRepairs?: number;
-            /** @description Open the pull request ready for review instead of as a draft (default). */
-            readyForReview?: boolean;
-            /** @description Id of a repository linked in .amaru/project.yaml; exclusive with repo. Used only for a trusted project. */
-            repository?: string;
-            base?: string;
-            /** @description Merge a moved base branch into an open pull request waiting for checks or a merge, and push the merge commit. Default false. */
-            refreshBase?: boolean;
-            /** @description Patterns of new files that look like agent scratch but are deliverables; a trailing / covers a directory. Set by a person. Without a match, such files stay out of the commit and are reported. */
-            commitInclude?: string[];
-            localChecks?: components["schemas"]["LocalChecksPolicy"];
+            resync?: components["schemas"]["ResyncRequired"];
         };
         /**
          * WorkPackageId
@@ -1418,11 +1504,12 @@ export interface components {
         WorkPackageStatus: "planned" | "active" | "completed" | "cancelled";
         /** WorkPackage */
         WorkPackage: {
-            deliveryLoop?: components["schemas"]["DeliveryLoopPolicy"];
             id: components["schemas"]["WorkPackageId"];
             title: string;
             summary: string;
             status: components["schemas"]["WorkPackageStatus"];
+            /** @description Domain revision of this record: 1 on create, one more on every update (ADR-0070 §4). Not an Event cursor. */
+            version: number;
             createdAt: components["schemas"]["Timestamp"];
             updatedAt: components["schemas"]["Timestamp"];
         };
@@ -1430,12 +1517,20 @@ export interface components {
         WorkPackageList: components["schemas"]["WorkPackage"][];
         /** CreateWorkPackage */
         CreateWorkPackage: {
+            /** @description Caller-generated key for one command request; a retry with the same request returns the original outcome, and conflicting reuse is conflict (ADR-0058, ADR-0070 §4). */
+            idempotencyKey: string;
             title: string;
             summary?: string;
         };
-        /** UpdateWorkPackage */
+        /**
+         * UpdateWorkPackage
+         * @description A patch of one Work Package. It must change at least one field besides the command metadata.
+         */
         UpdateWorkPackage: {
-            deliveryLoop?: components["schemas"]["DeliveryLoopPolicy"];
+            /** @description Caller-generated key for one command request; a retry with the same request returns the original outcome, and conflicting reuse is conflict (ADR-0058, ADR-0070 §4). */
+            idempotencyKey: string;
+            /** @description The version the caller read; any other stored version is conflict and nothing changes (ADR-0070 §4). */
+            expectedVersion: number;
             title?: string;
             summary?: string;
             status?: components["schemas"]["WorkPackageStatus"];
@@ -1491,7 +1586,9 @@ export interface components {
         /** WorkItem */
         WorkItem: {
             dependsOn?: components["schemas"]["WorkItemId"][];
+            /** @description The linked Workflow id as stored; the Workflow may since have been deleted (ADR-0076 §2). */
             workflowId?: components["schemas"]["WorkflowId"];
+            /** @description Not set by the Platform yet: no issue import exists (ADR-0076 §3). */
             external?: components["schemas"]["IssueRef"];
             id: components["schemas"]["WorkItemId"];
             key: components["schemas"]["WorkKey"];
@@ -1501,6 +1598,8 @@ export interface components {
             status: components["schemas"]["WorkItemStatus"];
             blockedReason?: string;
             owner: components["schemas"]["WorkOwner"];
+            /** @description Domain revision of this record: 1 on create, one more on every update (ADR-0070 §4). Not an Event cursor. */
+            version: number;
             createdAt: components["schemas"]["Timestamp"];
             updatedAt: components["schemas"]["Timestamp"];
         } & unknown;
@@ -1508,22 +1607,36 @@ export interface components {
         WorkItemList: components["schemas"]["WorkItem"][];
         /** CreateWorkItem */
         CreateWorkItem: {
+            /** @description Caller-generated key for one command request; a retry with the same request returns the original outcome, and conflicting reuse is conflict (ADR-0058, ADR-0070 §4). */
+            idempotencyKey: string;
             dependsOn?: components["schemas"]["WorkItemId"][];
+            /** @description A Workflow of the same Project whose recorded head is not deleted; absent or empty means no link (ADR-0076 §2). */
             workflowId?: components["schemas"]["WorkflowId"] | "";
             packageId: components["schemas"]["WorkPackageId"];
             title: string;
             intent?: string;
+            /** @description Responsible human. Omitted means {"kind":"human"} with no label; a label is display text, never a principal (ADR-0070 §1). */
             owner?: components["schemas"]["WorkOwner"];
         };
-        /** UpdateWorkItem */
+        /**
+         * UpdateWorkItem
+         * @description A patch of one Work Item. It must change at least one field besides the command metadata. Omitted fields are kept; an empty dependsOn clears the dependencies, and an empty workflowId clears the link.
+         */
         UpdateWorkItem: {
+            /** @description Caller-generated key for one command request; a retry with the same request returns the original outcome, and conflicting reuse is conflict (ADR-0058, ADR-0070 §4). */
+            idempotencyKey: string;
+            /** @description The version the caller read; any other stored version is conflict and nothing changes (ADR-0070 §4). */
+            expectedVersion: number;
             dependsOn?: components["schemas"]["WorkItemId"][];
+            /** @description A Workflow of the same Project whose recorded head is not deleted, or empty to clear the link (ADR-0076 §2). */
             workflowId?: components["schemas"]["WorkflowId"] | "";
             title?: string;
             intent?: string;
             status?: components["schemas"]["WorkItemStatus"];
             blockedReason?: string;
             owner?: components["schemas"]["WorkOwner"];
+            /** @description Required exactly when a done Work Item moves to in_progress, and refused otherwise; surrounding whitespace is trimmed and the rest must not be empty. Recorded on the work.item.changed Event, not on the Item (ADR-0070 §3). */
+            reopenReason?: string;
         };
         /**
          * WorkflowStatus
@@ -1537,13 +1650,12 @@ export interface components {
         WorkflowType: "pipeline" | "task";
         /**
          * WorkflowStep
-         * @description WHAT happens. `tool` is a display label for the intended agent/tool; providers decide HOW. Agent steps run; tool/system steps run only when they declare a `capability` a provider offers; trigger steps are control steps. `id` is optional on input; the Platform assigns step-N.
+         * @description WHAT happens; providers decide HOW. `id` is an author-chosen slug, unique in the Workflow. Agent steps run; tool/system steps run only when they declare a `capability` a provider offers. `trigger` is a StepExecution type and is not accepted in a Workflow definition.
          */
         WorkflowStep: {
-            id?: string;
+            id: string;
             name: string;
-            type: components["schemas"]["StepType"];
-            tool?: string;
+            type: components["schemas"]["StepType"] & unknown;
             prompt?: string;
             /** @description Semantic operation for a tool/system step (e.g. model.validate). Names WHAT, never a provider or MCP server. */
             capability?: components["schemas"]["CapabilityId"];
@@ -1552,12 +1664,14 @@ export interface components {
             /** @description Agent and review steps: select the Agent through a Team role instead of agentId. On a review step they name the reviewer. */
             teamId?: components["schemas"]["AgentId"];
             role?: components["schemas"]["TeamRole"];
-            /** @description Review and approval steps: the step whose output is reviewed. Required on a review step. */
+            /** @description Review and approval steps: the id of the earlier step whose output is reviewed. Required on a review step. */
             reviews?: string;
             /** @description Explicit named input for the capability (e.g. {"file": "models/hero.blend"}); values may use {{variable}}. Providers validate it. */
             input?: {
                 [key: string]: string;
             };
+            /** @description Overrides the Step's default wall-clock timeout (FEAT-WFL-004). Not on approval steps. */
+            timeoutSeconds?: number;
         } & (unknown & unknown & unknown & unknown & unknown & unknown);
         /** WorkflowVariable */
         WorkflowVariable: {
@@ -1586,27 +1700,35 @@ export interface components {
                 };
             };
         };
-        /** Workflow */
+        /**
+         * Workflow
+         * @description A reviewable graph of Steps, stored at `.amaru/workflows/<id>.yaml`. `revision`, `hash`, `createdAt` and `updatedAt` are recorded by the Platform. A draft may have no steps; an active Workflow has at least one.
+         */
         Workflow: {
             id: components["schemas"]["WorkflowId"];
             name: string;
             description: string;
             status: components["schemas"]["WorkflowStatus"];
             type: components["schemas"]["WorkflowType"];
-            steps: (components["schemas"]["WorkflowStep"] & Record<string, never>)[];
+            steps: components["schemas"]["WorkflowStep"][];
             variables: components["schemas"]["WorkflowVariable"][];
             createdAt: components["schemas"]["Timestamp"];
             updatedAt: components["schemas"]["Timestamp"];
             edges?: components["schemas"]["WorkflowEdge"][];
             layout?: components["schemas"]["WorkflowLayout"];
+            /** @description Revision of this definition; starts at 1 and grows by one per recorded change. Deleting and recreating continue the same sequence. */
+            revision: number;
+            /** @description SHA-256 of the canonical definition without Platform-recorded fields. Equal hashes mean equal definitions. */
+            hash: string;
         };
         /** WorkflowList */
         WorkflowList: components["schemas"]["Workflow"][];
         /**
          * CreateWorkflow
-         * @description The Platform assigns the id (WF-001, …). Defaults: status active, type pipeline.
+         * @description `id` is optional: derived from `name` when absent. A duplicate id is a conflict. Defaults: status active, type pipeline. A Workflow without steps must be a draft.
          */
         CreateWorkflow: {
+            id?: components["schemas"]["WorkflowId"];
             name: string;
             description?: string;
             status?: components["schemas"]["WorkflowStatus"];
@@ -1618,7 +1740,7 @@ export interface components {
         };
         /**
          * UpdateWorkflow
-         * @description Fields present replace the stored value; `steps`/`variables` replace the whole list.
+         * @description Fields present replace the stored value; `steps`/`variables`/`edges` replace the whole list. The id is immutable (not accepted). `expectedRevision` is required.
          */
         UpdateWorkflow: {
             name?: string;
@@ -1629,6 +1751,8 @@ export interface components {
             variables?: components["schemas"]["WorkflowVariable"][];
             edges?: components["schemas"]["WorkflowEdge"][];
             layout?: components["schemas"]["WorkflowLayout"];
+            /** @description The revision the caller read; another revision is a conflict. */
+            expectedRevision: number;
         };
         /** RunWorkflow */
         RunWorkflow: {
@@ -1649,7 +1773,7 @@ export interface components {
         AgentStatus: "active" | "disabled";
         /**
          * Agent
-         * @description A reusable participant definition, stored at `.amaru/agents/<id>.json`. `skills` are Skill names, each resolved to a trusted Skill when a run starts; `requestedCapabilities` is a declaration, never enforced.
+         * @description A reusable participant definition, stored at `.amaru/agents/<id>.yaml`. `skills` are Skill names, each resolved to a trusted Skill when a run starts; `requestedCapabilities` is a declaration, never enforced.
          */
         Agent: {
             worktreeWrite?: boolean;
@@ -1758,7 +1882,7 @@ export interface components {
         };
         /**
          * ProjectSettings
-         * @description The project's Amaru switches (.amaru/settings.json). Every switch is off by default and only widens what Amaru reads.
+         * @description The project's Platform-owned discovery preferences (ADR-0064). Every switch is off by default and only widens what Amaru reads.
          */
         ProjectSettings: {
             /** @description List .claude/skills/*\/SKILL.md as read-only Skills, untrusted until the user trusts their content. */
@@ -2053,6 +2177,25 @@ export interface components {
             commit: string;
             contentHash: components["schemas"]["Digest"];
             dirty: boolean;
+        } | {
+            /** @constant */
+            kind: "step_inputs";
+            hash: components["schemas"]["Digest"];
+        } | {
+            /** @constant */
+            kind: "skill";
+            id: string;
+            hash: components["schemas"]["Digest"];
+        } | {
+            /** @constant */
+            kind: "agent";
+            id: string;
+            hash: components["schemas"]["Digest"];
+        } | {
+            /** @constant */
+            kind: "context";
+            id: string;
+            hash: components["schemas"]["Digest"];
         };
         /** ApprovalDecisionRecord */
         ApprovalDecisionRecord: {
@@ -2116,17 +2259,6 @@ export interface components {
             lastSeq: number;
         };
         /**
-         * ResyncRequired
-         * @description Sent instead of replay when the requested cursor cannot be served (older than retained history, or ahead of `lastSeq`). The client must reload state through the HTTP API and resume from `resumeFrom`.
-         */
-        ResyncRequired: {
-            /** @constant */
-            type: "resync_required";
-            /** @enum {unknown} */
-            reason: "cursor_too_old" | "cursor_ahead" | "history_unavailable";
-            resumeFrom: number;
-        };
-        /**
          * Frame
          * @description Any frame on the event stream.
          */
@@ -2172,6 +2304,91 @@ export interface operations {
                     "application/json": components["schemas"]["Health"];
                 };
             };
+            default: components["responses"]["Error"];
+        };
+    };
+    createLaunchCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Launch code; never log or persist it. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaunchCode"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    exchangeLaunchCode: {
+        parameters: {
+            query: {
+                code: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Code-free root; session credential only in Set-Cookie. */
+            303: {
+                headers: {
+                    Location?: "/";
+                    "Set-Cookie"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Session metadata; contains no session credential. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowserSession"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    deleteSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Session revoked; expired Set-Cookie. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Error"];
         };
     };
     listProjects: {
@@ -2208,7 +2425,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The attached project */
+            /** @description The attached Project with preserved stored metadata and captured clone inspection. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -2732,6 +2949,31 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Workflow"];
                 };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    deleteWorkflow: {
+        parameters: {
+            query: {
+                expectedRevision: number;
+            };
+            header?: never;
+            path: {
+                /** @description Id returned by POST /projects. */
+                projectId: components["parameters"]["ProjectId"];
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             default: components["responses"]["Error"];
         };

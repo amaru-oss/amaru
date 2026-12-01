@@ -1,0 +1,7 @@
+{
+  "id": "ship",
+  "name": "Ship",
+  "type": "approval",
+  "prompt": "Ship it?",
+  "tool": "Slack"
+}
