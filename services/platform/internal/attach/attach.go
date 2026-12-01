@@ -16,6 +16,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -38,63 +39,87 @@ const configPath = ".amaru/config.yaml"
 type Attacher struct {
 	Runner   ports.ProcessRunner
 	Resolver ports.ExecutableResolver
-	Projects ports.ProjectStore
+	Projects ports.ProjectCloneStore
 	Now      func() time.Time
 }
 
 // Attach registers the repository that contains path and returns its Project. created is false
 // when the Project was already attached: attaching again, from any clone or any spelling of the
-// path, returns the stored Project unchanged.
+// path, preserves the stored Project metadata and explicitly selects that clone.
 //
 // It returns domain.ErrInvalid, with the reason, for a folder that is not a usable repository:
 // not a git repository, a bare or shallow clone, no commit, several remotes and none named
 // origin, or no remote and no committed Project id.
 func (a Attacher) Attach(ctx context.Context, path string) (p domain.Project, created bool, err error) {
-	if strings.TrimSpace(path) == "" {
-		return domain.Project{}, false, invalid("path is empty")
-	}
 	dir, err := filepath.Abs(path)
-	if err != nil {
-		return domain.Project{}, false, invalid("path %q: %v", path, err)
+	if strings.TrimSpace(path) == "" || err != nil {
+		return domain.Project{}, false, invalid("path is empty or unavailable")
 	}
-	top, err := a.one(ctx, dir, "rev-parse", "--show-toplevel")
+	inspected, err := a.Inspect(ctx, dir)
 	if err != nil {
-		return domain.Project{}, false, invalid("%s is not a usable git working tree: %v", dir, err)
+		return domain.Project{}, false, err
+	}
+	p = domain.Project{Key: inspected.Key, Name: inspected.Name, CreatedAt: a.Now()}
+	if err := p.Validate(); err != nil {
+		return domain.Project{}, false, err
+	}
+	return a.Projects.RegisterClone(ctx, p, domain.ProjectClone{ProjectKey: p.Key, Root: inspected.Root})
+}
+
+// Inspect requires an absolute directory and inspects its canonical repository root through
+// the same hardened read-only Git path as Attach. The caller owns authorization and binding selection.
+func (a Attacher) Inspect(ctx context.Context, path string) (ports.ProjectInspection, error) {
+	if err := ctx.Err(); err != nil {
+		return ports.ProjectInspection{}, err
+	}
+	if !filepath.IsAbs(path) {
+		return ports.ProjectInspection{}, invalid("path must be absolute")
+	}
+	info, err := os.Stat(path)
+	if os.IsNotExist(err) || (err == nil && !info.IsDir()) {
+		return ports.ProjectInspection{}, invalid("root is not an existing directory")
+	}
+	if err != nil {
+		return ports.ProjectInspection{}, err
+	}
+	top, err := a.one(ctx, path, "rev-parse", "--show-toplevel")
+	if err != nil {
+		return ports.ProjectInspection{}, repositoryError(err)
+	}
+	top, err = filepath.EvalSymlinks(top)
+	if err != nil {
+		return ports.ProjectInspection{}, invalid("repository root is unavailable")
+	}
+	top, err = filepath.Abs(top)
+	if err != nil {
+		return ports.ProjectInspection{}, invalid("repository root is not absolute")
 	}
 	if shallow, err := a.one(ctx, top, "rev-parse", "--is-shallow-repository"); err != nil {
-		return domain.Project{}, false, err
-	} else if shallow == "true" {
-		return domain.Project{}, false, invalid("%s is a shallow clone: its root commit is not known, so its key would differ from a full clone's", top)
+		return ports.ProjectInspection{}, repositoryError(err)
+	} else if shallow != "false" {
+		return ports.ProjectInspection{}, invalid("shallow repository has no reliable root commit")
 	}
 	cfg, err := a.committedConfig(ctx, top)
 	if err != nil {
-		return domain.Project{}, false, err
+		return ports.ProjectInspection{}, repositoryError(err)
 	}
 	key, err := a.key(ctx, top, cfg)
 	if err != nil {
-		return domain.Project{}, false, err
+		return ports.ProjectInspection{}, repositoryError(err)
 	}
 	name := cfg.Project.Name
 	if name == "" {
 		name = filepath.Base(top)
 	}
-	p = domain.Project{Key: key, Name: name, CreatedAt: a.Now()}
-	if err := p.Validate(); err != nil {
-		return domain.Project{}, false, err
+	if err := ctx.Err(); err != nil {
+		return ports.ProjectInspection{}, err
 	}
-	switch err := a.Projects.Create(ctx, p); {
-	case err == nil:
-		return p, true, nil
-	case errors.Is(err, domain.ErrExists):
-		got, gerr := a.Projects.Get(ctx, key)
-		return got, false, gerr
-	default:
-		return domain.Project{}, false, err
-	}
+	return ports.ProjectInspection{Key: key, Name: name, Root: top, ConfigPresent: cfg.present}, nil
 }
 
 // projectConfig is the part of the committed .amaru/config.yaml that attach reads.
 type projectConfig struct {
+	present bool
 	Project struct {
 		ID   string `yaml:"id"`
 		Name string `yaml:"name"`
@@ -105,24 +130,34 @@ type projectConfig struct {
 // A missing file is an empty config.
 func (a Attacher) committedConfig(ctx context.Context, top string) (projectConfig, error) {
 	var cfg projectConfig
-	if _, err := a.run(ctx, top, "rev-parse", "--verify", "-q", "HEAD"); err != nil {
-		return cfg, invalid("%s has no commit to derive a key from", top)
+	head, err := a.one(ctx, top, "rev-parse", "--verify", "-q", "HEAD")
+	if err != nil {
+		return cfg, repositoryError(err)
 	}
-	listed, err := a.one(ctx, top, "ls-tree", "HEAD", "--", configPath)
+	listed, err := a.one(ctx, top, "ls-tree", head, "--", configPath)
 	if err != nil {
 		return cfg, err
+	}
+	if listed == "" {
+		return cfg, nil
 	}
 	// "<mode> blob <id>\t<path>": only a regular committed file is read, not a symlink or a tree.
 	if !strings.HasPrefix(listed, "100644 blob ") && !strings.HasPrefix(listed, "100755 blob ") {
-		return cfg, nil
+		return cfg, invalid("committed %s is not a regular file", configPath)
 	}
-	out, err := a.run(ctx, top, "cat-file", "blob", "HEAD:"+configPath)
+	out, err := a.run(ctx, top, "cat-file", "blob", head+":"+configPath)
 	if err != nil {
 		return cfg, err
 	}
-	if err := yaml.NewDecoder(bytes.NewReader(out)).Decode(&cfg); err != nil && !errors.Is(err, io.EOF) {
+	decoder := yaml.NewDecoder(bytes.NewReader(out))
+	if err := decoder.Decode(&cfg); err != nil && !errors.Is(err, io.EOF) {
 		return cfg, invalid("committed %s: %v", configPath, err)
 	}
+	var extra any
+	if err := decoder.Decode(&extra); !errors.Is(err, io.EOF) {
+		return cfg, invalid("committed %s must contain one YAML document", configPath)
+	}
+	cfg.present = true
 	return cfg, nil
 }
 
@@ -182,7 +217,7 @@ func (a Attacher) remoteURL(ctx context.Context, top string) (string, error) {
 func (a Attacher) rootCommit(ctx context.Context, top string) (string, error) {
 	out, err := a.run(ctx, top, "rev-list", "--max-parents=0", "HEAD")
 	if err != nil {
-		return "", invalid("%s has no commit to derive a key from: %v", top, err)
+		return "", repositoryError(err)
 	}
 	roots := strings.Fields(string(out))
 	if len(roots) == 0 {
@@ -230,7 +265,7 @@ func (a Attacher) run(ctx context.Context, dir string, args ...string) ([]byte, 
 		_, _ = io.Copy(io.Discard, proc.Stderr())
 		errc <- b
 	}()
-	out, rerr := io.ReadAll(io.LimitReader(proc.Stdout(), maxOutput))
+	out, rerr := io.ReadAll(io.LimitReader(proc.Stdout(), maxOutput+1))
 	_, _ = io.Copy(io.Discard, proc.Stdout())
 	stderr := <-errc
 	code, werr := proc.Wait()
@@ -239,6 +274,8 @@ func (a Attacher) run(ctx context.Context, dir string, args ...string) ([]byte, 
 		return nil, werr
 	case rerr != nil:
 		return nil, rerr
+	case len(out) > maxOutput:
+		return nil, invalid("git output exceeds inspection limit")
 	case code != 0:
 		return nil, exitError{code: code, stderr: strings.TrimSpace(string(stderr))}
 	}
@@ -247,4 +284,13 @@ func (a Attacher) run(ctx context.Context, dir string, args ...string) ([]byte, 
 
 func invalid(format string, a ...any) error {
 	return fmt.Errorf("%w: attach: "+format, append([]any{domain.ErrInvalid}, a...)...)
+}
+
+// Process startup, I/O and cancellation errors must not masquerade as bad client input.
+func repositoryError(err error) error {
+	var exit exitError
+	if errors.As(err, &exit) {
+		return invalid("unusable Git repository: %v", err)
+	}
+	return err
 }

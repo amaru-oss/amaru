@@ -3,6 +3,7 @@ package fakes
 import (
 	"testing"
 
+	"github.com/rluders/amaru/services/platform/internal/domain"
 	"github.com/rluders/amaru/services/platform/internal/ports"
 	"github.com/rluders/amaru/services/platform/internal/ports/porttest"
 )
@@ -47,5 +48,29 @@ func TestFakeContextStore(t *testing.T) {
 func TestFakeExecutionEvidence(t *testing.T) {
 	porttest.ExecutionEvidence(t, func(*testing.T) porttest.EvidenceStores {
 		return porttest.EvidenceStores{Executions: NewExecutionStore(), Contexts: NewContextStore(), Artifacts: NewArtifactIndex()}
+	})
+}
+
+func TestFakeAgentStore(t *testing.T) {
+	porttest.AgentStore(t, func(*testing.T) (ports.AgentStore, ports.EventStream) {
+		journal := NewExecutionStore()
+		return NewAgentStore(journal), journal
+	})
+}
+
+func TestFakeWorkflowStore(t *testing.T) {
+	porttest.WorkflowStore(t, func(*testing.T) (ports.WorkflowStore, ports.EventStream) {
+		journal := NewExecutionStore()
+		return NewWorkflowStore(journal), journal
+	})
+}
+
+func TestFakeWorkStore(t *testing.T) {
+	porttest.WorkStore(t, func(*testing.T) porttest.WorkHarness {
+		journal := NewExecutionStore()
+		s := NewWorkStore(journal)
+		return porttest.WorkHarness{Store: s, Stream: journal,
+			SetPrefixCounter: func(_ *testing.T, n int64) { s.SetPrefixCounter(n) },
+			SetLastItem:      func(_ *testing.T, p domain.ProjectKey, n int) { s.SetLastItem(p, n) }}
 	})
 }

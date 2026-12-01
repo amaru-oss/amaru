@@ -2,13 +2,16 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://amaru.invalid/contracts/v1/schemas/CreateWorkflow.json",
   "title": "CreateWorkflow",
-  "description": "The Platform assigns the id (WF-001, …). Defaults: status active, type pipeline.",
+  "description": "`id` is optional: derived from `name` when absent. A duplicate id is a conflict. Defaults: status active, type pipeline. A Workflow without steps must be a draft.",
   "type": "object",
   "required": [
     "name"
   ],
   "additionalProperties": false,
   "properties": {
+    "id": {
+      "$ref": "WorkflowId.json"
+    },
     "name": {
       "type": "string",
       "minLength": 1,

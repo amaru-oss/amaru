@@ -13,9 +13,9 @@ What can be checked locally today, and how to report it.
 | `make contracts-test` | `go vet` and tests in `packages/contracts`: every schema parses and has a unique `$id`, every `$ref` resolves, `operationId`s are unique, no prototype names remain, and the route-drift guard (`routeguard`). Also validates the shared fixture corpus (`fixtures/manifest.json`, schemas and Worker Protobuf) in Go: declared outcome and error id per fixture, manifest and directory in sync, coverage of each area, no secret-like values or prototype names in fixtures (API-002). | Go, `buf` |
 | `make contracts-proto` | In `packages/contracts`: `buf lint`, `buf format -d --exit-code`, and `buf breaking` against `baseline/worker-v1.binpb`. | `buf` (verified with 1.69.0) |
 | `make contracts-ts` | In `packages/contracts`: `pnpm install --frozen-lockfile`, `tsc --noEmit`, the same fixture corpus validated with Ajv (Draft 2020-12) and `@bufbuild/protobuf`, and a parity check: Go and TypeScript each write one `fixture<TAB>outcome` line per fixture and the two files must be identical. | Node >= 22.18, pnpm (verified with Node 25.7, pnpm 11.5) |
-| `make sdk-ts` | In `packages/sdk`: `pnpm install --frozen-lockfile`, the staleness check (regenerates `src/generated/schema.ts` from `packages/contracts/openapi` with `openapi-typescript` and fails if the committed file differs), `tsc --noEmit` (includes compile-time checks that unknown routes and missing parameters are type errors), and unit tests of the typed client (fake `fetch`) and the event stream (fake sockets: cursor resume, gap, resync, backoff, give-up). | Node ≥ 22.18, `pnpm` |
+| `make sdk-ts` | In `packages/sdk`: `pnpm install --frozen-lockfile`, the staleness check (regenerates `src/generated/schema.ts` from `packages/contracts/openapi` with `openapi-typescript` and fails if the committed file differs), `tsc --noEmit` (includes compile-time checks that unknown routes and missing parameters are type errors), and unit tests of the typed client (fake `fetch`) and the event stream (fake sockets: cursor resume, gap, resync, backoff, give-up). On Linux it also builds the test-only Go auth/Project fixture and runs two generated SDK clients over loopback with real temporary Git Projects and fake storage; see the [Project SDK record](../validation/m3/2026-11-13-linux-prj-002-project-sdk.md). | Node ≥ 22.18, `pnpm`; Go and Git for the Linux SDK integration |
 | `make platform-test` | In `services/platform`: `go vet` for the host and, as an early signal only, for Windows and macOS; `go vet -tags pg` (compile check of the PostgreSQL tests) and `go test` of the domain state machines (every state pair against the documented lifecycle) and the architecture test (core imports no OS, process, network, vendor or adapter package). | Go |
-| `make platform-test-pg` | In `services/platform`: `go test -tags pg`, the PostgreSQL-backed adapter tests (the coordinator crash-injection matrix and Linux child-process kill suite, the Worker-interface assignment suite, the idempotent-command and concurrency-limit suites and the `ExecutionStore` behavior suite against PostgreSQL; migration runner: fresh and repeated apply, forward upgrade, downgrade refusal, rollback and retry of a failing file, out-of-order refusal, concurrent runners, lock timeout). Needs `AMARU_TEST_PG`, a DSN whose role may create databases; **not part of `make check`** (`make check` only compiles them with `go vet -tags pg`). Linux only so far. | Go, a PostgreSQL server |
+| `make platform-test-pg` | In `services/platform`: `go test -tags pg`, the PostgreSQL-backed adapter tests (the coordinator crash-injection matrix and Linux child-process kill suite, the Worker-interface assignment suite, the idempotent-command and concurrency-limit suites and the `ExecutionStore` behavior suite against PostgreSQL; migration runner: fresh and repeated apply, forward upgrade, downgrade refusal, rollback and retry of a failing file, out-of-order refusal, concurrent runners, lock timeout). Needs `AMARU_TEST_PG`, a DSN whose role may create databases; it first installs the SDK's pinned dependencies (`pnpm install --frozen-lockfile`), because the SDK PostgreSQL fixture runs Node against the SDK; **not part of `make check`** (`make check` only compiles them with `go vet -tags pg`). Linux only so far. | Go, a PostgreSQL server, Node and pnpm |
 | `make docs-check` | Runs `doccheck` on the repository: relative links and anchors, unclosed fences and empty Mermaid blocks, ADR names/frontmatter/numbering and the DECISIONS index, Skill frontmatter and `.claude/skills` symlinks. | Go |
 
 `doccheck` is offline: it does **not** check external URLs, Mermaid syntax (only that blocks are non-empty and closed), spelling, or whether prose is true. Those need review (`documentation-maintenance` Skill).
@@ -23,6 +23,8 @@ What can be checked locally today, and how to report it.
 No hosted CI is configured; local results are not CI results.
 
 The [POL-003 continuation assessment](../validation/m3/2026-11-14-linux-pol-003-assessment.md) inventories existing Grant/Approval Audit writes, missing expiry/Policy mutation semantics and the #135 prerequisite absent from #16. Its fake-backed checks do not establish persistence-failure rollback or complete POL-003 acceptance.
+
+Native Linux TCP6 discovery and launch-code exchange have a [bounded integration record](../validation/m3/2026-11-20-linux-iam-001-ipv6-live.md). The test uses an adapter server and an explicit session cookie.
 
 ## Evidence levels
 Use these words in reports and docs:
@@ -88,8 +90,153 @@ The owner stated "Cross-platform is best effort only for now, our main target is
 
 These are fake-backed integration tests, not remote-worker or real-provider validation. The serialized link is not WebSocket/Protobuf and does not establish separate-process enrollment, reconnect or network behavior. Restart cases replace coordinator/Worker instances over a retained fake store; process-kill/PostgreSQL evidence belongs to the [EXE-002 record](../validation/m3/2026-11-12-linux-exe-002.md). See the [Linux ENV-001 record](../validation/m3/2026-11-12-linux-env-001.md) for commands and remaining limitations.
 
+## Worker session shutdown
+
+`make check` includes deterministic cancellation regressions for assignment, all Worker message handlers and sends. Session cancellation returns nil; unrelated store or transport failures remain observable. The Linux PostgreSQL reproduction, durability checks and limitations are recorded in the [Worker shutdown validation](../validation/m3/2026-11-12-linux-worker-shutdown.md).
+
+The coordinator also captures its wake subscription before inspecting queued work. A deterministic fake-store regression submits after an empty queue snapshot and verifies assignment without another Offer or wake. Linux evidence and the distinction from the earlier independent-Project timeout are recorded in the [coordinator wake validation](../validation/m3/2026-11-13-linux-coordinator-wake.md).
+
 ## Concurrency limits (EXE-006)
 
 The shared `LimitsSuite` runs over both in-process and JSON serialization links with the fake Execution store in `make check`, and against PostgreSQL in `make platform-test-pg`. It checks the default two slots per Project, independent Projects/Environments, global capacity, queued reasons and zero-as-uncapped configuration. For each scope, simultaneous Worker offers compete for one slot while the other two limits also apply. Success, failure and acknowledged cancellation free capacity once; a cancel request alone keeps the held slot. Duplicate results preserve Events and cannot admit an extra assignment. Startup reconciliation removes a lost running Lease; a repeated reconciliation does not release capacity again.
 
 This is one coordinator serving multiple Worker sessions, not distributed scheduling across Platform processes. All leased/running Steps currently count, including non-agent Steps; agent-only accounting and per-Project overrides are not implemented. A zero limit means uncapped, not disabled; zero Worker credit is tested separately. Queued state/reasons are verified through the store, not a client UI. See the [Linux EXE-006 record](../validation/m3/2026-11-12-linux-exe-006.md) for evidence and limitations.
+
+### Local authentication (IAM-001)
+
+Session-bound CSRF rejection and the current launch/session/Host/Origin/WebSocket
+and Linux permission coverage audit are recorded in the
+[IAM-001 session CSRF verification](../validation/m3/2026-11-13-linux-iam-001-session-csrf.md).
+The default Auth tests reject another live session's valid token for mutations
+and logout, preserve both sessions after rejection, and verify each own-token
+positive control.
+
+`make check` includes the compact auth/discovery Go tests, auth schema/fixture parity and SDK integration against a test-only Go loopback server. On Linux the discovery tests check native private modes and cross-process ownership. Real browser validation is separate: from `services/platform`, run `go test -tags browser -count=1 -run TestFirefoxLaunchSessionAndLogout -v ./internal/adapter/localauth`. It launches isolated native Firefox profiles, discards diagnostics that could include launch URLs and tests localhost/IPv4/IPv6 loopback cookie, CSRF and WebSocket revocation. The [IPv6 IAM-001 record](../validation/m3/2026-11-13-linux-iam-001-ipv6.md) records the native Linux Firefox IPv6 run and exact Host/Origin/session rejection coverage. Evidence and unvalidated composition/platform items: [2026-11-12 IAM-001](../validation/m3/2026-11-12-linux-iam-001.md).
+
+The IAM-001 evidence matrix records each #92 criterion, its evidence level and the owner of each remaining gap.
+
+OBS-001 HTTP log-error callback panic containment: [Linux regression record](../validation/m3/2026-11-14-linux-obs-001-callback-panic.md).
+
+OBS-001 HTTP 101/final status capture: [Linux loopback regression record](../validation/m3/2026-11-14-linux-obs-001-upgrade-status.md).
+
+OBS-001 records of the real `amaru serve` process (JSON, Instance and correlation ids, authorized Project ids, secret fixtures): [Linux serve log record](../validation/m3/2026-12-01-linux-obs-001-serve.md).
+
+OBS-001 operational logging adapter evidence and remaining composition gates: [Linux record](../validation/m3/2026-11-12-linux-obs-001.md). `make check` includes secret-fixture capture, command/auth composition tests and [Worker Runner diagnostic tests](../validation/m3/2026-11-13-linux-obs-001-worker.md); it does not validate a running composed Platform server.
+
+Project HTTP/settings composition has a PostgreSQL-tagged two-client test and pool-reopen/rollback checks: [#191 Linux evidence](../validation/m3/2026-11-13-linux-prj-002-http-postgres.md). Run `go test -race -count=1 -tags pg ./internal/adapter/httpapi` from `services/platform` with a disposable `AMARU_TEST_PG` server. Default checks run the shared fake-backed cases and only compile/vet the tagged test. This is adapter integration evidence, not product startup or database/process restart.
+
+The opt-in `TestProjectsPostgresSDKRecreation` adds the actual TypeScript SDK to Project/settings HTTP and PostgreSQL composition. Install the SDK's existing locked dependencies with `cd packages/sdk && pnpm install --frozen-lockfile`, then run `go test -race -count=1 -tags pg -run TestProjectsPostgresSDKRecreation -v ./internal/adapter/httpapi` from `services/platform` with `AMARU_TEST_PG` set. It requires Node >=22.18 and Git; it is outside the default Node test glob and default Go tests. The existing disposable-database helper owns database creation/cleanup. No dependencies, production infrastructure or contracts are added. Evidence and limits: [SDK PostgreSQL record](../validation/m3/2026-11-13-linux-prj-002-sdk-postgres.md).
+
+The same opt-in SDK PostgreSQL test also injects a database failure after clone insertion for reattachment and first attachment, checks fixed SDK errors and unchanged Project/settings state, then repeats readback with fresh owners. See the [SDK rollback record](../validation/m3/2026-11-13-linux-prj-002-sdk-rollback.md), including the refreshed M3 acceptance and designated queues.
+
+## Platform process lifecycle
+
+The #357 [accepted ADR-0068](../architecture/adr/0068-platform-process-readiness-and-bounded-shutdown.md) has [isolated Lane compatibility evidence and a production failure matrix](../validation/m3/2026-11-13-platform-lifecycle-proposal.md). This is not production bootstrap, PostgreSQL process restart or NATS/outbox validation. Lane v2.1.0 is pinned and used in operational diagnostic tests; the [bounded safe handoff](../validation/m3/2026-11-13-linux-lifecycle-diagnostics.md) is implemented, with product entrypoint composition still pending. Implementation must retain existing embedded Worker cancel-and-join/no-result and durable reconciliation tests.
+
+The [lifecycle diagnostic consumer record](../validation/m3/2026-11-15-linux-lifecycle-diagnostic-consumer.md) adds reusable queue draining through the operational logger, with trusted identity, cancellation, safe sink failures and producer progress under a stalled sink. It runs in real Lane failure tests and HTTP lifecycle adapter composition; production entrypoint wiring and a process exit on stalled-consumer timeout remain unvalidated.
+
+`internal/platform` now supplies the external storage pool and schema owners: real Lane tests with fake SQL connections in `make check`, plus `TestPostgresStorageSchemaLifecycle` in `make platform-test-pg`. The latter creates a fresh database, checks all migrations before dependent readiness, retains data through failed later-stage startup and owner recreation, and verifies pool closure with the operator-owned server still running. [Linux evidence](../validation/m3/2026-11-13-linux-storage-lifecycle.md) records the driver-panic/cleanup limits; product bootstrap and remaining lifecycle stages are still pending.
+
+Recovery readiness is covered by `go test -race -count=1 ./internal/platform` from `services/platform`. The PostgreSQL-tagged `TestPostgresStorageSchemaLifecycle` now also runs recovery before dependent admission: a persisted ordinary running Step becomes interrupted, an idempotent running Step returns to queued, and a later fresh owner does not repeat state or Events. See [Linux recovery evidence](../validation/m3/2026-11-13-linux-recovery-lifecycle.md); owner/pool recreation is not process/server restart.
+
+The HTTP/Auth/discovery owner is included in `make check`; on Linux, `go test -race -count=1 ./internal/platform -run TestHTTP` from `services/platform` exercises readiness-gated publication, native/browser settings requests, partial startup/competing-owner rollback, restart rotation, ordinary-request draining, hijacked connection closure and forced shutdown. [HTTP lifecycle evidence](../validation/m3/2026-11-14-linux-iam-001-http-lifecycle.md) distinguishes these Lane/loopback/fake-storage tests from production startup, browser and product Event acceptance. Linux tests also cover publication through the per-user default. The production entrypoint and `amaru open` remain unimplemented.
+
+`Lifecycle` watchdog tests run with `go test -race -count=1 ./internal/platform`: stuck Start/readiness/Stop, healthy lifetime past startup expiry, cancellation ordering, failure classification, single-use ownership and pool retention through rollback. Driver-panic subprocesses use the watchdog with an uncancelled parent. [Linux evidence](../validation/m3/2026-11-13-linux-startup-watchdog.md) records the initial cancellation-ordering regression and its correction. Process exit, child reaping and the remaining product stages are not validated by these helpers.
+
+`TestLifecycleAggregateShutdownBudget` uses disposable child processes to strand Start or Stop after healthy readiness. It verifies bounded deadline failure, closed admission, the same expired deadline for late Stops and rejection of in-process reuse. The harness maps that failure to a nonzero exit; production exit wiring and owned-child reaping remain unvalidated. See the [Linux shutdown-budget record](../validation/m3/2026-11-15-linux-aggregate-shutdown-budget.md).
+
+On Linux, `TestLifecycleSignals` delivers SIGINT and SIGTERM both after aggregate readiness and while a child Lifecycle waits for startup readiness. Clean Stop, Stop error and Stop panic cases verify admission/cancellation ordering, joins, reverse cleanup, silent process channels and test-owned exit classification. Cooperative startup cases also verify that the later dependent stage never starts and readiness joins before cleanup finishes. Stuck Stop and uncooperative readiness cases verify deadline failure, the same expired cleanup deadline at the earlier stage and rejection of in-process reuse. These eighteen subprocess cases run in `make check`; they do not validate owned-child reaping. The `amaru serve` process is covered below. See the [Linux signal evidence](../validation/m3/2026-11-15-linux-lifecycle-signals.md), [startup signal evidence](../validation/m3/2026-11-15-linux-lifecycle-startup-signals.md), [signal shutdown-budget evidence](../validation/m3/2026-11-15-linux-signal-shutdown-budget.md) and [stranded readiness evidence](../validation/m3/2026-11-15-linux-signal-readiness-timeout.md).
+
+`amaru serve` ([ADR-0073](../architecture/adr/0073-serve-the-compact-platform-from-one-composition-root.md)) has two test levels in `services/platform/cmd/amaru`. On Linux, `make check` runs its refusals: missing, blank, invalid and unreachable `AMARU_DATABASE_URL` exit 1 with static messages that leak no part of the connection string, and extra arguments exit 2. With a disposable `AMARU_TEST_PG` server, `go test -race -count=1 -tags pg -run TestServe ./cmd/amaru` from `services/platform` (also part of `make platform-test-pg`) starts the real command as a child process. Using only discovery and the public API, it checks health, native and browser authentication, Host/Origin/CSRF rejections that change nothing, and a real Git attach. It then checks SIGTERM exit 0 with publication removed, a restart on the same database with rotated credentials and retained Projects, SIGINT exit 0, and that stderr contains no secrets. `TestServeAnswersTheSDKWithinTheContract` drives the same process with the generated TypeScript SDK (`packages/sdk/test/serve.fixture.ts`) before and after a restart, then `TestServedResponsesMatchTheContract` in `packages/contracts` validates every captured response body against the schema OpenAPI declares for its operation and status, and every recorded `events` frame against `events/Frame.json`. Requires Git, Node and the SDK dependencies. Evidence: [serve record](../validation/m3/2026-11-30-linux-amaru-serve.md), [served contract record](../validation/m3/2026-11-30-linux-serve-sdk-contract.md).
+
+Execution lifecycle owners are covered by `go test -race -count=1 ./internal/platform ./internal/coordinator ./internal/worker/embedded ./internal/arch` from `services/platform`. Tests exercise recovery/transport/Offer readiness, successful execution, failure on unexpected link exit, withheld readiness on failed initial Offer, bounded Worker join, open link through attempt cleanup and unchanged durable Execution/Steps/Events on process cancellation. A Coordinator regression reproduces return before receive-pump exit; join and panic/error propagation are covered separately. [Linux evidence](../validation/m3/2026-11-13-linux-execution-lifecycle.md) records scope and remaining process acceptance gates.
+
+Operational sink panic containment has [Linux evidence](../validation/m3/2026-11-13-linux-log-sink-panic.md): repeated safe errors and loopback HTTP success/rejection/panic without raw server diagnostics. This covers the writer boundary, not complete product channel capture or recovery of partial log records.
+
+HTTP response I/O failure diagnostics have [Linux evidence](../validation/m3/2026-11-14-linux-obs-001-response-io.md): injected write, short-write, flush and hijack failures retain their handler results and emit a static safe failure cause. Selected HTTP status does not prove delivery; buffered failures after handler return and direct hijacked-connection I/O remain outside this capture. The HTTP middleware records a deliberate `http.ErrAbortHandler` as `failed` with the fixed `response_aborted` cause. Unexpected handler panics still use the `panicked` outcome.
+
+HTTP status after a recovered invalid-header panic has [Linux integration evidence](../validation/m3/2026-11-14-linux-obs-001-header-recovery.md): explicit headers, body writes and flushes retain matching wire/JSON status, correlation and secret omission. This covers handler recovery at the wrapper boundary; it does not prove network delivery or complete OBS-001 acceptance.
+
+The actual Platform `Lifecycle` diagnostic queue/logger composition has
+[fake-stage Linux evidence](../validation/m3/2026-11-14-linux-obs-001-lifecycle.md):
+trusted drain identity, omitted raw failure data, preserved failure/admission
+behavior and post-join queue drain, including nil/full queues. This test-only
+coverage does not establish a running product bootstrap or complete OBS-001.
+
+The [HTTP/Lifecycle diagnostic composition record](../validation/m3/2026-11-14-linux-obs-001-http-lifecycle-capture.md)
+extends the real loopback/Auth/discovery/Project settings test with JSON parsing,
+trusted per-request correlation, rejected-request fixtures and post-join Lifecycle
+queue drain through the same logger. Run
+`go test -race -count=1 -run '^TestHTTPDiscoveryAdmissionAndProductAuthentication$' ./internal/platform`
+from `services/platform`. This is fake-storage component integration; production
+entrypoint/consumer ownership and complete process-channel capture remain open.
+
+The [Worker process-channel record](../validation/m3/2026-11-14-linux-obs-001-worker-channels.md) covers actual Lifecycle/Coordinator/session/Worker composition in child processes with fake storage/Provider, terminal state checks and stdout/stderr secret-fixture capture for success, failure, panic and explicit cancellation. It runs in `make check`; the child helper skips in the parent and executes once per scenario. This is integration evidence, not production startup or a real Provider run.
+
+The [Project query authority record](../validation/m3/2026-11-14-linux-prj-002-read-authority.md) covers revocation/cancellation during existing query IO, zero results on read failure, and the #401 exact-head proposal review/merge. It does not implement a public Evidence route or complete #191/M3 acceptance.
+
+The [settings session IO record](../validation/m3/2026-11-14-linux-prj-002-settings-session-io.md) covers actual session logout during the settings-store read through the HTTP handler, refusal before PATCH body consumption, and continued access by a second session. These are deterministic integration tests with fake storage, not browser, PostgreSQL or full #191 acceptance.
+
+The [mutation resource IO record](../validation/m3/2026-11-14-linux-prj-002-mutation-session-io.md)
+covers `ProjectAccess` Cancel, Approval decision, ResumeStep and AbandonStep
+checks after blocking ownership reads. Its deterministic matrix includes fresh
+mutations, replay, revocation, cancellation, changed human identity and preserved
+storage/missing/foreign errors. These are fake-backed unit tests, without an
+atomic authorization/commit guarantee or new public mutation routes.
+
+
+The [Project lookup identity record](../validation/m3/2026-11-14-linux-prj-002-lookup-identity.md)
+covers the shared Project authorization helper retaining the pre-lookup human ID.
+Its fake-backed read/Submit matrix checks replacement-identity denial before
+resource access or coordinator replay/mutation, original attribution, and error
+precedence. This is unit evidence, not a new HTTP/session or PostgreSQL run.
+
+
+The [Workflow identity record](../validation/m3/2026-11-14-linux-prj-002-workflow-identity.md)
+covers original-human binding across committed source loading and submission,
+including post-source error precedence and denial before replay or mutation.
+It is fake-backed unit evidence, not a public Workflow HTTP/SDK or PostgreSQL run.
+
+
+The [query identity record](../validation/m3/2026-11-14-linux-prj-002-query-identity.md)
+covers original-human binding across Execution/Approval ownership, Evidence,
+Event, settings and Artifact read IO, including closing denied Artifact content.
+Run `go test -race -count=100 -run '^TestProjectReadAuthorityDuringIO$' ./internal/coordinator`
+from `services/platform`. This is deterministic fake-backed unit evidence;
+it adds no public route, PostgreSQL or product acceptance claim.
+
+The [Project resource identity record](../validation/m3/2026-11-14-linux-prj-002-resource-identity.md)
+covers Attach/Get/List retaining the original human through storage and inspection
+rechecks, refusing replacement identities and preserving an already committed
+attach. These are fake-backed unit tests, without atomic authorization/commit or
+new public contracts.
+
+## PostgreSQL execution lifecycle composition
+
+From `services/platform`, with a disposable `AMARU_TEST_PG` server, run
+`go test -race -count=1 -tags pg -run '^TestPostgresExecutionShutdownAndRecovery$' -v ./internal/platform`.
+The test composes actual Storage/Schema/Recovery/Session/EmbeddedWorker owners
+under Lifecycle with a fake Runner. It checks pool retention through attempt
+cleanup, no shutdown Result or durable mutation, ordinary interruption versus
+idempotent requeue, stable repeated recovery and a new fenced attempt preserving
+its idempotency key. Default `make check` compiles/vets this opt-in test;
+`make platform-test-pg` runs it. See the [Linux evidence and limits](../validation/m3/2026-11-15-linux-execution-postgres-lifecycle.md).
+Owner recreation against a live PostgreSQL server is integration evidence;
+process/server restart, real Provider behavior and production bootstrap remain
+separate acceptance gates.
+
+## PostgreSQL HTTP lifecycle composition
+
+On Linux, from `services/platform` with a disposable `AMARU_TEST_PG` server, run
+`go test -race -count=1 -tags pg -run '^TestPostgresHTTPWriteDrainsBeforeStorageCloses$' -v ./internal/platform`.
+The test composes Storage/Schema/Recovery/HTTP under Lifecycle and uses the
+existing authorized Project settings handler. It checks closed admission and
+retained pool/publication during an in-flight write, successful commit through
+ordinary request drain, resource closure after joins, and durable reads with
+rotated credentials on fresh owner startup. Default Linux `make check`
+compiles/vets this opt-in test; `make platform-test-pg` runs it. See the
+[Linux evidence and limits](../validation/m3/2026-11-15-linux-http-postgres-lifecycle.md).
+This is component integration with real PostgreSQL and loopback HTTP, not
+production bootstrap, process/server restart or product Event delivery.
+
+The same test includes `ordinary` and `forced` subtests. The forced case observes a real settings upsert blocked by a separate PostgreSQL transaction before shutdown. It checks deadline failure, canceled write, retained prior settings, resource joins and fresh-owner credential rotation. The shared test cleanup budget exceeds the unchanged five-second HTTP drain cap; this does not exercise aggregate cleanup exhaustion or process exit. See the [forced-drain evidence](../validation/m3/2026-11-15-linux-http-postgres-forced-drain.md).

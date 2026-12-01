@@ -4,6 +4,7 @@
   "status": "draft",
   "steps": [
     {
+      "id": "step-1",
       "name": "Do",
       "type": "tool",
       "input": {

@@ -34,7 +34,7 @@ func (c *Coordinator) AuthorizeEgress(ctx context.Context, attempt string, fence
 		}
 		allowed = res.Decision == domain.DecisionAllow
 		// No raw URL, query, headers, inputs, or transport error belongs in the decision event.
-		return &change{exec: true, events: []domain.ExecutionEvent{{Kind: domain.EventEgressDecision, StepID: st.ID, Reason: string(res.Decision), At: c.now()}}}, nil
+		return &change{events: []domain.ExecutionEvent{{Kind: domain.EventEgressDecision, StepID: st.ID, Reason: string(res.Decision), At: c.now()}}}, nil
 	})
 	if err != nil {
 		return err

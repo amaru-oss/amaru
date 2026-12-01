@@ -67,7 +67,7 @@ The Cloud runs the same Platform build with Cloud adapters. Customer-run Workers
 | Upgrades | Replace binary; migrations at start; refuse downgrade | Same, plus a pre-upgrade backup check | Rolling, zero-downtime via expand/contract migrations | OPS-006 |
 | Schema migrations | goose-format files, embedded, applied at start ([ADR-0051](adr/0051-migrations-run-with-goose-over-an-embedded-directory-with-a-sha256-manifest.md)); forward-only, tested on fixtures | Same | Same + expand/contract | OPS-002 |
 | Backup / restore | Copy data dir while stopped, or `amaru backup` (pg_dump + artifacts); `amaru backup` is supported for compact installs only | Operator responsibility; Amaru documents scope (DB, artifacts, KMS key, config) and a restore drill | Vendor RPO ≤ 15 min, RTO ≤ 4 h (NFR-33) | OPS-005 |
-| Configuration | File + env vars; scoped resolution ([ADR-0039](adr/0039-configuration-scopes-and-resolution-order.md)) | Same + Organization settings in DB | Same | OPS-003 |
+| Configuration | File + env vars; scoped resolution ([ADR-0039](adr/0039-configuration-scopes-and-resolution-order.md)). Implemented today: `amaru serve` reads only `AMARU_DATABASE_URL`, the PostgreSQL connection string ([ADR-0073](adr/0073-serve-the-compact-platform-from-one-composition-root.md)) | Same + Organization settings in DB | Same | OPS-003 |
 | Secrets | OS keychain or user-only encrypted file | Envelope-encrypted in PostgreSQL; external vault optional | KMS key per Organization | POL-007 |
 | Worker scaling | n/a | Manual registration with enrollment tokens | Autoscaled pools (M9): scale on queued assignments per pool | ENV-002 |
 | Plugin deployment | Local components | Plus service plugins run by the operator | Reviewed services only | PLG-007, PLG-009 |

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"sort"
 	"sync"
+	"time"
 
 	"github.com/rluders/amaru/services/platform/internal/domain"
 	"github.com/rluders/amaru/services/platform/internal/ports"
@@ -22,6 +23,7 @@ type ExecutionStore struct {
 	apprs  map[string]domain.Approval // by id
 	byExec map[string][]string        // Approval ids by Execution id, request order
 	log    *AuditLog
+	stream map[string][]recordedEvent
 }
 
 var (
@@ -38,6 +40,7 @@ func NewExecutionStore() *ExecutionStore {
 		apprs:  map[string]domain.Approval{},
 		byExec: map[string][]string{},
 		log:    &AuditLog{},
+		stream: map[string][]recordedEvent{},
 	}
 }
 
@@ -181,6 +184,11 @@ func (s *ExecutionStore) Commit(_ context.Context, c ports.ExecutionChange) (por
 		}
 		return 0, fmt.Errorf("%w: step %s", domain.ErrNotFound, st.ID)
 	}
+	for _, st := range c.CheckSteps {
+		if _, err := index(st); err != nil {
+			return ports.ExecutionChange{}, err
+		}
+	}
 	idx := make([]int, len(c.Steps))
 	for i, st := range c.Steps {
 		n, err := index(st)
@@ -264,6 +272,11 @@ func (s *ExecutionStore) Commit(_ context.Context, c ports.ExecutionChange) (por
 		ev.ExecutionID = evExec
 		ev.Seq = int64(len(s.events[evExec])) + 1
 		s.events[evExec] = append(s.events[evExec], ev)
+		project := s.execs[evExec].ProjectID
+		s.stream[project] = append(s.stream[project], recordedEvent{
+			event: domain.StreamEvent{ProjectID: project, Seq: int64(len(s.stream[project])) + 1, Event: ev},
+			at:    time.Now().UTC(),
+		})
 		out.Events = append(out.Events, clone(ev))
 	}
 	return out, nil
@@ -383,6 +396,46 @@ func (s *ExecutionStore) Approvals(_ context.Context, executionID string) ([]dom
 	for _, id := range s.byExec[executionID] {
 		out = append(out, clone(s.apprs[id]))
 	}
+	return out, nil
+}
+
+func (s *ExecutionStore) ProjectExecutions(_ context.Context, projectID string) ([]string, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	list := []domain.Execution{}
+	for _, e := range s.execs {
+		if e.ProjectID == projectID {
+			list = append(list, e)
+		}
+	}
+	sort.Slice(list, func(i, j int) bool {
+		if !list[i].CreatedAt.Equal(list[j].CreatedAt) {
+			return list[i].CreatedAt.After(list[j].CreatedAt)
+		}
+		return list[i].ID > list[j].ID
+	})
+	out := make([]string, len(list))
+	for i, e := range list {
+		out[i] = e.ID
+	}
+	return out, nil
+}
+
+func (s *ExecutionStore) ProjectApprovals(_ context.Context, projectID string, state domain.ApprovalState) ([]domain.Approval, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := []domain.Approval{}
+	for _, a := range s.apprs {
+		if a.ProjectID == projectID && a.State == state {
+			out = append(out, clone(a))
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if !out[i].RequestedAt.Equal(out[j].RequestedAt) {
+			return out[i].RequestedAt.After(out[j].RequestedAt)
+		}
+		return out[i].ID > out[j].ID
+	})
 	return out, nil
 }
 

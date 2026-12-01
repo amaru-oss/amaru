@@ -45,7 +45,6 @@ function harness(over: Partial<EventStreamOptions> = {}) {
   const stream = new EventStream({
     baseUrl: "https://platform.test/v1/",
     projectId: "p1",
-    token: "tok-fake",
     onEvent: (e: PlatformEvent) => void events.push(e.seq),
     onResync: (i) => void resyncs.push(i),
     onState: (s) => void states.push(s),
@@ -68,13 +67,13 @@ function harness(over: Partial<EventStreamOptions> = {}) {
   return { stream, sockets, socket, events, states, resyncs, sleeps, settle };
 }
 
-test("connects to the Project stream with the token and no cursor on the first connect", async () => {
+test("connects to the Project stream without credentials or a cursor on the first connect", async () => {
   const h = harness();
   const run = h.stream.start();
   const s = await h.socket(0);
   assert.equal(s.url.protocol, "wss:");
   assert.equal(s.url.pathname, "/v1/projects/p1/events");
-  assert.equal(s.url.searchParams.get("token"), "tok-fake");
+  assert.equal(s.url.searchParams.get("token"), null);
   assert.equal(s.url.searchParams.get("since"), null);
   h.stream.stop();
   await run;
@@ -116,23 +115,18 @@ test("after a drop it reconnects with since=<last delivered seq> and does not re
   await run;
 });
 
-test("a gap in a Project stream reconnects to replay instead of skipping events", async () => {
+test("a skipped seq is delivered on the same connection, not treated as loss", async () => {
   const h = harness();
   const run = h.stream.start();
   const a = await h.socket(0);
   a.send(hello(0));
   a.send(event(1));
-  a.send(event(3)); // 2 is missing
+  a.send(event(3)); // 2 has no public shape and is not sent
+  a.send(event(6));
   await h.settle();
-  assert.deepEqual(h.events, [1]);
-  const b = await h.socket(1);
-  assert.equal(b.url.searchParams.get("since"), "1");
-  assert.ok(a.closed);
-  b.send(hello(3));
-  b.send(event(2));
-  b.send(event(3));
-  await h.settle();
-  assert.deepEqual(h.events, [1, 2, 3]);
+  assert.deepEqual(h.events, [1, 3, 6]);
+  assert.ok(!a.closed);
+  assert.equal(h.stream.lastSeq, 6);
   h.stream.stop();
   await run;
 });

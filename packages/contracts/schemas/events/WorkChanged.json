@@ -2,13 +2,18 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://amaru.invalid/contracts/v1/schemas/events/WorkChanged.json",
   "title": "WorkChanged",
-  "description": "A Work Package or Work Item was created or updated.",
+  "description": "A Work Package or Work Item was created or updated by a committed command (ADR-0074 §2). Clients apply the versioned data or refetch.",
   "allOf": [
     {
       "$ref": "EventBase.json"
     },
     {
       "type": "object",
+      "not": {
+        "required": [
+          "executionId"
+        ]
+      },
       "properties": {
         "type": {
           "enum": [
@@ -20,24 +25,175 @@
           "type": "object",
           "required": [
             "id",
-            "status"
+            "change",
+            "version",
+            "status",
+            "actor"
           ],
           "additionalProperties": false,
           "properties": {
             "id": {
               "type": "string",
-              "minLength": 1
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "description": "The Work Package or Work Item id."
             },
             "packageId": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+              "description": "The Package of a Work Item; absent for a Work Package."
+            },
+            "change": {
+              "enum": [
+                "created",
+                "updated",
+                "deleted"
+              ],
+              "description": "What the command did. No API deletes Work yet, so deleted is not produced (ADR-0074 §2)."
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "The version the command produced, or for deleted the last version (ADR-0070 §4)."
             },
             "status": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "description": "The status after the change: a WorkPackageStatus or WorkItemStatus."
+            },
+            "previousStatus": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Present only when the status changed."
+            },
+            "reopenReason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000,
+              "description": "The trimmed reason of a done → in_progress move of a Work Item, and only then (ADR-0070 §3)."
+            },
+            "regressedDependents": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+              },
+              "description": "On a reopened Work Item only: the in_progress Work Items of the same Project that depend on it, sorted ascending. They are not changed (ADR-0076 §4)."
+            },
+            "actor": {
+              "type": "object",
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "human"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                }
+              },
+              "description": "Who made the change: the authenticated human. A label is display text when one is known, never a credential."
             }
           }
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "work.package.changed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "packageId"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "reopenReason"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "regressedDependents"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "work.item.changed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "required": [
+                  "packageId"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "data": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "reopenReason"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "regressedDependents"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "required": [
+                  "previousStatus",
+                  "reopenReason"
+                ],
+                "properties": {
+                  "previousStatus": {
+                    "const": "done"
+                  },
+                  "status": {
+                    "const": "in_progress"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   ]
 }
