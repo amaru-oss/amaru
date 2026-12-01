@@ -711,6 +711,67 @@
       "source": "protocol/fixtures/types/Execution.valid-with-workflow.json"
     },
     {
+      "file": "api/v1/ExecutionEvidence/invalid-captured-with-reason.json",
+      "schema": "ExecutionEvidence.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/metadata/completeness/0"
+    },
+    {
+      "file": "api/v1/ExecutionEvidence/invalid-checked-without-time.json",
+      "schema": "ExecutionEvidence.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/availability/0"
+    },
+    {
+      "file": "api/v1/ExecutionEvidence/invalid-consistency.json",
+      "schema": "ExecutionEvidence.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "const@/metadata/consistency"
+    },
+    {
+      "file": "api/v1/ExecutionEvidence/invalid-context-document.json",
+      "schema": "ExecutionEvidence.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/metadata/steps/0/context"
+    },
+    {
+      "file": "api/v1/ExecutionEvidence/invalid-gap-without-reason.json",
+      "schema": "ExecutionEvidence.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/metadata/completeness/2"
+    },
+    {
+      "file": "api/v1/ExecutionEvidence/invalid-no-digest.json",
+      "schema": "ExecutionEvidence.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/"
+    },
+    {
+      "file": "api/v1/ExecutionEvidence/invalid-raw-inputs.json",
+      "schema": "ExecutionEvidence.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/metadata/steps/0"
+    },
+    {
+      "file": "api/v1/ExecutionEvidence/valid-full.json",
+      "schema": "ExecutionEvidence.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/ExecutionEvidence/valid-minimal.json",
+      "schema": "ExecutionEvidence.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
       "file": "api/v1/ExecutionList/valid.json",
       "schema": "ExecutionList.json",
       "kind": "valid",

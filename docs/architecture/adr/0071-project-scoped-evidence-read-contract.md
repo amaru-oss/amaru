@@ -1,8 +1,8 @@
 ---
 title: Project-scoped Evidence reads use a bounded metadata envelope
-status: proposed
-date: 2026-11-14
-deciders:
+status: accepted
+date: 2026-12-01
+deciders: Claude Code under the product owner's standing delegation
 ---
 
 # 0071. Project-scoped Evidence reads use a bounded metadata envelope
@@ -44,7 +44,7 @@ This supplements ADR-0069 and supersedes no accepted decision.
 
 ## Decision
 
-**Proposed; owner approval required before implementing this public boundary.**
+**Accepted on 2026-12-01 under the product owner's standing delegation** (see Approval), with the refinements in item 8.
 
 1. **Add one scoped read.** Use
    `GET /v1/projects/{projectId}/executions/{id}/evidence`, operation
@@ -125,6 +125,23 @@ This supplements ADR-0069 and supersedes no accepted decision.
    no-store`, including errors. No server cache, presigned URL, new blob-download
    route, ETag, sealed export or late-enrichment policy is introduced here.
 
+8. **Refinements made at acceptance (2026-12-01).** Since this was proposed, #18
+   landed on `main` and was merged into #19 (#514), so `ProjectAccess`, the
+   local-auth guards and the HTTP composition are on the implementation base.
+   - `metadata.execution` reuses the public `Execution` schema, `metadata.approvals`
+     the public `Approval` schema, and `metadata.events` the public Execution
+     Event envelope that `listExecutionEvents` returns, with the same mapping.
+   - An Execution Event kind with no public shape (ADR-0075) is left out of
+     `metadata.events`, as `listExecutionEvents` leaves it out. One completeness
+     entry of kind `event` with status `unavailable` and reason `not_public`
+     says so. `not_public` is added to the reason vocabulary for that case only.
+   - Completeness kinds are the internal gap kinds (`context`, `diff`, `log`,
+     `check`, `usage`, `workspace_snapshot`) plus `event`.
+   - Blob availability covers Artifact versions only, because they are the
+     only metadata that references stored bytes.
+   - The schemas are added in a contract-only change before the route is
+     registered, as item 3 requires.
+
 ## Consequences
 
 This makes the contract boundary reviewable without exposing internal structs
@@ -181,7 +198,12 @@ tests, not claims that the proposal already works.
 
 ## Approval
 
-Proposed by: Codex on 2026-11-14 for #124/#19. Approved by:
+Proposed by: Codex on 2026-11-14 for #124/#19.
 
-Pending explicit product-owner approval. Neither merging this proposed document
-nor approval of #400 accepts this contract or closes any implementation criterion.
+Accepted by: Claude Code on 2026-12-01, under the product owner's standing
+delegation given in the #18/#16 continuation conversation of 2026-12-01: "When
+architecture decision, or something, ADR came up, rationale, decide, approve
+yourself and continue. Never stop." The architecture review's open points
+(route and projection, status vocabulary, single-query limits, error mapping)
+are accepted as proposed, with the item 8 refinements. The product owner has
+not reviewed this ADR; they may revise or supersede it.

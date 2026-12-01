@@ -207,6 +207,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/projects/{projectId}/executions/{id}/evidence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id returned by POST /projects. */
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        /** @description Everything the Platform recorded about one Execution, read in one metadata snapshot (FEAT-ART-002, ADR-0071). `metadata` is covered by `metadataDigest`; `availability` reports Artifact bytes at read time, outside the digest and the snapshot. Missing Evidence is listed in `metadata.completeness`, never inferred. Raw Step inputs and context documents are not returned; their hashes are. A non-administrator is `forbidden` before any read; an unknown, malformed or foreign Project or Execution is `not_found`. A read over the single-query limits (10,000 metadata records or 16 MiB encoded) is `conflict` with `details.reason: evidence_query_limit` and no partial bundle. Storage, encoding and timeout failures are `internal`. Every response, including errors, is `Cache-Control: no-store`. */
+        get: operations["getExecutionEvidence"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects/{projectId}/executions/{id}/cancel": {
         parameters: {
             query?: never;
@@ -1126,11 +1146,46 @@ export interface components {
             idempotencyKey: string;
             workItemId?: components["schemas"]["WorkItemId"];
         };
-        /** CancelExecution */
-        CancelExecution: {
-            /** @description Caller-generated key for one command request; conflicting reuse is conflict (ADR-0058). */
-            idempotencyKey: string;
-            reason?: string;
+        /**
+         * Digest
+         * @description `sha256:` followed by 64 lowercase hex characters.
+         */
+        Digest: string;
+        ContextRef: {
+            format: string;
+            hash: components["schemas"]["Digest"];
+            createdAt: components["schemas"]["Timestamp"];
+            /** @description How many items the assembled context holds. The document itself is not returned. */
+            items: number;
+        };
+        ArtifactVersionRef: {
+            artifactId: string;
+            version: number;
+            hash: components["schemas"]["Digest"];
+            size: number;
+            mediaType: string;
+            path?: string;
+            attemptId: string;
+            createdAt: components["schemas"]["Timestamp"];
+        };
+        UsageCapture: {
+            attemptId: string;
+            capturedAt: components["schemas"]["Timestamp"];
+            reports: components["schemas"]["UsageReport"][];
+        };
+        StepEvidence: {
+            stepId: string;
+            /** @description The Step's current attempt, when it was leased. */
+            attemptId?: string;
+            /** @description Hash of the Step's inputs; the inputs themselves are not returned. */
+            inputsHash?: components["schemas"]["Digest"];
+            agent?: components["schemas"]["ResolvedAgent"];
+            skills: components["schemas"]["SkillUse"][];
+            context?: components["schemas"]["ContextRef"];
+            /** @description Artifact versions the Step produced, ordered by Artifact id. */
+            artifacts: components["schemas"]["ArtifactVersionRef"][];
+            /** @description Accepted Worker-result receipts, by attempt. An empty `reports` list is an accepted result that reported no usage; usage is then unknown, not zero. */
+            usage: components["schemas"]["UsageCapture"][];
         };
         /**
          * Ulid
@@ -1393,11 +1448,6 @@ export interface components {
             };
         };
         /**
-         * Digest
-         * @description `sha256:` followed by 64 lowercase hex characters.
-         */
-        Digest: string;
-        /**
          * ApprovalEvent
          * @description Approval state change: previous and new state plus the evidence digest (POLICY_AND_APPROVAL_SHAPES 3.3). No rationale text and no secrets.
          */
@@ -1472,6 +1522,312 @@ export interface components {
          * @description A seq-numbered event frame. Clients must ignore unknown event types and unknown fields (additive evolution within v1, ADR-0025).
          */
         Event: components["schemas"]["ExecutionLifecycle"] | components["schemas"]["ExecutionFailed"] | components["schemas"]["ExecutionOutput"] | components["schemas"]["ExecutionProgress"] | components["schemas"]["ExecutionStep"] | components["schemas"]["ArtifactGenerated"] | components["schemas"]["PlatformState"] | components["schemas"]["CatalogChanged"] | components["schemas"]["WorkChanged"] | components["schemas"]["DeliveryLoopDecisionEvent"] | components["schemas"]["CheckoutEvent"] | components["schemas"]["PullRequestEvent"] | components["schemas"]["CheckEvent"] | components["schemas"]["IssueEvent"] | components["schemas"]["ReconcileCompleted"] | components["schemas"]["ApprovalEvent"] | components["schemas"]["PolicyEvaluated"] | components["schemas"]["GrantChanged"] | components["schemas"]["UsageRecorded"] | components["schemas"]["ResultRejectedStale"];
+        /**
+         * ApprovalGate
+         * @description What the Approval gates. `capability` is present for `policy_required`.
+         */
+        ApprovalGate: {
+            /** @enum {unknown} */
+            kind: "step_approval" | "policy_required" | "work_item_acceptance";
+            stepExecutionId?: string;
+            workItemId?: components["schemas"]["WorkItemId"];
+            capability?: string;
+            policyEvaluationId?: string;
+        };
+        /**
+         * PolicyResource
+         * @description What the action touches; `type` selects the matching rule. Secrets appear by name only.
+         */
+        PolicyResource: {
+            /** @enum {unknown} */
+            type: "git_ref" | "url" | "host" | "path" | "plugin" | "secret" | "tracker_item" | "deploy_target" | "pull_request" | "repository";
+        } & {
+            [key: string]: unknown;
+        };
+        /**
+         * ApprovalOccurrence
+         * @description The one occurrence an Approval authorizes: (Step Execution id, Capability, resource). Decided by ADR-0048 (accepted 2026-10-26, Q56).
+         */
+        ApprovalOccurrence: {
+            stepExecutionId: string;
+            capability: string;
+            resource: components["schemas"]["PolicyResource"];
+        };
+        /**
+         * Role
+         * @description Fixed role set, no custom roles (ADR-0038). Clients must tolerate new values.
+         * @enum {unknown}
+         */
+        Role: "owner" | "admin" | "maintainer" | "contributor" | "viewer";
+        /**
+         * Principal
+         * @description Whoever or whatever a request or decision is attributed to (ADR-0038). Only `human` may decide an Approval. `agent` and `trigger` require a human `sponsor`: for `trigger` that is ADR-0048 (accepted 2026-10-26, Q57); the `agent` rule is in POLICY_AND_APPROVAL_SHAPES section 2.
+         */
+        Principal: {
+            /** @enum {unknown} */
+            kind: "human" | "agent" | "trigger" | "plugin";
+            id: string;
+            displayName?: string;
+            organizationRole?: components["schemas"]["Role"];
+            projectRole?: components["schemas"]["Role"] | null;
+            /** @description Id of the accountable human principal. */
+            sponsor?: string;
+            teams?: string[];
+        } & (unknown & unknown);
+        /**
+         * ApprovalRequirement
+         * @description Copied from the Policy output at request time so a later configuration change does not rewrite what the approver was asked to satisfy.
+         */
+        ApprovalRequirement: {
+            minRole: components["schemas"]["Role"];
+            requiredTeam?: string;
+            separationOfDuties?: {
+                enabled: boolean;
+                differFrom?: ("initiator" | "agentSponsor")[];
+                /** @enum {unknown} */
+                reason?: "single_user_install";
+            };
+            expiresAt?: components["schemas"]["Timestamp"];
+        };
+        /**
+         * EvidenceItem
+         * @description One reference into the Evidence view an Approval was shown (POLICY_AND_APPROVAL_SHAPES 3.2). References and hashes only; never content or secrets.
+         */
+        EvidenceItem: {
+            /** @constant */
+            kind: "execution";
+            id: string;
+        } | {
+            /** @constant */
+            kind: "step_execution";
+            id: string;
+        } | {
+            /** @constant */
+            kind: "commit";
+            sha: string;
+            repository: string;
+        } | {
+            /** @constant */
+            kind: "diff";
+            hash: components["schemas"]["Digest"];
+        } | {
+            /** @constant */
+            kind: "artifact";
+            id: string;
+            hash: components["schemas"]["Digest"];
+        } | {
+            /** @constant */
+            kind: "check_result";
+            id: string;
+            hash: components["schemas"]["Digest"];
+            /** @enum {unknown} */
+            outcome: "passed" | "failed" | "errored" | "skipped";
+        } | {
+            /** @constant */
+            kind: "definition";
+            commit: string;
+            contentHash: components["schemas"]["Digest"];
+            dirty: boolean;
+        } | {
+            /** @constant */
+            kind: "step_inputs";
+            hash: components["schemas"]["Digest"];
+        } | {
+            /** @constant */
+            kind: "skill";
+            id: string;
+            hash: components["schemas"]["Digest"];
+        } | {
+            /** @constant */
+            kind: "agent";
+            id: string;
+            hash: components["schemas"]["Digest"];
+        } | {
+            /** @constant */
+            kind: "context";
+            id: string;
+            hash: components["schemas"]["Digest"];
+        };
+        /** ApprovalDecisionRecord */
+        ApprovalDecisionRecord: {
+            /** @enum {unknown} */
+            outcome: "approved" | "rejected";
+            approver: components["schemas"]["Principal"];
+            /** @description Free text. Must not contain secret values. */
+            rationale?: string;
+            decidedAt: components["schemas"]["Timestamp"];
+        };
+        /**
+         * Approval
+         * @description A human decision bound to specific Evidence (ADR-0036). `approved` and `rejected` are terminal and immutable. `occurrence` and the use-time digest check are decided by ADR-0048 (accepted 2026-10-26, Q56).
+         */
+        Approval: {
+            /** @constant */
+            schemaVersion: 1;
+            id: components["schemas"]["Ulid"];
+            organizationId?: components["schemas"]["Ulid"];
+            projectId: string;
+            /** @enum {unknown} */
+            state: "requested" | "approved" | "rejected" | "expired" | "voided";
+            gate: components["schemas"]["ApprovalGate"];
+            occurrence?: components["schemas"]["ApprovalOccurrence"];
+            requester: components["schemas"]["Principal"];
+            requirement: components["schemas"]["ApprovalRequirement"];
+            evidence: {
+                digest: components["schemas"]["Digest"];
+                items: components["schemas"]["EvidenceItem"][];
+            };
+            decision?: components["schemas"]["ApprovalDecisionRecord"];
+            requestedAt: components["schemas"]["Timestamp"];
+            replaces?: components["schemas"]["Ulid"] | null;
+            voidedBy?: string | null;
+        } & (unknown & unknown & unknown & unknown & unknown);
+        AuditRecord: {
+            seq: number;
+            at: components["schemas"]["Timestamp"];
+            kind: string;
+            actor: string;
+            /** @enum {unknown} */
+            actorKind: "human" | "platform" | "policy";
+            targetType: string;
+            targetId: string;
+            projectId?: string;
+            reason: string;
+        };
+        Completeness: {
+            /** @enum {unknown} */
+            kind: "context" | "diff" | "log" | "check" | "usage" | "workspace_snapshot" | "event";
+            stepId?: string;
+            attemptId?: string;
+            /** @enum {unknown} */
+            status: "captured" | "pending" | "unavailable" | "expired" | "not_applicable";
+            /**
+             * @description Why the Evidence is not captured. Clients show an unknown future value as unknown.
+             * @enum {unknown}
+             */
+            reason?: "recorder_not_implemented" | "producer_failed" | "not_yet_produced" | "not_public";
+        } & unknown;
+        EvidenceMetadata: {
+            execution: components["schemas"]["Execution"];
+            /** @description The Execution was in a terminal state at the snapshot. Terminal does not mean complete. */
+            terminal: boolean;
+            /** @constant */
+            consistency: "snapshot";
+            /** @description Per-Step Evidence, in the Execution's Step order. */
+            steps: components["schemas"]["StepEvidence"][];
+            /** @description Execution Events in sequence order, in the `listExecutionEvents` shape. Kinds with no public shape are left out and named in `completeness`. */
+            events: components["schemas"]["Event"][];
+            approvals: components["schemas"]["Approval"][];
+            /** @description Audit log entries of this Execution's Approvals, in sequence order. */
+            audit: components["schemas"]["AuditRecord"][];
+            completeness: components["schemas"]["Completeness"][];
+        };
+        BlobAvailability: {
+            hash: components["schemas"]["Digest"];
+            /** @enum {unknown} */
+            status: "available" | "missing" | "expired" | "not_checked";
+            checkedAt?: components["schemas"]["Timestamp"];
+        } & unknown;
+        /**
+         * ExecutionEvidence
+         * @description Everything the Platform recorded about one Execution, read in one metadata snapshot (FEAT-ART-002, ADR-0071). `metadata` is covered by `metadataDigest`; `availability` reports stored bytes at read time and is outside the digest. Absent Evidence is listed in `metadata.completeness`, never inferred.
+         */
+        ExecutionEvidence: {
+            metadata: components["schemas"]["EvidenceMetadata"];
+            /** @description Server-issued SHA-256 identity of the deterministic public `metadata` projection. Opaque to clients; not an Approval Evidence digest. */
+            metadataDigest: components["schemas"]["Digest"];
+            availability: components["schemas"]["BlobAvailability"][];
+            $defs: {
+                EvidenceMetadata: {
+                    execution: components["schemas"]["Execution"];
+                    /** @description The Execution was in a terminal state at the snapshot. Terminal does not mean complete. */
+                    terminal: boolean;
+                    /** @constant */
+                    consistency: "snapshot";
+                    /** @description Per-Step Evidence, in the Execution's Step order. */
+                    steps: components["schemas"]["StepEvidence"][];
+                    /** @description Execution Events in sequence order, in the `listExecutionEvents` shape. Kinds with no public shape are left out and named in `completeness`. */
+                    events: components["schemas"]["Event"][];
+                    approvals: components["schemas"]["Approval"][];
+                    /** @description Audit log entries of this Execution's Approvals, in sequence order. */
+                    audit: components["schemas"]["AuditRecord"][];
+                    completeness: components["schemas"]["Completeness"][];
+                };
+                StepEvidence: {
+                    stepId: string;
+                    /** @description The Step's current attempt, when it was leased. */
+                    attemptId?: string;
+                    /** @description Hash of the Step's inputs; the inputs themselves are not returned. */
+                    inputsHash?: components["schemas"]["Digest"];
+                    agent?: components["schemas"]["ResolvedAgent"];
+                    skills: components["schemas"]["SkillUse"][];
+                    context?: components["schemas"]["ContextRef"];
+                    /** @description Artifact versions the Step produced, ordered by Artifact id. */
+                    artifacts: components["schemas"]["ArtifactVersionRef"][];
+                    /** @description Accepted Worker-result receipts, by attempt. An empty `reports` list is an accepted result that reported no usage; usage is then unknown, not zero. */
+                    usage: components["schemas"]["UsageCapture"][];
+                };
+                ContextRef: {
+                    format: string;
+                    hash: components["schemas"]["Digest"];
+                    createdAt: components["schemas"]["Timestamp"];
+                    /** @description How many items the assembled context holds. The document itself is not returned. */
+                    items: number;
+                };
+                ArtifactVersionRef: {
+                    artifactId: string;
+                    version: number;
+                    hash: components["schemas"]["Digest"];
+                    size: number;
+                    mediaType: string;
+                    path?: string;
+                    attemptId: string;
+                    createdAt: components["schemas"]["Timestamp"];
+                };
+                UsageCapture: {
+                    attemptId: string;
+                    capturedAt: components["schemas"]["Timestamp"];
+                    reports: components["schemas"]["UsageReport"][];
+                };
+                AuditRecord: {
+                    seq: number;
+                    at: components["schemas"]["Timestamp"];
+                    kind: string;
+                    actor: string;
+                    /** @enum {unknown} */
+                    actorKind: "human" | "platform" | "policy";
+                    targetType: string;
+                    targetId: string;
+                    projectId?: string;
+                    reason: string;
+                };
+                Completeness: {
+                    /** @enum {unknown} */
+                    kind: "context" | "diff" | "log" | "check" | "usage" | "workspace_snapshot" | "event";
+                    stepId?: string;
+                    attemptId?: string;
+                    /** @enum {unknown} */
+                    status: "captured" | "pending" | "unavailable" | "expired" | "not_applicable";
+                    /**
+                     * @description Why the Evidence is not captured. Clients show an unknown future value as unknown.
+                     * @enum {unknown}
+                     */
+                    reason?: "recorder_not_implemented" | "producer_failed" | "not_yet_produced" | "not_public";
+                } & unknown;
+                BlobAvailability: {
+                    hash: components["schemas"]["Digest"];
+                    /** @enum {unknown} */
+                    status: "available" | "missing" | "expired" | "not_checked";
+                    checkedAt?: components["schemas"]["Timestamp"];
+                } & unknown;
+            };
+        };
+        /** CancelExecution */
+        CancelExecution: {
+            /** @description Caller-generated key for one command request; conflicting reuse is conflict (ADR-0058). */
+            idempotencyKey: string;
+            reason?: string;
+        };
         /**
          * ResyncRequired
          * @description Sent instead of replay when the requested cursor cannot be served (older than retained history, or ahead of `lastSeq`). The client must reload state through the HTTP API and resume from `resumeFrom`.
@@ -2071,166 +2427,6 @@ export interface components {
         };
         /** @enum {unknown} */
         state: "requested" | "approved" | "rejected" | "expired" | "voided";
-        /**
-         * ApprovalGate
-         * @description What the Approval gates. `capability` is present for `policy_required`.
-         */
-        ApprovalGate: {
-            /** @enum {unknown} */
-            kind: "step_approval" | "policy_required" | "work_item_acceptance";
-            stepExecutionId?: string;
-            workItemId?: components["schemas"]["WorkItemId"];
-            capability?: string;
-            policyEvaluationId?: string;
-        };
-        /**
-         * PolicyResource
-         * @description What the action touches; `type` selects the matching rule. Secrets appear by name only.
-         */
-        PolicyResource: {
-            /** @enum {unknown} */
-            type: "git_ref" | "url" | "host" | "path" | "plugin" | "secret" | "tracker_item" | "deploy_target" | "pull_request" | "repository";
-        } & {
-            [key: string]: unknown;
-        };
-        /**
-         * ApprovalOccurrence
-         * @description The one occurrence an Approval authorizes: (Step Execution id, Capability, resource). Decided by ADR-0048 (accepted 2026-10-26, Q56).
-         */
-        ApprovalOccurrence: {
-            stepExecutionId: string;
-            capability: string;
-            resource: components["schemas"]["PolicyResource"];
-        };
-        /**
-         * Role
-         * @description Fixed role set, no custom roles (ADR-0038). Clients must tolerate new values.
-         * @enum {unknown}
-         */
-        Role: "owner" | "admin" | "maintainer" | "contributor" | "viewer";
-        /**
-         * Principal
-         * @description Whoever or whatever a request or decision is attributed to (ADR-0038). Only `human` may decide an Approval. `agent` and `trigger` require a human `sponsor`: for `trigger` that is ADR-0048 (accepted 2026-10-26, Q57); the `agent` rule is in POLICY_AND_APPROVAL_SHAPES section 2.
-         */
-        Principal: {
-            /** @enum {unknown} */
-            kind: "human" | "agent" | "trigger" | "plugin";
-            id: string;
-            displayName?: string;
-            organizationRole?: components["schemas"]["Role"];
-            projectRole?: components["schemas"]["Role"] | null;
-            /** @description Id of the accountable human principal. */
-            sponsor?: string;
-            teams?: string[];
-        } & (unknown & unknown);
-        /**
-         * ApprovalRequirement
-         * @description Copied from the Policy output at request time so a later configuration change does not rewrite what the approver was asked to satisfy.
-         */
-        ApprovalRequirement: {
-            minRole: components["schemas"]["Role"];
-            requiredTeam?: string;
-            separationOfDuties?: {
-                enabled: boolean;
-                differFrom?: ("initiator" | "agentSponsor")[];
-                /** @enum {unknown} */
-                reason?: "single_user_install";
-            };
-            expiresAt?: components["schemas"]["Timestamp"];
-        };
-        /**
-         * EvidenceItem
-         * @description One reference into the Evidence view an Approval was shown (POLICY_AND_APPROVAL_SHAPES 3.2). References and hashes only; never content or secrets.
-         */
-        EvidenceItem: {
-            /** @constant */
-            kind: "execution";
-            id: string;
-        } | {
-            /** @constant */
-            kind: "step_execution";
-            id: string;
-        } | {
-            /** @constant */
-            kind: "commit";
-            sha: string;
-            repository: string;
-        } | {
-            /** @constant */
-            kind: "diff";
-            hash: components["schemas"]["Digest"];
-        } | {
-            /** @constant */
-            kind: "artifact";
-            id: string;
-            hash: components["schemas"]["Digest"];
-        } | {
-            /** @constant */
-            kind: "check_result";
-            id: string;
-            hash: components["schemas"]["Digest"];
-            /** @enum {unknown} */
-            outcome: "passed" | "failed" | "errored" | "skipped";
-        } | {
-            /** @constant */
-            kind: "definition";
-            commit: string;
-            contentHash: components["schemas"]["Digest"];
-            dirty: boolean;
-        } | {
-            /** @constant */
-            kind: "step_inputs";
-            hash: components["schemas"]["Digest"];
-        } | {
-            /** @constant */
-            kind: "skill";
-            id: string;
-            hash: components["schemas"]["Digest"];
-        } | {
-            /** @constant */
-            kind: "agent";
-            id: string;
-            hash: components["schemas"]["Digest"];
-        } | {
-            /** @constant */
-            kind: "context";
-            id: string;
-            hash: components["schemas"]["Digest"];
-        };
-        /** ApprovalDecisionRecord */
-        ApprovalDecisionRecord: {
-            /** @enum {unknown} */
-            outcome: "approved" | "rejected";
-            approver: components["schemas"]["Principal"];
-            /** @description Free text. Must not contain secret values. */
-            rationale?: string;
-            decidedAt: components["schemas"]["Timestamp"];
-        };
-        /**
-         * Approval
-         * @description A human decision bound to specific Evidence (ADR-0036). `approved` and `rejected` are terminal and immutable. `occurrence` and the use-time digest check are decided by ADR-0048 (accepted 2026-10-26, Q56).
-         */
-        Approval: {
-            /** @constant */
-            schemaVersion: 1;
-            id: components["schemas"]["Ulid"];
-            organizationId?: components["schemas"]["Ulid"];
-            projectId: string;
-            /** @enum {unknown} */
-            state: "requested" | "approved" | "rejected" | "expired" | "voided";
-            gate: components["schemas"]["ApprovalGate"];
-            occurrence?: components["schemas"]["ApprovalOccurrence"];
-            requester: components["schemas"]["Principal"];
-            requirement: components["schemas"]["ApprovalRequirement"];
-            evidence: {
-                digest: components["schemas"]["Digest"];
-                items: components["schemas"]["EvidenceItem"][];
-            };
-            decision?: components["schemas"]["ApprovalDecisionRecord"];
-            requestedAt: components["schemas"]["Timestamp"];
-            replaces?: components["schemas"]["Ulid"] | null;
-            voidedBy?: string | null;
-        } & (unknown & unknown & unknown & unknown & unknown);
         /** ApprovalList */
         ApprovalList: components["schemas"]["Approval"][];
         /**
@@ -2575,6 +2771,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Execution"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getExecutionEvidence: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id returned by POST /projects. */
+                projectId: components["parameters"]["ProjectId"];
+                id: components["parameters"]["ExecutionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExecutionEvidence"];
                 };
             };
             default: components["responses"]["Error"];
