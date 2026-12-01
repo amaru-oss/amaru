@@ -132,6 +132,8 @@ The [bundle ownership record](../validation/m3/2026-11-14-linux-art-002-bundle-o
 
 The [public read contract proposal record](../validation/m3/2026-11-14-linux-art-002-read-contract-proposal.md) records #400 exact-head review/merge and the next proposed decision in ADR-0071. It provides no runtime Evidence API acceptance; owner approval and implementation remain required.
 
+The [Evidence API record](../validation/m3/2026-12-01-linux-art-002-evidence-api.md) covers `getExecutionEvidence` (ADR-0071): the projection, completeness, digest, availability, limits and error mapping, with fake stores and on PostgreSQL across two Projects.
+
 The [definition integrity record](../validation/m3/2026-11-14-linux-art-002-definition-integrity.md)
 covers rejection of damaged pinned Workflow definitions during internal Evidence
 assembly and Reader error propagation. It does not establish definition

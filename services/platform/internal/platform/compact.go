@@ -139,7 +139,8 @@ func NewCompact(config CompactConfig) (*Compact, error) {
 			return httpapi.ProductHandler(auth, httpapi.ProductConfig{
 				Coordinator: c, Projects: postgres.NewProjectStore(db), Inspector: inspector,
 				Events: postgres.NewExecutionStore(db), ReplayWindow: domain.CompactReplayWindow, Agents: defs, Workflows: flows, Work: work,
-				Version: config.Version, Stream: httpapi.StreamOptions{Diagnose: streamDiagnostics(config.Diagnostics)},
+				Evidence: postgres.NewEvidenceReader(db),
+				Version:  config.Version, Stream: httpapi.StreamOptions{Diagnose: streamDiagnostics(config.Diagnostics)},
 				AuthorizedProject: func(ctx context.Context, key domain.ProjectKey) { operational.NoteProject(ctx, string(key)) },
 			})
 		},

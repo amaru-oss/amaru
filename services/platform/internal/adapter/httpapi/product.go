@@ -35,6 +35,10 @@ type ProductConfig struct {
 	Workflows *coordinator.WorkflowDefinitions
 	// Work serves Work Packages and Work Items; its Workflow lookup must be Workflows.
 	Work *coordinator.WorkService
+	// Evidence reads an Execution's Evidence metadata from the same authoritative stores
+	// (ADR-0071); Blobs, when set, is checked for the Artifact bytes it references.
+	Evidence ports.EvidenceReader
+	Blobs    ports.BlobStore
 	// Version is the Platform version the event stream's Hello reports.
 	Version string
 	// Stream bounds the events stream; zero fields take the ADR-0075 defaults.
@@ -63,7 +67,7 @@ type productRoute struct {
 // routes. A request matching no served route answers the contract's `not_found`. Health and
 // authentication routes are served by the Platform HTTP owner and auth, not here.
 func ProductHandler(auth *localauth.Auth, config ProductConfig) (http.Handler, error) {
-	if auth == nil || config.Coordinator == nil || config.Projects == nil || config.Inspector == nil || config.Events == nil || config.ReplayWindow <= 0 || config.Agents == nil || config.Workflows == nil || config.Work == nil || strings.TrimSpace(config.Version) == "" {
+	if auth == nil || config.Coordinator == nil || config.Projects == nil || config.Inspector == nil || config.Events == nil || config.ReplayWindow <= 0 || config.Agents == nil || config.Workflows == nil || config.Work == nil || config.Evidence == nil || strings.TrimSpace(config.Version) == "" {
 		return nil, domain.ErrInvalid
 	}
 	access, err := coordinator.NewProjectAccess(config.Coordinator, config.Projects, auth.Principal, config.accessOptions()...)
@@ -121,6 +125,10 @@ func productRoutes(auth *localauth.Auth, access *coordinator.ProjectAccess, conf
 	if err != nil {
 		return nil, err
 	}
+	evidence, err := EvidenceHandler(auth, access, config.Evidence, config.Blobs, time.Now)
+	if err != nil {
+		return nil, err
+	}
 	stream, err := EventStreamHandler(auth, access, config.Events, config.ReplayWindow, config.Version, config.Stream)
 	if err != nil {
 		return nil, err
@@ -135,5 +143,6 @@ func productRoutes(auth *localauth.Auth, access *coordinator.ProjectAccess, conf
 		{approvalPatterns, approvals},
 		{executionPatterns, executions},
 		{executionEventPatterns, events},
+		{evidencePatterns, evidence},
 	}, nil
 }

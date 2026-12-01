@@ -14,6 +14,7 @@ import (
 	"github.com/rluders/amaru/services/platform/internal/adapter/localauth"
 	"github.com/rluders/amaru/services/platform/internal/coordinator"
 	"github.com/rluders/amaru/services/platform/internal/domain"
+	"github.com/rluders/amaru/services/platform/internal/evidence"
 	"github.com/rluders/amaru/services/platform/internal/ports"
 	"github.com/rluders/amaru/services/platform/internal/ports/fakes"
 	"go.yaml.in/yaml/v3"
@@ -41,6 +42,7 @@ func productSetup(t *testing.T) (*localauth.Auth, http.Handler, ProductConfig) {
 		Events:       store,
 		ReplayWindow: domain.CompactReplayWindow,
 		Version:      "test",
+		Evidence:     evidence.Reader{Executions: store, Contexts: fakes.NewContextStore(), Artifacts: fakes.NewArtifactIndex()},
 	}
 	agents, err := coordinator.NewAgentDefinitions(fakes.NewAgentStore(store), fakes.NewAgentFiles(), projects,
 		func() time.Time { return approvalNow }, func(domain.ProjectKey, string) {})
@@ -140,10 +142,9 @@ func TestProductHandlerInventoryMatchesOpenAPI(t *testing.T) {
 	if err := yaml.Unmarshal(data, &doc); err != nil {
 		t.Fatal(err)
 	}
-	served := slices.Concat(projectPatterns, settingsPatterns, agentPatterns, workflowPatterns, workPatterns, approvalPatterns, executionPatterns, executionEventPatterns, eventStreamPatterns)
+	served := slices.Concat(projectPatterns, settingsPatterns, agentPatterns, workflowPatterns, workPatterns, approvalPatterns, executionPatterns, executionEventPatterns, evidencePatterns, eventStreamPatterns)
 	pending := []string{
 		"POST /v1/projects/{projectId}/executions",
-		"GET /v1/projects/{projectId}/executions/{id}/evidence",
 		"POST /v1/projects/{projectId}/workflows/{id}/run",
 		"GET /v1/projects/{projectId}/teams", "POST /v1/projects/{projectId}/teams",
 		"GET /v1/projects/{projectId}/teams/{id}", "PUT /v1/projects/{projectId}/teams/{id}",
