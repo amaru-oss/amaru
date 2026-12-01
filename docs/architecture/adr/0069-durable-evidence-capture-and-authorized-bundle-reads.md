@@ -22,7 +22,7 @@ This is an **accepted** decision. The [bounded Usage capture implementation](../
 adds a public contract. The owner approved how reports become durable
 Evidence and the authorization and consistency boundary for one bundle query.
 The explicit approval below resolves this integration decision; earlier domain
-delegation was not its authority. See [Q61](../OPEN_QUESTIONS.md#q61-durable-evidence-capture-and-authorized-bundle-reads).
+delegation was not its authority. See [Q71](../OPEN_QUESTIONS.md#q71-durable-evidence-capture-and-authorized-bundle-reads).
 
 ### Verified source facts at the reviewed head
 
