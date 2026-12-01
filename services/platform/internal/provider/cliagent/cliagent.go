@@ -95,14 +95,13 @@ func Check(req ports.AgentRequest) error {
 
 func absClean(p string) bool { return p != "" && filepath.IsAbs(p) && filepath.Clean(p) == p }
 
-// Confinement is the write confinement of a run (ADR-0057): the Worktree for a write run, the
-// scratch directory alone for a read-only run, plus the Provider's extra roots.
-func Confinement(req ports.AgentRequest, extra ...string) *ports.Confinement {
-	root := req.ScratchDir
+// Confinement is the write confinement of a run (ADR-0057, ADR-0081): the scratch directory
+// always, and the Worktree too for a write run. No CLI home is ever a root.
+func Confinement(req ports.AgentRequest) *ports.Confinement {
 	if req.WorktreeWrite {
-		root = req.Worktree
+		return &ports.Confinement{WritableRoots: []string{req.Worktree, req.ScratchDir}}
 	}
-	return &ports.Confinement{WritableRoots: append([]string{root}, extra...)}
+	return &ports.Confinement{WritableRoots: []string{req.ScratchDir}}
 }
 
 // Stdin puts the Agent's instructions ahead of the task. Neither ever goes on argv.

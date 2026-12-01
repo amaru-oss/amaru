@@ -31,6 +31,7 @@ func (r *rec) Output(s ports.AgentStream, t string) {
 const okStream = `{"type":"step_start","part":{"type":"step-start"}}
 {"type":"tool_use","part":{"type":"tool","tool":"bash","state":{"status":"completed","input":{"command":"ls"},"output":"a.txt\n","title":"ls"}}}
 {"type":"tool_use","part":{"type":"tool","tool":"read","state":{"status":"error","title":"x.go","error":"no such file"}}}
+{"type":"tool_use","part":{"type":"tool","tool":"bash","state":{"status":"error","error":"The user rejected permission to use this specific tool call."}}}
 {"type":"step_finish","part":{"type":"step-finish","reason":"tool-calls"}}
 garbage
 {"type":"something_new"}
@@ -67,7 +68,7 @@ func TestSuccessWithoutAutoApproval(t *testing.T) {
 		t.Fatalf("result %+v", res)
 	}
 	got := strings.Join(sink.out, "\n")
-	for _, want := range []string{"tool: bash — ls", "error: Tool error: no such file", "text: a.txt"} {
+	for _, want := range []string{"tool: bash — ls", "error: Tool error: no such file", "denial: bash", "text: a.txt"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("missing %q in:\n%s", want, got)
 		}
@@ -85,11 +86,24 @@ func TestSuccessWithoutAutoApproval(t *testing.T) {
 	if !strings.HasSuffix(spec.Stdin, "Task:\nsecret task") {
 		t.Fatalf("stdin %q", spec.Stdin)
 	}
+	// ADR-0081: OpenCode's data, state and cache live in the scratch directory; its configuration
+	// stays the user's and is not redirected.
+	env := strings.Join(spec.Env, "\n")
+	for _, want := range []string{"XDG_DATA_HOME=/scratch/opencode/data", "XDG_STATE_HOME=/scratch/opencode/state", "XDG_CACHE_HOME=/scratch/opencode/cache",
+		`"edit":"deny"`, `"bash":"deny"`, `"webfetch":"deny"`, `"websearch":"deny"`, `"external_directory":"deny"`,
+		"OPENCODE_DISABLE_PROJECT_CONFIG=1", "OPENCODE_DISABLE_SHARE=1"} {
+		if !strings.Contains(env, want) {
+			t.Fatalf("env misses %q:\n%s", want, env)
+		}
+	}
+	if strings.Contains(env, "XDG_CONFIG_HOME") {
+		t.Fatal("the user's configuration must not be redirected")
+	}
 	// (b) a read-only Step cannot write the Worktree.
 	if !slices.Equal(spec.Confine.WritableRoots, []string{"/scratch"}) {
 		t.Fatalf("confinement %+v", spec.Confine)
 	}
-	// (g) no usage is parsed yet: every measurement is unknown, with the requested model.
+	// (g) a stream without tokens or cost: every measurement is unknown, with the requested model.
 	u := res.Usage[0]
 	if u.Provider != "opencode" || u.Model != "anthropic/claude-sonnet-5-5" || u.InputTokens.Source != ports.UsageUnknown || u.Cost.Source != ports.UsageUnknown {
 		t.Fatalf("usage %+v", u)
@@ -99,13 +113,34 @@ func TestSuccessWithoutAutoApproval(t *testing.T) {
 	}
 }
 
-// (a) a write Step is confined to the Worktree.
+// (g) step_finish usage (shape from the recorded run of 2026-12-01) is summed over the run's steps.
+func TestUsageIsSummedOverSteps(t *testing.T) {
+	s := `{"type":"step_finish","part":{"type":"step-finish","reason":"tool-calls","tokens":{"total":18579,"input":16572,"output":215,"reasoning":0,"cache":{"write":0,"read":1792}},"cost":0.0015}}
+{"type":"step_finish","part":{"type":"step-finish","reason":"stop","tokens":{"input":100,"output":5,"cache":{"read":8}},"cost":0.0005}}
+`
+	res, _, _ := start(t, request(), fakes.Script{Stdout: s})
+	u := res.Usage[0]
+	if res.Outcome != ports.OutcomeSucceeded || *u.InputTokens.Value != 16672 || *u.OutputTokens.Value != 220 || *u.CacheReadTokens.Value != 1800 || *u.CacheWriteTokens.Value != 0 {
+		t.Fatalf("result %+v usage %+v", res, u)
+	}
+	if u.Cost.Source != ports.UsageReported || u.Cost.Amount != "0.002" || u.Cost.Currency != "USD" || u.WallDurationMS.Source != ports.UsageUnknown {
+		t.Fatalf("cost %+v", u.Cost)
+	}
+	if err := domain.ValidateUsage(res.Usage); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// (a) a write Step is confined to the Worktree and the scratch directory (ADR-0081).
 func TestWriteIsConfinedToTheWorktree(t *testing.T) {
 	req := request()
 	req.WorktreeWrite = true
 	_, _, spec := start(t, req, fakes.Script{Stdout: okStream})
-	if !slices.Equal(spec.Confine.WritableRoots, []string{"/wt"}) {
+	if !slices.Equal(spec.Confine.WritableRoots, []string{"/wt", "/scratch"}) {
 		t.Fatalf("confinement %+v", spec.Confine)
+	}
+	if env := strings.Join(spec.Env, " "); !strings.Contains(env, `"edit":"allow"`) || !strings.Contains(env, `"bash":"deny"`) {
+		t.Fatalf("write env %q", env)
 	}
 }
 

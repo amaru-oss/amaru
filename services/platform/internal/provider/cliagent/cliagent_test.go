@@ -250,11 +250,11 @@ func TestCheck(t *testing.T) {
 
 func TestConfinementRoots(t *testing.T) {
 	req := ports.AgentRequest{Worktree: "/w", ScratchDir: "/s"}
-	if c := cliagent.Confinement(req, "/cache"); strings.Join(c.WritableRoots, ",") != "/s,/cache" {
+	if c := cliagent.Confinement(req); strings.Join(c.WritableRoots, ",") != "/s" {
 		t.Fatalf("read-only roots %v", c.WritableRoots)
 	}
 	req.WorktreeWrite = true
-	if c := cliagent.Confinement(req); strings.Join(c.WritableRoots, ",") != "/w" {
+	if c := cliagent.Confinement(req); strings.Join(c.WritableRoots, ",") != "/w,/s" {
 		t.Fatalf("write roots %v", c.WritableRoots)
 	}
 }

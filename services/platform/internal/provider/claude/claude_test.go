@@ -112,13 +112,14 @@ func TestArgvCarriesNoPromptAndNoBypass(t *testing.T) {
 	}
 }
 
-// (c) a write Step is confined to the Worktree; acceptEdits allows only the file tools.
+// (c) a write Step is confined to the Worktree and the scratch directory (ADR-0081); acceptEdits
+// allows only the file tools.
 func TestWriteRunIsConfinedToTheWorktree(t *testing.T) {
 	req := request()
 	req.WorktreeWrite = true
 	_, _, runner := start(t, req, fakes.Script{Stdout: okStream})
 	spec := runner.Started()[0]
-	if spec.Confine == nil || !slices.Equal(spec.Confine.WritableRoots, []string{"/wt"}) {
+	if spec.Confine == nil || !slices.Equal(spec.Confine.WritableRoots, []string{"/wt", "/scratch"}) {
 		t.Fatalf("write confinement %+v", spec.Confine)
 	}
 	if !contains(spec.Args, "--permission-mode", "acceptEdits") || !contains(spec.Args, "--tools", "Read,Edit,Write,Glob,Grep") || !contains(spec.Args, "--allowedTools", "Read,Edit,Write,Glob,Grep") {

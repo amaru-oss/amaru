@@ -48,8 +48,26 @@ func request() ports.AgentRequest {
 	return ports.AgentRequest{Instructions: "Be brief. INSTRUCTION-TEXT", Prompt: "-secret prompt", Worktree: "/wt", ScratchDir: "/scratch"}
 }
 
+// provider is the adapter with the ADR-0081 refusal lifted, to test what it would run.
 func provider(runner *fakes.ProcessRunner) *codex.Provider {
-	return codex.New(fakes.Resolver{"codex": "/bin/codex"}, runner, domain.DefaultRedactor())
+	return codex.New(fakes.Resolver{"codex": "/bin/codex"}, runner, domain.DefaultRedactor()).WithVerifiedCommandSandbox()
+}
+
+// ADR-0081: by default every Codex Step is refused before start, whatever it asks for.
+func TestRefusedByDefault(t *testing.T) {
+	for _, write := range []bool{false, true} {
+		req := request()
+		req.WorktreeWrite = write
+		runner := &fakes.ProcessRunner{}
+		_, err := codex.New(fakes.Resolver{"codex": "/bin/codex"}, runner, domain.DefaultRedactor()).Start(context.Background(), req, &rec{})
+		var ref *ports.AgentRefusal
+		if !errors.As(err, &ref) || ref.Reason != ports.RefusalCommandSandbox || !errors.Is(err, ports.ErrUnenforceable) {
+			t.Fatalf("err %v", err)
+		}
+		if len(runner.Started())+len(runner.Refused()) != 0 {
+			t.Fatal("the runner was called")
+		}
+	}
 }
 
 func start(t *testing.T, req ports.AgentRequest, sc fakes.Script) (ports.AgentResult, *rec, ports.ProcSpec) {
@@ -175,7 +193,7 @@ func TestRefusals(t *testing.T) {
 }
 
 func TestMissingExecutableAndCancel(t *testing.T) {
-	if _, err := codex.New(fakes.Resolver{}, &fakes.ProcessRunner{}, domain.DefaultRedactor()).Start(context.Background(), request(), &rec{}); !errors.Is(err, ports.ErrExecutableNotFound) {
+	if _, err := codex.New(fakes.Resolver{}, &fakes.ProcessRunner{}, domain.DefaultRedactor()).WithVerifiedCommandSandbox().Start(context.Background(), request(), &rec{}); !errors.Is(err, ports.ErrExecutableNotFound) {
 		t.Fatalf("err %v", err)
 	}
 	run, err := provider(&fakes.ProcessRunner{Script: fakes.Script{Hang: true}}).Start(context.Background(), request(), &rec{})
