@@ -4,6 +4,7 @@
   "status": "draft",
   "steps": [
     {
+      "id": "step-1",
       "name": "Inspect Blender Scene",
       "type": "tool",
       "capability": "scene.inspect",

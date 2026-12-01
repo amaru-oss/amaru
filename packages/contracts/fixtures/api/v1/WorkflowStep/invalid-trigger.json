@@ -1,0 +1,5 @@
+{
+  "id": "on-push",
+  "name": "On push",
+  "type": "trigger"
+}

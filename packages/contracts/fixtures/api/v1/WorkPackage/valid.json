@@ -4,5 +4,6 @@
   "summary": "Movement and camera for the playable character.",
   "status": "active",
   "createdAt": "2026-10-01T12:00:00Z",
+  "version": 1,
   "updatedAt": "2026-10-01T12:00:00Z"
 }

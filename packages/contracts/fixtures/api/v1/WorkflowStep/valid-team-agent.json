@@ -1,4 +1,5 @@
 {
+  "id": "step-1",
   "name": "Draft",
   "type": "agent",
   "prompt": "Write",

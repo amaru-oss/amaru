@@ -1,0 +1,22 @@
+{
+  "id": "01J00000000000000000000042",
+  "seq": 42,
+  "type": "work.package.changed",
+  "time": "2026-10-05T12:02:00Z",
+  "projectId": "prj_01",
+  "correlationId": "create-1",
+  "data": {
+    "id": "01K20000000000000000000001",
+    "change": "created",
+    "version": 1,
+    "status": "planned",
+    "actor": {
+      "kind": "human",
+      "label": "Ricardo"
+    }
+  },
+  "resource": {
+    "type": "project",
+    "id": "prj_01"
+  }
+}

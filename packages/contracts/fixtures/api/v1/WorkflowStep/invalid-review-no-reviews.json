@@ -1,4 +1,5 @@
 {
+  "id": "step-1",
   "name": "Review",
   "type": "review",
   "teamId": "release-team",

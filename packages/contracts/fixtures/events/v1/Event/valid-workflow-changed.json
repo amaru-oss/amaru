@@ -1,0 +1,16 @@
+{
+  "id": "01J00000000000000000000008",
+  "seq": 8,
+  "type": "workflow.changed",
+  "time": "2026-10-01T12:00:00Z",
+  "projectId": "prj_1",
+  "data": {
+    "ids": [
+      "release-check"
+    ]
+  },
+  "resource": {
+    "type": "project",
+    "id": "prj_1"
+  }
+}

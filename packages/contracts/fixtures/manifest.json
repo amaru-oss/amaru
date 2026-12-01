@@ -1175,41 +1175,12 @@
       "source": "protocol/fixtures/types/UpdateWorkItem.valid.json"
     },
     {
-      "file": "api/v1/UpdateWorkPackage/invalid-delivery-loop-attempts.json",
-      "schema": "UpdateWorkPackage.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "maximum@/deliveryLoop/maxAttempts",
-      "source": "protocol/fixtures/types/UpdateWorkPackage.invalid-autoloop-attempts.json"
-    },
-    {
       "file": "api/v1/UpdateWorkPackage/invalid-empty.json",
       "schema": "UpdateWorkPackage.json",
       "kind": "invalid",
       "expect": "invalid",
       "error": "minProperties@/",
       "source": "protocol/fixtures/types/UpdateWorkPackage.invalid-empty.json"
-    },
-    {
-      "file": "api/v1/UpdateWorkPackage/valid-delivery-loop-local.json",
-      "schema": "UpdateWorkPackage.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/UpdateWorkPackage.valid-autoloop-local.json"
-    },
-    {
-      "file": "api/v1/UpdateWorkPackage/valid-delivery-loop-refresh.json",
-      "schema": "UpdateWorkPackage.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/UpdateWorkPackage.valid-autoloop-refresh.json"
-    },
-    {
-      "file": "api/v1/UpdateWorkPackage/valid-delivery-loop.json",
-      "schema": "UpdateWorkPackage.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/UpdateWorkPackage.valid-autoloop.json"
     },
     {
       "file": "api/v1/UpdateWorkPackage/valid.json",
@@ -1966,6 +1937,20 @@
       "note": "Prototype returned a bare array; WRK-003 returns an object with nextCursor"
     },
     {
+      "file": "events/v1/EventList/valid-platform-cancelled.json",
+      "schema": "events/EventList.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "Exact Platform listExecutionEvents output after a cancel; the cancel_requested entry (seq 1) has no public shape"
+    },
+    {
+      "file": "events/v1/EventList/valid-platform-failed.json",
+      "schema": "events/EventList.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "Exact Platform listExecutionEvents output for a failed run; the restart retry entry (seq 3) has no public shape"
+    },
+    {
       "file": "events/v1/EventList/valid-with-cursor.json",
       "schema": "events/EventList.json",
       "kind": "valid",
@@ -1977,6 +1962,28 @@
       "kind": "valid",
       "expect": "valid",
       "source": "protocol/fixtures/events/EventList.valid.json"
+    },
+    {
+      "file": "events/v1/EventList/valid-resync.json",
+      "schema": "events/EventList.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "events/v1/EventList/invalid-resync-with-events.json",
+      "schema": "events/EventList.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "maxItems@/events",
+      "note": "A resync answer carries no partial history"
+    },
+    {
+      "file": "events/v1/EventList/invalid-resync-with-cursor.json",
+      "schema": "events/EventList.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/",
+      "note": "A resync answer resumes from resync.resumeFrom, not nextCursor"
     },
     {
       "file": "events/v1/Frame/invalid-unknown-frame.json",
@@ -2417,6 +2424,269 @@
       "kind": "invalid",
       "expect": "invalid",
       "error": "required@/"
+    },
+    {
+      "file": "api/v1/BrowserSession/invalid-missing-expiry.json",
+      "schema": "BrowserSession.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/"
+    },
+    {
+      "file": "api/v1/BrowserSession/invalid-short.json",
+      "schema": "BrowserSession.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/csrfToken"
+    },
+    {
+      "file": "api/v1/BrowserSession/valid.json",
+      "schema": "BrowserSession.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/LaunchCode/invalid-missing-expiry.json",
+      "schema": "LaunchCode.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/"
+    },
+    {
+      "file": "api/v1/LaunchCode/invalid-short.json",
+      "schema": "LaunchCode.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/code"
+    },
+    {
+      "file": "api/v1/LaunchCode/valid.json",
+      "schema": "LaunchCode.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/UpdateSettings/valid-false.json",
+      "schema": "UpdateSettings.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/UpdateSettings/invalid-null.json",
+      "schema": "UpdateSettings.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "type@/importClaudeSkills"
+    },
+    {
+      "file": "api/v1/UpdateSettings/invalid-string.json",
+      "schema": "UpdateSettings.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "type@/importClaudeSkills"
+    },
+    {
+      "file": "api/v1/UpdateSettings/invalid-extra.json",
+      "schema": "UpdateSettings.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/"
+    },
+    {
+      "file": "api/v1/Approval/valid-step-evidence.json",
+      "schema": "Approval.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "Evidence items the Platform records for a gated Step (REV-003): Step inputs, pinned definition, Skills, Agent and context"
+    },
+    {
+      "file": "api/v1/Approval/invalid-evidence-skill-without-hash.json",
+      "schema": "Approval.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/evidence/items/0"
+    },
+    {
+      "file": "api/v1/Approval/invalid-evidence-agent-bare-hash.json",
+      "schema": "Approval.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/evidence/items/0",
+      "note": "Hashes use the Digest form sha256:<hex>"
+    },
+    {
+      "file": "api/v1/Approval/invalid-evidence-step-inputs-extra-field.json",
+      "schema": "Approval.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/evidence/items/0"
+    },
+    {
+      "file": "api/v1/DecideApproval/invalid-rationale-too-long.json",
+      "schema": "DecideApproval.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "maxLength@/rationale",
+      "note": "Bounded by the Platform's recorded rationale limit"
+    },
+    {
+      "file": "api/v1/Approval/valid-platform-requested.json",
+      "schema": "Approval.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "Exact Platform HTTP response for the httpapi approval test seed; services/platform asserts equality"
+    },
+    {
+      "file": "api/v1/ApprovalList/valid-platform-requested.json",
+      "schema": "ApprovalList.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "Exact Platform listApprovals response (default state) for the httpapi approval test seed; services/platform asserts equality"
+    },
+    {
+      "file": "api/v1/Execution/valid-platform-workflow.json",
+      "schema": "Execution.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "Exact Platform getExecution response for the httpapi Execution test seed (multi-step Workflow run, no top-level capability or providerId); services/platform asserts equality"
+    },
+    {
+      "file": "api/v1/Execution/valid-platform-single-step.json",
+      "schema": "Execution.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "Exact Platform getExecution response for a single-Step Execution submitted without a Workflow; services/platform asserts equality"
+    },
+    {
+      "file": "api/v1/ExecutionList/valid-platform.json",
+      "schema": "ExecutionList.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "Exact Platform listExecutions response for the httpapi Execution test seed (projectA); services/platform asserts equality"
+    },
+    {
+      "file": "events/v1/Event/valid-workflow-changed.json",
+      "schema": "events/Event.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "ADR-0074 / owner decisions 2026-11-30"
+    },
+    {
+      "file": "api/v1/WorkflowStep/invalid-trigger.json",
+      "schema": "WorkflowStep.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/type",
+      "note": "ADR-0074 / owner decisions 2026-11-30: trigger is a StepExecution type, not a Workflow step"
+    },
+    {
+      "file": "api/v1/WorkflowStep/invalid-tool-label.json",
+      "schema": "WorkflowStep.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/",
+      "note": "ADR-0074 / owner decisions 2026-11-30: the tool display label was removed"
+    },
+    {
+      "file": "api/v1/UpdateWorkflow/invalid-no-expected-revision.json",
+      "schema": "UpdateWorkflow.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/",
+      "note": "ADR-0074 / owner decisions 2026-11-30: edits name the revision they were made against"
+    },
+    {
+      "file": "api/v1/Workflow/invalid-legacy-id.json",
+      "schema": "Workflow.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/id",
+      "note": "ADR-0074 / owner decisions 2026-11-30: Workflow ids are slugs"
+    },
+    {
+      "file": "api/v1/CreateWorkPackage/invalid-no-key.json",
+      "schema": "CreateWorkPackage.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "api/v1/UpdateWorkItem/valid-reopen.json",
+      "schema": "UpdateWorkItem.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "api/v1/UpdateWorkItem/invalid-no-expected-version.json",
+      "schema": "UpdateWorkItem.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "api/v1/UpdateWorkItem/invalid-metadata-only.json",
+      "schema": "UpdateWorkItem.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "minProperties@/",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "api/v1/UpdateWorkPackage/invalid-delivery-loop.json",
+      "schema": "UpdateWorkPackage.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "events/v1/Event/valid-work-item-reopened.json",
+      "schema": "events/Event.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "events/v1/Event/valid-work-package-changed.json",
+      "schema": "events/Event.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "events/v1/Event/invalid-work-package-reopen-reason.json",
+      "schema": "events/Event.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/data",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "events/v1/Event/invalid-work-item-no-version.json",
+      "schema": "events/Event.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/data",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "events/v1/Event/invalid-work-item-regressed-without-reopen.json",
+      "schema": "events/Event.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "const@/data/previousStatus",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "events/v1/Event/invalid-work-item-execution-id.json",
+      "schema": "events/Event.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "enum@/type",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
     }
   ]
 }
