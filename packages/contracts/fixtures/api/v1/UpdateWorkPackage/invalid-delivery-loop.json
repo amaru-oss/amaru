@@ -1,0 +1,7 @@
+{
+  "idempotencyKey": "update-11",
+  "expectedVersion": 2,
+  "deliveryLoop": {
+    "enabled": true
+  }
+}

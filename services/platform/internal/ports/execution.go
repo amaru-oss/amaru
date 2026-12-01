@@ -11,10 +11,13 @@ import (
 // nothing is. The Version of each Execution and Step is the version it was read at; the store
 // refuses the whole change when any of them is stale.
 type ExecutionChange struct {
-	Capture   *domain.ResultCapture   // result receipt + reports + pending publication references, atomic with Steps/Events
-	Execution *domain.Execution       // optional
-	Steps     []domain.StepExecution  // optional
-	Events    []domain.ExecutionEvent // appended in order; Seq and ExecutionID are set by the store
+	Capture *domain.ResultCapture // result receipt + reports + pending publication references, atomic with Steps/Events
+	// CheckSteps validates read-only Step versions in the same transaction as the write.
+	// It neither changes those rows nor advances their versions.
+	CheckSteps []domain.StepExecution
+	Execution  *domain.Execution       // optional
+	Steps      []domain.StepExecution  // optional
+	Events     []domain.ExecutionEvent // appended in order; Seq and ExecutionID are set by the store
 	// Command, when set, is stored in the same write. A record with the same Name and Key makes
 	// the whole write fail with domain.ErrDuplicateCommand.
 	Command *domain.CommandRecord
@@ -47,6 +50,9 @@ type ExecutionStore interface {
 	Commit(ctx context.Context, c ExecutionChange) (ExecutionChange, error)
 	// Get returns the Execution and its Steps in creation order, or domain.ErrNotFound.
 	Get(ctx context.Context, id string) (domain.Execution, []domain.StepExecution, error)
+	// ProjectExecutions returns the ids of the Project's Executions, newest first (created time,
+	// then id, both descending). An unknown Project has none.
+	ProjectExecutions(ctx context.Context, projectID string) ([]string, error)
 	// Open returns the id of every Execution that is not in a terminal state, ordered by id.
 	Open(ctx context.Context) ([]string, error)
 	// Events returns the Execution's log in Seq order.
@@ -56,6 +62,9 @@ type ExecutionStore interface {
 	// Approvals returns the Execution's Approvals in request order, or domain.ErrNotFound for an
 	// Execution that does not exist.
 	Approvals(ctx context.Context, executionID string) ([]domain.Approval, error)
+	// ProjectApprovals returns the Project's Approvals in the given state, newest request first
+	// (requested time, then id, both descending). An unknown Project has none.
+	ProjectApprovals(ctx context.Context, projectID string, state domain.ApprovalState) ([]domain.Approval, error)
 	// AuditLog is the log that records every Approval change made through this store.
 	AuditLog
 	ExecutionQueue
@@ -65,7 +74,7 @@ type ExecutionStore interface {
 	UsageCaptures(ctx context.Context, executionID string) ([]domain.ResultCapture, error)
 }
 
-// ExecutionID is the one Execution the change belongs to: the Execution's, or its Steps'.
+// ExecutionID is the one Execution the change and its read-only checks belong to.
 // It returns domain.ErrInvalid when the change is empty or spans Executions, because one write
 // must keep one Execution's rows and log consistent.
 func (c ExecutionChange) ExecutionID() (string, error) {
@@ -73,7 +82,7 @@ func (c ExecutionChange) ExecutionID() (string, error) {
 	if c.Execution != nil {
 		id = c.Execution.ID
 	}
-	for _, st := range c.Steps {
+	for _, st := range append(append([]domain.StepExecution{}, c.Steps...), c.CheckSteps...) {
 		if id == "" {
 			id = st.ExecutionID
 		}
@@ -111,7 +120,9 @@ type CommandReader interface {
 }
 
 // ValidateCapture refuses standalone/late enrichment writes: the receipt must
-// accompany exactly one accepted completion Event and its Step transition.
+// accompany exactly one accepted Step completion Event and its Step transition. Events of the
+// Execution itself (no StepID), such as its own completion committed in the same write, may
+// follow it.
 func (c ExecutionChange) ValidateCapture(e domain.Execution) error {
 	if c.Capture == nil {
 		return nil
@@ -119,8 +130,13 @@ func (c ExecutionChange) ValidateCapture(e domain.Execution) error {
 	if err := c.Capture.Validate(e, c.Steps); err != nil {
 		return err
 	}
-	if len(c.Events) != 1 || c.Events[0].StepID != c.Capture.StepID || !c.Events[0].At.Equal(c.Capture.CapturedAt) {
+	if len(c.Events) == 0 || c.Events[0].StepID != c.Capture.StepID || !c.Events[0].At.Equal(c.Capture.CapturedAt) {
 		return fmt.Errorf("%w: capture needs completion event", domain.ErrInvalid)
+	}
+	for _, ev := range c.Events[1:] {
+		if ev.StepID != "" {
+			return fmt.Errorf("%w: capture allows one Step event", domain.ErrInvalid)
+		}
 	}
 	kind := c.Events[0].Kind
 	expected := map[domain.StepState]string{domain.StepSucceeded: domain.EventStepSucceeded, domain.StepFailed: domain.EventStepFailed, domain.StepCancelled: domain.EventStepCancelled, domain.StepTimedOut: domain.EventStepTimedOut}

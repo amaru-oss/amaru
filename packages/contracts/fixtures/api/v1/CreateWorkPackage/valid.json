@@ -1,3 +1,4 @@
 {
+  "idempotencyKey": "create-7",
   "title": "Player controller"
 }

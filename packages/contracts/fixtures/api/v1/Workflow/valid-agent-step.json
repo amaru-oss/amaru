@@ -1,5 +1,5 @@
 {
-  "id": "WF-001",
+  "id": "generate-lods",
   "name": "Godot",
   "description": "",
   "status": "active",
@@ -15,5 +15,7 @@
       "prompt": "Inspect the current player scene.",
       "agentId": "godot-developer"
     }
-  ]
+  ],
+  "revision": 1,
+  "hash": "3f0c2b8e5d9a7c1b4e6f8a0d2c4b6e8f1a3c5e7b9d0f2a4c6e8b0d2f4a6c8e0b"
 }

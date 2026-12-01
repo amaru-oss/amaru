@@ -38,6 +38,7 @@ func TestWorkItemValidate(t *testing.T) {
 		"agent owner":              func(w *WorkItem) { w.Owner.Kind = "agent" },
 		"bad owner":                func(w *WorkItem) { w.Owner.Kind = "tool" },
 		"reason while not blocked": func(w *WorkItem) { w.BlockedReason = "why" },
+		"bad workflow id":          func(w *WorkItem) { w.WorkflowID = "Release Check" },
 	}
 	for name, mut := range cases {
 		w := validItem()
@@ -50,6 +51,11 @@ func TestWorkItemValidate(t *testing.T) {
 	b.Status, b.BlockedReason = WIBlocked, "waiting"
 	if err := b.Validate(); err != nil {
 		t.Errorf("blocked with reason: %v", err)
+	}
+	l := validItem()
+	l.WorkflowID = "release-check"
+	if err := l.Validate(); err != nil {
+		t.Errorf("linked to a Workflow: %v", err)
 	}
 }
 
@@ -86,6 +92,27 @@ func TestWorkKey(t *testing.T) {
 	}
 	if WorkKey("nope").Prefix() != "" {
 		t.Error("invalid key has no prefix")
+	}
+}
+
+// ADR-0070 §2: P followed by the Instance counter in uppercase base 36, never wrapped.
+func TestWorkPrefix(t *testing.T) {
+	for n, want := range map[int64]string{1: "P1", 2: "P2", 10: "PA", 35: "PZ", 36: "P10", MaxWorkPrefixCounter: "PZZZZZZZZZ"} {
+		got, err := WorkPrefix(n)
+		if err != nil || got != want {
+			t.Errorf("WorkPrefix(%d) = %q, %v; want %q", n, got, err, want)
+		}
+		if _, err := NewWorkKey(got, MaxWorkItemNumber); err != nil {
+			t.Errorf("prefix %q does not form a key: %v", got, err)
+		}
+	}
+	for _, n := range []int64{0, -1, MaxWorkPrefixCounter + 1} {
+		if _, err := WorkPrefix(n); !errors.Is(err, ErrExhausted) {
+			t.Errorf("WorkPrefix(%d): want ErrExhausted, got %v", n, err)
+		}
+	}
+	if _, err := NewWorkKey("P1", MaxWorkItemNumber+1); err == nil {
+		t.Error("an Item number past the range formed a key")
 	}
 }
 

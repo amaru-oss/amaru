@@ -115,17 +115,9 @@ func EvidenceWalkthrough(t *testing.T, newStores func(*testing.T) SkillStores, n
 	s.send(ports.AcceptAttempt{AttemptID: second.AttemptID, FencingToken: second.Lease.FencingToken})
 	s.send(ports.Result{AttemptID: second.AttemptID, FencingToken: second.Lease.FencingToken, Outcome: ports.OutcomeFailed, ErrorCode: "fixture_failed", ErrorDetail: "fixture failure"})
 	ack(ports.ResultAccepted, second.AttemptID)
-	endedSteps := bundle()
-	// This #19 base does not aggregate normal Step completion into terminal Execution state.
-	if endedSteps.Final || endedSteps.Execution.State != domain.ExecRunning {
-		t.Fatalf("unexpected Execution completion semantics: %+v", endedSteps.Execution)
-	}
-	cancelled, _, err := c.Cancel(ctx, coordinator.CancelRequest{Key: "finish-walkthrough", ExecutionID: got.Execution.ID, By: domain.Actor{Kind: domain.ActorHuman}, ActorID: maintainer.ID, Reason: "end fixture walkthrough"})
-	if err != nil || !cancelled.ExecutionCancelled {
-		t.Fatalf("explicit cancellation: %+v, %v", cancelled, err)
-	}
+	// The last Step failed, so the Execution fails in the same write (ADR-0063 aggregation).
 	final := bundle()
-	if !final.Final || final.Execution.State != domain.ExecCancelled || final.Execution.EndedAt == nil || final.Execution.RequestedBy != Requester {
+	if !final.Final || final.Execution.State != domain.ExecFailed || final.Execution.EndedAt == nil || final.Execution.RequestedBy != Requester {
 		t.Fatalf("terminal evidence: %+v", final.Execution)
 	}
 	if len(final.Steps) != 2 || final.Steps[0].ID != first.StepID || final.Steps[1].ID != second.StepID ||
@@ -177,7 +169,7 @@ func EvidenceWalkthrough(t *testing.T, newStores func(*testing.T) SkillStores, n
 		}
 		kinds = append(kinds, ev.Kind)
 	}
-	want := []string{domain.EventStepLeased, domain.EventStepStarted, domain.EventStepSucceeded, domain.EventApprovalApproved, domain.EventStepLeased, domain.EventStepStarted, domain.EventStepFailed, domain.EventExecCancelRequested, domain.EventExecCancelled}
+	want := []string{domain.EventStepLeased, domain.EventStepStarted, domain.EventStepSucceeded, domain.EventApprovalApproved, domain.EventStepLeased, domain.EventStepStarted, domain.EventStepFailed, domain.EventExecFailed}
 	if !slices.Equal(kinds, want) {
 		t.Fatalf("Event history: %v, want %v", kinds, want)
 	}

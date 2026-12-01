@@ -2,7 +2,7 @@
 
 The versioned, UI-agnostic contract of the Amaru Platform: the public HTTP API, the event stream, the external Provider protocol and the Worker protocol. Clients, Workers and plugins depend on this package; the Platform (M3) must serve exactly what it declares.
 
-**Status: proposed, 0.x.** Nothing serves these contracts yet: there is no Platform, SDK or Worker in the repository. What exists and is checked here is the contract files, the route-drift guard and the shared fixture corpus validated in Go and TypeScript. Versioning rules: [CONTRACT_VERSIONING](../../docs/architecture/CONTRACT_VERSIONING.md), [ADR-0025](../../docs/architecture/adr/0025-api-and-protocol-versioning-policy.md). Origin of the files: [PROVENANCE](PROVENANCE.md) ([ADR-0047](../../docs/architecture/adr/0047-migrate-the-prototype-protocol-into-packages-contracts.md)). Owner: the Platform contract owner. Work: WP-M2-01 ([#9](https://github.com/rluders/amaru/issues/9)), API-001 ([#68](https://github.com/rluders/amaru/issues/68)), fixtures API-002 ([#117](https://github.com/rluders/amaru/issues/117)).
+**Status: 0.x contract package.** Platform core and SDK exist; the compact authentication adapter serves the ADR-0061 auth subset in loopback tests. There is no composed Platform public API yet. What exists and is checked here is the contract files, the route-drift guard and the shared fixture corpus validated in Go and TypeScript. Versioning rules: [CONTRACT_VERSIONING](../../docs/architecture/CONTRACT_VERSIONING.md), [ADR-0025](../../docs/architecture/adr/0025-api-and-protocol-versioning-policy.md). Origin of the files: [PROVENANCE](PROVENANCE.md) ([ADR-0047](../../docs/architecture/adr/0047-migrate-the-prototype-protocol-into-packages-contracts.md)). Owner: the Platform contract owner. Work: WP-M2-01 ([#9](https://github.com/rluders/amaru/issues/9)), API-001 ([#68](https://github.com/rluders/amaru/issues/68)), fixtures API-002 ([#117](https://github.com/rluders/amaru/issues/117)).
 
 License: Apache-2.0 for contract packages is decided in [ADR-0026](../../docs/architecture/adr/0026-fair-code-community-license-with-commercial-licensing.md). The package [`LICENSE`](LICENSE) is the unmodified Apache License 2.0 text from <https://www.apache.org/licenses/LICENSE-2.0.txt>, added at the product owner's explicit instruction on 2026-10-26.
 
@@ -18,6 +18,7 @@ License: Apache-2.0 for contract packages is decided in [ADR-0026](../../docs/ar
 | `baseline/worker-v1.binpb` | Buf image that `buf breaking` compares against (see below). |
 | `routeguard/` | Reusable route-drift guard for the Platform's tests (M3). |
 | `fixtures/` | Shared fixture corpus (`manifest.json` and `<group>/v1/<Type>/<name>.json`), see [Fixtures](#fixtures). |
+| `served_test.go` | Opt-in check of responses captured from a running Platform: each body must match the schema OpenAPI declares for its operation and status, and each recorded stream frame must match `events/Frame.json`. Skips unless `AMARU_CONTRACT_CAPTURES` is set; the PostgreSQL-tagged `amaru serve` test sets it. |
 | `fixtures_test.go`, `test/fixtures.test.ts` | The Go and TypeScript suites that read the corpus. `package.json`, `pnpm-lock.yaml` and `tsconfig.json` are their test tooling only (not published; the SDK is WP-M2-02). |
 | `contract_test.go` | Structural checks: unique `$id`s, every `$ref` resolves, unique `operationId`s, no prototype names. |
 
@@ -85,7 +86,7 @@ It fails in both directions: a registered route missing from the contract (as `/
 | `gopkg.in/yaml.v3` | The Go standard library cannot read YAML, and OpenAPI is authored in YAML. Used by `routeguard` and `contract_test.go` only. | v3.0.1 (pinned in `go.mod`, hashes in `go.sum`) | MIT and Apache-2.0 |
 | `buf` CLI (tool, not a Go dependency) | Lint, format and breaking-change detection for Protobuf. | verified with 1.69.0 | Apache-2.0 |
 
-| `github.com/santhosh-tekuri/jsonschema/v6` | Go validator for Draft 2020-12, with format assertion. Already used by the prototype's Go consumer. Used by `fixtures_test.go` only. | v6.0.3 (`go.mod`, hashes in `go.sum`) | Apache-2.0 |
+| `github.com/santhosh-tekuri/jsonschema/v6` | Go validator for Draft 2020-12, with format assertion. Already used by the prototype's Go consumer. Used by `fixtures_test.go` and `served_test.go` only. | v6.0.3 (`go.mod`, hashes in `go.sum`) | Apache-2.0 |
 | `google.golang.org/protobuf` | Reads the descriptors made by `buf build` and decodes Worker fixtures as protobuf JSON (`dynamicpb`, `protojson`) without generated code. Test only. | v1.36.12 | BSD-3-Clause |
 | `golang.org/x/text` (indirect) | Required by the JSON Schema library. | v0.14.0 | BSD-3-Clause |
 | `ajv` and `ajv-formats` | The TypeScript Draft 2020-12 validator (`ajv/dist/2020`) and the `date-time` format. Test tooling only. | 8.17.1 and 3.0.1 (exact in `package.json`, resolved in `pnpm-lock.yaml`) | MIT |
@@ -122,3 +123,7 @@ Rules for changes: a fixture file is not edited to make it pass; fix the schema 
 None. Everything here is hand-maintained; `baseline/worker-v1.binpb` is a release artifact built by the command above, not hand-edited.
 
 Execution submission, Workflow runs, cancellation and Approval decisions require `idempotencyKey` in their v1 bodies under [ADR-0058](../../docs/architecture/adr/0058-command-idempotency-conflicts-and-retention.md). Matching retries return original outcomes; changed request identity conflicts, with no automatic key expiry in M3. A new cancellation of a terminal Execution conflicts. These are contract requirements; serving HTTP handlers remain unimplemented. See [normalization and implementation boundaries](../../docs/engineering/command-idempotency.md).
+
+## Compact authentication contract
+
+[ADR-0061](../../docs/architecture/adr/0061-local-browser-authentication-wire-contract.md) adds launch-code issuance, unversioned launch exchange, session metadata and logout. `LaunchCode` and `BrowserSession` have shared positive/negative fixtures validated by both languages; their public all-zero test vector is never a real credential. The fixture secret scanner exempts only that exact CSRF vector in the BrowserSession directory and still scans all other values/fields. Routeguard honors path/operation server overrides and compares the adapter's actual ServeMux registration list with the auth contract subset. Product-route completeness remains #18's composition gate. Browser mutations require cookie, allowed Origin and X-Amaru-CSRF; native bearer transport sends no Cookie/Origin. Query tokens are rejected by the auth adapter.

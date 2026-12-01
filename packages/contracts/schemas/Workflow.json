@@ -12,7 +12,9 @@
     "steps",
     "variables",
     "createdAt",
-    "updatedAt"
+    "updatedAt",
+    "revision",
+    "hash"
   ],
   "additionalProperties": false,
   "properties": {
@@ -38,17 +40,7 @@
       "type": "array",
       "maxItems": 50,
       "items": {
-        "allOf": [
-          {
-            "$ref": "WorkflowStep.json"
-          },
-          {
-            "type": "object",
-            "required": [
-              "id"
-            ]
-          }
-        ]
+        "$ref": "WorkflowStep.json"
       }
     },
     "variables": {
@@ -73,6 +65,17 @@
     },
     "layout": {
       "$ref": "WorkflowLayout.json"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Revision of this definition; starts at 1 and grows by one per recorded change. Deleting and recreating continue the same sequence."
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 of the canonical definition without Platform-recorded fields. Equal hashes mean equal definitions."
     }
-  }
+  },
+  "description": "A reviewable graph of Steps, stored at `.amaru/workflows/<id>.yaml`. `revision`, `hash`, `createdAt` and `updatedAt` are recorded by the Platform. A draft may have no steps; an active Workflow has at least one."
 }

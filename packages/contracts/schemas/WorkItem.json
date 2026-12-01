@@ -12,6 +12,7 @@
     "status",
     "owner",
     "createdAt",
+    "version",
     "updatedAt"
   ],
   "additionalProperties": false,
@@ -25,10 +26,12 @@
       }
     },
     "workflowId": {
-      "$ref": "WorkflowId.json"
+      "$ref": "WorkflowId.json",
+      "description": "The linked Workflow id as stored; the Workflow may since have been deleted (ADR-0076 §2)."
     },
     "external": {
-      "$ref": "IssueRef.json"
+      "$ref": "IssueRef.json",
+      "description": "Not set by the Platform yet: no issue import exists (ADR-0076 §3)."
     },
     "id": {
       "$ref": "WorkItemId.json"
@@ -58,6 +61,11 @@
     },
     "owner": {
       "$ref": "WorkOwner.json"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Domain revision of this record: 1 on create, one more on every update (ADR-0070 §4). Not an Event cursor."
     },
     "createdAt": {
       "$ref": "Timestamp.json"
