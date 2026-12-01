@@ -21,3 +21,5 @@ See the [operation inventory and limits](../../../../../docs/engineering/project
 `EventStreamHandler` serves the Project event stream (`events`) over WebSocket from the committed journal ([ADR-0075](../../../../../docs/architecture/adr/0075-serve-the-project-event-stream-over-websocket.md)), on the same terms plus stream limits and a trusted Platform version for `Hello`. Its tests run on a real loopback listener with `coder/websocket` clients. See the [stream notes](../../../../../docs/engineering/event-stream.md#websocket-delivery-adr-0075).
 
 `ProductHandler` assembles all of the above behind one router for the Platform HTTP owner, with one `ProjectAccess`; unserved routes answer `not_found`. See the [assembly notes](../../../../../docs/engineering/project-access.md#product-handler-assembly).
+
+`getExecutionEvidence` (`GET /v1/projects/{projectId}/executions/{id}/evidence`) is declared in the contract with its `ExecutionEvidence` schema and fixtures ([ADR-0071](../../../../../docs/architecture/adr/0071-project-scoped-evidence-read-contract.md)). No handler serves it yet; the route-drift test lists it as pending.

@@ -143,6 +143,7 @@ func TestProductHandlerInventoryMatchesOpenAPI(t *testing.T) {
 	served := slices.Concat(projectPatterns, settingsPatterns, agentPatterns, workflowPatterns, workPatterns, approvalPatterns, executionPatterns, executionEventPatterns, eventStreamPatterns)
 	pending := []string{
 		"POST /v1/projects/{projectId}/executions",
+		"GET /v1/projects/{projectId}/executions/{id}/evidence",
 		"POST /v1/projects/{projectId}/workflows/{id}/run",
 		"GET /v1/projects/{projectId}/teams", "POST /v1/projects/{projectId}/teams",
 		"GET /v1/projects/{projectId}/teams/{id}", "PUT /v1/projects/{projectId}/teams/{id}",

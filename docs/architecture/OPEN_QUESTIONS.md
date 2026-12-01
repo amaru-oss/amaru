@@ -19,7 +19,7 @@ Questions that block or shape decisions. Each is closed by an ADR ([DECISIONS](D
 - **Question:** which versioned route, public response projection, completeness/availability vocabulary, access/error mapping and single-query limits should #124 expose?
 - **Evidence:** #19 head `5cf51aa0eec42bbbb3b4e59ec38d4fcacf3ff453` has internal transaction-aware metadata reads but no authorized public Evidence route. The #18 application/HTTP authority composition is on a separate integration branch. Accepted ADR-0069 requires contract review before exposure and does not approve a new wire shape.
 - **Proposal:** [ADR-0071](adr/0071-project-scoped-evidence-read-contract.md) recommends one Project-scoped read with an explicit public metadata projection/digest, separate blob availability, honest completeness, generic scoped errors, and proposed 10,000-record/16-MiB/30-second limits. No endpoint, schema or fixture is implemented by the proposal.
-- **Owner:** Ricardo Lüders. **Status:** open; explicit contract approval required before implementation. #124/#19/#20 remain open. Numbering was checked across fetched refs: #18 already allocates Q62–Q68, including a different Q61. Existing question numbers/anchors are preserved; that older cross-branch Q61 collision still needs reconciliation when the branches integrate.
+- **Owner:** Ricardo Lüders. **Status:** closed on 2026-12-01: [ADR-0071](adr/0071-project-scoped-evidence-read-contract.md) was accepted by Claude Code under the owner's standing delegation of 2026-12-01, with refinements recorded in its item 8. #124/#19 implementation remains open.
 
 ### Q68. Project-scoped Work contract and unresolved mappings
 
