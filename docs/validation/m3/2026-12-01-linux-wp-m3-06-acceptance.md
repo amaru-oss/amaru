@@ -44,11 +44,11 @@ Refs #18. This record maps the [#18](https://github.com/rluders/amaru/issues/18)
 | #135 EXE-004 | closed | — |
 | #219 WRK-003 | criteria met; evidence comment drafted for the owner | public shapes for left-out Execution Event kinds |
 | #191 PRJ-002 | [evidence map](../../engineering/project-access.md#191-acceptance-evidence) | Executions through the process (#17); secret backend (#163) |
-| #92 IAM-001 | [auth through serve](2026-12-01-linux-iam-001-serve.md) | real browser against `amaru serve`; composed expiry with a real clock; macOS and Windows ACLs |
+| #92 IAM-001 | [auth through serve](2026-12-01-linux-iam-001-serve.md); [Chromium against serve](2026-12-01-linux-iam-001-chromium.md) | `xdg-open` handoff; composed expiry with a real clock; macOS and Windows ACLs |
 | #170 OBS-001 | [operational records](2026-12-01-linux-obs-001-serve.md) | Provider failure and cancellation records through the process (#17); command records for API mutations |
 
 **Not validated for #18:**
-- a desktop browser against `amaru serve`;
+- a desktop browser opened by `amaru open` (`xdg-open`); a Playwright-driven Chromium against `amaru serve` is real-validated ([Chromium record](2026-12-01-linux-iam-001-chromium.md));
 - macOS and Windows;
 - Node 22;
 - CI. No CI workflow runs on the integration branch.
