@@ -739,6 +739,13 @@
       "error": "additionalProperties@/metadata/steps/0/context"
     },
     {
+      "file": "api/v1/ExecutionEvidence/invalid-event-payload.json",
+      "schema": "ExecutionEvidence.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/metadata/events/0"
+    },
+    {
       "file": "api/v1/ExecutionEvidence/invalid-gap-without-reason.json",
       "schema": "ExecutionEvidence.json",
       "kind": "invalid",

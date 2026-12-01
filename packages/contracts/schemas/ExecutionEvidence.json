@@ -58,10 +58,10 @@
           }
         },
         "events": {
-          "description": "Execution Events in sequence order, in the `listExecutionEvents` shape. Kinds with no public shape are left out and named in `completeness`.",
+          "description": "Every Execution Event in its per-Execution sequence, contiguous from 1: what happened and when, without payload. A Step's outcome and error are in `execution.steps`.",
           "type": "array",
           "items": {
-            "$ref": "events/Event.json"
+            "$ref": "#/$defs/EvidenceEvent"
           }
         },
         "approvals": {
@@ -133,6 +133,34 @@
           "items": {
             "$ref": "#/$defs/UsageCapture"
           }
+        }
+      }
+    },
+    "EvidenceEvent": {
+      "type": "object",
+      "required": [
+        "seq",
+        "kind",
+        "at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "kind": {
+          "description": "The journal kind, such as `step.succeeded` or `execution.cancel_requested`. Clients show an unknown kind as unknown.",
+          "type": "string",
+          "pattern": "^[a-z_]+(\\.[a-z_]+)+$"
+        },
+        "at": {
+          "$ref": "Timestamp.json"
+        },
+        "stepId": {
+          "description": "The public Step id, for a Step's Event.",
+          "type": "string",
+          "minLength": 1
         }
       }
     },
@@ -301,8 +329,7 @@
             "log",
             "check",
             "usage",
-            "workspace_snapshot",
-            "event"
+            "workspace_snapshot"
           ]
         },
         "stepId": {
@@ -327,8 +354,7 @@
           "enum": [
             "recorder_not_implemented",
             "producer_failed",
-            "not_yet_produced",
-            "not_public"
+            "not_yet_produced"
           ]
         }
       },

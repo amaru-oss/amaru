@@ -128,15 +128,18 @@ This supplements ADR-0069 and supersedes no accepted decision.
 8. **Refinements made at acceptance (2026-12-01).** Since this was proposed, #18
    landed on `main` and was merged into #19 (#514), so `ProjectAccess`, the
    local-auth guards and the HTTP composition are on the implementation base.
-   - `metadata.execution` reuses the public `Execution` schema, `metadata.approvals`
-     the public `Approval` schema, and `metadata.events` the public Execution
-     Event envelope that `listExecutionEvents` returns, with the same mapping.
-   - An Execution Event kind with no public shape (ADR-0075) is left out of
-     `metadata.events`, as `listExecutionEvents` leaves it out. One completeness
-     entry of kind `event` with status `unavailable` and reason `not_public`
-     says so. `not_public` is added to the reason vocabulary for that case only.
-   - Completeness kinds are the internal gap kinds (`context`, `diff`, `log`,
-     `check`, `usage`, `workspace_snapshot`) plus `event`.
+   - `metadata.execution` reuses the public `Execution` schema and
+     `metadata.approvals` the public `Approval` schema, with the same mappings
+     as `getExecution` and `getApproval`.
+   - `metadata.events` does not reuse the stream envelope of
+     `listExecutionEvents`. That envelope needs Project cursors, which the
+     Execution snapshot does not hold, and it leaves out the kinds that have no
+     payload shape (ADR-0075). Evidence lists every Execution Event as
+     `{seq, kind, at, stepId?}`: the per-Execution sequence, contiguous from 1,
+     with no payload. A Step's outcome and error are in `execution.steps`.
+     Event reasons are not returned until their text is reviewed for public use.
+   - Completeness kinds are the internal gap kinds: `context`, `diff`, `log`,
+     `check`, `usage` and `workspace_snapshot`.
    - Blob availability covers Artifact versions only, because they are the
      only metadata that references stored bytes.
    - The schemas are added in a contract-only change before the route is

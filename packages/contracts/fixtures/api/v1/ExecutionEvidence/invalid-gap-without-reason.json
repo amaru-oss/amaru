@@ -75,24 +75,22 @@
     ],
     "events": [
       {
-        "id": "01J0Q8Z3X50000000000000116",
-        "seq": 16,
-        "type": "execution.step",
-        "time": "2026-10-26T09:00:00Z",
-        "projectId": "prj_01",
-        "resource": {
-          "type": "execution",
-          "id": "exe_01"
-        },
-        "data": {
-          "stepId": "implement",
-          "state": "interrupted",
-          "error": {
-            "code": "lease_lost",
-            "message": "Worker lease expired"
-          }
-        },
-        "executionId": "exe_01"
+        "seq": 1,
+        "kind": "step.leased",
+        "at": "2026-11-22T12:00:01Z",
+        "stepId": "push"
+      },
+      {
+        "seq": 2,
+        "kind": "step.started",
+        "at": "2026-11-22T12:00:02Z",
+        "stepId": "push"
+      },
+      {
+        "seq": 3,
+        "kind": "step.succeeded",
+        "at": "2026-11-22T12:00:03Z",
+        "stepId": "push"
       }
     ],
     "approvals": [
@@ -213,11 +211,6 @@
         "kind": "workspace_snapshot",
         "status": "unavailable",
         "reason": "recorder_not_implemented"
-      },
-      {
-        "kind": "event",
-        "status": "unavailable",
-        "reason": "not_public"
       }
     ]
   },
