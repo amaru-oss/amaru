@@ -14,7 +14,7 @@ A read uses one repeatable-read, read-only transaction for the Project high-wate
 - **Reading:** `ReadEvents` returns both forms in one cursor order; `StreamEvent.Change` is set only for change rows. An Execution-filtered read never returns change rows.
 - **Producers:** the PostgreSQL `AgentStore` and `WorkflowStore` write one `agent.changed` or `workflow.changed` row with each revision; the fake `AgentStore` writes to the fake journal, and `porttest.AgentStore` checks both. Agent revisions come from the Background-stage rescan of `.amaru/agents` and from the Agent and Workflow APIs (see the [services/platform README](../../services/platform/README.md)).
 - **Delivery:** the `events` WebSocket sends change rows with the ADR-0074 §2 envelope ([below](#websocket-delivery-adr-0075)).
-- **Not implemented yet:** the Work producers.
+- **Work:** the internal `ports.WorkStore` writes one `work.package.changed` or `work.item.changed` row with each Work write, with its command outcome ([record](../validation/m3/2026-12-01-linux-work-store.md)). No public command produces them yet, and their payloads (ADR-0074 §2, ADR-0076 §4) arrive with the Work commands.
 
 A full page resumes from its last Event. A short or empty page advances to the snapshot's Project high-water mark, including when filtering by Execution. Execution filtering never reads another Project, and uses the Project cursor rather than confusing it with the per-Execution sequence. The service/API must enforce caller access to the Project before using this internal port; no authentication server or Cloud tenant isolation is claimed by this storage check.
 

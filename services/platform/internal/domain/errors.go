@@ -44,6 +44,10 @@ var ErrDependencyCycle = errors.New("dependency cycle")
 // ErrNotFound is returned (wrapped) when a stored record does not exist. Test with errors.Is.
 var ErrNotFound = errors.New("not found")
 
+// ErrExhausted is returned (wrapped) when an allocation range is used up, for example Work
+// display keys (ADR-0070 §2). Nothing is allocated or written. Test with errors.Is.
+var ErrExhausted = errors.New("allocation exhausted")
+
 // ErrExists is returned (wrapped) when a record with the same identity is already stored. Test
 // with errors.Is.
 var ErrExists = errors.New("already exists")
