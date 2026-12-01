@@ -17,16 +17,38 @@ type ProjectAccess struct {
 	coordinator  *Coordinator
 	projects     ports.ProjectStore
 	authenticate func(context.Context) (domain.Principal, error)
+	authorized   func(context.Context, domain.ProjectKey)
+}
+
+// AccessOption configures a ProjectAccess.
+type AccessOption func(*ProjectAccess)
+
+// WithAuthorizedProject calls observe each time a call has authorized a Project, after its last
+// authority check, with the request context. Composition uses it to name the Project in the
+// request's operational record (OBS-001): the key comes from authorization, never from the request
+// target. observe must be quick and must not fail the call.
+func WithAuthorizedProject(observe func(context.Context, domain.ProjectKey)) AccessOption {
+	return func(a *ProjectAccess) { a.authorized = observe }
+}
+
+func (a *ProjectAccess) noteAuthorized(ctx context.Context, project domain.ProjectKey) {
+	if a.authorized != nil {
+		a.authorized(ctx, project)
+	}
 }
 
 // NewProjectAccess binds public operations to the coordinator's authoritative store.
 // Compact composition grants its authenticated local administrator all attached Projects;
 // multi-Organization membership and non-owner access require a different authorization policy.
-func NewProjectAccess(c *Coordinator, projects ports.ProjectStore, authenticate func(context.Context) (domain.Principal, error)) (*ProjectAccess, error) {
+func NewProjectAccess(c *Coordinator, projects ports.ProjectStore, authenticate func(context.Context) (domain.Principal, error), opts ...AccessOption) (*ProjectAccess, error) {
 	if c == nil || projects == nil || authenticate == nil {
 		return nil, fmt.Errorf("%w: Project access needs coordinator, Projects and authentication", domain.ErrInvalid)
 	}
-	return &ProjectAccess{c, projects, authenticate}, nil
+	a := &ProjectAccess{coordinator: c, projects: projects, authenticate: authenticate}
+	for _, opt := range opts {
+		opt(a)
+	}
+	return a, nil
 }
 
 func (a *ProjectAccess) administrator(ctx context.Context) (domain.Principal, error) {
@@ -69,6 +91,7 @@ func (a *ProjectAccess) authorize(ctx context.Context, project domain.ProjectKey
 	if current.ID != by.ID {
 		return domain.Principal{}, domain.ErrNotPermitted
 	}
+	a.noteAuthorized(ctx, project)
 	return by, nil
 }
 

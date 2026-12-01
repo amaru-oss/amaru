@@ -50,6 +50,14 @@ await expect("GET", "/health", 200, await client.GET("/health"));
 // Without credentials the Platform answers the contract's error shape.
 const anonymous = await fetch(`${endpoint}/projects`);
 await expect("GET", "/projects", 401, { response: anonymous, error: await anonymous.json() });
+// A secret fixture as a wrong bearer token and as a query token (OBS-001): both are refused, and
+// the Go test proves the value appears in no log line or capture.
+const secretFixture = env("AMARU_SDK_SECRET_FIXTURE");
+const wrongBearer = await fetch(`${endpoint}/projects`, { headers: { Authorization: `Bearer ${secretFixture}` } });
+await expect("GET", "/projects", 401, { response: wrongBearer, error: await wrongBearer.json() });
+const queryToken = await fetch(`${endpoint}/projects?access_token=${secretFixture}`);
+assert.ok(queryToken.status >= 400, "a query token is never accepted");
+await queryToken.body?.cancel();
 
 let projects: Project[];
 if (phase === "write") {

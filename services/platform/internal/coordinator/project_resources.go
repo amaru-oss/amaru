@@ -73,6 +73,7 @@ func (a *ProjectAccess) Project(ctx context.Context, key domain.ProjectKey, insp
 	if p.Key != key {
 		return InspectedProject{}, domain.ErrNotFound
 	}
+	a.noteAuthorized(ctx, key)
 	return a.inspectProject(ctx, p, inspector, by.ID)
 }
 

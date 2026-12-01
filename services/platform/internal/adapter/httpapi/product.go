@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"context"
 	"net/http"
 	"strings"
 	"time"
@@ -38,6 +39,16 @@ type ProductConfig struct {
 	Version string
 	// Stream bounds the events stream; zero fields take the ADR-0075 defaults.
 	Stream StreamOptions
+	// AuthorizedProject, when set, is told each Project a request was authorized for, so the
+	// request's operational record can name it (OBS-001). It must be quick and never fail.
+	AuthorizedProject func(context.Context, domain.ProjectKey)
+}
+
+func (c ProductConfig) accessOptions() []coordinator.AccessOption {
+	if c.AuthorizedProject == nil {
+		return nil
+	}
+	return []coordinator.AccessOption{coordinator.WithAuthorizedProject(c.AuthorizedProject)}
 }
 
 // productRoute pairs a served pattern list with its handler.
@@ -55,7 +66,7 @@ func ProductHandler(auth *localauth.Auth, config ProductConfig) (http.Handler, e
 	if auth == nil || config.Coordinator == nil || config.Projects == nil || config.Inspector == nil || config.Events == nil || config.ReplayWindow <= 0 || config.Agents == nil || config.Workflows == nil || config.Work == nil || strings.TrimSpace(config.Version) == "" {
 		return nil, domain.ErrInvalid
 	}
-	access, err := coordinator.NewProjectAccess(config.Coordinator, config.Projects, auth.Principal)
+	access, err := coordinator.NewProjectAccess(config.Coordinator, config.Projects, auth.Principal, config.accessOptions()...)
 	if err != nil {
 		return nil, err
 	}
@@ -78,7 +89,7 @@ func ProductHandler(auth *localauth.Auth, config ProductConfig) (http.Handler, e
 }
 
 func productRoutes(auth *localauth.Auth, access *coordinator.ProjectAccess, config ProductConfig) ([]productRoute, error) {
-	projects, err := ProjectsHandler(auth, config.Coordinator, config.Projects, config.Inspector)
+	projects, err := ProjectsHandler(auth, config.Coordinator, config.Projects, config.Inspector, config.accessOptions()...)
 	if err != nil {
 		return nil, err
 	}

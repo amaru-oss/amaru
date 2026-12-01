@@ -5,6 +5,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
 	"database/sql"
 	"encoding/json"
 	"fmt"
@@ -315,13 +316,14 @@ func TestServeAnswersTheSDKWithinTheContract(t *testing.T) {
 	captures := filepath.Join(scratch, "captures.jsonl")
 	repo := repositoryRoot(t)
 	var outputs, secrets []string
+	secretFixture := "amaru-secret-fixture-" + rand.Text()
 	for i, phase := range []string{"write", "read"} {
 		cmd, stderr, info := startServe(t, state, database)
 		runFixture(t, filepath.Join(repo, "packages", "sdk"), []string{
 			"AMARU_SDK_ENDPOINT=" + info.Endpoint + "/v1", "AMARU_SDK_TOKEN=" + info.AdministratorSecret,
 			"AMARU_SDK_PHASE=" + phase, "AMARU_SDK_CAPTURES=" + captures,
 			"AMARU_SDK_SNAPSHOT=" + filepath.Join(scratch, "projects.json"),
-			"AMARU_SDK_ROOT_A=" + roots[0], "AMARU_SDK_ROOT_B=" + roots[1],
+			"AMARU_SDK_ROOT_A=" + roots[0], "AMARU_SDK_ROOT_B=" + roots[1], "AMARU_SDK_SECRET_FIXTURE=" + secretFixture,
 		}, "node", "test/serve.fixture.ts")
 		stopServe(t, cmd, state, []syscall.Signal{syscall.SIGTERM, syscall.SIGINT}[i])
 		outputs, secrets = append(outputs, stderr.String()), append(secrets, info.AdministratorSecret)
@@ -360,7 +362,46 @@ func TestServeAnswersTheSDKWithinTheContract(t *testing.T) {
 			t.Fatalf("no events.stream diagnostic:\n%s", out)
 		}
 	}
-	for _, secret := range append(secrets, password) {
+	// Every stderr line is one JSON operational record with the Instance and a correlation id;
+	// HTTP records name a Project only when one was authorized, and only an attached one (OBS-001).
+	var attached []struct {
+		ID string `json:"id"`
+	}
+	if raw, err := os.ReadFile(filepath.Join(scratch, "projects.json")); err != nil || json.Unmarshal(raw, &attached) != nil || len(attached) != 2 {
+		t.Fatalf("attached Projects: %v", err)
+	}
+	for phase, out := range outputs {
+		instance, correlations, named := "", map[string]bool{}, map[string]bool{}
+		for _, line := range strings.Split(strings.TrimSpace(out), "\n") {
+			var rec map[string]any
+			if err := json.Unmarshal([]byte(line), &rec); err != nil {
+				t.Fatalf("phase %d: stderr line is not JSON: %q", phase, line)
+			}
+			id, _ := rec["instanceId"].(string)
+			correlation, _ := rec["correlationId"].(string)
+			if id == "" || correlation == "" || (instance != "" && id != instance) {
+				t.Fatalf("phase %d: record without one Instance and a correlation id: %v", phase, rec)
+			}
+			instance = id
+			if rec["operation"] != "http.request" {
+				continue
+			}
+			if correlations[correlation] {
+				t.Fatalf("phase %d: two requests share correlation id %s", phase, correlation)
+			}
+			correlations[correlation] = true
+			if p, ok := rec["projectId"].(string); ok {
+				if p != attached[0].ID && p != attached[1].ID {
+					t.Fatalf("phase %d: record names an unattached Project: %v", phase, rec)
+				}
+				named[p] = true
+			}
+		}
+		if !named[attached[0].ID] || !named[attached[1].ID] || len(correlations) < 50 {
+			t.Fatalf("phase %d: %d requests, Projects named %v", phase, len(correlations), named)
+		}
+	}
+	for _, secret := range append(secrets, password, secretFixture) {
 		if bytes.Contains(data, []byte(secret)) {
 			t.Fatal("captured responses contain a secret")
 		}

@@ -33,6 +33,43 @@ func IdentityFrom(ctx context.Context) Identity {
 	return id
 }
 
+// scope collects identity the application establishes while it handles one request: the Project
+// it authorized. HTTP installs it; NoteProject fills it; Write reads it.
+type scope struct {
+	mu      sync.Mutex
+	project string
+}
+type scopeKey struct{}
+
+func withScope(ctx context.Context) context.Context {
+	return context.WithValue(ctx, scopeKey{}, &scope{})
+}
+
+// NoteProject records that the application authorized project for the current request, so the
+// request's record names it. Only an authorization result may call it, never a request target
+// or header. The first Project noted wins; without a request scope it does nothing.
+func NoteProject(ctx context.Context, project string) {
+	s, ok := ctx.Value(scopeKey{}).(*scope)
+	if !ok || project == "" {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.project == "" {
+		s.project = project
+	}
+}
+
+func scopedProject(ctx context.Context) string {
+	s, ok := ctx.Value(scopeKey{}).(*scope)
+	if !ok {
+		return ""
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.project
+}
+
 // Record deliberately has no arbitrary attributes, request or Provider output field.
 // Operation/Outcome are static application labels. Cause is an optional diagnostic,
 // redacted before encoding; never pass auth errors or raw requests here.
@@ -74,6 +111,9 @@ func New(out io.Writer, secrets ...string) (*Logger, error) {
 // A log failure must not retry or roll back an already committed command.
 func (l *Logger) Write(ctx context.Context, rec Record) error {
 	id := IdentityFrom(ctx)
+	if id.ProjectID == "" {
+		id.ProjectID = scopedProject(ctx)
+	}
 	if id.InstanceID == "" || id.CorrelationID == "" || rec.Operation == "" || rec.Outcome == "" {
 		return errors.New("operational log requires identity, operation and outcome")
 	}
