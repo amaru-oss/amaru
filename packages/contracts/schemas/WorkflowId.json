@@ -3,5 +3,6 @@
   "$id": "https://amaru.invalid/contracts/v1/schemas/WorkflowId.json",
   "title": "WorkflowId",
   "type": "string",
-  "pattern": "^WF-[0-9]{3,}$"
+  "pattern": "^[a-z][a-z0-9-]{1,62}[a-z0-9]$",
+  "description": "Lowercase slug that names the file `.amaru/workflows/<id>.yaml`, e.g. release-check. Immutable."
 }

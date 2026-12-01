@@ -16,11 +16,13 @@ servers:
       description: Dynamic; published by the local Platform
 security:
 - bearer: []
+- browserSession: []
 paths:
   /health:
     get:
       operationId: getHealth
-      summary: Liveness + versions. The only route reachable without a token.
+      summary: Liveness + versions. Unauthenticated, Host-checked health probe.
+      description: Before aggregate readiness or during shutdown, admission returns 503 with the existing internal Error envelope; no healthy metadata is advertised.
       security: []
       responses:
         '200':
@@ -29,10 +31,89 @@ paths:
             application/json:
               schema:
                 $ref: ../schemas/Health.json
+        default:
+          $ref: '#/components/responses/Error'
+  /auth/launch-codes:
+    post:
+      operationId: createLaunchCode
+      summary: Native CLI/Desktop only; issue a single-use 256-bit code, valid for 60 seconds.
+      description: Empty body. Administrator bearer only, no Cookie or Origin. All auth responses use no-store and no-referrer.
+      security:
+      - bearer: []
+      responses:
+        '201':
+          description: Launch code; never log or persist it.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/LaunchCode.json
+        default:
+          $ref: '#/components/responses/Error'
+  /auth/launch:
+    servers:
+    - url: /
+    get:
+      operationId: exchangeLaunchCode
+      summary: Exchange one launch code for an eight-hour absolute browser session.
+      description: Exact bound Host required. Consume once, set host-only HttpOnly SameSite=Strict Path=/ cookie and redirect to /. No redirect parameter. Secure where permitted on loopback. No-store and no-referrer, including errors.
+      security: []
+      parameters:
+      - name: code
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: '^[A-Za-z0-9_-]{43}$'
+      responses:
+        '303':
+          description: Code-free root; session credential only in Set-Cookie.
+          headers:
+            Location:
+              schema:
+                type: string
+                const: /
+            Set-Cookie:
+              schema:
+                type: string
+        default:
+          $ref: '#/components/responses/Error'
+  /auth/session:
+    get:
+      operationId: getSession
+      summary: Read CSRF token and absolute expiry of an existing browser session; never renew.
+      description: Cookie only. No-store and no-referrer. No foreign-Origin response or wildcard CORS.
+      security:
+      - browserSession: []
+      responses:
+        '200':
+          description: Session metadata; contains no session credential.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/BrowserSession.json
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteSession
+      summary: Revoke only this browser session and expire its cookie.
+      description: Cookie plus exact allowed Origin and matching X-Amaru-CSRF required. No-store and no-referrer.
+      security:
+      - browserSession: []
+        csrf: []
+      responses:
+        '204':
+          description: Session revoked; expired Set-Cookie.
+        default:
+          $ref: '#/components/responses/Error'
   /projects:
     get:
       operationId: listProjects
       summary: Projects attached to this Platform.
+      description: >-
+        Requires the current human Instance administrator. Inspects one captured active clone per Project using
+        bounded read-only Git. Returns all attached Projects ordered by stored name then id, or no results.
+        409 conflict when a known Project has an unavailable/mismatched clone or invalid config; other store/process
+        failures are 500 internal. Errors are redacted. Reads never change clone selection.
       responses:
         '200':
           description: OK
@@ -44,7 +125,18 @@ paths:
           $ref: '#/components/responses/Error'
     post:
       operationId: attachProject
-      summary: Attach a project root (idempotent). 400 invalid_request when root is not an absolute existing directory.
+      security:
+      - bearer: []
+      - browserSession: []
+        csrf: []
+      summary: Attach a usable Git Project root (idempotent).
+      description: >-
+        Requires the current human Instance administrator. 400 invalid_request for an invalid body, non-absolute,
+        missing or unusable root/repository/config; 409 conflict if another identity owns the root; other store/process
+        failures are 500 internal. Errors are redacted. Inspection uses bounded read-only Git without network or hooks.
+        Reattach preserves stored metadata/settings/history and selects this canonical clone. A committed attach
+        remains committed if authorization is lost before the response; retry explicitly selects that clone again.
+        Optional branch, remote and repositories fields are omitted. No execution authority is granted.
       requestBody:
         required: true
         content:
@@ -53,8 +145,7 @@ paths:
               $ref: ../schemas/AttachProject.json
       responses:
         '200':
-          description: The attached project
-          freshly inspected.: null
+          description: The attached Project with preserved stored metadata and captured clone inspection.
           content:
             application/json:
               schema:
@@ -67,8 +158,12 @@ paths:
     get:
       operationId: getProject
       description: >-
-        `git.remote` is the origin URL read from `.git/config` with credentials removed. It is read from the file
-        system only (no git process, no network) and is untrusted text.
+        Requires the current human Instance administrator. Returns stored metadata and one captured active clone
+        inspected through bounded read-only Git, without network or hooks. Unknown or malformed Project ids are
+        404 not_found; known unavailable/mismatched clones or invalid config are 409 conflict; other store/process
+        failures are 500 internal. Errors are redacted; no other root is substituted. config.present refers to a regular
+        committed .amaru/config.yaml blob at inspected HEAD; dirty working-tree edits are ignored. Successful
+        inspection has git.present true. Optional branch, remote and repositories fields are omitted.
       responses:
         '200':
           description: OK
@@ -121,6 +216,10 @@ paths:
           $ref: '#/components/responses/Error'
     post:
       operationId: createExecution
+      security:
+      - bearer: []
+      - browserSession: []
+        csrf: []
       description: |
         Resolves `capability` (and optional `providerId`) to a provider and starts the execution.
         `idempotencyKey` is required and makes retries safe under ADR-0058. `input` is `{prompt}` for agent.run or `{artifactId}` for asset.generate. Optional `workItemId` links the execution to a Work Item (not_found if unknown). Errors: invalid_request, provider_unavailable (no provider / not available), conflict.
@@ -160,6 +259,10 @@ paths:
     - $ref: '#/components/parameters/ProjectId'
     post:
       operationId: cancelExecution
+      security:
+      - bearer: []
+      - browserSession: []
+        csrf: []
       description: >-
         Requires `idempotencyKey`. A retry of the same key and normalized request returns the original command
         result, even after the Execution ends. A new cancellation of a terminal Execution is `conflict`.
@@ -187,9 +290,11 @@ paths:
     get:
       operationId: listExecutionEvents
       description: >-
-        Persisted events of one Execution, oldest first, up to `limit` (default 1000, max 5000) after the cursor
-        `after` (a `seq`). Unlike the live stream this survives Platform restarts and buffer eviction. Page with
-        `nextCursor`.
+        Persisted events of one Execution, oldest first, up to `limit` (default 1000, max 1000) after the Project
+        cursor `after` (a `seq`). Unlike the live stream this survives Platform restarts and buffer eviction. Page
+        with `nextCursor`. Internal journal entries without a public event shape are omitted, so `seq` values may
+        skip; `nextCursor` still advances past them. A cursor outside the retained window answers `resync` with no
+        events: reload state through the HTTP queries, then resume from `resync.resumeFrom`.
       parameters:
       - $ref: '#/components/parameters/ExecutionId'
       - name: limit
@@ -198,7 +303,7 @@ paths:
         schema:
           type: integer
           minimum: 1
-          maximum: 5000
+          maximum: 1000
       - name: after
         in: query
         required: false
@@ -222,10 +327,15 @@ paths:
       description: >-
         WebSocket upgrade, one stream per Project. The first frame is `Hello`, then `Event` frames with strictly
         increasing `seq` (the per-Project cursor; every event carries `id`, `projectId`, `resource` and optional
-        `correlationId`). `since=<seq>` replays retained events with seq > since. When the cursor cannot be served
-        the server sends one `ResyncRequired` frame and the client reloads state through the HTTP queries, then
-        resumes from `resumeFrom`. The token is sent as an `Authorization: Bearer` header or `?token=` (browsers
-        cannot set WebSocket headers).
+        `correlationId`). `seq` may skip numbers: event kinds without a public shape are not delivered, and a skip
+        is not loss. `since=<seq>` replays retained events with seq > since. When the cursor cannot be served the
+        server sends one `ResyncRequired` frame and closes normally (1000); the client reloads state through the
+        HTTP queries, then resumes from `resumeFrom`. Clients send no data messages. Native clients use an
+        Authorization bearer header without Origin or Cookie. Browsers use the same-origin session cookie and an
+        allowed Origin. Query token parameters are rejected. The server closes the socket with 1008 when the
+        session expires, logs out or loses access, with 1013 when the client cannot keep up, and with 1001 on
+        shutdown; the client resumes with `since`. Beyond the Instance's stream limits the upgrade answers 429
+        `rate_limited`.
       parameters:
       - name: since
         in: query
@@ -257,7 +367,14 @@ paths:
           $ref: '#/components/responses/Error'
     post:
       operationId: createWorkPackage
-      description: The Platform assigns the id (a ULID). New packages start as `planned`.
+      security:
+      - bearer: []
+      - browserSession: []
+        csrf: []
+      description: >-
+        The Platform assigns the id (a ULID). New packages start as `planned` at version 1. A retry with the same
+        `idempotencyKey` and request returns the original package with the same status; the same key with another
+        request, in any Project, is `conflict` (ADR-0070 §4). The commit emits one `work.package.changed` Event.
       requestBody:
         required: true
         content:
@@ -295,6 +412,15 @@ paths:
           $ref: '#/components/responses/Error'
     patch:
       operationId: updateWorkPackage
+      security:
+      - bearer: []
+      - browserSession: []
+        csrf: []
+      description: >-
+        Applies the patch to the version the caller read (`expectedVersion`); any other stored version is `conflict` and
+        nothing changes. Only a human sets the status, along its documented edges; another move is `conflict`. Success
+        increments `version` once and emits one `work.package.changed` Event. Errors - invalid_request, not_found
+        (unknown or another Project's package), conflict.
       parameters:
       - name: id
         in: path
@@ -338,9 +464,17 @@ paths:
           $ref: '#/components/responses/Error'
     post:
       operationId: createWorkItem
+      security:
+      - bearer: []
+      - browserSession: []
+        csrf: []
       description: >-
-        The Platform assigns the id (a ULID) and the display key (`<PROJECTKEY>-<n>`, unique per Instance). Errors - invalid_request, not_found (unknown
-        package).
+        The Platform assigns the id (a ULID) and the display key (`P<counter>-<n>`, unique per Instance and never
+        reused; ADR-0070 §2). New items start as `todo` at version 1. An omitted owner is `{"kind":"human"}`. A retry with
+        the same `idempotencyKey` and request returns the original item and key. The commit emits one
+        `work.item.changed` Event. Errors - invalid_request (including a `workflowId` that names no live Workflow of
+        the Project, or a dependency outside it), not_found (unknown or another Project's package), conflict (a reused
+        key, or no key left to allocate).
       requestBody:
         required: true
         content:
@@ -378,9 +512,17 @@ paths:
           $ref: '#/components/responses/Error'
     patch:
       operationId: updateWorkItem
+      security:
+      - bearer: []
+      - browserSession: []
+        csrf: []
       description: >-
         Status is set by the user and never derived from executions. `blockedReason` is only kept while status is
-        `blocked`.
+        `blocked`. The patch applies to `expectedVersion`; another stored version is `conflict` and nothing changes.
+        Dependency changes apply before a status change, and starting an item whose dependencies are not all done is
+        `conflict`. Reopening a done item (`done` → `in_progress`) needs `reopenReason`, which the
+        `work.item.changed` Event records with the running dependents (`regressedDependents`); they are not changed.
+        Errors - invalid_request, not_found, conflict.
       parameters:
       - name: id
         in: path
@@ -418,7 +560,13 @@ paths:
           $ref: '#/components/responses/Error'
     post:
       operationId: createWorkflow
-      description: The Platform assigns the id (WF-001, …). Persisted under `.Amaru/workflows/`.
+      security:
+      - bearer: []
+      - browserSession: []
+        csrf: []
+      description: >-
+        Persisted at `.amaru/workflows/<id>.yaml`; the id is the body's `id` or derived from `name`. Errors -
+        invalid_request, conflict (id already exists, or an unrecorded file is present).
       requestBody:
         required: true
         content:
@@ -456,6 +604,13 @@ paths:
           $ref: '#/components/responses/Error'
     patch:
       operationId: updateWorkflow
+      description: >-
+        The body names the `expectedRevision` the caller read. Errors - not_found, invalid_request, conflict (the
+        Workflow is at another revision, is deleted, or its file has an unrecorded or invalid edit).
+      security:
+      - bearer: []
+      - browserSession: []
+        csrf: []
       parameters:
       - name: id
         in: path
@@ -477,12 +632,40 @@ paths:
                 $ref: ../schemas/Workflow.json
         default:
           $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteWorkflow
+      security:
+      - bearer: []
+      - browserSession: []
+        csrf: []
+      description: >-
+        Removes `.amaru/workflows/<id>.yaml`; recorded revisions are kept. Errors - not_found, conflict
+        (`expectedRevision` is stale, or the file has an unrecorded or invalid edit).
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: expectedRevision
+        in: query
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '204':
+          description: Deleted
+        default:
+          $ref: '#/components/responses/Error'
   /projects/{projectId}/workflows/{id}/source:
     parameters:
     - $ref: '#/components/parameters/ProjectId'
     get:
       operationId: getWorkflowSource
-      description: The workflow file exactly as stored (`.Amaru/workflows/<id>.yaml`). Read-only preview.
+      description: >-
+        The workflow file exactly as stored in the active clone (`.amaru/workflows/<id>.yaml`), after a rescan.
+        Read-only preview; an invalid file is still returned so it can be fixed.
       parameters:
       - name: id
         in: path
@@ -503,6 +686,10 @@ paths:
     - $ref: '#/components/parameters/ProjectId'
     post:
       operationId: runWorkflow
+      security:
+      - bearer: []
+      - browserSession: []
+        csrf: []
       description: >-
         Starts one Execution through the normal execution path, carrying a Step Execution per workflow step (`steps`).
         Executable steps run sequentially, one provider run each; the first failure stops later steps. Trigger steps
@@ -550,8 +737,12 @@ paths:
           $ref: '#/components/responses/Error'
     post:
       operationId: createAgent
+      security:
+      - bearer: []
+      - browserSession: []
+        csrf: []
       description: >-
-        Persisted at `.Amaru/agents/<id>.json`. Errors - invalid_request, conflict (id already exists). Retire an
+        Persisted at `.amaru/agents/<id>.yaml`. Errors - invalid_request, conflict (id already exists). Retire an
         Agent in use with status `disabled`; an Agent no Workflow refers to can be deleted.
       requestBody:
         required: true
@@ -590,6 +781,10 @@ paths:
           $ref: '#/components/responses/Error'
     patch:
       operationId: updateAgent
+      security:
+      - bearer: []
+      - browserSession: []
+        csrf: []
       description: >-
         The body names the `expectedRevision` the caller read. Errors - not_found, invalid_request, conflict (the Agent
         is at another revision, or is deleted).
@@ -616,8 +811,12 @@ paths:
           $ref: '#/components/responses/Error'
     delete:
       operationId: deleteAgent
+      security:
+      - bearer: []
+      - browserSession: []
+        csrf: []
       description: >-
-        Removes `.Amaru/agents/<id>.json`; recorded revisions are kept. Errors - not_found, conflict (a Workflow step
+        Removes `.amaru/agents/<id>.yaml`; recorded revisions are kept. Errors - not_found, conflict (a Workflow step
         still refers to the Agent - disable it instead - or `expectedRevision` is stale).
       parameters:
       - name: id
@@ -653,6 +852,10 @@ paths:
           $ref: '#/components/responses/Error'
     post:
       operationId: createTeam
+      security:
+      - bearer: []
+      - browserSession: []
+        csrf: []
       description: Persisted at `.Amaru/teams/<id>.json`. Errors - invalid_request, conflict (id exists).
       requestBody:
         required: true
@@ -691,6 +894,10 @@ paths:
           $ref: '#/components/responses/Error'
     patch:
       operationId: updateTeam
+      security:
+      - bearer: []
+      - browserSession: []
+        csrf: []
       parameters:
       - name: id
         in: path
@@ -714,6 +921,10 @@ paths:
           $ref: '#/components/responses/Error'
     delete:
       operationId: deleteTeam
+      security:
+      - bearer: []
+      - browserSession: []
+        csrf: []
       description: Errors - not_found, conflict (a workflow step still uses the team).
       parameters:
       - name: id
@@ -731,7 +942,7 @@ paths:
     - $ref: '#/components/parameters/ProjectId'
     get:
       operationId: getSettings
-      description: The project's Amaru switches (`.Amaru/settings.json`); all off by default.
+      description: The project's Platform-owned discovery preferences (ADR-0064); all off by default.
       responses:
         '200':
           description: OK
@@ -743,6 +954,10 @@ paths:
           $ref: '#/components/responses/Error'
     patch:
       operationId: updateSettings
+      security:
+      - bearer: []
+      - browserSession: []
+        csrf: []
       requestBody:
         required: true
         content:
@@ -883,6 +1098,10 @@ paths:
         $ref: ../schemas/Ulid.json
     post:
       operationId: decideApproval
+      security:
+      - bearer: []
+      - browserSession: []
+        csrf: []
       description: >-
         A human principal approves or rejects a `requested` Approval. `idempotencyKey` is required; identical retries
         return the original decision and conflicting reuse is `conflict` (ADR-0058, no automatic expiry in M3). Only humans may decide (ADR-0036); the decider is the
@@ -906,11 +1125,23 @@ paths:
           $ref: '#/components/responses/Error'
 components:
   schemas:
+    LaunchCode:
+      $ref: ../schemas/LaunchCode.json
+    BrowserSession:
+      $ref: ../schemas/BrowserSession.json
     # Not returned by an HTTP operation: the frames of the WebSocket on `events`. Declared here so that generated
     # clients get the frame types from the contract instead of hand-writing them.
     StreamFrame:
       $ref: ../schemas/events/Frame.json
   securitySchemes:
+    browserSession:
+      type: apiKey
+      in: cookie
+      name: amaru_session
+    csrf:
+      type: apiKey
+      in: header
+      name: X-Amaru-CSRF
     bearer:
       type: http
       scheme: bearer
@@ -944,5 +1175,8 @@ x-protocol:
   headers:
     X-Amaru-Protocol: Set on every response; integer major version.
   origin-policy: >-
-    Requests with an Origin header are accepted only from an explicit allowlist; CORS preflight is answered for
-    that allowlist only, never `*`. Requests without Origin require a valid token.
+    Exact bound loopback Host and port on every request. Native bearer clients must send no Cookie or Origin.
+    Browser cookies require an allowed Origin for non-GET requests and WebSocket upgrades; non-GET also requires
+    X-Amaru-CSRF. Mixed credentials and query tokens are rejected. No wildcard CORS. Only health and the launch
+    exchange are unauthenticated. Browser session reads reject foreign Origin. Cookie sessions expire after eight
+    hours without renewal; restart rotates credentials. See ADR-0034 and ADR-0061.

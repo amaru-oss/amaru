@@ -262,9 +262,13 @@ func TestDefinitionWithPostgres(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		pin.Revision, pin.CloneRoot = strings.Repeat("a", 40), t.TempDir()
 		e := domain.Execution{ID: "e1", State: domain.ExecQueued, CreatedAt: time.Now(), Definition: &pin}
 		if _, _, err := s.Create(context.Background(), e, nil); err != nil {
 			t.Fatal(err)
+		}
+		if _, err := db.Exec(`UPDATE executions SET definition_clone_root = '/changed' WHERE id = 'e1'`); err == nil || !strings.Contains(err.Error(), "pinned") {
+			t.Fatalf("clone provenance update: %v", err)
 		}
 		_, err = db.Exec(`UPDATE executions SET definition_hash = 'sha256:x' WHERE id = 'e1'`)
 		if err == nil || !strings.Contains(err.Error(), "pinned") {
@@ -517,4 +521,16 @@ func TestEveryCommandIdempotentWithPostgres(t *testing.T) {
 	}
 	coordtest.IdempotencySuite(t, factory)
 	t.Run("atomicity", func(t *testing.T) { coordtest.CommandAtomicitySuite(t, factory) })
+}
+
+func TestTerminalWithPostgres(t *testing.T) {
+	factory := func(t *testing.T) ports.ExecutionStore { return NewExecutionStore(migratedDB(t)) }
+	t.Run("in-process", func(t *testing.T) {
+		coordtest.TerminalSuite(t, factory, func(*testing.T) (ports.PlatformLink, ports.WorkerLink) { return inproc.Pair() })
+	})
+	t.Run("serialized", func(t *testing.T) {
+		coordtest.TerminalSuite(t, factory, func(*testing.T) (ports.PlatformLink, ports.WorkerLink) {
+			return coordtest.SerializedLink(inproc.Pair())
+		})
+	})
 }

@@ -1,3 +1,5 @@
 {
+  "idempotencyKey": "update-9",
+  "expectedVersion": 1,
   "status": "completed"
 }

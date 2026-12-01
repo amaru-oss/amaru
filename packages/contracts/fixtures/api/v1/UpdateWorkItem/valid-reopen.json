@@ -1,0 +1,6 @@
+{
+  "idempotencyKey": "reopen-1",
+  "expectedVersion": 4,
+  "status": "in_progress",
+  "reopenReason": " Fix missed case "
+}

@@ -1,6 +1,6 @@
 // Event-stream client: one WebSocket per Project (operation `events` in the contract), resumed from a cursor.
-// Behavior follows the contract text (first frame Hello, strictly increasing `seq`, `since=<seq>` replay,
-// ResyncRequired). The earlier plugin's connection.ts was a behavioral reference only (ADR-0031); no code is shared.
+// Behavior follows the contract text (first frame Hello, strictly increasing `seq` that may skip numbers,
+// `since=<seq>` replay, ResyncRequired). The earlier plugin's connection.ts was a behavioral reference only (ADR-0031); no code is shared.
 import type { components } from "./generated/schema.ts";
 
 export type StreamFrame = components["schemas"]["StreamFrame"];
@@ -32,9 +32,7 @@ export interface EventStreamOptions {
   /** API root including the major version, for example http://127.0.0.1:7777/v1 (http becomes ws, https becomes wss). */
   baseUrl: string;
   projectId: string;
-  /** Sent as ?token= because browsers cannot set WebSocket headers (contract). The URL is never passed to callbacks. */
-  token?: string;
-  /** Only events of this Execution. Its `seq` values are not gap-free, so gap detection is off when set. */
+  /** Only events of this Execution. `seq` is still the Project cursor. */
   executionId?: string;
   /** Last `seq` already processed; resume replays events with seq greater than this. */
   since?: number;
@@ -46,7 +44,7 @@ export interface EventStreamOptions {
    */
   onResync(info: { reason: ResyncRequired["reason"]; resumeFrom: number }): void | Promise<void>;
   onState?(state: StreamState): void;
-  /** Defaults to `new WebSocket(url)`. */
+  /** Browser: ambient same-origin session cookie. Native: inject a factory supplying an Authorization header, without Origin or Cookie. Never put credentials in the URL. */
   webSocket?(url: string): SocketLike;
   /** Delay in ms before attempt n (0-based). Default 500 * 2^n, capped at 15 s. */
   backoff?(attempt: number): number;
@@ -60,7 +58,7 @@ const SUPPORTED_PROTOCOL = 1;
 
 export const defaultBackoff = (attempt: number): number => Math.min(500 * 2 ** attempt, 15_000);
 
-type End = "dropped" | "resync" | "gap" | "incompatible" | "stopped";
+type End = "dropped" | "resync" | "incompatible" | "stopped";
 
 export class EventStream {
   private readonly opts: EventStreamOptions;
@@ -112,7 +110,7 @@ export class EventStream {
       if (this.stopped || end === "stopped") break;
       if (end === "incompatible") return;
       failures = connected ? 0 : failures + 1;
-      if (end === "resync" || end === "gap") {
+      if (end === "resync") {
         failures = 0; // a deliberate reconnect, not a failure
         continue;
       }
@@ -133,7 +131,6 @@ export class EventStream {
     u.protocol = u.protocol === "https:" ? "wss:" : "ws:";
     if (this.cursor > 0) u.searchParams.set("since", String(this.cursor));
     if (this.opts.executionId) u.searchParams.set("executionId", this.opts.executionId);
-    if (this.opts.token) u.searchParams.set("token", this.opts.token);
     return u.toString();
   }
 
@@ -197,7 +194,7 @@ export class EventStream {
           }
           if (!sawHello || !isEvent(frame)) return; // unknown frame types are ignored (additive evolution)
           if (frame.seq <= this.cursor) return; // already delivered (redelivery after reconnect)
-          if (!this.opts.executionId && this.cursor > 0 && frame.seq !== this.cursor + 1) return finish("gap");
+          // `seq` may skip numbers (kinds without a public shape are not sent); a skip is not loss.
           await this.opts.onEvent(frame);
           this.cursor = frame.seq;
                 }).catch(() => finish("dropped"));

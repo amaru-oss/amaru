@@ -1,5 +1,5 @@
 {
-  "id": "WF-001",
+  "id": "generate-lods",
   "name": "Model pipeline",
   "description": "",
   "status": "active",
@@ -9,7 +9,6 @@
       "id": "step-1",
       "name": "Validate Model",
       "type": "tool",
-      "tool": "Blender",
       "capability": "model.validate"
     },
     {
@@ -21,5 +20,7 @@
   ],
   "variables": [],
   "createdAt": "2026-10-01T12:00:00Z",
-  "updatedAt": "2026-10-01T12:00:00Z"
+  "updatedAt": "2026-10-01T12:00:00Z",
+  "revision": 1,
+  "hash": "3f0c2b8e5d9a7c1b4e6f8a0d2c4b6e8f1a3c5e7b9d0f2a4c6e8b0d2f4a6c8e0b"
 }

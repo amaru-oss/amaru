@@ -1,4 +1,5 @@
 {
+  "id": "step-1",
   "name": "Sign off",
   "type": "approval",
   "prompt": "Ship it?"

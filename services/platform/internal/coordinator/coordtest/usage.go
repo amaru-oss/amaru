@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"reflect"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -102,7 +103,17 @@ func UsageSuite(t *testing.T, factory func(*testing.T) ports.ExecutionStore) {
 					if err := st.TimeOut(t0); err != nil {
 						t.Fatal(err)
 					}
-					if _, err := s.Commit(ctx, ports.ExecutionChange{Steps: []domain.StepExecution{st}, Events: []domain.ExecutionEvent{{Kind: domain.EventStepTimedOut, StepID: st.ID, At: t0}}}); err != nil {
+					// Settle it as the Platform does: a running Execution with a timed-out Step waits
+					// for a person (ADR-0063), in the same write.
+					e, _, err := s.Get(ctx, "e1")
+					if err != nil {
+						t.Fatal(err)
+					}
+					if err := e.Wait(); err != nil {
+						t.Fatal(err)
+					}
+					if _, err := s.Commit(ctx, ports.ExecutionChange{Execution: &e, Steps: []domain.StepExecution{st}, Events: []domain.ExecutionEvent{
+						{Kind: domain.EventStepTimedOut, StepID: st.ID, At: t0}, {Kind: domain.EventExecWaiting, At: t0}}}); err != nil {
 						t.Fatal(err)
 					}
 					reader := evidence.Reader{Executions: s, Contexts: fakes.NewContextStore(), Artifacts: fakes.NewArtifactIndex()}
@@ -211,7 +222,9 @@ func UsageSuite(t *testing.T, factory func(*testing.T) ports.ExecutionStore) {
 					t.Fatal(err)
 				}
 				events := readEvents(t, s)
-				if st := readStep(t, s); st.State != result.state || len(events) != 1 || events[0].Kind != result.event {
+				// The Step's completion; the Execution's own completion may follow in the same write.
+				if st := readStep(t, s); st.State != result.state || len(events) == 0 || events[0].Kind != result.event ||
+					slices.ContainsFunc(events[1:], func(ev domain.ExecutionEvent) bool { return ev.StepID != "" }) {
 					t.Fatalf("completion state=%s events=%v", st.State, events)
 				}
 				if result.name == "timeout" && (before.Steps[0].Error == nil || before.Steps[0].Error.Code != domain.CodeTimeout || before.Steps[0].Error.Message != "token=[REDACTED]") {

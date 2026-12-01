@@ -21,11 +21,60 @@ Questions that block or shape decisions. Each is closed by an ADR ([DECISIONS](D
 - **Proposal:** [ADR-0071](adr/0071-project-scoped-evidence-read-contract.md) recommends one Project-scoped read with an explicit public metadata projection/digest, separate blob availability, honest completeness, generic scoped errors, and proposed 10,000-record/16-MiB/30-second limits. No endpoint, schema or fixture is implemented by the proposal.
 - **Owner:** Ricardo Lüders. **Status:** open; explicit contract approval required before implementation. #124/#19/#20 remain open. Numbering was checked across fetched refs: #18 already allocates Q62–Q68, including a different Q61. Existing question numbers/anchors are preserved; that older cross-branch Q61 collision still needs reconciliation when the branches integrate.
 
+### Q68. Project-scoped Work contract and unresolved mappings
+
+- **Question:** how should the Work mappings that [accepted ADR-0070](adr/0070-project-scoped-work-command-contract.md) leaves open be resolved? (Its four contract choices and atomic boundaries were approved on 2026-11-22.)
+- **Evidence:** #191 comment on 2026-11-14 and source inspection at `159f38d` show optional create owner, unallocated display prefixes, no reopen-reason input/Event history, and no Work command keys/versions. The ADR links exact schemas/domain sources and maps follow-up surfaces.
+- **Open evidence gaps:** WorkOwner has no principal reference, so accountable human identity/reassignment cannot be inferred. Public workflowId/external/deliveryLoop fields exceed the current Work domain model; their validation, storage and command normalization need source-backed mapping before exposure, without silently dropping fields. The accepted start-only dependency rule requires a visible signal on prerequisite regression, but the exact typed Event mapping and recipient behavior remain unresolved. Do not invent wire fields for these gaps.
+- **Owner:** Ricardo Lüders. **Status:** open. ADR-0070 was accepted by Ricardo Lüders on 2026-11-22; that approval does not resolve these remaining mappings. Accepted [ADR-0076](adr/0076-map-work-workflow-links-delivery-loop-and-dependency-regression.md) (Ricardo Lüders, 2026-12-01) maps `deliveryLoop` (removed until the delivery loop), `workflowId` (a validated reference), `external` (output only, never set) and dependency regression (`regressedDependents` on the reopen Event), leaving only principal-linked responsibility open; it does not gate the Work API. No Work implementation, full #191/#18 acceptance or issue closure is claimed.
+
+### Q66. Public Project inspection and unavailable clone responses
+
+- **Question:** how should authenticated attach/list/detail map required config/Git metadata when existing wire descriptions conflict with committed-definition placement and the current Git inspector, and how should an unavailable attached clone affect list/detail?
+- **Decision:** [ADR-0067](adr/0067-public-project-inspection-and-error-mapping.md) adopts one hardened read-only Git inspector, committed `.amaru/config.yaml` metadata, omission of optional branch/remote/repository output, redacted failures and an all-or-error Project list. Correct stale contracts in the implementation change; no legacy readers or fabricated metadata.
+- **Owner:** Ricardo Lüders. **Status:** closed; explicitly approved in the repository task conversation on 2026-11-13: “Proposal on PR #352 accepted. Update and merge.” See [PR #352](https://github.com/rluders/amaru/pull/352) and ADR-0067 Approval. PR #351 is merged; internal clone provenance is implemented, but this public resource implementation remains pending under #191/#18.
+
+**Q64 was closed by owner approval of ADR-0065 on 2026-11-12; discovery/import stays in M7 and settings product composition remains pending.** Q63 was closed by owner approval of ADR-0064 on 2026-11-12; #191 discovery-settings implementation and verification remain pending.** Q62 was closed by owner approval of ADR-0063 on 2026-11-12; #335 implementation merged in PR #337 and the merged Linux check passed. Q61 was closed by owner approval of ADR-0062 on 2026-11-12; #191 implementation and verification remain pending. Q60 was closed by owner approval of ADR-0058 on 2026-11-12; EXE-005 implementation and contract verification remain pending. Q59 (2026-10-27) records delegated domain decisions. Q55 (raised by WP-M1-05) was closed on 2026-10-26 by ADR-0046; Q56–Q58 (raised by WP-M1-04) were closed the same day by ADR-0048. Two passes on 2026-10-25 closed every question:
+
 **Q61 closed by explicit owner approval of ADR-0069 on 2026-11-13 (America/Sao_Paulo); ART-002 implementation and acceptance remain open.** Q60 was closed by owner approval of ADR-0058 on 2026-11-12; EXE-005 implementation and contract verification remain pending. Q59 (2026-10-27) records delegated domain decisions. Q55 (raised by WP-M1-05) was closed on 2026-10-26 by ADR-0046; Q56–Q58 (raised by WP-M1-04) were closed the same day by ADR-0048. Two passes on 2026-10-25 closed every question:
 - **First pass, Q1–Q22 and W1–W4.** A product-owner planning session answered or delegated each question and accepted ADRs 0014–0039. Owner answers are kept as given, with spelling normalized. Where the owner delegated an answer ("you can decide"), Claude decided under that delegation and the decision was accepted in the same session.
 - **Second pass, Q23–Q54.** A full sweep of the planning documents found questions that had been left implicit: choices deferred to spikes, contradictions between ADRs, unset numeric targets, and design questions recorded only as feature "risks". The owner delegated all of them in the planning prompt ("make the most defensible decision"). Significant ones are accepted ADRs 0040–0043, which supersede 0020, 0019, 0014 and 0027. Reversible ones are decided in the document named in each entry. No first-pass owner answer was overturned. Two were refined:
   - The owner's "WebAssembly" answer (Q6/Q14) now also requires a separate process (Q23).
   - Q13's metadata split now keeps Teams out of Git (Q27).
+
+### Q65. Active clone selection and durable Project location
+
+- **Question:** which clone supplies local Project definitions and informational root when two clones share one Project key, and how does that choice survive restart without changing existing Execution provenance?
+- **Evidence:** ProjectStore persists identity/display metadata only; Attacher returns an existing Project for a second clone; WorkflowReader depends on a trusted location callback. The public Project resource requires a root and inspection metadata. No production persisted clone lookup is implemented.
+- **Decision:** [ADR-0066](adr/0066-platform-owned-active-project-clone.md): one Platform-owned active local binding per compact Instance/Project; explicit authenticated reattachment selects it atomically; preserve shared state, validate identity at use and pin each Execution's location. Public inspection mapping remains a follow-up, not fabricated metadata.
+- **Owner:** Ricardo Lüders. **Status:** closed on 2026-11-12 by explicit approval of PR #348. #191/#18/M3 remain open. Runtime implementation and validation are pending.
+
+### Q64. Tool-native Skill discovery milestone and Project isolation acceptance
+
+- **Question:** should #191 pull actual tool-native Skill discovery into M3 despite FEAT-SKL-003 being scheduled for M7, or should its settings acceptance stop at isolated Platform persistence and product composition?
+- **Status:** closed on 2026-11-12 by Ricardo Lüders' explicit approval of PR #344. [Accepted ADR-0065](adr/0065-tool-native-skill-discovery-remains-m7.md) keeps discovery/import in M7, carries forward ADR-0064's settings semantics and replaces only its M3 actual-discovery prerequisite. All other #191/#18 gates remain.
+- **Evidence:** PR #343 merged settings SDK integration; the feature catalog schedules opt-in import for M7; the immutable Skill store has no file discovery/import mapping. No scanner or import behavior is claimed.
+
+### Q63. Project discovery settings storage and authority
+
+- **Question:** does the existing `importClaudeSkills` resource write a Git settings file, enter committed configuration, or persist a Project preference in Platform state? How do concurrent unversioned patches behave?
+- **Evidence:** the API/schema descriptions name inconsistent settings-file paths; accepted ADRs put execution configuration in `.amaru/config.yaml`, while ADR-0049 explicitly defers the old settings model. No settings handler/store is implemented on #18 integration `4f91807`.
+- **Decision:** [ADR-0064, now superseded by accepted ADR-0065](adr/0065-tool-native-skill-discovery-remains-m7.md), originally recorded in [ADR-0064](adr/0064-project-discovery-settings-live-in-platform-state.md): default-off, Project-scoped Platform preference with atomic partial updates; discovery grants no trust or execution authority. Keep the existing boolean wire shape and committed configuration separate; write fresh without predecessor import.
+- **Owner:** Ricardo Lüders. **Status:** closed by explicit approval in the repository task conversation on 2026-11-12, recorded in [PR #338](https://github.com/rluders/amaru/pull/338). Settings implementation and verification remain pending. #191/#18/M3 remain open.
+
+### Q62. Terminal Execution aggregation and mixed Step outcomes
+
+- **Question:** how does ordinary Step failure stop remaining work and settle its parent when other Steps are leased, awaiting Approval, interrupted or timed out? How does it race with explicit cancellation and human resume?
+- **Evidence:** #334 exposed a parent remaining `running` after final Step failure and restart; [#335](https://github.com/rluders/amaru/issues/335) records the reproduction. The predecessor stops on failure, but the accepted durable model preserves human waits and permits multiple held Steps.
+- **Decision:** [accepted ADR-0063](adr/0063-terminal-execution-aggregation-and-failure-drain.md): drain a failed run, preserve human waits, let committed explicit cancellation take precedence, and aggregate atomically after all Steps end. Includes explicit pre-start completion transitions and a resume guard during drain.
+- **Owner:** Ricardo Lüders. **Status:** closed; Ricardo Lüders explicitly approved ADR-0063 in the repository task conversation on 2026-11-12 ("Accept the proposed. Update and merge."); recorded in [PR #336](https://github.com/rluders/amaru/pull/336). Runtime implementation merged in [PR #337](https://github.com/rluders/amaru/pull/337) at `4f91807`; merged-result Linux `make check` passed. [Lifecycle evidence](../validation/m3/2026-11-12-linux-execution-aggregation.md) records the implemented scope and limits. #18/#191 stay open.
+
+### Q61. Public Project scope and ambiguous secret names
+
+- **Question:** where must public resource ownership be enforced before reads, mutations and command replay, and does a missing Project secret implicitly select an Organization secret with the same name?
+- **Evidence:** internal Execution/Approval access is by ID; configuration layers have precedence but no Project ownership; no secrets port exists on the #18 integration base `007f694`. Existing Event filtering is scoped but does not authorize its caller. Source links and the full implementation/verification sequence are in [accepted ADR-0062](adr/0062-project-bound-public-operations-and-secret-resolution.md).
+- **Decision:** explicit authorized Project operations around trusted internal stores, Project-selected configuration and exact secret visibility without fallback. Preserve ADR-0058 command namespaces. This adds no encrypted backend or multi-Organization support.
+- **Owner:** Ricardo Lüders. **Status:** closed; explicitly approved in the repository task conversation on 2026-11-12 (see ADR-0062 Approval and [PR #330](https://github.com/rluders/amaru/pull/330)). [#191](https://github.com/rluders/amaru/issues/191) implementation and acceptance remain pending.
 
 ### Q61. Durable Evidence capture and authorized bundle reads
 
@@ -117,6 +166,12 @@ Spikes no longer choose technologies; they validate accepted decisions. Each end
 7. **M9 — cross-tenant isolation test** ([ADR-0022](adr/0022-cloud-tenancy-row-level-isolation-by-organization.md)).
 
 ## Closed
+
+### Q67. Platform process readiness and shutdown ownership
+- **Question:** should Lane supervise the first production Platform process, and which owner keeps storage/messaging alive while HTTP, embedded Worker and background work stop?
+- **Owner answer:** “Proposal at PR #358 is approved.”
+- **Decision:** use one Lane v2.1.0 lifecycle owner at the Platform composition root with completion-based startup readiness, explicit storage/messaging/resource ownership, bounded cancellation and join, pre-bound HTTP/Auth/discovery ownership, and secret-safe diagnostics. Preserve Coordinator and Worker business lifecycle semantics. → [ADR-0068](adr/0068-platform-process-readiness-and-bounded-shutdown.md)
+- **Status:** closed by explicit owner approval on 2026-11-13; implementation and production failure-matrix validation remain pending under #18/M3. No milestone exit claim.
 
 ### Q1. Durable workflow technology
 - **Question:** Keep a hand-written durable state machine (the prototype's model), or adopt a durable execution engine (Temporal, Restate, DBOS, Hatchet, a database-backed queue)?

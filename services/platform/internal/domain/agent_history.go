@@ -175,3 +175,27 @@ func (h *AgentHistory) Recreate(expected int, a Agent, now time.Time) (AgentVers
 	h.versions = append(h.versions, AgentVersion{Revision: len(h.versions) + 1, Hash: HashAgent(a), RecordedAt: now, Definition: a})
 	return h.Head(), nil
 }
+
+// RestoreAgentHistory rebuilds a history from recorded revisions, oldest first, as a store
+// returns them. It refuses a gap, a changed id, a hash that does not match its definition or an
+// invalid live definition, so a corrupt record never becomes the base of an edit.
+func RestoreAgentHistory(versions []AgentVersion) (*AgentHistory, error) {
+	if len(versions) == 0 {
+		return nil, invalid("an agent history needs at least one revision")
+	}
+	h := &AgentHistory{}
+	for i, v := range versions {
+		v.Definition = v.Definition.clone()
+		if v.Revision != i+1 || v.Definition.ID != versions[0].Definition.ID || v.RecordedAt.IsZero() {
+			return nil, invalid("agent history is not a gap-free sequence of one id")
+		}
+		if v.Hash != HashAgent(v.Definition) {
+			return nil, invalid("agent %s revision %d does not match its hash", v.Definition.ID, v.Revision)
+		}
+		if err := v.Definition.Validate(); err != nil {
+			return nil, err
+		}
+		h.versions = append(h.versions, v)
+	}
+	return h, nil
+}
