@@ -93,11 +93,11 @@ func TestSuccessIsReadOnlyAndStdinOnly(t *testing.T) {
 	}
 }
 
-// (e) usage in turn.completed is reported; cached tokens and cost stay unknown.
+// (e) usage in turn.completed is reported; an absent field and the cost stay unknown.
 func TestUsage(t *testing.T) {
 	res, _, _ := start(t, request(), fakes.Script{Stdout: okStream})
 	u := res.Usage[0]
-	if u.Provider != "codex" || *u.InputTokens.Value != 12 || *u.OutputTokens.Value != 3 || u.CacheReadTokens.Source != ports.UsageUnknown || u.Cost.Source != ports.UsageUnknown {
+	if u.Provider != "codex" || *u.InputTokens.Value != 12 || *u.OutputTokens.Value != 3 || *u.CacheReadTokens.Value != 4 || u.CacheWriteTokens.Source != ports.UsageUnknown || u.Cost.Source != ports.UsageUnknown {
 		t.Fatalf("usage %+v", u)
 	}
 	if err := domain.ValidateUsage(res.Usage); err != nil {

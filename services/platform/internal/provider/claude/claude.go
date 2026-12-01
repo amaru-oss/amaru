@@ -13,9 +13,9 @@
 //   - Worktree commands and MCP servers are refused before start until #189 and the ADR-0035
 //     gateway provide their enforcement.
 //
-// Unverified: the flags and stream fields are those the prototype used and the help of claude
-// 2.1.333 lists; no real run backs them yet (ADR-0078 item 7). The usage field names of the
-// result line in particular are unverified.
+// Recorded run (2026-12-01, claude 2.1.333, docs/validation/m3/2026-12-01-linux-cap-002-real-cli.md):
+// the flags are accepted, the stream and usage fields parse as implemented, and the CLI runs with
+// only the Worktree or the scratch directory writable.
 //
 // Adapted from the earlier internal implementation's provider/claude at commit c8a2f6e
 // (ADR-0078); see PROVENANCE.md.
@@ -58,6 +58,18 @@ type Provider struct {
 	res ports.ExecutableResolver
 	run ports.ProcessRunner
 	red domain.Redactor
+	// state are the Provider-declared writable roots beyond the Worktree or scratch directory:
+	// the CLI's own state, log or cache directories (ADR-0057 item 4). They come from the
+	// Worker's configuration, are validated by the OS layer and reported with the confinement.
+	state []string
+}
+
+// WithStateRoots declares the CLI's own state directories as writable roots (ADR-0057 item 4).
+// Each must be an existing absolute directory; the OS layer refuses the home directory, its
+// ancestors and ~/.ssh.
+func (p *Provider) WithStateRoots(roots ...string) *Provider {
+	p.state = append([]string(nil), roots...)
+	return p
 }
 
 // New returns the Provider. red redacts error details before they are reported.
@@ -100,7 +112,7 @@ func (p *Provider) Start(ctx context.Context, req ports.AgentRequest, sink ports
 	if err != nil {
 		return nil, fmt.Errorf("claude: %w", err)
 	}
-	spec := ports.ProcSpec{Path: path, Args: Args(req), Dir: req.Worktree, Stdin: cliagent.Stdin(req), Confine: cliagent.Confinement(req)}
+	spec := ports.ProcSpec{Path: path, Args: Args(req), Dir: req.Worktree, Stdin: cliagent.Stdin(req), Confine: cliagent.Confinement(req, p.state...)}
 	return cliagent.Start(ctx, p.run, spec, sink, cliagent.Spec{Name: Name, Model: req.Model, Parse: newParser(), Redactor: p.red})
 }
 

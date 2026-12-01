@@ -13,8 +13,9 @@
 // Usage: OpenCode's stream is not parsed for usage until a recorded run shows which fields it
 // carries (item 7), so every measurement is reported unknown.
 //
-// Unverified: the flags are those the prototype used and `opencode run --help` of 1.18.32 lists;
-// that `opencode run` reads the task from stdin, and the event shapes, have no recorded run.
+// Recorded run (2026-12-01, opencode 1.18.32): OpenCode needs ~/.local/share/opencode as a
+// declared state root (WithStateRoots). No model call succeeded on the recording host (its default
+// provider was not reachable), so stdin delivery and the success event shapes stay unverified.
 //
 // Adapted from the earlier internal implementation's provider/opencode at commit c8a2f6e
 // (ADR-0080); see PROVENANCE.md.
@@ -42,6 +43,18 @@ type Provider struct {
 	res ports.ExecutableResolver
 	run ports.ProcessRunner
 	red domain.Redactor
+	// state are the Provider-declared writable roots beyond the Worktree or scratch directory:
+	// the CLI's own state, log or cache directories (ADR-0057 item 4). They come from the
+	// Worker's configuration, are validated by the OS layer and reported with the confinement.
+	state []string
+}
+
+// WithStateRoots declares the CLI's own state directories as writable roots (ADR-0057 item 4).
+// Each must be an existing absolute directory; the OS layer refuses the home directory, its
+// ancestors and ~/.ssh.
+func (p *Provider) WithStateRoots(roots ...string) *Provider {
+	p.state = append([]string(nil), roots...)
+	return p
 }
 
 // New returns the Provider. red redacts error details before they are reported.
@@ -75,7 +88,7 @@ func (p *Provider) Start(ctx context.Context, req ports.AgentRequest, sink ports
 	if err != nil {
 		return nil, fmt.Errorf("opencode: %w", err)
 	}
-	spec := ports.ProcSpec{Path: path, Args: Args(req), Dir: req.Worktree, Stdin: cliagent.Stdin(req), Confine: cliagent.Confinement(req)}
+	spec := ports.ProcSpec{Path: path, Args: Args(req), Dir: req.Worktree, Stdin: cliagent.Stdin(req), Confine: cliagent.Confinement(req, p.state...)}
 	return cliagent.Start(ctx, p.run, spec, sink, cliagent.Spec{Name: Name, Model: req.Model, Parse: parse, Redactor: p.red})
 }
 
