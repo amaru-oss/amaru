@@ -254,6 +254,30 @@ paths:
                 $ref: ../schemas/Execution.json
         default:
           $ref: '#/components/responses/Error'
+  /projects/{projectId}/executions/{id}/evidence:
+    parameters:
+    - $ref: '#/components/parameters/ProjectId'
+    get:
+      operationId: getExecutionEvidence
+      description: >-
+        Everything the Platform recorded about one Execution, read in one metadata snapshot (FEAT-ART-002, ADR-0071).
+        `metadata` is covered by `metadataDigest`; `availability` reports Artifact bytes at read time, outside the digest
+        and the snapshot. Missing Evidence is listed in `metadata.completeness`, never inferred. Raw Step inputs and
+        context documents are not returned; their hashes are. A non-administrator is `forbidden` before any read; an
+        unknown, malformed or foreign Project or Execution is `not_found`. A read over the single-query limits (10,000
+        metadata records or 16 MiB encoded) is `conflict` with `details.reason: evidence_query_limit` and no partial bundle.
+        Storage, encoding and timeout failures are `internal`. Every response, including errors, is `Cache-Control: no-store`.
+      parameters:
+      - $ref: '#/components/parameters/ExecutionId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/ExecutionEvidence.json
+        default:
+          $ref: '#/components/responses/Error'
   /projects/{projectId}/executions/{id}/cancel:
     parameters:
     - $ref: '#/components/parameters/ProjectId'

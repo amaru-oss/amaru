@@ -1,0 +1,440 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/ExecutionEvidence.json",
+  "title": "ExecutionEvidence",
+  "description": "Everything the Platform recorded about one Execution, read in one metadata snapshot (FEAT-ART-002, ADR-0071). `metadata` is covered by `metadataDigest`; `availability` reports stored bytes at read time and is outside the digest. Absent Evidence is listed in `metadata.completeness`, never inferred.",
+  "type": "object",
+  "required": [
+    "metadata",
+    "metadataDigest",
+    "availability"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "metadata": {
+      "$ref": "#/$defs/EvidenceMetadata"
+    },
+    "metadataDigest": {
+      "description": "Server-issued SHA-256 identity of the deterministic public `metadata` projection. Opaque to clients; not an Approval Evidence digest.",
+      "$ref": "Digest.json"
+    },
+    "availability": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/BlobAvailability"
+      }
+    }
+  },
+  "$defs": {
+    "EvidenceMetadata": {
+      "type": "object",
+      "required": [
+        "execution",
+        "terminal",
+        "consistency",
+        "steps",
+        "events",
+        "approvals",
+        "audit",
+        "completeness"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "execution": {
+          "$ref": "Execution.json"
+        },
+        "terminal": {
+          "description": "The Execution was in a terminal state at the snapshot. Terminal does not mean complete.",
+          "type": "boolean"
+        },
+        "consistency": {
+          "const": "snapshot"
+        },
+        "steps": {
+          "description": "Per-Step Evidence, in the Execution's Step order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StepEvidence"
+          }
+        },
+        "events": {
+          "description": "Every Execution Event in its per-Execution sequence, contiguous from 1: what happened and when, without payload. A Step's outcome and error are in `execution.steps`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidenceEvent"
+          }
+        },
+        "approvals": {
+          "type": "array",
+          "items": {
+            "$ref": "Approval.json"
+          }
+        },
+        "audit": {
+          "description": "Audit log entries of this Execution's Approvals, in sequence order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AuditRecord"
+          }
+        },
+        "completeness": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Completeness"
+          }
+        }
+      }
+    },
+    "StepEvidence": {
+      "type": "object",
+      "required": [
+        "stepId",
+        "skills",
+        "artifacts",
+        "usage"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "stepId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attemptId": {
+          "description": "The Step's current attempt, when it was leased.",
+          "type": "string",
+          "minLength": 1
+        },
+        "inputsHash": {
+          "description": "Hash of the Step's inputs; the inputs themselves are not returned.",
+          "$ref": "Digest.json"
+        },
+        "agent": {
+          "$ref": "ResolvedAgent.json"
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "$ref": "SkillUse.json"
+          }
+        },
+        "context": {
+          "$ref": "#/$defs/ContextRef"
+        },
+        "artifacts": {
+          "description": "Artifact versions the Step produced, ordered by Artifact id.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactVersionRef"
+          }
+        },
+        "usage": {
+          "description": "Accepted Worker-result receipts, by attempt. An empty `reports` list is an accepted result that reported no usage; usage is then unknown, not zero.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UsageCapture"
+          }
+        }
+      }
+    },
+    "EvidenceEvent": {
+      "type": "object",
+      "required": [
+        "seq",
+        "kind",
+        "at"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "kind": {
+          "description": "The journal kind, such as `step.succeeded` or `execution.cancel_requested`. Clients show an unknown kind as unknown.",
+          "type": "string",
+          "pattern": "^[a-z_]+(\\.[a-z_]+)+$"
+        },
+        "at": {
+          "$ref": "Timestamp.json"
+        },
+        "stepId": {
+          "description": "The public Step id, for a Step's Event.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "ContextRef": {
+      "type": "object",
+      "required": [
+        "format",
+        "hash",
+        "createdAt",
+        "items"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hash": {
+          "$ref": "Digest.json"
+        },
+        "createdAt": {
+          "$ref": "Timestamp.json"
+        },
+        "items": {
+          "description": "How many items the assembled context holds. The document itself is not returned.",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "ArtifactVersionRef": {
+      "type": "object",
+      "required": [
+        "artifactId",
+        "version",
+        "hash",
+        "size",
+        "mediaType",
+        "attemptId",
+        "createdAt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "artifactId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "hash": {
+          "$ref": "Digest.json"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mediaType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attemptId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "createdAt": {
+          "$ref": "Timestamp.json"
+        }
+      }
+    },
+    "UsageCapture": {
+      "type": "object",
+      "required": [
+        "attemptId",
+        "capturedAt",
+        "reports"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "attemptId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capturedAt": {
+          "$ref": "Timestamp.json"
+        },
+        "reports": {
+          "type": "array",
+          "items": {
+            "$ref": "UsageReport.json"
+          }
+        }
+      }
+    },
+    "AuditRecord": {
+      "type": "object",
+      "required": [
+        "seq",
+        "at",
+        "kind",
+        "actor",
+        "actorKind",
+        "targetType",
+        "targetId",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "at": {
+          "$ref": "Timestamp.json"
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actorKind": {
+          "enum": [
+            "human",
+            "platform",
+            "policy"
+          ]
+        },
+        "targetType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "Completeness": {
+      "type": "object",
+      "required": [
+        "kind",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "context",
+            "diff",
+            "log",
+            "check",
+            "usage",
+            "workspace_snapshot"
+          ]
+        },
+        "stepId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attemptId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "captured",
+            "pending",
+            "unavailable",
+            "expired",
+            "not_applicable"
+          ]
+        },
+        "reason": {
+          "description": "Why the Evidence is not captured. `not_recorded`: the Step ended and the Platform holds no record of this kind, without knowing why. Clients show an unknown future value as unknown.",
+          "enum": [
+            "recorder_not_implemented",
+            "producer_failed",
+            "not_yet_produced",
+            "not_recorded"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "captured"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "reason"
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "reason"
+            ]
+          }
+        }
+      ]
+    },
+    "BlobAvailability": {
+      "type": "object",
+      "required": [
+        "hash",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "hash": {
+          "$ref": "Digest.json"
+        },
+        "status": {
+          "enum": [
+            "available",
+            "missing",
+            "expired",
+            "not_checked"
+          ]
+        },
+        "checkedAt": {
+          "$ref": "Timestamp.json"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "not_checked"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "checkedAt"
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "checkedAt"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
