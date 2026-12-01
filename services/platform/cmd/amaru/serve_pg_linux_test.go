@@ -342,6 +342,18 @@ func TestServeAnswersTheSDKWithinTheContract(t *testing.T) {
 			t.Fatalf("no captured stream frame %s", frame)
 		}
 	}
+	// The write phase moved Project A's folder away for longer than one rescan interval: the
+	// background rescan reported the failure with fixed fields and kept serving Project B (#191).
+	if !strings.Contains(outputs[0], `"operation":"definitions","outcome":"error","cause":"rescan_failed"`) {
+		t.Fatalf("no rescan failure diagnostic:\n%s", outputs[0])
+	}
+	for _, out := range outputs {
+		for _, root := range roots {
+			if strings.Contains(out, root) {
+				t.Fatal("serve stderr names an attached folder")
+			}
+		}
+	}
 	// Each phase logged admitted streams with the fixed operation and nothing about their content.
 	for _, out := range outputs {
 		if !strings.Contains(out, `"operation":"events.stream","outcome":"ok","cause":"admitted"`) {
