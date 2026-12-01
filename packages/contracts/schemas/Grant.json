@@ -12,6 +12,7 @@
     "capabilities",
     "resource",
     "grantedBy",
+    "reason",
     "createdAt",
     "status"
   ],
@@ -94,6 +95,13 @@
     "grantedBy": {
       "type": "string",
       "minLength": 1
+    },
+    "reason": {
+      "description": "Why the human made the Grant (ADR-0077). Set at creation and never changed.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "pattern": "\\S"
     },
     "createdAt": {
       "$ref": "Timestamp.json"

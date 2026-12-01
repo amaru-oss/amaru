@@ -22,7 +22,7 @@ var _ ports.GrantStore = (*GrantStore)(nil)
 func NewGrantStore(db *sql.DB) *GrantStore { return &GrantStore{db: db} }
 
 const grantColumns = `id, version, level, project_id, subject_kind, subject_id, capabilities, resource_type, resource_value,
-	definition_hash, granted_by, created_at, expires_at, status, revoked_by, revoked_at, revoke_reason`
+	definition_hash, granted_by, created_at, expires_at, status, revoked_by, revoked_at, revoke_reason, reason`
 
 func (s *GrantStore) Create(ctx context.Context, g domain.Grant) (domain.Grant, error) {
 	return s.create(ctx, g, nil)
@@ -59,9 +59,9 @@ func (s *GrantStore) create(ctx context.Context, g domain.Grant, rec *domain.Com
 		}
 	}
 	_, err = tx.ExecContext(ctx,
-		`INSERT INTO grants (`+grantColumns+`) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)`,
+		`INSERT INTO grants (`+grantColumns+`) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)`,
 		g.ID, g.Version, string(g.Level), g.ProjectID, string(g.Subject.Kind), g.Subject.ID, caps, g.Resource.Type, g.Resource.Value,
-		g.DefinitionHash, g.GrantedBy, g.CreatedAt.UTC(), nullTime(g.ExpiresAt), string(g.Status), g.RevokedBy, nullTime(g.RevokedAt), g.RevokeReason)
+		g.DefinitionHash, g.GrantedBy, g.CreatedAt.UTC(), nullTime(g.ExpiresAt), string(g.Status), g.RevokedBy, nullTime(g.RevokedAt), g.RevokeReason, g.Reason)
 	if err != nil {
 		return domain.Grant{}, mapCreateErr(err, "grant", g.ID)
 	}
@@ -182,7 +182,7 @@ func scanGrant(r rowScanner) (domain.Grant, error) {
 	var caps []byte
 	var expires, revoked sql.NullTime
 	err := r.Scan(&g.ID, &g.Version, &level, &g.ProjectID, &kind, &g.Subject.ID, &caps, &g.Resource.Type, &g.Resource.Value,
-		&g.DefinitionHash, &g.GrantedBy, &g.CreatedAt, &expires, &status, &g.RevokedBy, &revoked, &g.RevokeReason)
+		&g.DefinitionHash, &g.GrantedBy, &g.CreatedAt, &expires, &status, &g.RevokedBy, &revoked, &g.RevokeReason, &g.Reason)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return domain.Grant{}, err

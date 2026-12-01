@@ -41,7 +41,7 @@ func IdempotencySuite(t *testing.T, factory func(*testing.T) CommandStores) {
 						return coordinator.New(s.Executions, now, coordinator.WithGrants(s.Grants), coordinator.WithTrust(s.Trust), coordinator.WithExecutionIDs(func() string { return "exec" }), coordinator.WithApprovalIDs(func() string { return "approval" }))
 					}
 					c := build(stores, clock)
-					grant := domain.Grant{ID: "grant", Level: domain.GrantProject, ProjectID: string(project), Subject: domain.Subject{Kind: domain.SubjectWorkflow, ID: "tools"}, Capabilities: []domain.Capability{"mcp.call"}}
+					grant := domain.Grant{Reason: "needed for the test", ID: "grant", Level: domain.GrantProject, ProjectID: string(project), Subject: domain.Subject{Kind: domain.SubjectWorkflow, ID: "tools"}, Capabilities: []domain.Capability{"mcp.call"}}
 					if name == coordinator.CmdCreateGrant && mode != "before commit" {
 						expiry := clock().Add(time.Hour)
 						grant.ExpiresAt = &expiry
@@ -338,7 +338,7 @@ func CommandAtomicitySuite(t *testing.T, factory func(*testing.T) CommandStores)
 		t.Fatal(err)
 	}
 	c := coordinator.New(s.Executions, clock, coordinator.WithGrants(s.Grants), coordinator.WithTrust(s.Trust))
-	g, err := c.CreateGrant(ctx, "seed", owner, domain.Grant{ID: "g", Level: domain.GrantProject, ProjectID: string(project), Subject: domain.Subject{Kind: domain.SubjectWorkflow, ID: "w"}, Capabilities: []domain.Capability{"mcp.call"}})
+	g, err := c.CreateGrant(ctx, "seed", owner, domain.Grant{Reason: "needed for the test", ID: "g", Level: domain.GrantProject, ProjectID: string(project), Subject: domain.Subject{Kind: domain.SubjectWorkflow, ID: "w"}, Capabilities: []domain.Capability{"mcp.call"}})
 	if err != nil {
 		t.Fatal(err)
 	}

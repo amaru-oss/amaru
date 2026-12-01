@@ -17,6 +17,7 @@
     "match": "example/app"
   },
   "grantedBy": "user_01",
+  "reason": "The implementer Agent opens pull requests for this repository.",
   "createdAt": "2026-10-26T09:00:00Z",
   "expiresAt": null,
   "status": "paused"

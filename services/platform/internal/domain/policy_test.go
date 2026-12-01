@@ -22,7 +22,7 @@ func req(c Capability) PolicyRequest {
 
 func grant(t *testing.T, id string, mod func(*Grant)) Grant {
 	t.Helper()
-	g := Grant{ID: id, Level: GrantProject, ProjectID: "p1", Subject: Subject{Kind: SubjectWorkflow, ID: "wf"}, Capabilities: []Capability{"mcp.call"}}
+	g := Grant{Reason: "needed for the test", ID: id, Level: GrantProject, ProjectID: "p1", Subject: Subject{Kind: SubjectWorkflow, ID: "wf"}, Capabilities: []Capability{"mcp.call"}}
 	if mod != nil {
 		mod(&g)
 	}

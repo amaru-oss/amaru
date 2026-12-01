@@ -112,7 +112,9 @@ type Grant struct {
 	// the request carries has a different hash.
 	DefinitionHash string `json:"definitionHash,omitempty"`
 	// GrantedBy is the human Owner or Admin who made the Grant.
-	GrantedBy string      `json:"grantedBy"`
+	GrantedBy string `json:"grantedBy"`
+	// Reason is why the human made the Grant (ADR-0077). It is set at creation and never changes.
+	Reason    string      `json:"reason"`
 	CreatedAt time.Time   `json:"createdAt"`
 	ExpiresAt *time.Time  `json:"expiresAt,omitempty"`
 	Status    GrantStatus `json:"status"`
@@ -131,6 +133,9 @@ func NewGrant(now time.Time, by Principal, g Grant) (Grant, error) {
 	}
 	if !by.Role.MayManageGrants() {
 		return Grant{}, fmt.Errorf("%w: role %q may not make a grant; owner or admin only", ErrNotPermitted, by.Role)
+	}
+	if strings.TrimSpace(g.Reason) == "" {
+		return Grant{}, fmt.Errorf("%w: a grant says why it is made", ErrReasonRequired)
 	}
 	g.GrantedBy, g.CreatedAt, g.Status, g.Version = by.ID, now, GrantActive, 0
 	g.RevokedBy, g.RevokedAt, g.RevokeReason = "", nil, ""
@@ -159,6 +164,10 @@ func (g Grant) Validate() error {
 		return invalid("grant %s: grantedBy is required", g.ID)
 	case g.CreatedAt.IsZero():
 		return invalid("grant %s: createdAt is required", g.ID)
+	case strings.TrimSpace(g.Reason) == "":
+		return invalid("grant %s: reason is required", g.ID)
+	case len(g.Reason) > MaxGrantReason:
+		return invalid("grant %s: reason is longer than %d bytes", g.ID, MaxGrantReason)
 	case len(g.Resource.Value) > MaxGrantPattern || len(g.Resource.Type) > MaxGrantPattern:
 		return invalid("grant %s: resource is longer than %d bytes", g.ID, MaxGrantPattern)
 	case g.Resource.Type == "" && g.Resource.Value != "":

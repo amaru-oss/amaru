@@ -177,7 +177,8 @@ func (c *Coordinator) CreateGrant(ctx context.Context, key string, by domain.Pri
 		Resource       domain.Resource
 		DefinitionHash string
 		ExpiresAt      *time.Time
-	}{by, g.ID, g.Level, g.ProjectID, g.Subject, g.Capabilities, g.Resource, g.DefinitionHash, g.ExpiresAt})
+		Reason         string
+	}{by, g.ID, g.Level, g.ProjectID, g.Subject, g.Capabilities, g.Resource, g.DefinitionHash, g.ExpiresAt, g.Reason})
 	if err != nil {
 		return domain.Grant{}, err
 	}

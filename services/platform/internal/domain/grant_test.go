@@ -7,7 +7,7 @@ import (
 )
 
 func TestNewGrantAuthority(t *testing.T) {
-	base := Grant{ID: "g", Level: GrantOrganization, Subject: Subject{Kind: SubjectAgent, ID: "a"}, Capabilities: []Capability{"mcp.call"}}
+	base := Grant{Reason: "needed for the test", ID: "g", Level: GrantOrganization, Subject: Subject{Kind: SubjectAgent, ID: "a"}, Capabilities: []Capability{"mcp.call"}}
 	for _, role := range []Role{RoleOwner, RoleAdmin} {
 		g, err := NewGrant(t0, human(role), base)
 		if err != nil || g.Status != GrantActive || g.GrantedBy != "u-"+string(role) || !g.CreatedAt.Equal(t0) {
@@ -30,7 +30,7 @@ func TestNewGrantAuthority(t *testing.T) {
 func TestNewGrantIgnoresCallerSuppliedRecordFields(t *testing.T) {
 	now := t0
 	g, err := NewGrant(t0, human(RoleOwner), Grant{
-		ID: "g", Level: GrantOrganization, Subject: Subject{Kind: SubjectAgent, ID: "a"}, Capabilities: []Capability{"mcp.call"},
+		ID: "g", Reason: "needed for the test", Level: GrantOrganization, Subject: Subject{Kind: SubjectAgent, ID: "a"}, Capabilities: []Capability{"mcp.call"},
 		GrantedBy: "someone-else", Status: GrantRevoked, RevokedBy: "x", RevokedAt: &now, Version: 9,
 	})
 	if err != nil || g.GrantedBy != "u-owner" || g.Status != GrantActive || g.RevokedBy != "" || g.Version != 0 {
@@ -39,7 +39,7 @@ func TestNewGrantIgnoresCallerSuppliedRecordFields(t *testing.T) {
 }
 
 func TestGrantValidate(t *testing.T) {
-	ok := Grant{ID: "g", Level: GrantProject, ProjectID: "p", Subject: Subject{Kind: SubjectWorkflow, ID: "w"}, Capabilities: []Capability{"mcp.call"}}
+	ok := Grant{Reason: "needed for the test", ID: "g", Level: GrantProject, ProjectID: "p", Subject: Subject{Kind: SubjectWorkflow, ID: "w"}, Capabilities: []Capability{"mcp.call"}}
 	exp := t0
 	for name, mut := range map[string]func(*Grant){
 		"no id":                  func(g *Grant) { g.ID = "" },

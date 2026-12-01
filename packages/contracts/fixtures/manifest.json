@@ -718,6 +718,14 @@
       "source": "protocol/fixtures/types/ExecutionList.valid.json"
     },
     {
+      "file": "api/v1/Grant/invalid-blank-reason.json",
+      "schema": "Grant.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/reason",
+      "note": "ADR-0077: a Grant says why it was made"
+    },
+    {
       "file": "api/v1/Grant/invalid-no-capabilities.json",
       "schema": "Grant.json",
       "kind": "invalid",

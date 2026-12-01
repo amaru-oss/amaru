@@ -55,7 +55,7 @@ func PolicySuite(t *testing.T, newStores func(t *testing.T) (ports.ExecutionStor
 		return got
 	}
 	mcpGrant := func(id, project string) domain.Grant {
-		g := domain.Grant{ID: id, Level: domain.GrantProject, ProjectID: project,
+		g := domain.Grant{Reason: "needed for the test", ID: id, Level: domain.GrantProject, ProjectID: project,
 			Subject: domain.Subject{Kind: domain.SubjectWorkflow, ID: "tools"}, Capabilities: []domain.Capability{"mcp.call"}}
 		if project == "" {
 			g.Level = domain.GrantOrganization
@@ -482,7 +482,7 @@ func PolicySuite(t *testing.T, newStores func(t *testing.T) (ports.ExecutionStor
 					t.Errorf("%s via %s: %s %q", cp, trig, st.State, st.Reason)
 				}
 			}
-			g := domain.Grant{ID: "g-" + cp, Level: domain.GrantProject, ProjectID: "p1",
+			g := domain.Grant{Reason: "needed for the test", ID: "g-" + cp, Level: domain.GrantProject, ProjectID: "p1",
 				Subject: domain.Subject{Kind: domain.SubjectWorkflow, ID: slug(cp)}, Capabilities: []domain.Capability{domain.Capability(cp)}}
 			if _, err := c.CreateGrant(ctx, "policy-25-"+g.ID, owner, g); err != nil {
 				t.Fatal(err)
