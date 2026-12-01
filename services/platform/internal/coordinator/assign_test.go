@@ -92,6 +92,12 @@ func TestEveryCommandIdempotent(t *testing.T) {
 
 func TestEgressConsent(t *testing.T) { coordtest.EgressSuite(t, newFakes) }
 
+func TestUsageCapture(t *testing.T) { coordtest.UsageSuite(t, newFake) }
+
+func TestMultiStepEvidenceWalkthrough(t *testing.T) {
+	coordtest.EvidenceWalkthrough(t, newSkillStores, func(*testing.T) (ports.PlatformLink, ports.WorkerLink) { return inproc.Pair() })
+}
+
 func TestTerminalOverInProcessLink(t *testing.T) {
 	coordtest.TerminalSuite(t, newFake, func(*testing.T) (ports.PlatformLink, ports.WorkerLink) { return inproc.Pair() })
 }

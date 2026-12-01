@@ -130,23 +130,35 @@ func within(dir, path string) bool {
 func (r *Repo) Base() string { return r.base }
 
 // Dir is the directory of a Work Item's worktree: the one writable root to give the agent.
+// An existing entry must be a directory, never a symlink to another Work Item or checkout.
+// This check does not protect against concurrent filesystem replacement after it returns.
 func (r *Repo) Dir(ws domain.Workspace) (string, error) {
 	if !domain.ValidWorktreeKey(ws.Key) {
 		return "", fmt.Errorf("%w: worktree key %q is not valid", domain.ErrInvalid, ws.Key)
 	}
-	return filepath.Join(r.root, ws.Key), nil
+	dir := filepath.Join(r.root, ws.Key)
+	fi, err := os.Lstat(dir)
+	if err != nil && !os.IsNotExist(err) {
+		return "", fmt.Errorf("worktree: directory %s: %w", ws.Key, err)
+	}
+	if err == nil && !fi.IsDir() {
+		return "", fmt.Errorf("%w: worktree %s must be a directory, not a symlink or file", domain.ErrInvalid, ws.Key)
+	}
+	return dir, nil
 }
 
 // Checkout is the Project checkout. A process runner is told to keep it out of every writable
 // root (osproc.Runner.Forbidden), so no agent can be given write access to it.
 func (r *Repo) Checkout() string { return r.dir }
 
-// Confinement is the write restriction for an agent working in ws: its worktree is the only
+// Confinement verifies the prepared worktree and returns its write restriction: it is the only
 // writable root (ADR-0056 item 7, ADR-0057). It does not let the agent commit: git writes to the
 // shared repository under the Project checkout, which stays outside the root, so the Worker
 // commits and pushes on the agent's behalf.
-func (r *Repo) Confinement(ws domain.Workspace) (ports.Confinement, error) {
-	dir, err := r.Dir(ws)
+func (r *Repo) Confinement(ctx context.Context, ws domain.Workspace) (ports.Confinement, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	dir, err := r.existing(ctx, ws)
 	if err != nil {
 		return ports.Confinement{}, err
 	}
@@ -192,7 +204,7 @@ func (r *Repo) git(ctx context.Context, dir string, args ...string) (string, err
 		_, _ = io.Copy(io.Discard, proc.Stderr())
 		close(done)
 	}()
-	_, _ = io.Copy(&out, io.LimitReader(proc.Stdout(), maxStdout))
+	_, _ = io.Copy(&out, io.LimitReader(proc.Stdout(), maxStdout+1))
 	_, _ = io.Copy(io.Discard, proc.Stdout())
 	<-done
 	code, err := proc.Wait()
@@ -201,6 +213,9 @@ func (r *Repo) git(ctx context.Context, dir string, args ...string) (string, err
 	}
 	if code != 0 {
 		return out.String(), &ExitError{Code: code, Cmd: args[0], Stderr: strings.TrimSpace(errb.String())}
+	}
+	if out.Len() > maxStdout && (args[0] == "diff" || args[0] == "status") {
+		return "", fmt.Errorf("git %s: output exceeds %d bytes", args[0], maxStdout)
 	}
 	return out.String(), nil
 }
@@ -222,24 +237,25 @@ func (r *Repo) Prepare(ctx context.Context, key, branch string) (domain.Workspac
 	if err := ws.Validate(); err != nil {
 		return domain.Workspace{}, err
 	}
-	dir, _ := r.Dir(ws)
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	dir, err := r.Dir(ws)
+	if err != nil {
+		return domain.Workspace{}, err
+	}
 	if _, err := os.Lstat(dir); err == nil {
-		if _, err := os.Lstat(filepath.Join(dir, ".git")); err != nil {
-			return domain.Workspace{}, fmt.Errorf("%w: %s exists and is not a worktree", domain.ErrConflict, key)
+		if err := r.verify(ctx, ws, dir); err != nil {
+			return domain.Workspace{}, err
 		}
-		head, err := r.git(ctx, dir, "rev-parse", "--abbrev-ref", "HEAD")
-		if err == nil && strings.TrimSpace(head) == branch {
-			return ws, nil
-		}
-		return domain.Workspace{}, fmt.Errorf("%w: worktree %s exists but is not on branch %s", domain.ErrConflict, key, branch)
+		return ws, nil
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return domain.Workspace{}, err
 	}
 	if _, err := r.git(ctx, r.dir, "fetch", remote, "+refs/heads/"+r.base+":refs/remotes/"+remote+"/"+r.base); err != nil {
 		return domain.Workspace{}, err
 	}
 	_, _ = r.git(ctx, r.dir, "worktree", "prune")
-	_, err := r.git(ctx, r.dir, "rev-parse", "--verify", "-q", "refs/heads/"+branch)
+	_, err = r.git(ctx, r.dir, "rev-parse", "--verify", "-q", "refs/heads/"+branch)
 	switch code, isExit := exitCode(err); {
 	case err == nil:
 		_, err = r.git(ctx, r.dir, "worktree", "add", "--", dir, branch)
@@ -253,15 +269,65 @@ func (r *Repo) Prepare(ctx context.Context, key, branch string) (domain.Workspac
 }
 
 // existing returns the directory of a prepared worktree.
-func (r *Repo) existing(ws domain.Workspace) (string, error) {
+func (r *Repo) existing(ctx context.Context, ws domain.Workspace) (string, error) {
 	if err := ws.Validate(); err != nil {
 		return "", err
 	}
-	dir, _ := r.Dir(ws)
-	if _, err := os.Lstat(filepath.Join(dir, ".git")); err != nil {
-		return "", fmt.Errorf("%w: worktree %s", domain.ErrNotFound, ws.Key)
+	if ws.Base != r.base {
+		return "", fmt.Errorf("%w: worktree %s has a different base branch", domain.ErrConflict, ws.Key)
+	}
+	dir, err := r.Dir(ws)
+	if err != nil {
+		return "", err
+	}
+	if _, err := os.Lstat(dir); err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return "", fmt.Errorf("%w: worktree %s", domain.ErrNotFound, ws.Key)
+		}
+		return "", err
+	}
+	if err := r.verify(ctx, ws, dir); err != nil {
+		return "", err
 	}
 	return dir, nil
+}
+
+// verify checks Git's repository identity and branch before operating on an existing path.
+// A linked worktree has a regular .git file and shares its Git directory with the checkout.
+func (r *Repo) verify(ctx context.Context, ws domain.Workspace, dir string) error {
+	marker, err := os.Lstat(filepath.Join(dir, ".git"))
+	if err != nil || !marker.Mode().IsRegular() {
+		return fmt.Errorf("%w: %s is not a linked worktree", domain.ErrConflict, ws.Key)
+	}
+	gitDir := func(checkout string) (os.FileInfo, error) {
+		path, err := r.git(ctx, checkout, "rev-parse", "--path-format=absolute", "--git-common-dir")
+		if err != nil {
+			return nil, err
+		}
+		return os.Stat(strings.TrimSuffix(path, "\n"))
+	}
+	project, err := gitDir(r.dir)
+	if err != nil {
+		return err
+	}
+	worktree, err := gitDir(dir)
+	if err != nil {
+		return err
+	}
+	if !os.SameFile(project, worktree) {
+		return fmt.Errorf("%w: worktree %s belongs to another repository", domain.ErrConflict, ws.Key)
+	}
+	head, err := r.git(ctx, dir, "symbolic-ref", "--quiet", "HEAD")
+	if code, ok := exitCode(err); ok && code == 1 {
+		return fmt.Errorf("%w: worktree %s has a detached HEAD", domain.ErrConflict, ws.Key)
+	}
+	if err != nil {
+		return err
+	}
+	if strings.TrimSpace(head) != "refs/heads/"+ws.Branch {
+		return fmt.Errorf("%w: worktree %s is not on branch %s", domain.ErrConflict, ws.Key, ws.Branch)
+	}
+	return nil
 }
 
 type statusEntry struct {
@@ -276,16 +342,26 @@ func (r *Repo) status(ctx context.Context, dir string) ([]statusEntry, error) {
 	if err != nil {
 		return nil, err
 	}
+	if out == "" {
+		return nil, nil
+	}
+	out, complete := strings.CutSuffix(out, "\x00")
+	if !complete {
+		return nil, errors.New("git status: incomplete path list")
+	}
 	var es []statusEntry
 	parts := strings.Split(out, "\x00")
 	for i := 0; i < len(parts); i++ {
 		p := parts[i]
-		if len(p) < 4 {
-			continue
+		if len(p) < 4 || p[2] != ' ' {
+			return nil, errors.New("git status: malformed path entry")
 		}
 		e := statusEntry{x: p[0], y: p[1], path: p[3:]}
 		if e.x == 'R' || e.x == 'C' || e.y == 'R' || e.y == 'C' {
 			i++ // the next field is the original path
+			if i == len(parts) || parts[i] == "" {
+				return nil, errors.New("git status: missing original path")
+			}
 		}
 		es = append(es, e)
 	}
@@ -296,12 +372,12 @@ func (r *Repo) status(ctx context.Context, dir string) ([]statusEntry, error) {
 // changes, and how many untracked files it holds.
 func (r *Repo) Head(ctx context.Context, ws domain.Workspace) (domain.WorktreeHead, error) {
 	var h domain.WorktreeHead
-	dir, err := r.existing(ws)
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	dir, err := r.existing(ctx, ws)
 	if err != nil {
 		return h, err
 	}
-	r.mu.Lock()
-	defer r.mu.Unlock()
 	sha, err := r.git(ctx, dir, "rev-parse", "HEAD")
 	if err != nil {
 		return h, err
@@ -321,29 +397,35 @@ func (r *Repo) Head(ctx context.Context, ws domain.Workspace) (domain.WorktreeHe
 	return h, nil
 }
 
-// Changed lists the files the branch changes against the base.
+// Changed lists the paths the branch changes against the base, including both sides of renames.
 func (r *Repo) Changed(ctx context.Context, ws domain.Workspace) ([]string, error) {
-	dir, err := r.existing(ws)
-	if err != nil {
-		return nil, err
-	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	out, err := r.git(ctx, dir, "diff", "--name-only", remote+"/"+r.base+"...HEAD")
+	dir, err := r.existing(ctx, ws)
 	if err != nil {
 		return nil, err
 	}
-	return lines(out), nil
+	out, err := r.git(ctx, dir, "diff", "--no-renames", "--name-only", "-z", remote+"/"+r.base+"...HEAD")
+	if err != nil {
+		return nil, err
+	}
+	return paths(out)
 }
 
-func lines(s string) []string {
-	var out []string
-	for _, l := range strings.Split(s, "\n") {
-		if l = strings.TrimSpace(l); l != "" {
-			out = append(out, l)
-		}
+// paths reads Git's NUL-delimited, unquoted path output.
+func paths(s string) ([]string, error) {
+	if s == "" {
+		return nil, nil
 	}
-	return out
+	s, complete := strings.CutSuffix(s, "\x00")
+	if !complete {
+		return nil, errors.New("git diff: incomplete path list")
+	}
+	entries := strings.Split(s, "\x00")
+	if slices.Contains(entries, "") {
+		return nil, errors.New("git diff: empty path entry")
+	}
+	return entries, nil
 }
 
 // Remove deletes a worktree and its local branch. It refuses, with ErrUnsafeRemove, a worktree
@@ -351,18 +433,15 @@ func lines(s string) []string {
 // discard it removes anyway and the Removal says what was thrown away, for the caller to record.
 // Ignored files are not counted as work. A worktree that is already gone is not an error.
 func (r *Repo) Remove(ctx context.Context, ws domain.Workspace, discard bool) (domain.Removal, error) {
-	if err := ws.Validate(); err != nil {
-		return domain.Removal{}, err
-	}
-	dir, _ := r.Dir(ws)
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if _, err := os.Lstat(dir); err != nil {
+	dir, err := r.existing(ctx, ws)
+	if errors.Is(err, domain.ErrNotFound) {
 		_, _ = r.git(ctx, r.dir, "worktree", "prune")
 		return domain.Removal{}, nil
 	}
-	if _, err := os.Lstat(filepath.Join(dir, ".git")); err != nil {
-		return domain.Removal{}, fmt.Errorf("%w: %s exists and is not a worktree", domain.ErrConflict, ws.Key)
+	if err != nil {
+		return domain.Removal{}, err
 	}
 	head, err := r.git(ctx, dir, "rev-parse", "HEAD")
 	if err != nil {
@@ -408,12 +487,12 @@ func (r *Repo) Remove(ctx context.Context, ws domain.Workspace, discard bool) (d
 // without force. It never rebases. A conflicting merge is aborted and the branch is as it was.
 func (r *Repo) Sync(ctx context.Context, ws domain.Workspace, mergeBase bool) (domain.BranchSync, error) {
 	var res domain.BranchSync
-	dir, err := r.existing(ws)
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	dir, err := r.existing(ctx, ws)
 	if err != nil {
 		return res, err
 	}
-	r.mu.Lock()
-	defer r.mu.Unlock()
 	// A merge left in progress (the Worker stopped between merge and abort) is ours: the worktree
 	// had no local edits when it started, so aborting it loses nothing.
 	if _, err := r.git(ctx, dir, "rev-parse", "-q", "--verify", "MERGE_HEAD"); err == nil {
@@ -476,11 +555,18 @@ func (r *Repo) Sync(ctx context.Context, ws domain.Workspace, mergeBase bool) (d
 		msg := fmt.Sprintf("Merge %s into %s\n\nBase refresh (base %s).", r.base, ws.Branch, res.Base)
 		if _, err := r.git(ctx, dir, "-c", "user.name="+r.identity.Name, "-c", "user.email="+r.identity.Email,
 			"merge", "--no-ff", "--no-verify", "--no-edit", "-q", "-m", msg, res.Base); err != nil {
-			out, _ := r.git(ctx, dir, "diff", "--name-only", "--diff-filter=U")
+			out, diffErr := r.git(ctx, dir, "diff", "--no-renames", "--name-only", "-z", "--diff-filter=U")
 			if _, aerr := r.git(ctx, dir, "merge", "--abort"); aerr != nil {
 				return res, fmt.Errorf("%w; abort: %v", err, aerr)
 			}
-			res.Conflicts = lines(out)
+			if diffErr != nil {
+				return res, errors.Join(err, diffErr)
+			}
+			conflicts, parseErr := paths(out)
+			if parseErr != nil {
+				return res, errors.Join(err, parseErr)
+			}
+			res.Conflicts = conflicts
 			if len(res.Conflicts) == 0 {
 				return res, err
 			}

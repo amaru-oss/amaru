@@ -1,0 +1,121 @@
+{
+  "metadata": {
+    "execution": {
+      "id": "exec-b",
+      "projectId": "id:01ARZ3NDEKTSV4RRFFQ69G5FAV",
+      "capability": "git.push",
+      "state": "queued",
+      "createdAt": "2026-11-22T12:00:00Z",
+      "steps": [
+        {
+          "stepId": "push",
+          "name": "push",
+          "type": "tool",
+          "capability": "git.push",
+          "executable": true,
+          "state": "awaiting_approval"
+        }
+      ]
+    },
+    "terminal": false,
+    "consistency": "snapshot",
+    "steps": [
+      {
+        "stepId": "push",
+        "skills": [],
+        "artifacts": [],
+        "usage": []
+      }
+    ],
+    "events": [],
+    "approvals": [
+      {
+        "schemaVersion": 1,
+        "id": "01JD7Q0000000000000000000B",
+        "projectId": "id:01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "state": "requested",
+        "gate": {
+          "kind": "policy_required",
+          "stepExecutionId": "exec-b.push",
+          "capability": "git.push"
+        },
+        "requester": {
+          "kind": "human",
+          "id": "local-administrator",
+          "projectRole": "owner"
+        },
+        "requirement": {
+          "minRole": "maintainer"
+        },
+        "evidence": {
+          "digest": "sha256:4915c23d03d04c307ed9b21e98d0f0c402efbfeea6ee1e967d006bf39be2df31",
+          "items": [
+            {
+              "id": "exec-b",
+              "kind": "execution"
+            },
+            {
+              "id": "exec-b.push",
+              "kind": "step_execution"
+            },
+            {
+              "hash": "sha256:d7a8e4647a92955d000d37751a02b4bce0f3224c72b727aeaa753389474e7f9e",
+              "kind": "step_inputs"
+            }
+          ]
+        },
+        "requestedAt": "2026-11-22T12:00:00Z"
+      }
+    ],
+    "audit": [
+      {
+        "seq": 5,
+        "at": "2026-11-22T12:00:00Z",
+        "kind": "approval.requested",
+        "actor": "policy",
+        "actorKind": "policy",
+        "targetType": "approval",
+        "targetId": "01JD7Q0000000000000000000B",
+        "projectId": "id:01ARZ3NDEKTSV4RRFFQ69G5FAV",
+        "reason": "git.push needs approval; requested by human local-administrator"
+      }
+    ],
+    "completeness": [
+      {
+        "kind": "context",
+        "stepId": "push",
+        "status": "pending",
+        "reason": "not_yet_produced"
+      },
+      {
+        "kind": "usage",
+        "stepId": "push",
+        "status": "pending",
+        "reason": "not_yet_produced"
+      },
+      {
+        "kind": "check",
+        "status": "unavailable",
+        "reason": "recorder_not_implemented"
+      },
+      {
+        "kind": "diff",
+        "status": "unavailable",
+        "reason": "recorder_not_implemented"
+      },
+      {
+        "kind": "log",
+        "status": "unavailable",
+        "reason": "recorder_not_implemented"
+      },
+      {
+        "kind": "workspace_snapshot",
+        "status": "unavailable",
+        "reason": "recorder_not_implemented"
+      }
+    ]
+  },
+  "metadataDigest": "sha256:d0192ffb11460996dd0ad9f70dc52e00e3cec5e4b98b9059113155faf8d37bd7",
+  "availability": []
+}
+
