@@ -17,7 +17,7 @@ func (l *Logger) HTTP(instanceID string, next http.Handler, onError func(error))
 		panic("operational HTTP requires instance, handler and error callback")
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ctx := WithIdentity(r.Context(), Identity{InstanceID: instanceID, CorrelationID: rand.Text()})
+		ctx := withScope(WithIdentity(r.Context(), Identity{InstanceID: instanceID, CorrelationID: rand.Text()}))
 		rw := &response{ResponseWriter: w, status: http.StatusOK}
 		outcome := "panicked"
 		cause := ""

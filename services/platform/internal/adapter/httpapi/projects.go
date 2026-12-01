@@ -18,11 +18,11 @@ var projectPatterns = []string{"POST /v1/projects", "GET /v1/projects", "GET /v1
 
 // ProjectsHandler binds the transport guard and application operations to the same
 // Auth and authoritative Project store. Inspection grants no execution authority.
-func ProjectsHandler(auth *localauth.Auth, c *coordinator.Coordinator, store ports.ProjectCloneStore, inspector ports.ProjectInspector) (http.Handler, error) {
+func ProjectsHandler(auth *localauth.Auth, c *coordinator.Coordinator, store ports.ProjectCloneStore, inspector ports.ProjectInspector, opts ...coordinator.AccessOption) (http.Handler, error) {
 	if auth == nil || inspector == nil {
 		return nil, domain.ErrInvalid
 	}
-	access, err := coordinator.NewProjectAccess(c, store, auth.Principal)
+	access, err := coordinator.NewProjectAccess(c, store, auth.Principal, opts...)
 	if err != nil {
 		return nil, err
 	}
