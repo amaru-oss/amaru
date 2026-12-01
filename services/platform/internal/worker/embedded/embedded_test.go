@@ -124,19 +124,19 @@ func TestFailureAndPanicAreReported(t *testing.T) {
 			}
 			return embedded.Outcome{Result: ports.OutcomeFailed, ErrorCode: "tests_failed", ErrorDetail: "1 failed"}
 		})}, time.Minute)
-	r.queue("e1", "bad", "ok")
+	// One Execution each: a failed Step cancels the Steps of its Execution that are not leased yet
+	// (settle), so two Steps of one Execution both fail only when both were leased in time.
+	r.queue("e1", "bad")
+	r.queue("e2", "ok")
 	r.until("both Steps to fail", func() bool {
-		s := r.states("e1")
-		return s["bad"] == domain.StepFailed && s["ok"] == domain.StepFailed
+		return r.states("e1")["bad"] == domain.StepFailed && r.states("e2")["ok"] == domain.StepFailed
 	})
-	_, steps, _ := r.store.Get(r.ctx, "e1")
-	for _, s := range steps {
-		want := "tests_failed"
-		if s.ID == "bad" {
-			want = "runner_panic"
-		}
-		if s.Error == nil || s.Error.Code != want {
-			t.Errorf("%s: error %+v, want code %s", s.ID, s.Error, want)
+	for exec, want := range map[string]string{"e1": "runner_panic", "e2": "tests_failed"} {
+		_, steps, _ := r.store.Get(r.ctx, exec)
+		for _, s := range steps {
+			if s.Error == nil || s.Error.Code != want {
+				t.Errorf("%s: error %+v, want code %s", s.ID, s.Error, want)
+			}
 		}
 	}
 }

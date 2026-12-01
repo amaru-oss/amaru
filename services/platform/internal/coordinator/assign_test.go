@@ -90,6 +90,12 @@ func TestEveryCommandIdempotent(t *testing.T) {
 	t.Run("atomicity", func(t *testing.T) { coordtest.CommandAtomicitySuite(t, factory) })
 }
 
+func TestUsageCapture(t *testing.T) { coordtest.UsageSuite(t, newFake) }
+
+func TestMultiStepEvidenceWalkthrough(t *testing.T) {
+	coordtest.EvidenceWalkthrough(t, newSkillStores, func(*testing.T) (ports.PlatformLink, ports.WorkerLink) { return inproc.Pair() })
+}
+
 func TestTerminalOverInProcessLink(t *testing.T) {
 	coordtest.TerminalSuite(t, newFake, func(*testing.T) (ports.PlatformLink, ports.WorkerLink) { return inproc.Pair() })
 }
