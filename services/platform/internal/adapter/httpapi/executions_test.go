@@ -288,18 +288,17 @@ func TestExecutionRoutesMatchOpenAPI(t *testing.T) {
 	if err := yaml.Unmarshal(data, &doc); err != nil {
 		t.Fatal(err)
 	}
-	served := append(slices.Clone(executionPatterns), executionEventPatterns...)
+	served := slices.Concat(executionPatterns, executionEventPatterns, evidencePatterns)
 	for _, pattern := range served {
 		method, target, _ := strings.Cut(pattern, " ")
 		if _, ok := doc.Paths[strings.TrimPrefix(target, "/v1")][strings.ToLower(method)]; !ok {
 			t.Fatalf("undocumented route: %s", pattern)
 		}
 	}
-	// Documented Execution operations not served yet: create needs Agent, Skill and Environment
-	// resolution; the Evidence read (ADR-0071) lands after its contract.
+	// The documented Execution operation not served yet: create needs Agent, Skill and
+	// Environment resolution.
 	pending := map[string]bool{
-		"POST /v1/projects/{projectId}/executions":              true,
-		"GET /v1/projects/{projectId}/executions/{id}/evidence": true,
+		"POST /v1/projects/{projectId}/executions": true,
 	}
 	for path, ops := range doc.Paths {
 		if !strings.HasPrefix(path, "/projects/{projectId}/executions") {
