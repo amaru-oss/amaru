@@ -279,7 +279,7 @@ export interface paths {
         };
         get: operations["listWorkPackages"];
         put?: never;
-        /** @description The Platform assigns the id (a ULID). New packages start as `planned`. */
+        /** @description The Platform assigns the id (a ULID). New packages start as `planned` at version 1. A retry with the same `idempotencyKey` and request returns the original package with the same status; the same key with another request, in any Project, is `conflict` (ADR-0070 §4). The commit emits one `work.package.changed` Event. */
         post: operations["createWorkPackage"];
         delete?: never;
         options?: never;
@@ -303,6 +303,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /** @description Applies the patch to the version the caller read (`expectedVersion`); any other stored version is `conflict` and nothing changes. Only a human sets the status, along its documented edges; another move is `conflict`. Success increments `version` once and emits one `work.package.changed` Event. Errors - invalid_request, not_found (unknown or another Project's package), conflict. */
         patch: operations["updateWorkPackage"];
         trace?: never;
     };
@@ -318,7 +319,7 @@ export interface paths {
         };
         get: operations["listWorkItems"];
         put?: never;
-        /** @description The Platform assigns the id (a ULID) and the display key (`<PROJECTKEY>-<n>`, unique per Instance). Errors - invalid_request, not_found (unknown package). */
+        /** @description The Platform assigns the id (a ULID) and the display key (`P<counter>-<n>`, unique per Instance and never reused; ADR-0070 §2). New items start as `todo` at version 1. An omitted owner is `{"kind":"human"}`. A retry with the same `idempotencyKey` and request returns the original item and key. The commit emits one `work.item.changed` Event. Errors - invalid_request (including a `workflowId` that names no live Workflow of the Project, or a dependency outside it), not_found (unknown or another Project's package), conflict (a reused key, or no key left to allocate). */
         post: operations["createWorkItem"];
         delete?: never;
         options?: never;
@@ -342,7 +343,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** @description Status is set by the user and never derived from executions. `blockedReason` is only kept while status is `blocked`. */
+        /** @description Status is set by the user and never derived from executions. `blockedReason` is only kept while status is `blocked`. The patch applies to `expectedVersion`; another stored version is `conflict` and nothing changes. Dependency changes apply before a status change, and starting an item whose dependencies are not all done is `conflict`. Reopening a done item (`done` → `in_progress`) needs `reopenReason`, which the `work.item.changed` Event records with the running dependents (`regressedDependents`); they are not changed. Errors - invalid_request, not_found, conflict. */
         patch: operations["updateWorkItem"];
         trace?: never;
     };
@@ -1261,17 +1262,39 @@ export interface components {
         };
         /**
          * WorkChanged
-         * @description A Work Package or Work Item was created or updated.
+         * @description A Work Package or Work Item was created or updated by a committed command (ADR-0074 §2). Clients apply the versioned data or refetch.
          */
-        WorkChanged: components["schemas"]["EventBase"] & {
+        WorkChanged: components["schemas"]["EventBase"] & ({
             /** @enum {unknown} */
             type?: "work.package.changed" | "work.item.changed";
             data?: {
+                /** @description The Work Package or Work Item id. */
                 id: string;
+                /** @description The Package of a Work Item; absent for a Work Package. */
                 packageId?: string;
+                /**
+                 * @description What the command did. No API deletes Work yet, so deleted is not produced (ADR-0074 §2).
+                 * @enum {unknown}
+                 */
+                change: "created" | "updated" | "deleted";
+                /** @description The version the command produced, or for deleted the last version (ADR-0070 §4). */
+                version: number;
+                /** @description The status after the change: a WorkPackageStatus or WorkItemStatus. */
                 status: string;
+                /** @description Present only when the status changed. */
+                previousStatus?: string;
+                /** @description The trimmed reason of a done → in_progress move of a Work Item, and only then (ADR-0070 §3). */
+                reopenReason?: string;
+                /** @description On a reopened Work Item only: the in_progress Work Items of the same Project that depend on it, sorted ascending. They are not changed (ADR-0076 §4). */
+                regressedDependents?: string[];
+                /** @description Who made the change: the authenticated human. A label is display text when one is known, never a credential. */
+                actor: {
+                    /** @constant */
+                    kind: "human";
+                    label?: string;
+                };
             };
-        };
+        } & (unknown & unknown & unknown));
         /**
          * DeliveryLoopDecisionEvent
          * @description The delivery loop recorded a decision.
@@ -1469,49 +1492,6 @@ export interface components {
             nextCursor?: number;
             resync?: components["schemas"]["ResyncRequired"];
         };
-        /** LocalCheck */
-        LocalCheck: {
-            name: string;
-            /** @description argv. command[0] is a bare executable name found on the Platform's PATH; no shell, no expansion. */
-            command: string[];
-            /** @description Worktree-relative directory; default the worktree root. */
-            dir?: string;
-            /** @description 0 = 600. */
-            timeoutSec?: number;
-        };
-        /**
-         * LocalChecksPolicy
-         * @description Validation commands the Platform runs in the item's worktree against the committed head before the review (Cycle 6). Local results are never recorded as hosted CI. The command lines come only from this policy.
-         */
-        LocalChecksPolicy: {
-            checks: components["schemas"]["LocalCheck"][];
-            /** @description Starts allowed per commit and configuration, restarts included. 0 = 3. */
-            maxRuns?: number;
-        };
-        /**
-         * DeliveryLoopPolicy
-         * @description Opts a Work Package into autonomous execution.
-         */
-        DeliveryLoopPolicy: {
-            enabled: boolean;
-            maxAttempts?: number;
-            reviewWorkflowId?: components["schemas"]["WorkflowId"];
-            /** @description Project-relative Git repository directory; empty or . = the project root. */
-            repo?: string;
-            /** @description Wait for the host's CI checks before the review; repair recoverable failures (bounded by maxRepairs). */
-            requireChecks?: boolean;
-            maxRepairs?: number;
-            /** @description Open the pull request ready for review instead of as a draft (default). */
-            readyForReview?: boolean;
-            /** @description Id of a repository linked in .amaru/repositories.yaml; exclusive with repo. Used only for a trusted project. */
-            repository?: string;
-            base?: string;
-            /** @description Merge a moved base branch into an open pull request waiting for checks or a merge, and push the merge commit. Default false. */
-            refreshBase?: boolean;
-            /** @description Patterns of new files that look like agent scratch but are deliverables; a trailing / covers a directory. Set by a person. Without a match, such files stay out of the commit and are reported. */
-            commitInclude?: string[];
-            localChecks?: components["schemas"]["LocalChecksPolicy"];
-        };
         /**
          * WorkPackageId
          * @description Stable internal id of a Work Package: a ULID. Never reused.
@@ -1524,11 +1504,12 @@ export interface components {
         WorkPackageStatus: "planned" | "active" | "completed" | "cancelled";
         /** WorkPackage */
         WorkPackage: {
-            deliveryLoop?: components["schemas"]["DeliveryLoopPolicy"];
             id: components["schemas"]["WorkPackageId"];
             title: string;
             summary: string;
             status: components["schemas"]["WorkPackageStatus"];
+            /** @description Domain revision of this record: 1 on create, one more on every update (ADR-0070 §4). Not an Event cursor. */
+            version: number;
             createdAt: components["schemas"]["Timestamp"];
             updatedAt: components["schemas"]["Timestamp"];
         };
@@ -1536,12 +1517,20 @@ export interface components {
         WorkPackageList: components["schemas"]["WorkPackage"][];
         /** CreateWorkPackage */
         CreateWorkPackage: {
+            /** @description Caller-generated key for one command request; a retry with the same request returns the original outcome, and conflicting reuse is conflict (ADR-0058, ADR-0070 §4). */
+            idempotencyKey: string;
             title: string;
             summary?: string;
         };
-        /** UpdateWorkPackage */
+        /**
+         * UpdateWorkPackage
+         * @description A patch of one Work Package. It must change at least one field besides the command metadata.
+         */
         UpdateWorkPackage: {
-            deliveryLoop?: components["schemas"]["DeliveryLoopPolicy"];
+            /** @description Caller-generated key for one command request; a retry with the same request returns the original outcome, and conflicting reuse is conflict (ADR-0058, ADR-0070 §4). */
+            idempotencyKey: string;
+            /** @description The version the caller read; any other stored version is conflict and nothing changes (ADR-0070 §4). */
+            expectedVersion: number;
             title?: string;
             summary?: string;
             status?: components["schemas"]["WorkPackageStatus"];
@@ -1597,7 +1586,9 @@ export interface components {
         /** WorkItem */
         WorkItem: {
             dependsOn?: components["schemas"]["WorkItemId"][];
+            /** @description The linked Workflow id as stored; the Workflow may since have been deleted (ADR-0076 §2). */
             workflowId?: components["schemas"]["WorkflowId"];
+            /** @description Not set by the Platform yet: no issue import exists (ADR-0076 §3). */
             external?: components["schemas"]["IssueRef"];
             id: components["schemas"]["WorkItemId"];
             key: components["schemas"]["WorkKey"];
@@ -1607,6 +1598,8 @@ export interface components {
             status: components["schemas"]["WorkItemStatus"];
             blockedReason?: string;
             owner: components["schemas"]["WorkOwner"];
+            /** @description Domain revision of this record: 1 on create, one more on every update (ADR-0070 §4). Not an Event cursor. */
+            version: number;
             createdAt: components["schemas"]["Timestamp"];
             updatedAt: components["schemas"]["Timestamp"];
         } & unknown;
@@ -1614,22 +1607,36 @@ export interface components {
         WorkItemList: components["schemas"]["WorkItem"][];
         /** CreateWorkItem */
         CreateWorkItem: {
+            /** @description Caller-generated key for one command request; a retry with the same request returns the original outcome, and conflicting reuse is conflict (ADR-0058, ADR-0070 §4). */
+            idempotencyKey: string;
             dependsOn?: components["schemas"]["WorkItemId"][];
+            /** @description A Workflow of the same Project whose recorded head is not deleted; absent or empty means no link (ADR-0076 §2). */
             workflowId?: components["schemas"]["WorkflowId"] | "";
             packageId: components["schemas"]["WorkPackageId"];
             title: string;
             intent?: string;
+            /** @description Responsible human. Omitted means {"kind":"human"} with no label; a label is display text, never a principal (ADR-0070 §1). */
             owner?: components["schemas"]["WorkOwner"];
         };
-        /** UpdateWorkItem */
+        /**
+         * UpdateWorkItem
+         * @description A patch of one Work Item. It must change at least one field besides the command metadata. Omitted fields are kept; an empty dependsOn clears the dependencies, and an empty workflowId clears the link.
+         */
         UpdateWorkItem: {
+            /** @description Caller-generated key for one command request; a retry with the same request returns the original outcome, and conflicting reuse is conflict (ADR-0058, ADR-0070 §4). */
+            idempotencyKey: string;
+            /** @description The version the caller read; any other stored version is conflict and nothing changes (ADR-0070 §4). */
+            expectedVersion: number;
             dependsOn?: components["schemas"]["WorkItemId"][];
+            /** @description A Workflow of the same Project whose recorded head is not deleted, or empty to clear the link (ADR-0076 §2). */
             workflowId?: components["schemas"]["WorkflowId"] | "";
             title?: string;
             intent?: string;
             status?: components["schemas"]["WorkItemStatus"];
             blockedReason?: string;
             owner?: components["schemas"]["WorkOwner"];
+            /** @description Required exactly when a done Work Item moves to in_progress, and refused otherwise; surrounding whitespace is trimmed and the rest must not be empty. Recorded on the work.item.changed Event, not on the Item (ADR-0070 §3). */
+            reopenReason?: string;
         };
         /**
          * WorkflowStatus

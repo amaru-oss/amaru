@@ -1,0 +1,22 @@
+{
+  "id": "01J00000000000000000000042",
+  "seq": 42,
+  "type": "work.package.changed",
+  "time": "2026-10-05T12:02:00Z",
+  "projectId": "prj_01",
+  "data": {
+    "id": "01K20000000000000000000001",
+    "change": "updated",
+    "version": 2,
+    "status": "in_progress",
+    "previousStatus": "done",
+    "reopenReason": "No",
+    "actor": {
+      "kind": "human"
+    }
+  },
+  "resource": {
+    "type": "project",
+    "id": "prj_01"
+  }
+}

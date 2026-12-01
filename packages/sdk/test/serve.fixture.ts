@@ -105,7 +105,7 @@ for (const project of projects) {
 // Event stream (#219, ADR-0075): two SDK clients follow Project A while the sections below change Agents and
 // Workflows. Node's WebSocket takes the bearer header through the SDK's factory hook; it sends no Origin.
 // Every frame received is recorded for the contract check.
-type Seen = { id: string; seq: number; type: string; ids: string[] };
+type Seen = { id: string; seq: number; type: string; ids: string[]; regressed?: string[] };
 const token = env("AMARU_SDK_TOKEN");
 const recorded: Promise<void>[] = [];
 const native = (url: string): SocketLike => {
@@ -127,7 +127,12 @@ const follow = (since?: number) => {
   const resyncs: Array<{ reason: string; resumeFrom: number }> = [];
   const stream = new EventStream({
     baseUrl: endpoint, projectId: projects[0]!.id, since, webSocket: native,
-    onEvent: (e) => void seen.push({ id: e.id, seq: e.seq, type: e.type, ids: (e.data as { ids?: string[] }).ids ?? [] }),
+    onEvent: (e) => {
+      // Catalog changes carry ids; Work changes carry one id, and a reopen lists its running dependents.
+      const data = e.data as { ids?: string[]; id?: string; regressedDependents?: string[] };
+      seen.push({ id: e.id, seq: e.seq, type: e.type, ids: data.ids ?? (data.id ? [data.id] : []),
+        ...(data.regressedDependents ? { regressed: data.regressedDependents } : {}) });
+    },
     onResync: (info) => void resyncs.push(info),
   });
   return { stream, seen, resyncs, done: stream.start() };
@@ -273,11 +278,83 @@ if (phase === "write") {
   assert.deepEqual((await listFlows()).map((w) => w.id), ["release-check"]);
 }
 
+// Work (#219, ADR-0070, ADR-0076): two clients edit Work in Project A. A retry with the same key returns the
+// original outcome, a stale version is a conflict, keys come from the Project's counter and survive the restart,
+// and reopening a done Item lists its running dependent on the Event without changing it.
+type WorkItem = components["schemas"]["WorkItem"];
+type WorkPackage = components["schemas"]["WorkPackage"];
+const workChanges: string[] = [];
+const itemPath = (id: string) => ({ params: { path: { projectId, id } } });
+const listItems = async () => (await expect("GET", "/projects/{projectId}/work-items", 200,
+  await client.GET("/projects/{projectId}/work-items", { params: { path: { projectId } } }))).data!;
+const listPackages = async () => (await expect("GET", "/projects/{projectId}/work-packages", 200,
+  await client.GET("/projects/{projectId}/work-packages", { params: { path: { projectId } } }))).data!;
+const editItem = async (by: typeof client, id: string, status: number, body: components["schemas"]["UpdateWorkItem"]) =>
+  await expect("PATCH", "/projects/{projectId}/work-items/{id}", status, await by.PATCH("/projects/{projectId}/work-items/{id}", { ...itemPath(id), body }));
+const firstItem = (packageId: string) => ({ idempotencyKey: "work-x", packageId, title: "Wire input", workflowId: "release-check" });
+if (phase === "write") {
+  assert.deepEqual(await listPackages(), []);
+  const pkgBody = { idempotencyKey: "work-pkg", title: "Controls" };
+  const pkg = await expect("POST", "/projects/{projectId}/work-packages", 201, await client.POST("/projects/{projectId}/work-packages", { params: { path: { projectId } }, body: pkgBody }));
+  const again = await expect("POST", "/projects/{projectId}/work-packages", 201, await other.POST("/projects/{projectId}/work-packages", { params: { path: { projectId } }, body: pkgBody }));
+  assert.deepEqual(again.data, pkg.data, "a retry returns the original package");
+  const packageId = pkg.data!.id;
+  workChanges.push(`work.package.changed ${packageId}`);
+  const x = (await expect("POST", "/projects/{projectId}/work-items", 201, await client.POST("/projects/{projectId}/work-items", { params: { path: { projectId } }, body: firstItem(packageId) }))).data!;
+  assert.equal(x.key, "P1-1");
+  assert.equal(x.workflowId, "release-check");
+  assert.deepEqual(x.owner, { kind: "human" });
+  const y = (await expect("POST", "/projects/{projectId}/work-items", 201, await client.POST("/projects/{projectId}/work-items", {
+    params: { path: { projectId } }, body: { idempotencyKey: "work-y", packageId, title: "Jump", dependsOn: [x.id] },
+  }))).data!;
+  assert.equal(y.key, "P1-2");
+  assert.equal(code((await expect("POST", "/projects/{projectId}/work-items", 400, await client.POST("/projects/{projectId}/work-items", {
+    params: { path: { projectId } }, body: { idempotencyKey: "work-bad", packageId, title: "Bad", workflowId: "missing" },
+  }))).error), "invalid_request");
+  // Project B cannot see or use Project A's Work.
+  assert.equal(code((await expect("GET", "/projects/{projectId}/work-items/{id}", 404, await client.GET("/projects/{projectId}/work-items/{id}", {
+    params: { path: { projectId: projects[1]!.id, id: x.id } },
+  }))).error), "not_found");
+  // The other client renames x at version 1; this client's edit of version 1 is refused and keeps the rename.
+  await editItem(other, x.id, 200, { idempotencyKey: "work-rename", expectedVersion: 1, title: "Wire input mapping" });
+  assert.equal(code((await editItem(client, x.id, 409, { idempotencyKey: "work-stale", expectedVersion: 1, intent: "Keyboard only" })).error), "conflict");
+  assert.equal((await expect("GET", "/projects/{projectId}/work-items/{id}", 200, await client.GET("/projects/{projectId}/work-items/{id}", itemPath(x.id)))).data!.title, "Wire input mapping");
+  assert.equal(code((await editItem(client, y.id, 409, { idempotencyKey: "work-early", expectedVersion: 1, status: "in_progress" })).error), "conflict", "y waits for x");
+  await editItem(client, x.id, 200, { idempotencyKey: "work-x-start", expectedVersion: 2, status: "in_progress" });
+  await editItem(client, x.id, 200, { idempotencyKey: "work-x-done", expectedVersion: 3, status: "done" });
+  await editItem(client, y.id, 200, { idempotencyKey: "work-y-start", expectedVersion: 1, status: "in_progress" });
+  const reopened = (await editItem(client, x.id, 200, { idempotencyKey: "work-x-reopen", expectedVersion: 4, status: "in_progress", reopenReason: " Missed gamepad " })).data!;
+  assert.equal(reopened.version, 5);
+  assert.equal((await expect("GET", "/projects/{projectId}/work-items/{id}", 200, await client.GET("/projects/{projectId}/work-items/{id}", itemPath(y.id)))).data!.version, 2, "the dependent is not changed");
+  workChanges.push(...[x.id, y.id, x.id, x.id, x.id, y.id, x.id].map((id) => `work.item.changed ${id}`));
+  const items: WorkItem[] = await listItems();
+  assert.deepEqual(items.map((i) => [i.key, i.version, i.status]).sort(), [["P1-1", 5, "in_progress"], ["P1-2", 2, "in_progress"]], "lists are ordered by id, not key");
+  await writeFile(snapshot + ".work", JSON.stringify({ packages: await listPackages(), items, regressed: [y.id] }), { mode: 0o600 });
+} else {
+  const saved: { packages: WorkPackage[]; items: WorkItem[]; regressed: string[] } = JSON.parse(await readFile(snapshot + ".work", "utf8"));
+  assert.deepEqual(await listPackages(), saved.packages, "Work Packages survive the restart");
+  assert.deepEqual(await listItems(), saved.items, "Work Items survive the restart");
+  // The first create's retry returns its original key after the restart; the next Item continues the counter.
+  const retry = (await expect("POST", "/projects/{projectId}/work-items", 201, await client.POST("/projects/{projectId}/work-items", {
+    params: { path: { projectId } }, body: firstItem(saved.packages[0]!.id),
+  }))).data!;
+  assert.equal(retry.key, "P1-1");
+  assert.equal(retry.version, 1, "a replay returns the original outcome, not the current item");
+  const z = (await expect("POST", "/projects/{projectId}/work-items", 201, await client.POST("/projects/{projectId}/work-items", {
+    params: { path: { projectId } }, body: { idempotencyKey: "work-z", packageId: saved.packages[0]!.id, title: "Crouch" },
+  }))).data!;
+  assert.equal(z.key, "P1-3");
+  workChanges.push(`work.item.changed ${z.id}`);
+}
+
 // Both clients saw every committed change, in cursor order, without reloading; seq only grows.
 if (phase === "write") {
-  for (const f of followers) await until("the write-phase changes", () => f.seen.length >= writeChanges.length);
+  const expected = [...writeChanges, ...workChanges];
+  for (const f of followers) await until("the write-phase changes", () => f.seen.length >= expected.length);
   const [a, b] = followers as [ReturnType<typeof follow>, ReturnType<typeof follow>];
-  assert.deepEqual(changes(a.seen), writeChanges);
+  assert.deepEqual(changes(a.seen), expected);
+  const reopen = a.seen.at(-1)!;
+  assert.deepEqual(reopen.regressed, [a.seen.find((e) => e.type === "work.item.changed" && e.ids[0] !== reopen.ids[0])!.ids[0]], "the reopen lists its running dependent");
   assert.deepEqual(b.seen, a.seen, "two clients observe the same frames");
   a.seen.forEach((e, i) => assert.ok(i === 0 || e.seq > a.seen[i - 1]!.seq, "seq strictly increases"));
   await writeFile(snapshot + ".events", JSON.stringify(a.seen), { mode: 0o600 });
@@ -287,7 +364,7 @@ if (phase === "write") {
   const saved: Seen[] = JSON.parse(await readFile(snapshot + ".events", "utf8"));
   const replay = follow();
   const resumed = follow(saved.at(-1)!.seq);
-  const readChanges = ["agent.changed disk-agent", "workflow.changed hotfix"];
+  const readChanges = ["agent.changed disk-agent", "workflow.changed hotfix", ...workChanges];
   await until("the replayed journal", () => replay.seen.length >= saved.length + readChanges.length);
   await until("the resumed changes", () => resumed.seen.length >= readChanges.length);
   assert.deepEqual(replay.seen.slice(0, saved.length), saved, "the journal survives the restart with the same ids");

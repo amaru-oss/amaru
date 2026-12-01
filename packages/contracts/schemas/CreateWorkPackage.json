@@ -4,10 +4,17 @@
   "title": "CreateWorkPackage",
   "type": "object",
   "required": [
+    "idempotencyKey",
     "title"
   ],
   "additionalProperties": false,
   "properties": {
+    "idempotencyKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Caller-generated key for one command request; a retry with the same request returns the original outcome, and conflicting reuse is conflict (ADR-0058, ADR-0070 §4)."
+    },
     "title": {
       "type": "string",
       "minLength": 1,

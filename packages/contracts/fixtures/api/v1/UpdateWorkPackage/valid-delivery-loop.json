@@ -1,9 +1,0 @@
-{
-  "deliveryLoop": {
-    "enabled": true,
-    "maxAttempts": 2,
-    "reviewWorkflowId": "mesh-pipeline",
-    "repo": "Game/OrbitalCourier",
-    "base": "main"
-  }
-}

@@ -371,7 +371,10 @@ paths:
       - bearer: []
       - browserSession: []
         csrf: []
-      description: The Platform assigns the id (a ULID). New packages start as `planned`.
+      description: >-
+        The Platform assigns the id (a ULID). New packages start as `planned` at version 1. A retry with the same
+        `idempotencyKey` and request returns the original package with the same status; the same key with another
+        request, in any Project, is `conflict` (ADR-0070 §4). The commit emits one `work.package.changed` Event.
       requestBody:
         required: true
         content:
@@ -413,6 +416,11 @@ paths:
       - bearer: []
       - browserSession: []
         csrf: []
+      description: >-
+        Applies the patch to the version the caller read (`expectedVersion`); any other stored version is `conflict` and
+        nothing changes. Only a human sets the status, along its documented edges; another move is `conflict`. Success
+        increments `version` once and emits one `work.package.changed` Event. Errors - invalid_request, not_found
+        (unknown or another Project's package), conflict.
       parameters:
       - name: id
         in: path
@@ -461,8 +469,12 @@ paths:
       - browserSession: []
         csrf: []
       description: >-
-        The Platform assigns the id (a ULID) and the display key (`<PROJECTKEY>-<n>`, unique per Instance). Errors - invalid_request, not_found (unknown
-        package).
+        The Platform assigns the id (a ULID) and the display key (`P<counter>-<n>`, unique per Instance and never
+        reused; ADR-0070 §2). New items start as `todo` at version 1. An omitted owner is `{"kind":"human"}`. A retry with
+        the same `idempotencyKey` and request returns the original item and key. The commit emits one
+        `work.item.changed` Event. Errors - invalid_request (including a `workflowId` that names no live Workflow of
+        the Project, or a dependency outside it), not_found (unknown or another Project's package), conflict (a reused
+        key, or no key left to allocate).
       requestBody:
         required: true
         content:
@@ -506,7 +518,11 @@ paths:
         csrf: []
       description: >-
         Status is set by the user and never derived from executions. `blockedReason` is only kept while status is
-        `blocked`.
+        `blocked`. The patch applies to `expectedVersion`; another stored version is `conflict` and nothing changes.
+        Dependency changes apply before a status change, and starting an item whose dependencies are not all done is
+        `conflict`. Reopening a done item (`done` → `in_progress`) needs `reopenReason`, which the
+        `work.item.changed` Event records with the running dependents (`regressedDependents`); they are not changed.
+        Errors - invalid_request, not_found, conflict.
       parameters:
       - name: id
         in: path

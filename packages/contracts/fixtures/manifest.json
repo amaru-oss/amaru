@@ -1175,41 +1175,12 @@
       "source": "protocol/fixtures/types/UpdateWorkItem.valid.json"
     },
     {
-      "file": "api/v1/UpdateWorkPackage/invalid-delivery-loop-attempts.json",
-      "schema": "UpdateWorkPackage.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "maximum@/deliveryLoop/maxAttempts",
-      "source": "protocol/fixtures/types/UpdateWorkPackage.invalid-autoloop-attempts.json"
-    },
-    {
       "file": "api/v1/UpdateWorkPackage/invalid-empty.json",
       "schema": "UpdateWorkPackage.json",
       "kind": "invalid",
       "expect": "invalid",
       "error": "minProperties@/",
       "source": "protocol/fixtures/types/UpdateWorkPackage.invalid-empty.json"
-    },
-    {
-      "file": "api/v1/UpdateWorkPackage/valid-delivery-loop-local.json",
-      "schema": "UpdateWorkPackage.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/UpdateWorkPackage.valid-autoloop-local.json"
-    },
-    {
-      "file": "api/v1/UpdateWorkPackage/valid-delivery-loop-refresh.json",
-      "schema": "UpdateWorkPackage.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/UpdateWorkPackage.valid-autoloop-refresh.json"
-    },
-    {
-      "file": "api/v1/UpdateWorkPackage/valid-delivery-loop.json",
-      "schema": "UpdateWorkPackage.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/UpdateWorkPackage.valid-autoloop.json"
     },
     {
       "file": "api/v1/UpdateWorkPackage/valid.json",
@@ -2631,6 +2602,91 @@
       "expect": "invalid",
       "error": "pattern@/id",
       "note": "ADR-0074 / owner decisions 2026-11-30: Workflow ids are slugs"
+    },
+    {
+      "file": "api/v1/CreateWorkPackage/invalid-no-key.json",
+      "schema": "CreateWorkPackage.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "api/v1/UpdateWorkItem/valid-reopen.json",
+      "schema": "UpdateWorkItem.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "api/v1/UpdateWorkItem/invalid-no-expected-version.json",
+      "schema": "UpdateWorkItem.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "api/v1/UpdateWorkItem/invalid-metadata-only.json",
+      "schema": "UpdateWorkItem.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "minProperties@/",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "api/v1/UpdateWorkPackage/invalid-delivery-loop.json",
+      "schema": "UpdateWorkPackage.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "events/v1/Event/valid-work-item-reopened.json",
+      "schema": "events/Event.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "events/v1/Event/valid-work-package-changed.json",
+      "schema": "events/Event.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "events/v1/Event/invalid-work-package-reopen-reason.json",
+      "schema": "events/Event.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/data",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "events/v1/Event/invalid-work-item-no-version.json",
+      "schema": "events/Event.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/data",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "events/v1/Event/invalid-work-item-regressed-without-reopen.json",
+      "schema": "events/Event.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "const@/data/previousStatus",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "events/v1/Event/invalid-work-item-execution-id.json",
+      "schema": "events/Event.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "enum@/type",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
     }
   ]
 }

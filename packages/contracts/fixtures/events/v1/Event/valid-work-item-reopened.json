@@ -1,0 +1,28 @@
+{
+  "id": "01J00000000000000000000042",
+  "seq": 42,
+  "type": "work.item.changed",
+  "time": "2026-10-05T12:02:00Z",
+  "projectId": "prj_01",
+  "correlationId": "reopen-1",
+  "data": {
+    "id": "01K10000000000000000000002",
+    "packageId": "01K20000000000000000000001",
+    "change": "updated",
+    "version": 6,
+    "status": "in_progress",
+    "previousStatus": "done",
+    "reopenReason": "Fix missed case",
+    "regressedDependents": [
+      "01K10000000000000000000003",
+      "01K10000000000000000000007"
+    ],
+    "actor": {
+      "kind": "human"
+    }
+  },
+  "resource": {
+    "type": "project",
+    "id": "prj_01"
+  }
+}

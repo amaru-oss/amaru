@@ -4,11 +4,18 @@
   "title": "CreateWorkItem",
   "type": "object",
   "required": [
+    "idempotencyKey",
     "packageId",
     "title"
   ],
   "additionalProperties": false,
   "properties": {
+    "idempotencyKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Caller-generated key for one command request; a retry with the same request returns the original outcome, and conflicting reuse is conflict (ADR-0058, ADR-0070 §4)."
+    },
     "dependsOn": {
       "type": "array",
       "maxItems": 20,
@@ -25,7 +32,8 @@
         {
           "const": ""
         }
-      ]
+      ],
+      "description": "A Workflow of the same Project whose recorded head is not deleted; absent or empty means no link (ADR-0076 §2)."
     },
     "packageId": {
       "$ref": "WorkPackageId.json"
@@ -40,7 +48,8 @@
       "maxLength": 8000
     },
     "owner": {
-      "$ref": "WorkOwner.json"
+      "$ref": "WorkOwner.json",
+      "description": "Responsible human. Omitted means {\"kind\":\"human\"} with no label; a label is display text, never a principal (ADR-0070 §1)."
     }
   }
 }
