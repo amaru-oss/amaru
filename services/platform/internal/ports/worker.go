@@ -71,6 +71,29 @@ type Assignment struct {
 	// RemoteJob is set when the Step already has a remote job recorded: the Worker re-attaches
 	// to it and does not submit the work again (FEAT-CAP-004, ADR-0042 rule 2).
 	RemoteJob *RemoteJob `proto:"remote_job"`
+	// AgentTask is set only for the agent.run Capability (ADR-0082 decision 3).
+	AgentTask *AgentTask `proto:"agent_task"`
+}
+
+// AgentTask is what an agent.run attempt needs to start the chosen agent Provider: the Step's
+// Agent snapshot and stored context, copied when the Lease is granted. The Worker treats it as
+// input only. It carries Platform data, never secret values.
+type AgentTask struct {
+	ProviderID string `proto:"provider_id"`
+	// Model is empty for the Provider's default.
+	Model  string `proto:"model"`
+	Prompt string `proto:"prompt"`
+	// ContextDocument is the stored context (amaru-context/1); it already contains the Agent
+	// instructions. ContextHash is its "sha256:<hex>".
+	ContextDocument  string   `proto:"context_document"`
+	ContextHash      string   `proto:"context_hash"`
+	WorktreeWrite    bool     `proto:"worktree_write"`
+	WorktreeCommands []string `proto:"worktree_commands"`
+	// MCPServers is empty until tool scope exists (ADR-0082 decision 7, #113).
+	MCPServers []string `proto:"mcp_servers"`
+	// WorktreeKey and WorktreeBranch name the Worktree (domain.AgentWorktree).
+	WorktreeKey    string `proto:"worktree_key"`
+	WorktreeBranch string `proto:"worktree_branch"`
 }
 
 // RemoteJob identifies a job that runs outside the Platform and the Worker. The id is the remote

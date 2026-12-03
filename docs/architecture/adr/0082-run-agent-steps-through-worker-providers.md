@@ -37,7 +37,7 @@ Assumption, not verified: one Worktree per Work Item is the right sharing unit f
 3. **Assignment payload.** The Worker protocol `Assignment` gains one optional message, `AgentTask`, set only for `agent.run`:
    `provider_id`, `model`, `prompt`, `context_document`, `context_hash`, `worktree_write`, `worktree_commands`, `mcp_servers`, `worktree_key`, `worktree_branch`.
    It is copied from the Step's snapshot and stored context when the Lease is granted; the Worker treats it as input only and stores nothing beyond the attempt. The change is additive in `amaru.worker.v1`, with fixtures, and needs no compatibility path (rule 10, pre-v1.0). `InputsJSON` is not used for it, because these fields are typed and policy-relevant.
-4. **Worktree key.** `domain.Execution` gains an optional, immutable `WorkItemKey`, set when the Execution is started for a Work Item. The agent Worktree key is the `WorkItemKey`; when it is empty, the key is the Execution id, and the branch is `amaru/<key>`. Both must pass `domain.Workspace.Validate` (key up to 64 letters, digits, `_` or `-`); an Execution id that does not is a Submit error. Consecutive agent Steps of one Execution share the Worktree; the Worktree is not removed when the Step ends. The Coordinator checks at Lease grant that no `agent.run` Step with `worktree_write` is leased or running on the same Worktree key as another Step; read-only Steps may overlap. The Worktree on the Worker host is work in progress, not authoritative state: the branch and the recorded result are the record.
+4. **Worktree key.** `domain.Execution` gains an optional, immutable `WorkItemID` (the Work Item's ULID, as the contract's `Execution.workItemId`), set when the Execution is started for a Work Item. The agent Worktree key is the `WorkItemID`; when it is empty, the key is the Execution id, and the branch is `amaru/<key>`. Both must pass `domain.Workspace.Validate` (key up to 64 letters, digits, `_` or `-`); an Execution id that does not is a Submit error. Consecutive agent Steps of one Execution share the Worktree; the Worktree is not removed when the Step ends. The Coordinator checks at Lease grant that no `agent.run` Step with `worktree_write` is leased or running on the same Worktree key as another Step; read-only Steps may overlap. The Worktree on the Worker host is work in progress, not authoritative state: the branch and the recorded result are the record.
 5. **Worker Runner.** A new package `worker/agentrun` implements `embedded.Runner` for `agent.run`, and `embedded.Worker` gains a Capability-to-Runner map (an unknown Capability fails the attempt with `capability_unsupported`). Per attempt the Runner:
    1. prepares the Worktree (`worktree.Prepare`, then `Dir`);
    2. creates the per-attempt scratch directory and removes it when the attempt ends (ADR-0081);
@@ -53,7 +53,7 @@ Assumption, not verified: one Worktree per Work Item is the right sharing unit f
 9. **Out of scope.** Secrets and credentialed models (#163), the worktree command sandbox (#189), Provider health and discovery (#131), external Provider protocol (#128). Lifting the HTTP mapper's agent-snapshot rejection stays with the #124 gap on #19; agent Executions are not visible through `GET /executions` until then.
 10. **Delivery.** After acceptance, #127 lands in this order, each slice with fake-Provider tests and `make check`:
     1. catalog entry, resolver seam, binding and context at Submit;
-    2. `AgentTask` contract and fixtures, `Execution.WorkItemKey`, Runner, Capability dispatch;
+    2. `AgentTask` contract and fixtures, `Execution.WorkItemID`, Runner, Capability dispatch;
     3. compact wiring and a rerun of the real-CLI record through `amaru serve`.
     The refusal outcome, transition and Event (decision 6, second bullet) land with #190.
 
@@ -63,7 +63,7 @@ Assumption, not verified: one Worktree per Work Item is the right sharing unit f
 - The context document travels in the Assignment. It is built from Agent instructions, Skills and knowledge, which are not secrets; anything secret stays out of it until #163 defines a secrets path.
 - Only the embedded Worker can prepare a Worktree today. A remote Worker (ADR-0024) needs its own repository checkout; that is not designed here, so `agent.run` runs on the embedded Worker only until a follow-up ADR covers it.
 - The resolver seam makes #112 a change inside one port, not in the Coordinator flow.
-- `Execution.WorkItemKey` is a new persisted field: a migration and API representation are needed, and ADR-0076 linking must set it.
+- `Execution.WorkItemID` is a new persisted field: a migration and API representation are needed, and ADR-0076 linking must set it.
 - Refusals at Submit cover every limit known today; Worker-side refusals stay `failed` until #190, which must be stated in the CAP-002 validation record.
 - Revisit if: one Worktree per Work Item proves wrong for parallel agent Steps; a Provider needs data in the Assignment that is not in `AgentTask`; #113 introduces per-Step tool configuration that belongs in the snapshot.
 
@@ -76,4 +76,4 @@ Assumption, not verified: one Worktree per Work Item is the right sharing unit f
 - **Worktree per Execution only.** Simpler, but separate Executions for the same Work Item would not see each other's changes. Kept as the fallback when no Work Item is linked.
 
 ## Approval
-Proposed by: Claude Code (Opus 5.5), 2026-12-03, for #127 under #17. Approved by: Ricardo Lüders on 2026-12-03 in the M3 delivery conversation ("Review and rationale about the ADR, than approve it and create the PR."), after a review that changed decisions 2.5, 3, 4 and 5.3; recorded in the PR that sets this status.
+Proposed by: Claude Code (Opus 5.5), 2026-12-03, for #127 under #17. Approved by: Ricardo Lüders on 2026-12-03 in the M3 delivery conversation ("Review and rationale about the ADR, than approve it and create the PR."), after a review that changed decisions 2.5, 3, 4 and 5.3; recorded in the PR that sets this status. During slice 2 (2026-12-03, same conversation) the owner chose the Work Item ULID over the display key `WorkKey` for decision 4, so the field is named `WorkItemID` (same decision), and deferred reporting the agent's output (5.5) and the applied Confinement (5.6) to a follow-up, because no Result field or event carries them yet.

@@ -216,8 +216,18 @@ func (c *Coordinator) leaseOne(ctx context.Context, workerID string) (ports.Assi
 			}
 			continue
 		}
+		task, reason, err := c.agentTask(ctx, ref, active)
+		if err != nil {
+			return ports.Assignment{}, false, err
+		}
+		if reason != "" {
+			if err := c.wait(ctx, ref, reason); err != nil {
+				return ports.Assignment{}, false, err
+			}
+			continue
+		}
 		var asg ports.Assignment
-		err := c.edit(ctx, ports.StepRef{ExecutionID: ref.ExecutionID, StepID: ref.StepID}, func(_ *domain.Execution, st *domain.StepExecution) (*change, error) {
+		err = c.edit(ctx, ports.StepRef{ExecutionID: ref.ExecutionID, StepID: ref.StepID}, func(_ *domain.Execution, st *domain.StepExecution) (*change, error) {
 			now := c.now()
 			if err := st.Lease(workerID, c.newAttemptID(), now.Add(c.leasePeriod)); err != nil {
 				return nil, err
@@ -231,6 +241,7 @@ func (c *Coordinator) leaseOne(ctx context.Context, workerID string) (ports.Assi
 				// Stable across attempts, so a re-run side effect is deduplicated.
 				IdempotencyKey:       ref.ExecutionID + "/" + st.ID,
 				CapabilityIdempotent: st.Idempotent,
+				AgentTask:            task,
 			}
 			if st.RemoteJob != nil {
 				// The Step ran before and left a remote job: the Worker re-attaches to it.

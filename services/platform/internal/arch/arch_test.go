@@ -169,6 +169,7 @@ var onlyModuleImports = map[string][]string{
 	"internal/worker/embedded":       {"internal/ports"},
 	"internal/worker/inproc":         {"internal/ports"},
 	"internal/worker/osproc":         {"internal/ports"},
+	"internal/worker/agentrun":       {"internal/domain", "internal/ports", "internal/worker/embedded"},
 	"internal/provider/remotejob":    {}, // HTTP helpers: the standard library only
 	"internal/provider/cliagent":     {"internal/domain", "internal/ports"},
 	"internal/provider/claude":       {"internal/domain", "internal/ports", "internal/provider/cliagent"},

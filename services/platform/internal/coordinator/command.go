@@ -73,6 +73,11 @@ type SubmitRequest struct {
 	// in step inputs are replaced before the Steps are created, so a Step's inputs are final.
 	// Without a Workflow it must be empty.
 	Variables map[string]string
+	// WorkItemID is the Work Item the Execution is started for, a ULID, or empty. It keys the
+	// Worktree of the agent Steps (ADR-0082 decision 4) and is recorded on the Execution. Submit
+	// checks only its form: the caller must have checked that the Work Item exists in the Project
+	// (ADR-0076 linking sets it; no public request carries it yet).
+	WorkItemID string
 }
 
 // Submitted is the outcome of Submit: the Execution and its Steps as created.
@@ -121,7 +126,8 @@ func (c *Coordinator) Submit(ctx context.Context, req SubmitRequest) (Submitted,
 		Steps                []StepSpec
 		Definition           *domain.DefinitionPin
 		Variables            map[string]string
-	}{req.ProjectID, req.EnvironmentID, req.By, req.Trigger, specs, intentPin, req.Variables})
+		WorkItem             string `json:",omitempty"`
+	}{req.ProjectID, req.EnvironmentID, req.By, req.Trigger, specs, intentPin, req.Variables, req.WorkItemID})
 	if err != nil {
 		return Submitted{}, false, err
 	}
@@ -138,7 +144,12 @@ func (c *Coordinator) Submit(ctx context.Context, req SubmitRequest) (Submitted,
 		id := c.newExecutionID()
 		// The store creates every row at version 1, so the outcome can be recorded before the write.
 		var contexts []domain.StepContext
-		out := Submitted{Execution: domain.Execution{ID: id, Version: 1, ProjectID: req.ProjectID, EnvironmentID: req.EnvironmentID, State: domain.ExecQueued, RequestedBy: req.By, Trigger: req.Trigger, Definition: pin, CreatedAt: now}}
+		out := Submitted{Execution: domain.Execution{ID: id, Version: 1, ProjectID: req.ProjectID, EnvironmentID: req.EnvironmentID, State: domain.ExecQueued, RequestedBy: req.By, Trigger: req.Trigger, Definition: pin, WorkItemID: req.WorkItemID, CreatedAt: now}}
+		if hasAgentStep(specs) {
+			if _, _, err := domain.AgentWorktree(out.Execution); err != nil {
+				return Submitted{}, false, fmt.Errorf("the agent steps of execution %s have no worktree: %w", id, err)
+			}
+		}
 		for _, sp := range specs {
 			st := domain.StepExecution{
 				ID: id + "." + sp.Name, ExecutionID: id, Version: 1, State: domain.StepPending,
@@ -239,6 +250,9 @@ func plan(req SubmitRequest) (*domain.DefinitionPin, []StepSpec, error) {
 	}
 	if req.ProjectID == "" {
 		return nil, nil, fmt.Errorf("%w: submit needs a project id", domain.ErrInvalid)
+	}
+	if req.WorkItemID != "" && !domain.ValidWorkItemID(req.WorkItemID) {
+		return nil, nil, fmt.Errorf("%w: work item id %q is not a ULID", domain.ErrInvalid, req.WorkItemID)
 	}
 	if req.CloneRoot != "" && (req.Workflow == nil || !domain.ValidDefinitionRevision(req.Revision) || strings.ContainsRune(req.CloneRoot, 0)) {
 		return nil, nil, domain.ErrInvalid
@@ -343,6 +357,15 @@ func fingerprint(v any) (string, error) {
 	}
 	sum := sha256.Sum256(b)
 	return hex.EncodeToString(sum[:]), nil
+}
+
+func hasAgentStep(specs []StepSpec) bool {
+	for _, sp := range specs {
+		if sp.Agent != nil {
+			return true
+		}
+	}
+	return false
 }
 
 func validCommandKey(key string) bool {

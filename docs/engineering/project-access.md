@@ -363,7 +363,7 @@ Evidence: [Linux Approval HTTP record](../validation/m3/2026-11-22-linux-approva
 Under the owner's delegation (2026-11-22), `Execution.json` no longer requires `capability` and `providerId`: a domain Execution is a Workflow run, and `steps` describes what it runs. Before v1 the contract changes directly ([rule 10](../../AGENTS.md)). The adapter maps without inventing data:
 
 - `steps` is always present, in planned order. `stepId` is the Workflow step id (the domain Step id without its `<execution id>.` prefix); `name` and `type` come from the pinned definition. A Step submitted without a Workflow names only a Capability, so it is described as a `tool` step named by its id. Skipped and refused Steps are not `executable`.
-- `capability` is set only when the Execution has exactly one Step. `providerId`, `input`, `outputs`, `checkout` and `workItemId` are not recorded on the domain Execution and are omitted.
+- `capability` is set only when the Execution has exactly one Step. `workItemId` is set when the Execution was started for a Work Item (ADR-0082; no public request sets it yet). `providerId`, `input`, `outputs` and `checkout` are not recorded on the domain Execution and are omitted.
 - `workflowId` is omitted: domain Workflow ids are slugs, and `WorkflowId.json` requires `WF-<digits>`. Reconciling the two is open.
 - A Step with an Agent snapshot, a Step missing from the pinned definition, a failed Execution or Step without an error, and an ended one without `endedAt` return `internal`. No product path binds an Agent snapshot yet.
 

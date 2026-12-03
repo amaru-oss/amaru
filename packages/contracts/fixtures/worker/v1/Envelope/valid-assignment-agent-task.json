@@ -1,0 +1,29 @@
+{
+  "messageId": "8",
+  "ackId": "7",
+  "assignment": {
+    "executionId": "exe_02",
+    "stepId": "implement",
+    "attemptId": "att_3",
+    "capability": "agent.run",
+    "inputsJson": "eyJwcm9tcHQiOiJpbXBsZW1lbnQifQ==",
+    "deadline": "2026-12-03T09:30:00Z",
+    "lease": {
+      "leaseId": "lease_10",
+      "fencingToken": "1",
+      "expiresAt": "2026-12-03T09:01:00Z"
+    },
+    "idempotencyKey": "idem_02",
+    "capabilityIdempotent": false,
+    "agentTask": {
+      "providerId": "claude",
+      "model": "example-model",
+      "prompt": "implement",
+      "contextDocument": "# Context\n\nExample instructions.\n",
+      "contextHash": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "worktreeWrite": true,
+      "worktreeKey": "01J0Q8Z3X50000000000000030",
+      "worktreeBranch": "amaru/01J0Q8Z3X50000000000000030"
+    }
+  }
+}

@@ -116,3 +116,25 @@ type Removal struct {
 	// Head is the commit the worktree was at, so discarded commits can be found in the reflog.
 	Head string `json:"head,omitempty"`
 }
+
+// ValidWorkItemID reports whether id has the form of a Work Item id (a ULID).
+func ValidWorkItemID(id string) bool { return ulidRe.MatchString(id) }
+
+// AgentWorktree returns the Worktree key and branch the agent Steps of e use (ADR-0082
+// decision 4): the key is the Work Item id, or the Execution id when there is none, and the
+// branch is "amaru/<key>". Consecutive agent Steps of one Execution share it. An id that cannot
+// name a Worktree is domain.ErrInvalid.
+func AgentWorktree(e Execution) (key, branch string, err error) {
+	key = e.WorkItemID
+	if key == "" {
+		key = e.ID
+	}
+	branch = "amaru/" + key
+	switch {
+	case !ValidWorktreeKey(key):
+		return "", "", invalid("worktree key %q is not letters, digits, '_' or '-' (up to 64, starting with a letter or digit)", key)
+	case !ValidBranch(branch):
+		return "", "", invalid("branch %q is not a valid branch name", branch)
+	}
+	return key, branch, nil
+}

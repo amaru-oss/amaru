@@ -212,6 +212,13 @@ const (
 	ReasonLimitGlobal      = "limit:global"
 	ReasonLimitProject     = "limit:project"
 	ReasonLimitEnvironment = "limit:environment"
+	// ReasonWorktreeBusy: an agent Step that writes, or one that would overlap a writer, waits
+	// for another agent Step on the same Worktree to end (ADR-0082 decision 4).
+	ReasonWorktreeBusy = "worktree:busy"
+	// ReasonAgentTaskUnavailable: the Agent snapshot, prompt or stored context of an agent.run
+	// Step cannot be read, so no AgentTask can be built. Submit always records them, so this is
+	// a fault to look at; the Step stays queued and can be cancelled.
+	ReasonAgentTaskUnavailable = "agent:task_unavailable"
 )
 
 // Defer records why a queued Step waits. It changes nothing else and reports whether the reason

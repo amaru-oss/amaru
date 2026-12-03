@@ -2326,6 +2326,19 @@
       "expect": "malformed"
     },
     {
+      "file": "worker/v1/Envelope/invalid-agent-task-write-type.json",
+      "schema": "proto:amaru.worker.v1.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "decode@/"
+    },
+    {
+      "file": "worker/v1/Envelope/valid-assignment-agent-task.json",
+      "schema": "proto:amaru.worker.v1.Envelope",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
       "file": "worker/v1/Envelope/valid-assignment.json",
       "schema": "proto:amaru.worker.v1.Envelope",
       "kind": "valid",

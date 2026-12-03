@@ -166,6 +166,7 @@ type wireStep struct {
 type wireExecutionBody struct {
 	ID         string         `json:"id"`
 	ProjectID  string         `json:"projectId"`
+	WorkItemID string         `json:"workItemId,omitempty"`
 	Capability string         `json:"capability,omitempty"`
 	State      string         `json:"state"`
 	CreatedAt  string         `json:"createdAt"`
@@ -176,9 +177,9 @@ type wireExecutionBody struct {
 }
 
 // wireExecution returns the Execution.json shape or errUnrepresentable. It never invents values:
-// `steps` is authoritative; `capability` is set only for a single-Step Execution; `providerId`,
-// `input`, `outputs`, `checkout` and `workItemId` are not recorded on the domain Execution and
-// are omitted. `workflowId` is omitted because domain Workflow ids are slugs and the contract's
+// `steps` is authoritative; `capability` is set only for a single-Step Execution; `workItemId`
+// is set when the Execution has one; `providerId`, `input`, `outputs` and `checkout` are not
+// recorded on the domain Execution and are omitted. `workflowId` is omitted because domain Workflow ids are slugs and the contract's
 // WorkflowId is `WF-<digits>`. A Step with an Agent snapshot is refused: no product path binds
 // one yet, so its mapping lands with agent Steps.
 func wireExecution(e domain.Execution, steps []domain.StepExecution) (wireExecutionBody, error) {
@@ -190,6 +191,10 @@ func wireExecution(e domain.Execution, steps []domain.StepExecution) (wireExecut
 		return out, fmt.Errorf("%w: execution timestamps for %s", errUnrepresentable, e.State)
 	}
 	out.ID, out.ProjectID, out.State, out.CreatedAt = e.ID, e.ProjectID, string(e.State), timestamp(e.CreatedAt)
+	if e.WorkItemID != "" && !domain.ValidWorkItemID(e.WorkItemID) {
+		return out, fmt.Errorf("%w: work item id", errUnrepresentable)
+	}
+	out.WorkItemID = e.WorkItemID
 	out.StartedAt, out.EndedAt = optionalTimestamp(e.StartedAt), optionalTimestamp(e.EndedAt)
 	execErr, err := wireError(e.Error, e.State == domain.ExecFailed)
 	if err != nil {

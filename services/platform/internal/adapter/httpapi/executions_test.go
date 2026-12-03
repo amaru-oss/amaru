@@ -324,6 +324,11 @@ func TestWireExecutionRefusesUnrepresentable(t *testing.T) {
 	if _, err := wireExecution(ok, []domain.StepExecution{step}); err != nil {
 		t.Fatalf("baseline: %v", err)
 	}
+	withItem := ok
+	withItem.WorkItemID = "01J0Q8Z3X50000000000000030"
+	if got, err := wireExecution(withItem, []domain.StepExecution{step}); err != nil || got.WorkItemID != withItem.WorkItemID {
+		t.Fatalf("work item: %q, %v", got.WorkItemID, err)
+	}
 	for name, mutate := range map[string]func(*domain.Execution, *domain.StepExecution){
 		"failed without error":  func(e *domain.Execution, _ *domain.StepExecution) { e.State, e.EndedAt = domain.ExecFailed, &now },
 		"ended without endedAt": func(e *domain.Execution, _ *domain.StepExecution) { e.State = domain.ExecSucceeded },
@@ -339,6 +344,7 @@ func TestWireExecutionRefusesUnrepresentable(t *testing.T) {
 			s.State, s.EndedAt = domain.StepFailed, &now
 		},
 		"bad capability": func(_ *domain.Execution, s *domain.StepExecution) { s.Capability = "Push" },
+		"bad work item":  func(e *domain.Execution, _ *domain.StepExecution) { e.WorkItemID = "P1-3" },
 		"agent snapshot": func(_ *domain.Execution, s *domain.StepExecution) { s.Agent = &domain.ResolvedAgent{ID: "a"} },
 		"step not in definition": func(e *domain.Execution, _ *domain.StepExecution) {
 			e.Definition = &domain.DefinitionPin{WorkflowID: "w", Snapshot: json.RawMessage(`{"steps":[{"id":"x","name":"X","type":"tool"}]}`)}
