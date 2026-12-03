@@ -53,6 +53,7 @@ func TestMirroredMessagesMatchWorkerProto(t *testing.T) {
 		{LeaseRevoked{}, "LeaseRevoked", nil},
 		{Cancel{}, "Cancel", nil},
 		{RemoteJob{}, "RemoteJob", nil},
+		{AgentTask{}, "AgentTask", nil},
 		{StepEvents{}, "StepEvents", nil},
 		{StepEvent{}, "StepEvent", nil},
 		{Result{}, "Result", []string{"outputs"}},

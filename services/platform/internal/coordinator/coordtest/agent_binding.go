@@ -58,9 +58,11 @@ var TestProviders = Providers{
 // AgentBindingSuite checks agent Steps at Submit (ADR-0082 decisions 1, 2 and 6): an agent
 // Workflow step becomes an agent.run Step with its prompt as input; its Agent snapshot, Provider
 // choice and context are recorded before it is queued; and an Agent or Provider that cannot run
-// it ends the Step refused, with a coded reason, no snapshot and no context. newStores returns
-// empty stores each call.
-func AgentBindingSuite(t *testing.T, newStores func(t *testing.T) AgentStores) {
+// it ends the Step refused, with a coded reason, no snapshot and no context. It also checks the
+// Lease grant (decisions 3 and 4): the Assignment carries the AgentTask, the Work Item or the
+// Execution keys the Worktree, and a Step that writes never shares its Worktree with another
+// agent Step. newStores returns empty stores each call.
+func AgentBindingSuite(t *testing.T, newStores func(t *testing.T) AgentStores, nl NewLink) {
 	t.Helper()
 	ctx := context.Background()
 	project := domain.ProjectKey("ssh://github.com/acme/app#0123456789abcdef0123456789abcdef01234567")
@@ -257,6 +259,141 @@ func AgentBindingSuite(t *testing.T, newStores func(t *testing.T) AgentStores) {
 		}
 		if open, _ := e.Executions.Open(ctx); len(open) != 0 {
 			t.Fatalf("created %d Executions", len(open))
+		}
+	})
+
+	const item, other = "01J0Q8Z3X50000000000000030", "01J0Q8Z3X50000000000000031"
+	submitFor := func(t *testing.T, e env, workItem string, specs ...coordinator.StepSpec) coordinator.Submitted {
+		t.Helper()
+		got, _, err := e.c.Submit(ctx, coordinator.SubmitRequest{By: Requester, Key: fmt.Sprintf("k%d", keys.Add(1)), ProjectID: string(project), WorkItemID: workItem, Steps: specs})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got
+	}
+
+	t.Run("a Work Item id is recorded, must be a ULID, and is part of the request", func(t *testing.T) {
+		e := standard(t)
+		addAgent(t, e, domain.Agent{ID: "coder", Name: "Coder"}, false)
+		req := coordinator.SubmitRequest{By: Requester, Key: "wi-1", ProjectID: string(project), WorkItemID: item, Steps: []coordinator.StepSpec{agentStep("coder")}}
+		got, _, err := e.c.Submit(ctx, req)
+		if err != nil || got.Execution.WorkItemID != item {
+			t.Fatalf("work item %q, %v", got.Execution.WorkItemID, err)
+		}
+		if stored, _, _ := e.Executions.Get(ctx, got.Execution.ID); stored.WorkItemID != item {
+			t.Fatalf("stored work item %q", stored.WorkItemID)
+		}
+		req.WorkItemID = other
+		if _, _, err := e.c.Submit(ctx, req); !errors.Is(err, domain.ErrKeyReused) {
+			t.Fatalf("same key, other Work Item: %v", err)
+		}
+		req.Key, req.WorkItemID = "wi-2", "P1-3"
+		if _, _, err := e.c.Submit(ctx, req); !errors.Is(err, domain.ErrInvalid) {
+			t.Fatalf("display key accepted: %v", err)
+		}
+	})
+
+	t.Run("an Execution id that cannot name a Worktree fails a request with agent Steps", func(t *testing.T) {
+		e := standard(t, coordinator.WithExecutionIDs(func() string { return "exe.1" }))
+		addAgent(t, e, domain.Agent{ID: "coder", Name: "Coder"}, false)
+		if _, _, err := e.c.Submit(ctx, coordinator.SubmitRequest{By: Requester, Key: "dot", ProjectID: string(project), Steps: []coordinator.StepSpec{agentStep("coder")}}); !errors.Is(err, domain.ErrInvalid) {
+			t.Fatalf("submit: %v", err)
+		}
+	})
+
+	t.Run("the Assignment of an agent Step carries its AgentTask and Worktree", func(t *testing.T) {
+		e := standard(t)
+		addAgent(t, e, domain.Agent{ID: "coder", Name: "Coder", ProviderPreference: []string{"claude"}, Model: "big", WorktreeWrite: true}, false)
+		linked := submitFor(t, e, item, agentStep("coder"))
+		s := startSession(t, e.Executions, e.c, nl, "w1")
+		s.send(ports.Offer{FreeSlots: 1})
+		a := s.assignment()
+		sc, err := e.Contexts.Get(ctx, linked.Execution.ID, linked.Steps[0].ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		task := a.AgentTask
+		if a.Capability != "agent.run" || task == nil {
+			t.Fatalf("assignment %+v", a)
+		}
+		if task.ProviderID != "claude" || task.Model != linked.Steps[0].Agent.Model || task.Prompt != "Fix the flaky login test." ||
+			task.ContextDocument != sc.Document || task.ContextHash != sc.Hash || !task.WorktreeWrite ||
+			len(task.WorktreeCommands) != 0 || len(task.MCPServers) != 0 ||
+			task.WorktreeKey != item || task.WorktreeBranch != "amaru/"+item {
+			t.Fatalf("agent task %+v", task)
+		}
+		// Without a Work Item the Execution id keys the Worktree; a Step that is not agent.run has
+		// no AgentTask.
+		alone := submitFor(t, e, "", agentStep("coder"))
+		tool := submitFor(t, e, "", coordinator.StepSpec{Name: "test", Capability: "code.test"})
+		s.send(ports.Offer{FreeSlots: 2})
+		for _, a := range s.drain() {
+			switch a.ExecutionID {
+			case alone.Execution.ID:
+				if a.AgentTask == nil || a.AgentTask.WorktreeKey != alone.Execution.ID || a.AgentTask.WorktreeBranch != "amaru/"+alone.Execution.ID {
+					t.Fatalf("agent task %+v", a.AgentTask)
+				}
+			case tool.Execution.ID:
+				if a.AgentTask != nil {
+					t.Fatalf("a code.test Step has an agent task %+v", a.AgentTask)
+				}
+			default:
+				t.Fatalf("unexpected assignment %+v", a)
+			}
+		}
+	})
+
+	t.Run("a Step that writes never shares its Worktree with another agent Step", func(t *testing.T) {
+		e := standard(t, coordinator.WithLimits(coordinator.Limits{}))
+		addAgent(t, e, domain.Agent{ID: "coder", Name: "Coder", WorktreeWrite: true}, false)
+		addAgent(t, e, domain.Agent{ID: "reader", Name: "Reader"}, false)
+		first := submitFor(t, e, item, agentStep("coder"))
+		second := submitFor(t, e, item, agentStep("coder"))
+		reader := submitFor(t, e, item, agentStep("reader"))
+		elsewhere := submitFor(t, e, other, agentStep("coder"))
+		s := startSession(t, e.Executions, e.c, nl, "w1")
+		s.send(ports.Offer{FreeSlots: 10})
+		leased := map[string]ports.Assignment{}
+		for _, a := range s.drain() {
+			leased[a.ExecutionID] = a
+		}
+		if len(leased) != 2 || leased[first.Execution.ID].AttemptID == "" || leased[elsewhere.Execution.ID].AttemptID == "" {
+			t.Fatalf("leased %v, want the first writer and the other Worktree", leased)
+		}
+		for _, x := range []coordinator.Submitted{second, reader} {
+			if w := queuedWithReason(t, e.Executions, x.Execution.ID); w[x.Steps[0].ID] != domain.ReasonWorktreeBusy {
+				t.Fatalf("%s waits for %v", x.Execution.ID, w)
+			}
+		}
+		// The writer ends; the next writer takes the Worktree and the reader still waits.
+		finish := func(a ports.Assignment) ports.Assignment {
+			t.Helper()
+			s.send(ports.AcceptAttempt{AttemptID: a.AttemptID, FencingToken: a.Lease.FencingToken})
+			s.send(ports.Result{AttemptID: a.AttemptID, FencingToken: a.Lease.FencingToken, Outcome: ports.OutcomeSucceeded})
+			var next ports.Assignment
+			for range 2 { // the Result is acknowledged, and the Worktree is taken again
+				switch m := s.recv().(type) {
+				case ports.Assignment:
+					next = m
+				case ports.ResultAck:
+				default:
+					t.Fatalf("unexpected message %#v", m)
+				}
+			}
+			return next
+		}
+		next := finish(leased[first.Execution.ID])
+		if next.ExecutionID != second.Execution.ID {
+			t.Fatalf("after the first writer: %+v", next)
+		}
+		if next = finish(next); next.ExecutionID != reader.Execution.ID {
+			t.Fatalf("after the second writer: %+v", next)
+		}
+		// Readers overlap.
+		more := submitFor(t, e, item, agentStep("reader"))
+		s.send(ports.Offer{FreeSlots: 1})
+		if a := s.assignment(); a.ExecutionID != more.Execution.ID {
+			t.Fatalf("second reader: %+v", a)
 		}
 	})
 }

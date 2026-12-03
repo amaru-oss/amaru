@@ -421,7 +421,7 @@ func TestAgentBindingWithPostgres(t *testing.T) {
 	coordtest.AgentBindingSuite(t, func(t *testing.T) coordtest.AgentStores {
 		db := migratedDB(t)
 		return coordtest.AgentStores{Executions: NewExecutionStore(db), Projects: NewProjectStore(db), Skills: NewSkillStore(db), Contexts: NewContextStore(db), Agents: NewAgentStore(db)}
-	})
+	}, func(*testing.T) (ports.PlatformLink, ports.WorkerLink) { return inproc.Pair() })
 }
 
 func TestContextStoreConformance(t *testing.T) {
