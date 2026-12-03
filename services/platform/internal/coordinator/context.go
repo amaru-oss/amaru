@@ -15,10 +15,11 @@ import (
 // from a Skill that may not run. The context of a Step is written once: building it again from the
 // same inputs returns the stored record, and from other inputs returns domain.ErrConflict.
 //
-// Not implemented: nothing calls AssembleContext on its own yet. Agent Steps do not exist (a
-// Workflow agent step is refused at Submit and no Step gets an Agent snapshot), so no Provider is
-// handed the document. Knowledge is passed in by the caller; the Platform does not read Project
-// files or search an index (FEAT-PRJ-007). The token budget is FEAT-SKL-004.
+// Submit builds the context of an agent Step with domain.AssembleContext and stores it with the
+// Step (agent_bind.go); this call returns that record for the same inputs. Not implemented: no
+// Provider is handed the document yet (the Worker Runner, ADR-0082 decision 5). Knowledge is
+// passed in by the caller; the Platform does not read Project files or search an index
+// (FEAT-PRJ-007). The token budget is FEAT-SKL-004.
 
 // WithContexts sets where assembled contexts are recorded.
 func WithContexts(s ports.ContextStore) Option { return func(c *Coordinator) { c.contexts = s } }
@@ -33,7 +34,7 @@ type ContextRequest struct {
 }
 
 // AssembleContext builds and records the context of a Step that has not started: it must be
-// queued or waiting for an Approval. A Skill that may not be used ends the call with a
+// pending, queued or waiting for an Approval. A Skill that may not be used ends the call with a
 // *domain.SkillError (see domain.IsSkillError) and records nothing.
 func (c *Coordinator) AssembleContext(ctx context.Context, req ContextRequest) (domain.StepContext, error) {
 	if c.contexts == nil {
@@ -52,7 +53,7 @@ func (c *Coordinator) AssembleContext(ctx context.Context, req ContextRequest) (
 	if st == nil {
 		return domain.StepContext{}, fmt.Errorf("%w: step %s", domain.ErrNotFound, req.StepID)
 	}
-	if st.State != domain.StepQueued && st.State != domain.StepAwaitingApproval {
+	if st.State != domain.StepPending && st.State != domain.StepQueued && st.State != domain.StepAwaitingApproval {
 		return domain.StepContext{}, fmt.Errorf("%w: the context of step %s is built before it starts, not when it is %s", domain.ErrInvalidTransition, st.ID, st.State)
 	}
 	skills, err := c.resolveSkills(ctx, e.ProjectID, st.Skills)

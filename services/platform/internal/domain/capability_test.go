@@ -68,7 +68,7 @@ func TestBuiltinCatalogIsValid(t *testing.T) {
 		}
 		got = append(got, s.ID)
 	}
-	want := []Capability{"code.test", "mcp.call", "asset.upload", "doc.convert", "image.convert", "media.transcode"}
+	want := []Capability{CapabilityAgentRun, "code.test", "mcp.call", "asset.upload", "doc.convert", "image.convert", "media.transcode"}
 	if len(got) != len(want) {
 		t.Fatalf("catalog ids %v, want %v", got, want)
 	}
@@ -131,7 +131,7 @@ func TestCatalogRejectsDuplicatesAndInvalid(t *testing.T) {
 		t.Errorf("invalid spec: %v", err)
 	}
 	spec, _ := c.Spec("code.test")
-	if spec.Title == "" || len(c.List()) != 6 {
+	if spec.Title == "" || len(c.List()) != 7 {
 		t.Error("catalog changed by rejected adds")
 	}
 }

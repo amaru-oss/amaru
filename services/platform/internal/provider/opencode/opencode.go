@@ -72,6 +72,10 @@ func Args(req ports.AgentRequest) []string {
 	return argv
 }
 
+// Limits: worktree writes are confined to the Worktree; commands (#189) and MCP (ADR-0035) are
+// refused.
+func (*Provider) Limits() ports.AgentLimits { return ports.AgentLimits{WorktreeWrite: true} }
+
 func (p *Provider) Start(ctx context.Context, req ports.AgentRequest, sink ports.AgentSink) (ports.AgentRun, error) {
 	if err := cliagent.Check(req); err != nil {
 		return nil, fmt.Errorf("opencode: %w", err)

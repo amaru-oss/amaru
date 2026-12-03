@@ -2,8 +2,11 @@ package porttest
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -459,7 +462,7 @@ func ExecutionStore(t *testing.T, newStore func(t *testing.T) ports.ExecutionSto
 	t.Run("a command record is stored with the Execution and survives a restart", func(t *testing.T) {
 		s := newStore(t)
 		e, steps := newExec("e1", "s1")
-		if _, _, err := s.CreateOnce(ctx, rec("k1"), e, steps); err != nil {
+		if _, _, err := s.CreateOnce(ctx, rec("k1"), e, steps, nil); err != nil {
 			t.Fatal(err)
 		}
 		got, err := reopen(t, s).Command(ctx, "execution.submit", "k1")
@@ -481,11 +484,11 @@ func ExecutionStore(t *testing.T, newStore func(t *testing.T) ports.ExecutionSto
 	t.Run("a taken key writes nothing", func(t *testing.T) {
 		s := newStore(t)
 		e1, steps1 := newExec("e1", "s1")
-		if _, _, err := s.CreateOnce(ctx, rec("k1"), e1, steps1); err != nil {
+		if _, _, err := s.CreateOnce(ctx, rec("k1"), e1, steps1, nil); err != nil {
 			t.Fatal(err)
 		}
 		e2, steps2 := newExec("e2", "e2-s1")
-		if _, _, err := s.CreateOnce(ctx, rec("k1"), e2, steps2); !errors.Is(err, domain.ErrDuplicateCommand) {
+		if _, _, err := s.CreateOnce(ctx, rec("k1"), e2, steps2, nil); !errors.Is(err, domain.ErrDuplicateCommand) {
 			t.Fatalf("got %v, want ErrDuplicateCommand", err)
 		}
 		if _, _, err := reopen(t, s).Get(ctx, "e2"); !errors.Is(err, domain.ErrNotFound) {
@@ -493,11 +496,33 @@ func ExecutionStore(t *testing.T, newStore func(t *testing.T) ports.ExecutionSto
 		}
 	})
 
+	t.Run("a context that is invalid or not of a new Step writes nothing", func(t *testing.T) {
+		s := newStore(t)
+		e, steps := newExec("e1", "s1")
+		doc := "# context\n"
+		sum := sha256.Sum256([]byte(doc))
+		good := domain.StepContext{ExecutionID: "e1", StepID: "s1", Format: domain.ContextFormat, Hash: "sha256:" + hex.EncodeToString(sum[:]), Document: doc, Items: []domain.ContextItem{}, CreatedAt: t0}
+		other, badHash := good, good
+		other.StepID = "s9"
+		badHash.Hash = strings.Repeat("0", 64)
+		for name, cs := range map[string][]domain.StepContext{"other step": {other}, "bad hash": {badHash}, "twice": {good, good}} {
+			if _, _, err := s.CreateOnce(ctx, rec("k-"+strings.ReplaceAll(name, " ", "-")), e, steps, cs); !errors.Is(err, domain.ErrInvalid) {
+				t.Fatalf("%s: got %v, want ErrInvalid", name, err)
+			}
+		}
+		if _, _, err := s.Get(ctx, "e1"); !errors.Is(err, domain.ErrNotFound) {
+			t.Fatalf("a refused create stored the Execution: %v", err)
+		}
+		if _, _, err := s.CreateOnce(ctx, rec("k-good"), e, steps, []domain.StepContext{good}); err != nil {
+			t.Fatal(err)
+		}
+	})
+
 	t.Run("an invalid record is refused", func(t *testing.T) {
 		s := newStore(t)
 		e, steps := newExec("e1", "s1")
 		for _, bad := range []domain.CommandRecord{{}, {Name: "n", Key: "k"}, {Name: "n", Fingerprint: "f"}, {Key: "k", Fingerprint: "f"}} {
-			if _, _, err := s.CreateOnce(ctx, bad, e, steps); !errors.Is(err, domain.ErrInvalid) {
+			if _, _, err := s.CreateOnce(ctx, bad, e, steps, nil); !errors.Is(err, domain.ErrInvalid) {
 				t.Fatalf("%+v: got %v, want ErrInvalid", bad, err)
 			}
 		}

@@ -38,6 +38,9 @@ type StepSpec struct {
 	// Skills are the Skills the Step pins (FEAT-SKL-001); see skill.go. A bad, unknown, changed
 	// or untrusted reference ends the Step refused before any Worker sees it.
 	Skills []domain.SkillRef `json:"skills,omitempty"`
+	// Agent is set exactly when Capability is agent.run; Inputs then carries the prompt
+	// (agent_bind.go).
+	Agent *AgentSpec `json:"agent,omitempty"`
 }
 
 // SubmitRequest creates one Execution. Key is the caller's idempotency key and is required.
@@ -56,9 +59,9 @@ type SubmitRequest struct {
 	// Steps are the Steps to run when no Workflow is given. Exactly one of Steps and Workflow is set.
 	Steps []StepSpec
 	// Workflow is the definition to run. Submit pins a snapshot of it to the Execution
-	// (FEAT-WFL-002) and creates one Step per Workflow step, in Workflow order. Every step must
-	// name a Capability; agent and approval steps have none yet, so they are refused until the
-	// Agent and Approval Steps exist. Revision is the Git commit id the definition was read at,
+	// (FEAT-WFL-002) and creates one Step per Workflow step, in Workflow order. A tool or system
+	// step runs its Capability and an agent step runs agent.run (agent_bind.go); approval and
+	// review steps have no Capability yet, so a Workflow with one is rejected. Revision is the Git commit id the definition was read at,
 	// or empty if it was not committed.
 	Workflow *domain.Workflow
 	Revision string
@@ -134,6 +137,7 @@ func (c *Coordinator) Submit(ctx context.Context, req SubmitRequest) (Submitted,
 		now := c.now()
 		id := c.newExecutionID()
 		// The store creates every row at version 1, so the outcome can be recorded before the write.
+		var contexts []domain.StepContext
 		out := Submitted{Execution: domain.Execution{ID: id, Version: 1, ProjectID: req.ProjectID, EnvironmentID: req.EnvironmentID, State: domain.ExecQueued, RequestedBy: req.By, Trigger: req.Trigger, Definition: pin, CreatedAt: now}}
 		for _, sp := range specs {
 			st := domain.StepExecution{
@@ -141,7 +145,8 @@ func (c *Coordinator) Submit(ctx context.Context, req SubmitRequest) (Submitted,
 				Capability: sp.Capability, InputsJSON: sp.Inputs, Idempotent: sp.Idempotent, TimeoutSeconds: sp.TimeoutSeconds,
 				Skills: sp.Skills,
 			}
-			if _, err := c.resolveSkills(ctx, req.ProjectID, sp.Skills); err != nil {
+			skills, err := c.resolveSkills(ctx, req.ProjectID, sp.Skills)
+			if err != nil {
 				se, ok := domain.IsSkillError(err)
 				if !ok {
 					return Submitted{}, false, fmt.Errorf("step %s: %w", sp.Name, err)
@@ -151,6 +156,20 @@ func (c *Coordinator) Submit(ctx context.Context, req SubmitRequest) (Submitted,
 				}
 				out.Steps = append(out.Steps, st)
 				continue
+			}
+			if sp.Agent != nil {
+				sc, ref, err := c.bindAgent(ctx, req.ProjectID, &st, *sp.Agent, skills, now)
+				if err != nil {
+					return Submitted{}, false, fmt.Errorf("step %s: %w", sp.Name, err)
+				}
+				if ref != nil {
+					if err := st.Refuse(now, ref.reason()); err != nil {
+						return Submitted{}, false, err
+					}
+					out.Steps = append(out.Steps, st)
+					continue
+				}
+				contexts = append(contexts, *sc)
 			}
 			preq := policyRequest(req.By, req.Trigger, req.ProjectID, pin, sp.Capability)
 			res, err := c.decide(ctx, preq)
@@ -177,7 +196,7 @@ func (c *Coordinator) Submit(ctx context.Context, req SubmitRequest) (Submitted,
 		if err != nil {
 			return Submitted{}, false, fmt.Errorf("encode outcome: %w", err)
 		}
-		_, _, err = c.store.CreateOnce(ctx, domain.CommandRecord{Name: CmdSubmit, Key: req.Key, Fingerprint: fp, Result: result, At: now}, out.Execution, out.Steps, out.Approvals...)
+		_, _, err = c.store.CreateOnce(ctx, domain.CommandRecord{Name: CmdSubmit, Key: req.Key, Fingerprint: fp, Result: result, At: now}, out.Execution, out.Steps, contexts, out.Approvals...)
 		if errors.Is(err, domain.ErrDuplicateCommand) {
 			continue
 		}
@@ -252,6 +271,9 @@ func plan(req SubmitRequest) (*domain.DefinitionPin, []StepSpec, error) {
 		if sp.Name == "" || sp.Capability == "" || seen[sp.Name] {
 			return nil, nil, fmt.Errorf("%w: step %q needs a unique name and a capability", domain.ErrInvalid, sp.Name)
 		}
+		if err := validAgentSpec(sp); err != nil {
+			return nil, nil, err
+		}
 		seen[sp.Name] = true
 	}
 	return pin, specs, nil
@@ -269,6 +291,14 @@ func workflowSpecs(w domain.Workflow, overrides map[string]string) ([]StepSpec, 
 	specs := make([]StepSpec, 0, len(order))
 	for _, i := range order {
 		st := w.Steps[i]
+		if st.Type == domain.StepTypeAgent {
+			sp, err := agentStepSpec(st, vars)
+			if err != nil {
+				return nil, err
+			}
+			specs = append(specs, sp)
+			continue
+		}
 		if st.Capability == "" {
 			return nil, fmt.Errorf("%w: workflow step %s (%s) names no capability and cannot run yet", domain.ErrInvalid, st.ID, st.Type)
 		}
@@ -317,4 +347,45 @@ func fingerprint(v any) (string, error) {
 
 func validCommandKey(key string) bool {
 	return key != "" && utf8.ValidString(key) && utf8.RuneCountInString(key) <= 128
+}
+
+// agentStepSpec is the agent.run Step of an agent Workflow step: its prompt, with variables
+// replaced, is the prompt input.
+func agentStepSpec(st domain.WorkflowStep, vars map[string]string) (StepSpec, error) {
+	if st.AgentID == "" && st.TeamID == "" {
+		return StepSpec{}, fmt.Errorf("%w: agent step %s names no agent or team", domain.ErrInvalid, st.ID)
+	}
+	prompt, err := domain.Substitute(st.Prompt, vars)
+	if err != nil {
+		return StepSpec{}, fmt.Errorf("prompt of step %s: %w", st.ID, err)
+	}
+	in, err := json.Marshal(map[string]string{domain.AgentRunPromptInput: prompt})
+	if err != nil {
+		return StepSpec{}, fmt.Errorf("encode prompt of step %s: %w", st.ID, err)
+	}
+	return StepSpec{
+		Name: st.ID, Capability: string(domain.CapabilityAgentRun), Inputs: in, TimeoutSeconds: st.TimeoutSeconds,
+		Agent: &AgentSpec{AgentID: st.AgentID, TeamID: st.TeamID, Role: st.Role},
+	}, nil
+}
+
+// validAgentSpec: agent.run Steps, and only they, name an Agent (or a Team and Role) and carry a
+// non-blank prompt input.
+func validAgentSpec(sp StepSpec) error {
+	isAgent := sp.Capability == string(domain.CapabilityAgentRun)
+	switch {
+	case !isAgent && sp.Agent == nil:
+		return nil
+	case !isAgent || sp.Agent == nil:
+		return fmt.Errorf("%w: step %s: agent.run and an agent go together", domain.ErrInvalid, sp.Name)
+	case (sp.Agent.AgentID == "") == (sp.Agent.TeamID == ""),
+		sp.Agent.AgentID != "" && (!domain.ValidAgentID(sp.Agent.AgentID) || sp.Agent.Role != ""),
+		sp.Agent.TeamID != "" && sp.Agent.Role == "":
+		return fmt.Errorf("%w: step %s needs an agent id, or a team and a role", domain.ErrInvalid, sp.Name)
+	}
+	var in map[string]string
+	if err := json.Unmarshal(sp.Inputs, &in); err != nil || strings.TrimSpace(in[domain.AgentRunPromptInput]) == "" || len(in) != 1 {
+		return fmt.Errorf("%w: step %s needs a prompt input and nothing else", domain.ErrInvalid, sp.Name)
+	}
+	return nil
 }

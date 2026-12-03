@@ -75,6 +75,15 @@ func Args(req ports.AgentRequest) []string {
 	return append(argv, "-")
 }
 
+// Limits: read-only Steps only (ADR-0079), and none at all until its command sandbox is shown to
+// work inside Worker confinement (ADR-0081).
+func (p *Provider) Limits() ports.AgentLimits {
+	if !p.verified {
+		return ports.AgentLimits{Unusable: ports.RefusalCommandSandbox}
+	}
+	return ports.AgentLimits{}
+}
+
 func (p *Provider) Start(ctx context.Context, req ports.AgentRequest, sink ports.AgentSink) (ports.AgentRun, error) {
 	if err := cliagent.Check(req); err != nil {
 		return nil, fmt.Errorf("codex: %w", err)

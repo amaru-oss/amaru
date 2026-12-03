@@ -205,12 +205,15 @@ func DefinitionSuite(t *testing.T, newStore func(t *testing.T) ports.ExecutionSt
 		c := build(s)
 		draft := flow()
 		draft.Status = domain.WorkflowDraft
-		agent := flow()
-		agent.Steps = append(agent.Steps, domain.WorkflowStep{ID: "write", Name: "Write", Type: domain.StepTypeAgent, AgentID: "coder", Prompt: "do it"})
+		gate := flow()
+		gate.Steps = append(gate.Steps, domain.WorkflowStep{ID: "ok", Name: "OK", Type: domain.StepTypeApproval, Prompt: "ship it?"})
+		nobody := flow()
+		nobody.Steps = append(nobody.Steps, domain.WorkflowStep{ID: "write", Name: "Write", Type: domain.StepTypeAgent, Prompt: "do it"})
 		w := flow()
 		for name, req := range map[string]coordinator.SubmitRequest{
 			"draft":                     {ProjectID: "p1", Key: "a", Workflow: &draft},
-			"step without capability":   {ProjectID: "p1", Key: "b", Workflow: &agent},
+			"step without capability":   {ProjectID: "p1", Key: "b", Workflow: &gate},
+			"agent step without agent":  {ProjectID: "p1", Key: "f", Workflow: &nobody},
 			"workflow and steps":        {ProjectID: "p1", Key: "c", Workflow: &w, Steps: []coordinator.StepSpec{{Name: "a", Capability: "x.y"}}},
 			"revision without workflow": {ProjectID: "p1", Key: "d", Revision: sha, Steps: []coordinator.StepSpec{{Name: "a", Capability: "x.y"}}},
 			"bad revision":              {ProjectID: "p1", Key: "e", Workflow: &w, Revision: "main"},

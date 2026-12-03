@@ -119,8 +119,37 @@ type AgentProvider interface {
 	Name() string
 	// Isolation says whether a run sees only the tools the Platform provisioned.
 	Isolation() domain.ToolIsolation
+	// Limits declares, before any run, what Start refuses. The Coordinator checks it when a Step
+	// is submitted (ADR-0082 decision 6), so a refusal is on record before the Step is queued.
+	// It must agree with Start: Start refuses exactly what Limits declares unsupported.
+	Limits() AgentLimits
 	// Start checks the request, refuses what it cannot enforce (an *AgentRefusal, nothing
 	// started) and otherwise starts the CLI. An invalid request is domain.ErrInvalid; a missing
 	// executable wraps ErrExecutableNotFound.
 	Start(ctx context.Context, req AgentRequest, sink AgentSink) (AgentRun, error)
+}
+
+// AgentLimits is what an agent Provider can enforce. A false field means requests that ask for it
+// are refused with the matching reason; Unusable, when set, is the reason every request is refused.
+type AgentLimits struct {
+	Unusable         string `json:"unusable,omitempty"`
+	WorktreeWrite    bool   `json:"worktreeWrite"`
+	WorktreeCommands bool   `json:"worktreeCommands"`
+	MCP              bool   `json:"mcp"`
+}
+
+// Refusal returns the refusal reason of a request with the given scope, or "" when the Provider
+// can run it. The order is the order Start checks in.
+func (l AgentLimits) Refusal(write bool, commands, mcpServers int) string {
+	switch {
+	case l.Unusable != "":
+		return l.Unusable
+	case write && !l.WorktreeWrite:
+		return RefusalWorktreeWrite
+	case commands > 0 && !l.WorktreeCommands:
+		return RefusalWorktreeCommands
+	case mcpServers > 0 && !l.MCP:
+		return RefusalMCP
+	}
+	return ""
 }

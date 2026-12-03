@@ -417,6 +417,13 @@ func TestContextWithPostgres(t *testing.T) {
 	})
 }
 
+func TestAgentBindingWithPostgres(t *testing.T) {
+	coordtest.AgentBindingSuite(t, func(t *testing.T) coordtest.AgentStores {
+		db := migratedDB(t)
+		return coordtest.AgentStores{Executions: NewExecutionStore(db), Projects: NewProjectStore(db), Skills: NewSkillStore(db), Contexts: NewContextStore(db), Agents: NewAgentStore(db)}
+	})
+}
+
 func TestContextStoreConformance(t *testing.T) {
 	porttest.ContextStore(t, func(t *testing.T) (ports.ContextStore, func(string, string)) {
 		db := migratedDB(t)
@@ -469,7 +476,7 @@ func TestApprovalsAreFinalInTheDatabase(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err := s.CreateOnce(context.Background(), domain.CommandRecord{Name: "execution.submit", Key: "k", Fingerprint: "f", Result: []byte(`{}`), At: e.CreatedAt}, e, []domain.StepExecution{st}, a); err != nil {
+	if _, _, err := s.CreateOnce(context.Background(), domain.CommandRecord{Name: "execution.submit", Key: "k", Fingerprint: "f", Result: []byte(`{}`), At: e.CreatedAt}, e, []domain.StepExecution{st}, nil, a); err != nil {
 		t.Fatal(err)
 	}
 	for name, q := range map[string]string{

@@ -46,6 +46,19 @@ func (s *ContextStore) Record(ctx context.Context, c domain.StepContext) (domain
 	return old, nil
 }
 
+// insertContext records a new Step's context in the caller's transaction (CreateOnce).
+func insertContext(ctx context.Context, tx *sql.Tx, c domain.StepContext) error {
+	items, err := json.Marshal(c.Items)
+	if err != nil {
+		return fmt.Errorf("postgres: encode context items: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx, `INSERT INTO step_contexts (`+contextColumns+`) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+		c.ExecutionID, c.StepID, c.Format, c.Hash, c.Document, items, c.CreatedAt.UTC()); err != nil {
+		return mapCreateErr(err, "context", c.StepID)
+	}
+	return nil
+}
+
 func (s *ContextStore) Get(ctx context.Context, executionID, stepID string) (domain.StepContext, error) {
 	return getContext(ctx, s.db, executionID, stepID)
 }

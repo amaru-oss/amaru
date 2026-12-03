@@ -44,7 +44,7 @@ func ApprovalStore(t *testing.T, newStore func(t *testing.T) ports.ExecutionStor
 			t.Fatal(err)
 		}
 		a := newApproval(t, exec+".a", exec, steps[0].ID)
-		_, cs, err := s.CreateOnce(ctx, rec("k-"+exec), e, steps, a)
+		_, cs, err := s.CreateOnce(ctx, rec("k-"+exec), e, steps, nil, a)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -95,14 +95,14 @@ func ApprovalStore(t *testing.T, newStore func(t *testing.T) ports.ExecutionStor
 		s := newStore(t)
 		e, steps := newExec("e1", "s1")
 		elsewhere := newApproval(t, "a1", "e1", "other")
-		if _, _, err := s.CreateOnce(ctx, rec("k1"), e, steps, elsewhere); !errors.Is(err, domain.ErrInvalid) {
+		if _, _, err := s.CreateOnce(ctx, rec("k1"), e, steps, nil, elsewhere); !errors.Is(err, domain.ErrInvalid) {
 			t.Fatalf("wrong step: %v", err)
 		}
 		decided := newApproval(t, "a2", "e1", "s1")
 		if err := decided.Decide(t0, maintainer, domain.OutcomeApproved, "", decided.Evidence.Digest); err != nil {
 			t.Fatal(err)
 		}
-		if _, _, err := s.CreateOnce(ctx, rec("k2"), e, steps, decided); !errors.Is(err, domain.ErrInvalid) {
+		if _, _, err := s.CreateOnce(ctx, rec("k2"), e, steps, nil, decided); !errors.Is(err, domain.ErrInvalid) {
 			t.Fatalf("already decided: %v", err)
 		}
 		if _, _, err := s.Get(ctx, "e1"); !errors.Is(err, domain.ErrNotFound) {
@@ -117,11 +117,11 @@ func ApprovalStore(t *testing.T, newStore func(t *testing.T) ports.ExecutionStor
 		w, wsteps := newExec("e2", "s2")
 		_ = wsteps
 		ok := newApproval(t, "dup", "e2", "s2")
-		if _, _, err := s.CreateOnce(ctx, rec("k3"), w, wsteps, ok); err != nil {
+		if _, _, err := s.CreateOnce(ctx, rec("k3"), w, wsteps, nil, ok); err != nil {
 			t.Fatal(err)
 		}
 		e3, steps3 := newExec("e3", "s3")
-		if _, _, err := s.CreateOnce(ctx, rec("k4"), e3, steps3, newApproval(t, "dup", "e3", "s3")); !errors.Is(err, domain.ErrExists) {
+		if _, _, err := s.CreateOnce(ctx, rec("k4"), e3, steps3, nil, newApproval(t, "dup", "e3", "s3")); !errors.Is(err, domain.ErrExists) {
 			t.Fatalf("duplicate approval id: %v", err)
 		}
 		if _, _, err := s.Get(ctx, "e3"); !errors.Is(err, domain.ErrNotFound) {
@@ -255,7 +255,7 @@ func ApprovalStore(t *testing.T, newStore func(t *testing.T) ports.ExecutionStor
 			}
 			a := newApproval(t, exec+".a", exec, steps[0].ID)
 			a.ProjectID, a.RequestedAt = project, at
-			_, cs, err := s.CreateOnce(ctx, rec("k-"+exec), e, steps, a)
+			_, cs, err := s.CreateOnce(ctx, rec("k-"+exec), e, steps, nil, a)
 			if err != nil {
 				t.Fatal(err)
 			}
