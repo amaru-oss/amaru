@@ -99,7 +99,7 @@ type EmbeddedWorker struct {
 }
 
 func NewEmbeddedWorker(session *Session, worker embedded.Worker) (*EmbeddedWorker, error) {
-	if session == nil || worker.Runner == nil {
+	if session == nil || (worker.Runner == nil && len(worker.Runners) == 0) {
 		return nil, errors.New("embedded Worker requires session and Runner")
 	}
 	return &EmbeddedWorker{session: session, worker: worker, ready: make(chan struct{}), done: make(chan struct{})}, nil

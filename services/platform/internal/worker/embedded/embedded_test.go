@@ -141,6 +141,39 @@ func TestFailureAndPanicAreReported(t *testing.T) {
 	}
 }
 
+func TestAssignmentsRunOnTheRunnerOfTheirCapability(t *testing.T) {
+	var ran atomic.Int32
+	byCapability := &embedded.Worker{Slots: 2, HeartbeatPeriod: time.Hour, Runners: map[string]embedded.Runner{
+		"code.test": embedded.RunnerFunc(func(_ context.Context, a ports.Assignment) embedded.Outcome { ran.Add(1); return succeed(nil, a) }),
+	}}
+	r := newRig(t, byCapability, time.Minute)
+	r.queue("e1", "s1")
+	r.until("the mapped Step to succeed", func() bool { return r.states("e1")["s1"] == domain.StepSucceeded })
+	if ran.Load() != 1 {
+		t.Fatalf("the code.test Runner ran %d times", ran.Load())
+	}
+
+	// A Capability with no Runner, and no default Runner, fails the attempt.
+	unmapped := &embedded.Worker{HeartbeatPeriod: time.Hour, Runners: map[string]embedded.Runner{"agent.run": embedded.RunnerFunc(succeed)}}
+	r = newRig(t, unmapped, time.Minute)
+	r.queue("e1", "s1")
+	r.until("the unmapped Step to fail", func() bool { return r.states("e1")["s1"] == domain.StepFailed })
+	if _, steps, _ := r.store.Get(r.ctx, "e1"); steps[0].Error == nil || steps[0].Error.Code != embedded.CodeCapabilityUnsupported {
+		t.Fatalf("error %+v", steps[0].Error)
+	}
+
+	// The default Runner takes what the map does not name.
+	var fallback atomic.Int32
+	mixed := &embedded.Worker{HeartbeatPeriod: time.Hour, Runners: map[string]embedded.Runner{"agent.run": embedded.RunnerFunc(succeed)},
+		Runner: embedded.RunnerFunc(func(_ context.Context, a ports.Assignment) embedded.Outcome { fallback.Add(1); return succeed(nil, a) })}
+	r = newRig(t, mixed, time.Minute)
+	r.queue("e1", "s1")
+	r.until("the default Runner's Step to succeed", func() bool { return r.states("e1")["s1"] == domain.StepSucceeded })
+	if fallback.Load() != 1 {
+		t.Fatalf("the default Runner ran %d times", fallback.Load())
+	}
+}
+
 func TestSlotsLimitConcurrency(t *testing.T) {
 	var cur, peak atomic.Int32
 	r := newRig(t, &embedded.Worker{Slots: 2, HeartbeatPeriod: time.Hour, Runner: embedded.RunnerFunc(

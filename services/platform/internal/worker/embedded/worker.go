@@ -40,18 +40,33 @@ type RunnerFunc func(ctx context.Context, a ports.Assignment) Outcome
 func (f RunnerFunc) Run(ctx context.Context, a ports.Assignment) Outcome { return f(ctx, a) }
 
 // Worker is the embedded Worker. The zero value of Slots means one slot and of HeartbeatPeriod ten
-// seconds. Runner is required.
+// seconds. An Assignment runs on the Runner of its Capability in Runners, else on Runner; with
+// neither, the attempt fails with CodeCapabilityUnsupported (ADR-0082 decision 5). At least one
+// Runner is required.
 type Worker struct {
 	Slots           int
 	HeartbeatPeriod time.Duration
 	Runner          Runner
+	Runners         map[string]Runner
+}
+
+// CodeCapabilityUnsupported is the error code of an attempt whose Capability no Runner of this
+// Worker runs.
+const CodeCapabilityUnsupported = "capability_unsupported"
+
+// runner returns the Runner of capability, or nil.
+func (w *Worker) runner(capability string) Runner {
+	if r, ok := w.Runners[capability]; ok && r != nil {
+		return r
+	}
+	return w.Runner
 }
 
 // Run serves link until ctx ends or the link closes (both return nil). On return every running
 // attempt has been cancelled and has finished; no Result is sent for a cancelled attempt, because
 // the Platform decides what a stopped Worker's Steps become (the restart rule).
 func (w *Worker) Run(ctx context.Context, link ports.WorkerLink) error {
-	if w.Runner == nil {
+	if w.Runner == nil && len(w.Runners) == 0 {
 		return errors.New("embedded worker: no Runner")
 	}
 	slots, beat := w.Slots, w.HeartbeatPeriod
@@ -242,7 +257,11 @@ func (w *Worker) runSafely(ctx context.Context, link ports.WorkerLink, a ports.A
 			out = Outcome{Result: ports.OutcomeFailed, ErrorCode: "runner_panic", ErrorDetail: fmt.Sprint(r)}
 		}
 	}()
-	return w.Runner.Run(ctx, a)
+	r := w.runner(a.Capability)
+	if r == nil {
+		return Outcome{Result: ports.OutcomeFailed, ErrorCode: CodeCapabilityUnsupported, ErrorDetail: "this worker runs no " + a.Capability + " steps"}
+	}
+	return r.Run(ctx, a)
 }
 
 func ignoreClosed(ctx context.Context, err error) error {
