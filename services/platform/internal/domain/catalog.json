@@ -1,5 +1,16 @@
 [
   {
+    "id": "agent.run",
+    "title": "Run an Agent on a task",
+    "description": "Runs the Step's Agent through its agent Provider on the prompt, in the Work Item's Worktree. The Platform sets this Capability on agent Workflow steps; a Workflow never names it.",
+    "inputs": [
+      {"name": "prompt", "kind": "text", "required": true, "description": "The Step's task, from the Workflow step's prompt"}
+    ],
+    "outputs": [
+      {"name": "summary", "kind": "file", "mediaTypes": ["text/markdown"], "description": "The agent's final answer"}
+    ]
+  },
+  {
     "id": "code.test",
     "title": "Run a software project's tests",
     "description": "Runs the project's static checks and tests. The exit codes are the verdict; the report lists each command.",

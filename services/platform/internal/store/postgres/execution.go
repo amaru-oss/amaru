@@ -44,14 +44,14 @@ func timePtr(n sql.NullTime) *time.Time {
 func nullString(s string) sql.NullString { return sql.NullString{String: s, Valid: s != ""} }
 
 func (s *ExecutionStore) Create(ctx context.Context, e domain.Execution, steps []domain.StepExecution) (domain.Execution, []domain.StepExecution, error) {
-	return s.create(ctx, nil, e, steps, nil)
+	return s.create(ctx, nil, e, steps, nil, nil)
 }
 
-func (s *ExecutionStore) CreateOnce(ctx context.Context, rec domain.CommandRecord, e domain.Execution, steps []domain.StepExecution, approvals ...domain.Approval) (domain.Execution, []domain.StepExecution, error) {
+func (s *ExecutionStore) CreateOnce(ctx context.Context, rec domain.CommandRecord, e domain.Execution, steps []domain.StepExecution, contexts []domain.StepContext, approvals ...domain.Approval) (domain.Execution, []domain.StepExecution, error) {
 	if err := rec.Valid(); err != nil {
 		return domain.Execution{}, nil, err
 	}
-	return s.create(ctx, &rec, e, steps, approvals)
+	return s.create(ctx, &rec, e, steps, contexts, approvals)
 }
 
 // insertCommand stores the record in the caller's transaction. A taken (name, key) is
@@ -84,7 +84,7 @@ func (s *ExecutionStore) Command(ctx context.Context, name, key string) (domain.
 	return rec, nil
 }
 
-func (s *ExecutionStore) create(ctx context.Context, rec *domain.CommandRecord, e domain.Execution, steps []domain.StepExecution, approvals []domain.Approval) (domain.Execution, []domain.StepExecution, error) {
+func (s *ExecutionStore) create(ctx context.Context, rec *domain.CommandRecord, e domain.Execution, steps []domain.StepExecution, contexts []domain.StepContext, approvals []domain.Approval) (domain.Execution, []domain.StepExecution, error) {
 	if e.ID == "" {
 		return domain.Execution{}, nil, fmt.Errorf("%w: execution needs an id", domain.ErrInvalid)
 	}
@@ -94,6 +94,9 @@ func (s *ExecutionStore) create(ctx context.Context, rec *domain.CommandRecord, 
 			return domain.Execution{}, nil, fmt.Errorf("%w: step %q does not belong to execution %s", domain.ErrInvalid, st.ID, e.ID)
 		}
 		seen[st.ID] = true
+	}
+	if err := ports.ValidStepContexts(e.ID, seen, contexts); err != nil {
+		return domain.Execution{}, nil, err
 	}
 	for _, a := range approvals {
 		if a.Gate.ExecutionID != e.ID || !seen[a.Gate.StepID] {
@@ -137,6 +140,11 @@ func (s *ExecutionStore) create(ctx context.Context, rec *domain.CommandRecord, 
 			return domain.Execution{}, nil, mapCreateErr(err, "step", st.ID)
 		}
 		out[i] = st
+	}
+	for _, c := range contexts {
+		if err := insertContext(ctx, tx, c); err != nil {
+			return domain.Execution{}, nil, err
+		}
 	}
 	for _, a := range approvals {
 		if err := insertApproval(ctx, tx, a); err != nil {

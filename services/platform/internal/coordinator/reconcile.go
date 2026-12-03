@@ -23,10 +23,12 @@ type Coordinator struct {
 	newApprovalID  func() string
 	limits         Limits
 	timeouts       domain.Timeouts
-	grants         ports.GrantStore   // nil: no Grants exist, only rules allow
-	contexts       ports.ContextStore // nil: no context can be recorded
-	skills         ports.SkillStore   // nil: no Skill exists, so a Step that pins one is refused
-	trust          ports.TrustStore   // nil: no Project is trusted, so no Step starts
+	grants         ports.GrantStore       // nil: no Grants exist, only rules allow
+	contexts       ports.ContextStore     // nil: no context can be recorded
+	agents         ports.AgentStore       // nil: no Agent exists, so an agent Step is refused
+	providers      ports.ProviderResolver // nil: no agent Provider exists, so an agent Step is refused
+	skills         ports.SkillStore       // nil: no Skill exists, so a Step that pins one is refused
+	trust          ports.TrustStore       // nil: no Project is trusted, so no Step starts
 	rules          []domain.PolicyRule
 	redactor       domain.Redactor // applied to Worker text before it is stored
 	assignMu       sync.Mutex      // one lease decision at a time: count, check and lease are one step

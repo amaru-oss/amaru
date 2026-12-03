@@ -292,10 +292,10 @@ type faultExecutions struct {
 	f *commandFault
 }
 
-func (s faultExecutions) CreateOnce(ctx context.Context, r domain.CommandRecord, e domain.Execution, ss []domain.StepExecution, aa ...domain.Approval) (out domain.Execution, steps []domain.StepExecution, err error) {
+func (s faultExecutions) CreateOnce(ctx context.Context, r domain.CommandRecord, e domain.Execution, ss []domain.StepExecution, cc []domain.StepContext, aa ...domain.Approval) (out domain.Execution, steps []domain.StepExecution, err error) {
 	err = s.f.run(func() error {
 		var e2 error
-		out, steps, e2 = s.ExecutionStore.CreateOnce(ctx, r, e, ss, aa...)
+		out, steps, e2 = s.ExecutionStore.CreateOnce(ctx, r, e, ss, cc, aa...)
 		return e2
 	})
 	return

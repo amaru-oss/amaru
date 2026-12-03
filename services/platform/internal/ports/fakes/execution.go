@@ -25,6 +25,7 @@ type ExecutionStore struct {
 	log      *AuditLog
 	stream   map[string][]recordedEvent
 	captures map[string]domain.ResultCapture
+	contexts *ContextStore
 }
 
 var (
@@ -43,8 +44,13 @@ func NewExecutionStore() *ExecutionStore {
 		log:      &AuditLog{},
 		stream:   map[string][]recordedEvent{},
 		captures: map[string]domain.ResultCapture{},
+		contexts: NewContextStore(),
 	}
 }
+
+// Contexts is the ContextStore that reads the contexts CreateOnce records, like the ContextStore
+// of the same database does in PostgreSQL.
+func (s *ExecutionStore) Contexts() *ContextStore { return s.contexts }
 
 func clone[T any](v T) T {
 	b, err := json.Marshal(v)
@@ -59,14 +65,14 @@ func clone[T any](v T) T {
 }
 
 func (s *ExecutionStore) Create(_ context.Context, e domain.Execution, steps []domain.StepExecution) (domain.Execution, []domain.StepExecution, error) {
-	return s.create(nil, e, steps, nil)
+	return s.create(nil, e, steps, nil, nil)
 }
 
-func (s *ExecutionStore) CreateOnce(_ context.Context, rec domain.CommandRecord, e domain.Execution, steps []domain.StepExecution, approvals ...domain.Approval) (domain.Execution, []domain.StepExecution, error) {
+func (s *ExecutionStore) CreateOnce(_ context.Context, rec domain.CommandRecord, e domain.Execution, steps []domain.StepExecution, contexts []domain.StepContext, approvals ...domain.Approval) (domain.Execution, []domain.StepExecution, error) {
 	if err := rec.Valid(); err != nil {
 		return domain.Execution{}, nil, err
 	}
-	return s.create(&rec, e, steps, approvals)
+	return s.create(&rec, e, steps, contexts, approvals)
 }
 
 func (s *ExecutionStore) Command(_ context.Context, name, key string) (domain.CommandRecord, error) {
@@ -79,7 +85,7 @@ func (s *ExecutionStore) Command(_ context.Context, name, key string) (domain.Co
 	return clone(rec), nil
 }
 
-func (s *ExecutionStore) create(rec *domain.CommandRecord, e domain.Execution, steps []domain.StepExecution, approvals []domain.Approval) (domain.Execution, []domain.StepExecution, error) {
+func (s *ExecutionStore) create(rec *domain.CommandRecord, e domain.Execution, steps []domain.StepExecution, contexts []domain.StepContext, approvals []domain.Approval) (domain.Execution, []domain.StepExecution, error) {
 	if e.ID == "" {
 		return domain.Execution{}, nil, fmt.Errorf("%w: execution needs an id", domain.ErrInvalid)
 	}
@@ -89,6 +95,9 @@ func (s *ExecutionStore) create(rec *domain.CommandRecord, e domain.Execution, s
 			return domain.Execution{}, nil, fmt.Errorf("%w: step %q does not belong to execution %s", domain.ErrInvalid, st.ID, e.ID)
 		}
 		seen[st.ID] = true
+	}
+	if err := ports.ValidStepContexts(e.ID, seen, contexts); err != nil {
+		return domain.Execution{}, nil, err
 	}
 	var requested []domain.AuditEvent
 	for _, a := range approvals {
@@ -146,6 +155,11 @@ func (s *ExecutionStore) create(rec *domain.CommandRecord, e domain.Execution, s
 		s.byExec[e.ID] = append(s.byExec[e.ID], a.ID)
 		s.log.append(requested[i])
 	}
+	s.contexts.mu.Lock()
+	for _, c := range contexts {
+		s.contexts.rows[[2]string{c.ExecutionID, c.StepID}] = clone(c)
+	}
+	s.contexts.mu.Unlock()
 	return clone(e), clone(out), nil
 }
 

@@ -38,9 +38,14 @@ type ExecutionStore interface {
 	// CreateOnce is Create plus the command record, in one write. It returns
 	// domain.ErrDuplicateCommand, and writes nothing, when the record's Name and Key are stored.
 	//
+	// contexts are the assembled contexts of Steps in steps (ADR-0082 decision 2), recorded in the
+	// same write so a Step is never queued without the context it will run with; each must be
+	// valid (domain.StepContext.Validate) and name a Step in steps at most once. The ContextStore
+	// of the same backend reads them.
+	//
 	// approvals are stored with the Execution, at version 1, each with its `approval.requested`
 	// audit event in the same write; each must be requested and gate a Step in steps.
-	CreateOnce(ctx context.Context, rec domain.CommandRecord, e domain.Execution, steps []domain.StepExecution, approvals ...domain.Approval) (domain.Execution, []domain.StepExecution, error)
+	CreateOnce(ctx context.Context, rec domain.CommandRecord, e domain.Execution, steps []domain.StepExecution, contexts []domain.StepContext, approvals ...domain.Approval) (domain.Execution, []domain.StepExecution, error)
 	CommandReader
 
 	// Commit applies the change and returns the stored rows with their new versions (the

@@ -99,3 +99,10 @@ func TestMultiStepEvidenceWalkthrough(t *testing.T) {
 func TestTerminalOverInProcessLink(t *testing.T) {
 	coordtest.TerminalSuite(t, newFake, func(*testing.T) (ports.PlatformLink, ports.WorkerLink) { return inproc.Pair() })
 }
+
+func TestAgentBinding(t *testing.T) {
+	coordtest.AgentBindingSuite(t, func(*testing.T) coordtest.AgentStores {
+		e := fakes.NewExecutionStore()
+		return coordtest.AgentStores{Executions: e, Projects: fakes.NewProjectStore(), Skills: fakes.NewSkillStore(), Contexts: e.Contexts(), Agents: fakes.NewAgentStore(e)}
+	})
+}

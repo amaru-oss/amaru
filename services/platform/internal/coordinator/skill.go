@@ -18,9 +18,10 @@ import (
 // reason, like a revoked Grant. Without WithSkills no Skill exists, so a Step that pins one is
 // refused: the Coordinator fails closed.
 //
-// Not implemented: Skills named by a Workflow definition or an Agent (neither carries Skills yet),
-// recording the resolved Skills as the Step's context (FEAT-SKL-002), reading Project Skills from
-// the Project (a Skill reaches the store through ports.SkillStore.Add).
+// The resolved Skills of an agent Step are recorded in its Agent snapshot and context at Submit
+// (agent_bind.go). Not implemented: Skills named by a Workflow definition or an Agent (neither
+// carries Skills yet), reading Project Skills from the Project (a Skill reaches the store through
+// ports.SkillStore.Add).
 
 // WithSkills sets where Skills are read.
 func WithSkills(s ports.SkillStore) Option { return func(c *Coordinator) { c.skills = s } }

@@ -42,7 +42,7 @@ func ExecutionEvidence(t *testing.T, newStores func(t *testing.T) EvidenceStores
 			t.Fatal(err)
 		}
 		rec := domain.CommandRecord{Name: "execution.submit", Key: "k-" + id, Fingerprint: "fp", Result: []byte(`{}`), At: t0}
-		if _, _, err := s.Executions.CreateOnce(ctx, rec, e, steps, newApproval(t, id+".ap", id, id+".b")); err != nil {
+		if _, _, err := s.Executions.CreateOnce(ctx, rec, e, steps, nil, newApproval(t, id+".ap", id, id+".b")); err != nil {
 			t.Fatal(err)
 		}
 		a, err := domain.AssembleContext(domain.ContextInput{Intent: "work on " + id})
