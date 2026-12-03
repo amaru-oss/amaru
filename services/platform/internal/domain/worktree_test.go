@@ -56,3 +56,31 @@ func TestWorkspaceValidate(t *testing.T) {
 		}
 	}
 }
+
+func TestAgentWorktree(t *testing.T) {
+	cases := []struct {
+		name        string
+		e           Execution
+		key, branch string
+		ok          bool
+	}{
+		{"work item keys the worktree", Execution{ID: "e1", WorkItemID: "01J0Q8Z3X50000000000000030"}, "01J0Q8Z3X50000000000000030", "amaru/01J0Q8Z3X50000000000000030", true},
+		{"execution id without a work item", Execution{ID: "3f2a9c"}, "3f2a9c", "amaru/3f2a9c", true},
+		{"execution id that cannot name a worktree", Execution{ID: "exe.1"}, "", "", false},
+		{"empty", Execution{}, "", "", false},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			key, branch, err := AgentWorktree(c.e)
+			if c.ok != (err == nil) || key != c.key || branch != c.branch {
+				t.Fatalf("AgentWorktree = %q, %q, %v", key, branch, err)
+			}
+			if err != nil && !errors.Is(err, ErrInvalid) {
+				t.Fatalf("err = %v, want ErrInvalid", err)
+			}
+		})
+	}
+	if !ValidWorkItemID("01J0Q8Z3X50000000000000030") || ValidWorkItemID("P1-3") {
+		t.Fatal("ValidWorkItemID accepts only ULIDs")
+	}
+}

@@ -126,10 +126,10 @@ func (s *ExecutionStore) create(ctx context.Context, rec *domain.CommandRecord, 
 	}
 	_, err = tx.ExecContext(ctx,
 		`INSERT INTO executions (id, version, state, created_at, started_at, ended_at, error_code, error_message, project_id, environment_id,
-		   definition_workflow, definition_revision, definition_hash, definition_snapshot, requested_by, trigger_kind, definition_clone_root)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)`,
+		   definition_workflow, definition_revision, definition_hash, definition_snapshot, requested_by, trigger_kind, definition_clone_root, work_item_id)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)`,
 		e.ID, e.Version, string(e.State), e.CreatedAt.UTC(), nullTime(e.StartedAt), nullTime(e.EndedAt), code, msg, e.ProjectID, e.EnvironmentID,
-		def.workflow, def.revision, def.hash, def.snapshot, by, e.Trigger, def.cloneRoot)
+		def.workflow, def.revision, def.hash, def.snapshot, by, e.Trigger, def.cloneRoot, e.WorkItemID)
 	if err != nil {
 		return domain.Execution{}, nil, mapCreateErr(err, "execution", e.ID)
 	}
@@ -418,9 +418,9 @@ func getExecution(ctx context.Context, q metadataQuery, id string) (domain.Execu
 	var requestedBy []byte
 	err := q.QueryRowContext(ctx,
 		`SELECT id, version, state, created_at, started_at, ended_at, error_code, error_message, project_id, environment_id,
-		   definition_workflow, definition_revision, definition_hash, definition_snapshot, requested_by, trigger_kind, definition_clone_root FROM executions WHERE id = $1`, id).
+		   definition_workflow, definition_revision, definition_hash, definition_snapshot, requested_by, trigger_kind, definition_clone_root, work_item_id FROM executions WHERE id = $1`, id).
 		Scan(&e.ID, &e.Version, &state, &e.CreatedAt, &started, &ended, &code, &msg, &e.ProjectID, &e.EnvironmentID,
-			&defWorkflow, &defRevision, &defHash, &defSnapshot, &requestedBy, &e.Trigger, &defCloneRoot)
+			&defWorkflow, &defRevision, &defHash, &defSnapshot, &requestedBy, &e.Trigger, &defCloneRoot, &e.WorkItemID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return domain.Execution{}, nil, fmt.Errorf("%w: execution %s", domain.ErrNotFound, id)
 	}

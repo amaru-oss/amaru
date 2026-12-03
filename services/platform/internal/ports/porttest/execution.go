@@ -593,6 +593,31 @@ func ExecutionStore(t *testing.T, newStore func(t *testing.T) ports.ExecutionSto
 		}
 	})
 
+	t.Run("the Work Item id is stored with the Execution and never changes", func(t *testing.T) {
+		s := newStore(t)
+		e, steps := newExec("e1", "s1")
+		e.WorkItemID = "01J0Q8Z3X50000000000000030"
+		e, _ = mustCreate(t, s, e, steps)
+		got, _, err := reopen(t, s).Get(ctx, "e1")
+		if err != nil || got.WorkItemID != e.WorkItemID {
+			t.Fatalf("work item %q, %v", got.WorkItemID, err)
+		}
+		// A write that names another Work Item does not move the Execution.
+		e.WorkItemID = "01J0Q8Z3X50000000000000031"
+		if _, err := s.Commit(ctx, ports.ExecutionChange{Execution: &e}); err != nil {
+			t.Fatal(err)
+		}
+		if got, _, _ = reopen(t, s).Get(ctx, "e1"); got.WorkItemID != "01J0Q8Z3X50000000000000030" {
+			t.Fatalf("work item changed to %q", got.WorkItemID)
+		}
+		// An Execution created without one reads back empty.
+		e2, steps2 := newExec("e2", "s2")
+		mustCreate(t, s, e2, steps2)
+		if got, _, _ := reopen(t, s).Get(ctx, "e2"); got.WorkItemID != "" {
+			t.Fatalf("no work item read back as %q", got.WorkItemID)
+		}
+	})
+
 	t.Run("scopes are stored with the Execution, listed with Queued and Active, and never change", func(t *testing.T) {
 		s := newStore(t)
 		e, steps := newExec("e1", "s1", "s2")

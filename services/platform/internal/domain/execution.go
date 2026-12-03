@@ -55,10 +55,14 @@ type Execution struct {
 	// Definition is the Workflow definition the Execution runs, pinned when it is created and
 	// never changed (FEAT-WFL-002). Nil for an Execution submitted without a Workflow.
 	Definition *DefinitionPin `json:"definition,omitempty"`
-	CreatedAt  time.Time      `json:"createdAt"`
-	StartedAt  *time.Time     `json:"startedAt,omitempty"`
-	EndedAt    *time.Time     `json:"endedAt,omitempty"`
-	Error      *ExecError     `json:"error,omitempty"`
+	// WorkItemID is the Work Item the Execution was started for (ULID), set when the Execution
+	// is created and never changed; empty when it has none. It keys the agent Worktree
+	// (ADR-0082 decision 4, AgentWorktree).
+	WorkItemID string     `json:"workItemId,omitempty"`
+	CreatedAt  time.Time  `json:"createdAt"`
+	StartedAt  *time.Time `json:"startedAt,omitempty"`
+	EndedAt    *time.Time `json:"endedAt,omitempty"`
+	Error      *ExecError `json:"error,omitempty"`
 }
 
 // move changes state only from the one state the calling method is defined for, and only along
