@@ -10,7 +10,7 @@ Applies [ADR-0029](adr/0029-worker-protocol-over-websocket-and-protobuf.md) (Web
 |---|---|---|---|
 | Handshake and enrollment | `Hello`, `Welcome`, `ChallengeResponse`, `Authenticated` | W→P, P→W, W→P, P→W | ADR-0024: one-time token, Ed25519 signed challenge, short-lived session; version negotiation (ADR-0029). |
 | Offer | `Offer` | W→P | Pull-based dispatch: the Worker announces free slots. |
-| Assignment | `Assignment`, `AcceptAttempt`, `RejectAttempt` | P→W, W→P | Lease starts on accept. Carries `attempt_id`, `Revision`, `idempotency_key`, `capability_idempotent`. |
+| Assignment | `Assignment`, `AcceptAttempt`, `RejectAttempt` | P→W, W→P | Lease starts on accept. Carries `attempt_id`, `Revision`, `idempotency_key`, `capability_idempotent`; `AgentTask` for `agent.run` only (ADR-0082). |
 | Lease | `LeaseRenew`, `LeaseRelease`, `LeaseRevoked` | W→P, W→P, P→W | Heartbeat 10 s, Lease 30 s by default (periods are set in `Authenticated`). Expiry is decided in PostgreSQL, not by the Worker. |
 | Events and result | `StepEvents`, `Result`, `ResultAck` | W→P, W→P, P→W | Platform assigns `seq`; Worker ordinals deduplicate only. Duplicate completions are ignored by `attempt_id`. |
 | Cancel and drain | `Cancel`, `Drain` | P→W, W→P | `Cancel` asks the Worker to end the attempt's whole process tree within a grace period; the attempt and its Lease end with the Worker's `cancelled` Result (implemented, FEAT-EXE-003). |
@@ -164,6 +164,36 @@ message Assignment {
   // Set when the Step already has a remote job recorded (FEAT-CAP-004): the Worker
   // re-attaches to it and must not submit the work again.
   RemoteJob remote_job = 12;
+  // Set only for the agent.run Capability (ADR-0082 decision 3): the Agent
+  // snapshot and stored context of the Step, copied when the Lease is granted.
+  AgentTask agent_task = 13;
+}
+
+// AgentTask is what an agent.run attempt needs to start the chosen agent
+// Provider. The Worker treats it as input only and stores nothing beyond the
+// attempt. It carries Platform data, never secret values.
+message AgentTask {
+  // The Provider chosen at Submit, for example "claude".
+  string provider_id = 1;
+  // The model for that Provider; empty means the Provider's default.
+  string model = 2;
+  // The Step's prompt.
+  string prompt = 3;
+  // The stored context document (amaru-context/1); it already contains the
+  // Agent instructions.
+  string context_document = 4;
+  // "sha256:<64 hex>" of context_document.
+  string context_hash = 5;
+  // The agent may write to the Worktree.
+  bool worktree_write = 6;
+  // Commands the agent may run in the Worktree.
+  repeated string worktree_commands = 7;
+  // MCP servers provisioned for the run; empty until tool scope exists (#113).
+  repeated string mcp_servers = 8;
+  // The Worktree key: the Execution's Work Item id, or the Execution id.
+  string worktree_key = 9;
+  // The Worktree branch: "amaru/<worktree_key>".
+  string worktree_branch = 10;
 }
 
 // RemoteJob identifies a job that runs outside the Platform and the Worker, for

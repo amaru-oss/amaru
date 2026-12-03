@@ -1,0 +1,13 @@
+{
+  "messageId": "9",
+  "assignment": {
+    "executionId": "exe_02",
+    "stepId": "implement",
+    "attemptId": "att_4",
+    "capability": "agent.run",
+    "agentTask": {
+      "providerId": "claude",
+      "worktreeWrite": "yes"
+    }
+  }
+}
