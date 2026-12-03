@@ -21,10 +21,11 @@ import (
 // its snapshot and context: the record of what would have run.
 //
 // Not implemented: Teams (no Team exists on the Platform, so a Team step is refused), Provider
-// fallback and availability checks (#112, #131), the Work Item intent in the context (it needs
-// Execution.WorkItemKey, ADR-0082 decision 4), and an Event for a refused Step (#190). Running
-// an agent Step on a Worker is the next slice of #127; until a Worker can run agent.run, a queued
-// agent Step waits for one.
+// fallback and availability checks (#112, #131), the Work Item intent in the context (the
+// Execution records its WorkItemID, but no Work Item text is read), and an Event for a refused
+// Step (#190). The Lease grant hands a bound Step to a Worker (agent_lease.go); amaru serve does
+// not compose a Worker that runs agent.run yet (ADR-0082 slice 3), so there a queued agent Step
+// waits for one.
 
 // Refusal codes of agent Steps, recorded at the start of the Step's reason.
 const (
