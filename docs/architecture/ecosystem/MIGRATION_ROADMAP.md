@@ -43,6 +43,7 @@ The authority decisions for this phase are accepted and indexed:
 10. Supervised Delivery Loop governance and Runtime orchestration (ADR-0085).
 11. Runtime registration and audience-bound trust projection (ADR-0087).
 12. Authorization Context, ordered revocation and per-Assignment attenuation (ADR-0088).
+13. Version-pinned Work dispatch, immutable Workflow snapshots and durable Runtime receipts (ADR-0089).
 
 Exit gate:
 - Each critical authority boundary has one owner.
@@ -74,7 +75,7 @@ Initial contract families, in dependency order:
 - Principal and Organization scope.
 - Authorization Context / Policy Decision reference and Runtime trust projection (logical schemas and fixtures exist under ADR-0087/0088).
 - Runtime registration and identity.
-- Project reference, authorized Work dispatch and immutable Workflow snapshot.
+- Project reference, authorized Work dispatch and immutable Workflow snapshot (WorkDispatch, WorkflowSnapshot and WorkDispatchReceipt schemas/fixtures now exist under ADR-0089; endpoint and producer/consumer implementation remain).
 - Execution Request, accepted Result report, outbox identity and Platform receipt.
 - Delivery Loop enablement/control, policy snapshot, phase/report, side-effect identity and governance ledger references.
 - Governance audit references, Runtime operational events, Project journal ingestion, correlation, ordering and receipts.
@@ -101,7 +102,8 @@ Recommended first vertical slice:
 4. Policy and Grant evaluation as a pure deterministic domain function.
 5. Bounded Authorization Context issuance/validation and ordered authorization revocation publication.
 6. Approval authority and immutable decision records.
-7. Governance audit events.
+7. WorkDispatch issuance, authorization binding and WorkDispatchReceipt ingestion/reconciliation.
+8. Governance audit events.
 
 Implementation guidance:
 - Start with a small Rust workspace; create crates only for real dependency boundaries.
@@ -125,7 +127,8 @@ Actions:
 - Inventory services/platform coordinator, execution state, event, Artifact, Worker and Provider code.
 - Decide what can be reused as behavior/reference versus what must be redesigned.
 - Define Runtime-owned execution persistence and event production. Preserve Platform-owned Work state, Project journal, Artifact metadata/storage and durable Evidence capture under accepted ADRs unless separately superseded.
-- Implement durable Workflow/Execution lifecycle, Assignment and Lease semantics.
+- Accept WorkDispatch, validate its Work/Package versions and Authorization Context, persist the immutable WorkflowSnapshot and create an idempotent WorkDispatchReceipt in the Runtime outbox.
+- Implement durable Workflow/Execution lifecycle, Assignment and Lease semantics, including dispatch idempotency and exact WorkflowSnapshot recovery.
 - Implement the supervised Delivery Loop controller and idempotent side-effect reconciliation under ADR-0085.
 - Implement local Execution Host using the same contract as remote Hosts.
 - Integrate Platform Authorization Context, revocation stream and secret delivery; enforce AssignmentAuthorization on every Host path.
