@@ -1,0 +1,28 @@
+{
+  "snapshotId": "01ARZ3NDEKTSV4RRFFQ69G5FC6",
+  "projectId": "project-alpha",
+  "workflowId": "release-check",
+  "workflowRevision": 3,
+  "definitionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "definition": {
+    "id": "generate-lods",
+    "name": "Generate LODs",
+    "description": "",
+    "status": "active",
+    "type": "pipeline",
+    "variables": [],
+    "createdAt": "2026-12-19T10:00:00Z",
+    "updatedAt": "2026-12-19T10:00:00Z",
+    "steps": [],
+    "revision": 1,
+    "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "source": {
+    "kind": "local_commit",
+    "repositoryPath": ".",
+    "workflowPath": ".amaru/workflows/release-check.yaml",
+    "commitSha": "0123456789abcdef0123456789abcdef01234567",
+    "contentDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "capturedAt": "2026-12-19T10:00:00Z"
+  }
+}
