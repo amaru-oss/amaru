@@ -1,7 +1,8 @@
 ---
 title: OpenAPI is the canonical contract for Amaru HTTP APIs
-status: proposed
+status: accepted
 date: 2026-12-20
+deciders: Ricardo Lüders
 ---
 
 # 0105. OpenAPI is the canonical contract for Amaru HTTP APIs
@@ -66,6 +67,6 @@ During the Rust rewrite, run contract conformance against Rust handlers and shar
 - **Maintain prose-only API documentation:** rejected because it cannot reliably gate compatibility or generate clients.
 - **Use OpenAPI for WebSocket/Protobuf/event contracts:** rejected because it does not replace their native protocol schemas.
 
-## Status and approval
+## Approval
 
-Proposed for product-owner review. Existing API contracts remain authoritative until this proposal is accepted and the route inventory/migration plan is reviewed.
+Accepted by: Ricardo Lüders on 2026-12-20 under the product owner's explicit delegation recorded in ADR-0095. Acceptance establishes the product boundary and security/contract invariants described above; exact schemas, implementation details and conformance evidence remain follow-up work where identified in OPEN_QUESTIONS.
