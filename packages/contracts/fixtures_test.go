@@ -183,7 +183,11 @@ func workerV2AssignmentErrors(envelope protoreflect.Message) map[string]bool {
 	assignment := envelope.Get(selected).Message()
 	addString := func(message protoreflect.Message, fieldName string, prefix string) {
 		fd := message.Descriptor().Fields().ByName(protoreflect.Name(fieldName))
-		if fd == nil || message.Get(fd).String() == "" {
+		if fd == nil {
+			ids["required@/"+prefix+"/"+fieldName] = true
+			return
+		}
+		if message.Get(fd).String() == "" {
 			ids["required@/"+prefix+"/"+string(fd.JSONName())] = true
 		}
 	}
@@ -206,6 +210,8 @@ func workerV2AssignmentErrors(envelope protoreflect.Message) map[string]bool {
 	}
 	plan := assignment.Descriptor().Oneofs().ByName("plan_snapshot")
 	if plan == nil || assignment.WhichOneof(plan) == nil {
+		ids["required@/assignment/planSnapshot"] = true
+	} else if assignment.Get(assignment.WhichOneof(plan)).String() == "" {
 		ids["required@/assignment/planSnapshot"] = true
 	}
 	if deadline := assignment.Descriptor().Fields().ByName("deadline"); deadline == nil || !assignment.Has(deadline) {
