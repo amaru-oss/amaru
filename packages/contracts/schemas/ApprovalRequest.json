@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/ApprovalRequest.json",
+  "title": "ApprovalRequest",
+  "description": "Runtime-to-Platform request for a per-occurrence human Approval. It requests a Platform decision; it is not authority to proceed. Runtime identity is authenticated by the product channel.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "envelopeType",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "envelopeType": {
+      "const": "approval_request"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "requestId",
+        "runtimeId",
+        "organizationId",
+        "instanceId",
+        "projectId",
+        "dispatchId",
+        "executionId",
+        "gateKind",
+        "occurrence",
+        "evidenceCaptureId",
+        "evidenceDigest",
+        "authorizationContext",
+        "requester",
+        "idempotencyKey",
+        "requestedAt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "requestId": {
+          "$ref": "Ulid.json"
+        },
+        "runtimeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "organizationId": {
+          "$ref": "Ulid.json"
+        },
+        "instanceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "dispatchId": {
+          "$ref": "Ulid.json"
+        },
+        "executionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "gateKind": {
+          "enum": [
+            "step_approval",
+            "policy_required"
+          ]
+        },
+        "occurrence": {
+          "$ref": "ApprovalOccurrence.json"
+        },
+        "evidenceCaptureId": {
+          "$ref": "Ulid.json"
+        },
+        "evidenceDigest": {
+          "$ref": "Digest.json"
+        },
+        "authorizationContext": {
+          "type": "object",
+          "required": [
+            "contextId",
+            "digest"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "contextId": {
+              "$ref": "Ulid.json"
+            },
+            "digest": {
+              "$ref": "Digest.json"
+            }
+          }
+        },
+        "requester": {
+          "$ref": "Principal.json"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "requestedAt": {
+          "$ref": "Timestamp.json"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional non-secret explanation of why the gate is requesting a human decision."
+        }
+      }
+    }
+  }
+}
