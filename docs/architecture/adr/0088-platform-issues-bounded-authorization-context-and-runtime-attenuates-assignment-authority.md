@@ -123,10 +123,10 @@ No prior ADR is superseded. This ADR specifies the logical contract and enforcem
 
 ## Consequences
 
-- Contracts needs versioned schemas and fixtures for Authorization Context, revocation and Assignment attenuation.
+- Contracts now has versioned schemas and fixtures for Authorization Context, revocation and Assignment attenuation; authenticated issuance and conformance remain.
 - Platform needs auditable issuance and ordered revocation publication.
 - Runtime needs durable local validation, revocation watermark tracking, matching invalidation and strict attenuation.
-- The Worker Protobuf Assignment must eventually carry the AssignmentAuthorization shape without forwarding the Platform context.
+- The Worker Protobuf Assignment carries the AssignmentAuthorization shape without forwarding the Platform context.
 - Security validation must cover wrong audience/scope, stale Policy/Grant/Approval, changed Evidence, revocation gaps, duplicate/conflicting revocations, Host substitution, Lease fencing and expiry.
 - No credential/token format, signature algorithm, canonical serialization, transport, numeric freshness/offline values, implementation code or migration is selected by this ADR.
 
