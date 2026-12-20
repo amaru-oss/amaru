@@ -64,14 +64,14 @@ The package is currently versioned `0.x`. The package version is a maturity/rele
 
 ## 5. Known drift to resolve before schema changes
 
-1. **Worker protocol endpoint:** `WORKER_PROTOCOL.md` and comments in `worker.proto` still describe Platform as the Worker protocol peer, Assignment/Lease authority, result acknowledger and source of per-Execution sequence. ADR-0082 moves these responsibilities to Runtime. Platform remains the Host enrollment/trust authority.
-2. **Worker event ordering:** Worker-local ordinals deduplicate messages; Runtime must assign authoritative source ordering for accepted operational facts. Platform assigns the Project journal cursor only after ingestion. The two sequences must not share a field or meaning.
+1. **Worker protocol endpoint:** corrected in this PR. `WORKER_PROTOCOL.md` and comments in `worker.proto` now identify Runtime as the protocol peer and Assignment/Lease/result authority; Platform remains the Host enrollment/trust authority.
+2. **Worker event ordering:** Worker-local ordinals deduplicate messages; Runtime assigns source ordering for accepted operational facts; Platform assigns the Project journal cursor only after ingestion. The cross-product report envelope still needs to carry source identity/sequence separately from the Project cursor.
 3. **Worker Assignment authority:** the current Protobuf Assignment lacks an explicit Project reference and bounded authorization envelope required by ADR-0078/0082. Grant identifiers alone are not an authorization context.
-4. **Usage attribution:** the current Worker protocol comment says Platform adds Step Execution identity. Runtime owns the Execution/Step identity and should attach it before reporting; Platform owns the durable Usage record and capture.
+4. **Usage attribution:** corrected in this PR's protocol documentation/comments: Runtime attaches Execution/Step/attempt identity; Platform owns the durable Usage record and capture.
 5. **Delivery Loop:** the ledger GET and schemas exist, but WorkPackage/UpdateWorkPackage reject the `deliveryLoop` property and no enable/control write operations are declared. The existing ledger's `restartRecoveries` description refers to a Platform restart, which is stale after Runtime ownership. See ADR-0085.
-6. **Ownership metadata:** `packages/contracts/README.md` still names the Platform contract owner. ADR-0083 assigns canonical schema governance to Contracts, while Platform/Runtime retain semantic approval for their domains.
-7. **Versioning guide:** `CONTRACT_VERSIONING.md` still calls itself proposed and contains a pre-1.0 breaking-change exception that conflicts with accepted ADR-0025/0083. It also describes the Buf baseline as undecided although `buf.yaml` and `baseline/worker-v1.binpb` already exist.
-8. **Worker protocol guide:** `WORKER_PROTOCOL.md` says no Protobuf source exists, but the canonical `.proto` and Worker fixtures are present under `packages/contracts`.
+6. **Ownership metadata:** corrected in this PR: `packages/contracts/README.md` names Contracts as logical owner, with Platform/Runtime retaining semantic approval for their domains.
+7. **Versioning guide:** corrected in this PR: `CONTRACT_VERSIONING.md` now follows ADR-0025/0083, rejects a pre-1.0 wire-breaking exception and documents the existing Buf configuration/baseline.
+8. **Worker protocol guide:** corrected in this PR: `WORKER_PROTOCOL.md` points to the canonical `.proto` and fixture corpus and no longer duplicates the stale schema excerpt.
 
 ## 6. Contract change workflow
 
