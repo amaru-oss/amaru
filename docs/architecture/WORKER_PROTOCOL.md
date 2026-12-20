@@ -2,7 +2,7 @@
 
 Status: **Draft contract; canonical Protobuf source and Worker fixtures exist** in `packages/contracts`. No running Runtime endpoint or cross-product conformance is claimed by this document. The canonical source is `packages/contracts/proto/amaru/worker/v1/worker.proto`; update that file, not a parallel schema copy. In the tables below, W means Execution Host (the existing wire term is Worker) and R means Runtime.
 
-Applies [ADR-0029](adr/0029-worker-protocol-over-websocket-and-protobuf.md) (WebSocket + Protobuf, package `amaru.worker.v1`), [ADR-0024](adr/0024-remote-worker-registration-identity-and-delivery.md) (Host enrollment, Ed25519 identity, revision and secrets), [ADR-0042](adr/0042-durable-execution-with-explicit-restart-semantics.md), [ADR-0044](adr/0044-restart-semantics-clarifications-from-the-m1-spike.md) and [ADR-0082](adr/0082-runtime-owns-execution-host-assignment-and-lease.md). Platform remains authoritative for Host enrollment/trust; Runtime is the operational protocol peer and owns Host sessions, Assignments, Leases, fencing and result disposition. Contracts owns the wire definition. Lifecycle: [EXECUTION_ENVIRONMENTS §3](EXECUTION_ENVIRONMENTS.md#3-worker-lifecycle-and-protocol-draft).
+Applies [ADR-0029](adr/0029-worker-protocol-over-websocket-and-protobuf.md) (WebSocket + Protobuf, package `amaru.worker.v1`), [ADR-0024](adr/0024-remote-worker-registration-identity-and-delivery.md) (Host enrollment, Ed25519 identity, revision and secrets), [ADR-0042](adr/0042-durable-execution-with-explicit-restart-semantics.md), [ADR-0044](adr/0044-restart-semantics-clarifications-from-the-m1-spike.md), [ADR-0082](adr/0082-runtime-owns-execution-host-assignment-and-lease.md) and [ADR-0087](adr/0087-runtime-owns-durable-execution-and-restart-recovery.md). Platform remains authoritative for Host enrollment/trust; Runtime is the operational protocol peer and owns Host sessions, Assignments, Leases, fencing and result disposition. Contracts owns the wire definition. Lifecycle: [EXECUTION_ENVIRONMENTS §3](EXECUTION_ENVIRONMENTS.md#3-worker-lifecycle-and-protocol-draft).
 
 ## 1. Message map
 
@@ -32,7 +32,7 @@ Large payloads (Artifacts, logs over a threshold) do not use this socket. Upload
 
 The embedded Worker uses the same `Envelope` messages over an in-process, ordered, reliable channel. Differences, all deliberate:
 - No WebSocket framing, TLS, enrollment or key challenge: the process boundary is the trust boundary; `Hello`/`Welcome` still run so version negotiation and `Manifest` are exercised by the same code.
-- The embedded Host lives and dies with Runtime: after a Runtime restart its `running` Steps are recovered under [ADR-0044](adr/0044-restart-semantics-clarifications-from-the-m1-spike.md) point 2. Acks and resume (`last_ack_id`) therefore do not span restarts for it.
+- The embedded Host lives and dies with Runtime: after a Runtime restart its `running` Steps are recovered under [ADR-0087](adr/0087-runtime-owns-durable-execution-and-restart-recovery.md), which relocates ADR-0044's embedded-Host restart rule to Runtime. Acks and resume (`last_ack_id`) therefore do not span restarts for it.
 - Messages are still encoded (or at least pass through the same types) so the in-process path cannot drift from the wire path; conformance fixtures run against both ([CONTRACT_VERSIONING](CONTRACT_VERSIONING.md)).
 
 ## 4. Security notes
