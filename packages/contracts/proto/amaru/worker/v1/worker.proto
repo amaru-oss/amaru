@@ -129,8 +129,8 @@ message RemoteJob {
 message Revision {
   string repository = 1;
   string commit_sha = 2;
-  // Short-lived, repository-scoped secret reference authorized by Platform; delivered through SecretDelivery, never inline.
-  // Delivered through SecretDelivery, never inline.
+  // Short-lived, repository-scoped secret reference authorized by Platform.
+  // The value is delivered through SecretDelivery, never inline.
   string credential_secret_ref = 3;
 }
 
