@@ -87,7 +87,7 @@ Initial contract families, in dependency order:
 - Immutable Execution Configuration Snapshot, scope provenance, digest, secret references and Execution Dispatch binding (ADR-0090/0093).
 - Unified Execution Dispatch for Workflow and direct single-Step plans, optional Work version/dependency eligibility, immutable Workflow/Input snapshots and Artifact Read Grants (ADR-0093).
 - Execution Dispatch, accepted Runtime Result Report, Runtime outbox identity, Platform Ingestion Receipt and Artifact Upload Grant are now schema-defined; conformance must prove durable Artifact/Evidence capture acknowledgement.
-- Execution Host handshake, Assignment, Lease, heartbeat, cancellation, fencing and Result acknowledgement.
+- Platform-managed Execution Host enrollment/handshake and trust projection; Assignment, Lease, heartbeat, cancellation, fencing and Result acknowledgement. Q89 decides whether a standalone Runtime can authorize remote Workers without Platform.
 - Approval gate/decision reference bound to exact occurrence and Evidence digest.
 - Delivery Loop enable/control commands, policy snapshot, phase/report, side-effect identity and governance ledger references.
 - Governance audit references, Runtime operational events, Project journal ingestion, correlation, source ordering and Project cursor/watermark.
@@ -138,7 +138,7 @@ Exit gate:
 **Goal:** make Runtime the sole owner of operational execution.
 
 Actions:
-- Close or explicitly defer Q72–Q82 under the Phase 3 gate before implementing the affected cross-product integration; do not fill these gaps with implicit Runtime defaults. Phase 4 may implement Platform-owned governance records and policy/audit writes, but must not expose the unresolved external read/retention contract as stable API.
+- Close or explicitly defer Q72–Q82 and resolve Q89 before implementing the affected Platform-managed/remote-Worker integrations; do not fill these gaps with implicit Runtime defaults. The standalone local Runtime baseline can proceed independently. Phase 4 may implement Platform-owned governance records and policy/audit writes, but must not expose the unresolved external read/retention contract as stable API.
 - Inventory services/platform coordinator, execution state, event, Artifact, Worker and Provider code.
 - Decide what can be reused as behavior/reference versus what must be redesigned.
 - Define Runtime-owned execution persistence and event production. Preserve Platform-owned Work state, Project journal, Artifact metadata/storage and durable Evidence capture under accepted ADRs unless separately superseded.
@@ -159,11 +159,11 @@ Actions:
 Exit gate:
 - Standalone Runtime starts and executes local containerized work with SQLite and its local authentication/configuration model, without Platform, Brain, Environment Workers or an external broker.
 - In Platform-managed mode, Platform selects an explicitly authorized Runtime audience; Runtime validates and consumes each signed dispatch exactly once, with replay, wrong-audience, expiry, revocation and digest-mismatch tests.
-- Runtime and Host enrollment/session proofs, key rotation/recovery, revocation and reconnect pass conformance tests; stale trust fails closed.
+- In Platform-managed mode, Runtime and Host enrollment/session proofs, key rotation/recovery, revocation and reconnect pass conformance tests; stale trust fails closed.
 - Local and Platform-managed remote Host paths pass the same Assignment/Lease and container-strategy contract suite and cannot bypass fencing or scoped authorization. Platform-free remote Worker enrollment/Assignment authority is not claimed until Q89 is resolved.
-- Runtime commits accepted Execution transitions and outbox reports atomically; Platform ingestion is idempotent, source-ordered and commits journal/Evidence/Usage/Artifact metadata with a matching durable receipt.
+- In Platform-managed mode, Runtime commits accepted Execution transitions and outbox reports atomically; Platform ingestion is idempotent, source-ordered and commits journal/Evidence/Usage/Artifact metadata with a matching durable receipt.
 - Report-stream and per-Execution Event sequences are independently validated; Project cursors are Platform-assigned; unknown/unmapped Runtime Events cannot be blindly published.
-- Artifact bytes are verified and durable before Platform acknowledges their metadata capture.
+- In Platform-managed mode, Artifact bytes are verified and durable before Platform acknowledges their metadata capture.
 - Evidence reads use versioned Platform-captured snapshots only, preserve per-Execution `seq`, redact unapproved raw inputs, distinguish pending/incomplete capture from terminal Execution state and report blob availability separately.
 - Plugin-instance identities are distinct from both the per-Organization plugin-host supervisor process and Runtime/Execution Host identities; plugin host functions and Project Event subscriptions are bounded, versioned, replay-safe and cannot mutate Platform authority directly.
 - Delivery Loop commands distinguish requested from applied state and replay idempotently; Platform's ledger remains the governance authority while Runtime owns operational phases.
