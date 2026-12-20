@@ -28,18 +28,19 @@ Exit gate:
 
 ### Phase 1 — Architecture decisions
 
-**Goal:** convert the reviewed target into accepted, testable decisions.
+**Goal:** establish accepted authority boundaries and testable architecture constraints. This decision gate is complete; detailed wire contracts and implementation verification remain later gates.
 
-Create or update ADRs for:
-1. Product topology and deployment/co-location.
-2. Platform–Runtime identity, trust and authorization context.
-3. Approval and consequential-action ownership (accepted ADR-0080).
-4. Project/Work/Workflow/Execution data ownership (accepted ADR-0081).
-5. Operational events and governance audit.
-6. Cross-product result/Evidence/Event handoff (accepted ADR-0079).
-7. Assignment, Lease and Execution Host boundary (accepted ADR-0082).
-8. Contracts governance and versioning (accepted ADR-0083).
-9. Rust implementation architecture (accepted ADR-0084).
+The authority decisions for this phase are accepted and indexed:
+1. Product topology and deployment/co-location (ADR-0077).
+2. Platform–Runtime identity, trust and authorization context (ADR-0078).
+3. Approval and consequential-action ownership (ADR-0080).
+4. Project/Work/Workflow/Execution data ownership (ADR-0081).
+5. Operational events and governance audit (ADR-0086).
+6. Cross-product result/Evidence/Event handoff (ADR-0079).
+7. Assignment, Lease and Execution Host boundary (ADR-0082).
+8. Contracts governance and versioning (ADR-0083).
+9. Rust Platform modular-monolith architecture (ADR-0084).
+10. Supervised Delivery Loop governance and Runtime orchestration (ADR-0085).
 
 Exit gate:
 - Each critical authority boundary has one owner.
@@ -73,6 +74,8 @@ Initial contract families:
 - Runtime registration and identity.
 - Project reference and authorized configuration snapshot.
 - Execution Request and Execution Result.
+- Delivery Loop enablement/control, policy snapshot, phase/report, side-effect identity and governance ledger references.
+- Governance audit references, Runtime operational events, Project journal ingestion, correlation, ordering and receipts.
 - Assignment, Lease, heartbeat, cancellation and fencing.
 - Approval request/decision reference and Evidence digest.
 - Runtime result report, outbox identity and Platform ingestion receipt.
@@ -121,6 +124,7 @@ Actions:
 - Decide what can be reused as behavior/reference versus what must be redesigned.
 - Define Runtime-owned execution persistence and event production. Preserve Platform-owned Work state, Project journal, Artifact metadata/storage and durable Evidence capture under accepted ADRs unless separately superseded.
 - Implement durable Workflow/Execution lifecycle, Assignment and Lease semantics.
+- Implement the supervised Delivery Loop controller and idempotent side-effect reconciliation under ADR-0085.
 - Implement local Execution Host using the same contract as remote Hosts.
 - Integrate Platform authorization context and secret delivery.
 - Preserve crash, idempotency, fencing and no-unsafe-replay invariants; integrate Runtime-produced facts with Platform-owned Evidence and Artifact capture.
@@ -221,7 +225,7 @@ Do not copy the old Go package tree mechanically. Re-derive bounded contexts and
 | Existing issue/PR evidence is lost during migration | Decompose and link; never bulk-close or replace historical issues |
 | Approval and secret semantics weaken across boundaries | Dedicated security ADRs and adversarial contract tests |
 
-## 6. Immediate next steps after this PR
+## 6. Immediate next steps
 
 1. Treat ADR-0077 (product topology) and ADR-0078 (Platform–Runtime authorization context) as accepted; resolve only their explicitly deferred protocol and operational parameters in Contracts.
 2. Treat ADR-0079 (cross-product result/Evidence/Event handoff) as accepted; define its versioned report, receipt and Event envelopes in Contracts.
