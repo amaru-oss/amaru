@@ -46,7 +46,7 @@ A valid Runtime Trust Projection is necessary but not sufficient for an action. 
 
 ### 2.3 Execution Dispatch
 
-Work Dispatch is signed, immutable, idempotent and revocable before consumption under ADR-0093. Its signature binds the Work version, dependency eligibility, exact Workflow and configuration snapshot digests, Authorization Context digest, operation, audience and expiry. Runtime consumes one dispatch ID at most once.
+Execution Dispatch is the single signed, immutable, idempotent and revocable Platform→Runtime authority envelope under ADR-0093. It has two mutually exclusive plan variants: an immutable Workflow Snapshot, or a direct single-Step Capability/resource plus Execution Input Snapshot. A Work association is optional for either plan and, when present, binds the exact Work Package/Item/version and dependency eligibility. Runtime consumes one dispatch ID at most once. The canonical shape is `ExecutionDispatch.json`; separate Work/Workflow/direct-Step dispatch protocols are intentionally avoided.
 
 | Property | Definition |
 |---|---|
@@ -57,11 +57,19 @@ Work Dispatch is signed, immutable, idempotent and revocable before consumption 
 | Idempotency | Same dispatch identity and payload returns the same dispatch outcome. A conflicting payload for that identity is rejected. |
 | Must not contain | Ambient repository paths as authority, mutable latest-Workflow pointers, secret values or a permission to mutate Work outside Platform commands. |
 
-Work Dispatch is distinct from Runtime Assignment. Platform authorizes the Work/Workflow occurrence; Runtime chooses a Host and creates the Assignment/Lease.
+Execution Dispatch is distinct from Runtime Assignment. Platform authorizes the plan and optional Work occurrence; Runtime chooses a Host and creates the Assignment/Lease.
 
 ### 2.4 Execution Input Snapshot and Artifact Read Grant
 
-A direct single-Step plan binds an immutable prompt or Artifact version/content digest. Artifact inputs carry a separate signed, audience-bound Artifact Read Grant for one Runtime, Project and exact Artifact version. The grant is not a storage credential; the transfer protocol is a separate Contracts decision.
+| Property | Definition |
+|---|---|
+| Producer / consumer | Platform → Runtime |
+| Authority | Platform captures direct prompt input or resolves a project-relative Artifact selector to one immutable Artifact version. |
+| Required semantics | Input Snapshot ID, Project, input kind, exact prompt bytes/content digest or Artifact ID/version/content digest/media type/size, snapshot digest and creation time. Prompt content digest covers exact UTF-8 bytes; snapshot digest covers the JCS-canonicalized payload. Artifact input also binds an Artifact Read Grant ID/digest, where the grant digest covers its JCS payload excluding the detached signature. |
+| Artifact Read Grant | Platform-signed grant bound to one Runtime audience, Organization/Instance/Project, one Artifact ID/version/content digest and one Execution Input Snapshot. It is revocable and short-lived; it is not a general storage credential. |
+| Validation | Runtime verifies snapshot digest and, for Artifact input, the grant signature, audience, scope, expiry, revocation epoch, input-snapshot identity and exact Artifact digest before retrieval. Host receives only the input through its Runtime Assignment. |
+| Must not contain | Mutable Artifact paths as sole authority, broad bucket/storage credentials, secret values or Host-direct Platform access. |
+| Deferred | Exact Artifact transfer transport, range/retry behavior and storage endpoint composition remain a separate Contracts/operations decision. |
 
 ### 2.5 Execution Configuration Snapshot
 
@@ -69,8 +77,8 @@ A direct single-Step plan binds an immutable prompt or Artifact version/content 
 |---|---|
 | Producer / consumer | Platform → Runtime |
 | Authority | Platform resolves Organization/Project configuration and records provenance. Runtime pins the snapshot per Execution. |
-| Required semantics | Snapshot identity, schema version, Project Git revision/content digest, Organization config/Policy revision, Work version, Workflow revision/digest, effective execution values, per-key source-scope provenance, locked-key origin, explicit secret references and whole-snapshot digest. |
-| Validation | Runtime verifies snapshot digest, Project/Work/Workflow binding and authorization. |
+| Required semantics | Snapshot identity, schema version, Project Git revision/content digest, Organization config/Policy revision, optional Work Package/Item/version, optional Workflow Snapshot identity/revision/digest, Authorization Context identity/digest, effective execution values, per-key source-scope provenance, locked-key origin, explicit secret references and whole-snapshot digest. |
+| Validation | Runtime verifies snapshot digest, Project binding, any present Work/Workflow binding and Authorization Context identity/digest against the Execution Dispatch. |
 | Immutability | A change creates a new snapshot for a new dispatch/Execution. An in-flight Execution is not silently reconfigured. |
 | Must not contain | User presentation preferences, Runtime infrastructure settings, secret values, private credentials or values that weaken higher-scope Policy. |
 | Idempotency | Snapshot identity/digest is immutable; the same digest refers to the same effective values and provenance. |
@@ -226,7 +234,7 @@ Idempotency is scoped to the operation. A Work command key is not an Execution r
 ## 6. Contract authoring order
 
 1. Trust Projection and Authorization Context.
-2. Work Dispatch and Execution Configuration Snapshot.
+2. Execution Dispatch, Execution Input Snapshot, Artifact Read Grant and Execution Configuration Snapshot.
 3. Result Report, Ingestion Receipt and Artifact Upload Grant.
 4. Approval Decision Reference and Host Assignment/Lease.
 5. Event Envelope and Project journal ingestion.
@@ -234,4 +242,4 @@ Idempotency is scoped to the operation. A Work command key is not an Execution r
 7. Delivery Loop control/report and ledger projection.
 8. Governance Audit read contract.
 
-The initial Platform trust/authorization envelope schemas and shape fixtures are defined in `packages/contracts`. The next Contracts batch defines the ADR-0093 Work Dispatch, Workflow Snapshot and Execution Configuration Snapshot schemas. Result/receipt, Artifact, Event, plugin and Delivery Loop families require separate field-level review and subsequent Contracts changes; this design document does not itself define their wire schemas.
+The Platform trust/authorization, Workflow Snapshot and Execution Configuration Snapshot shapes are defined in `packages/contracts`. The current Contracts update defines unified Execution Dispatch, direct Execution Input Snapshot and Artifact Read Grant. Result/receipt, Artifact upload, Event, plugin and Delivery Loop families require separate field-level review and subsequent Contracts changes; this design document does not itself define their wire schemas.
