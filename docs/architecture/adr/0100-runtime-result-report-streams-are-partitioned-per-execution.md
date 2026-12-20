@@ -17,10 +17,10 @@ The report stream partition was left open under Q75. A Runtime-wide stream would
 
 Propose one durable Runtime result-report stream per Execution.
 
-- Runtime allocates and persists a stable, opaque `sourceStreamId` for each Execution report stream. It survives Runtime process restart and is not derived from a transient connection, Host session, process ID or Project cursor.
+- Runtime allocates and persists a stable, opaque `sourceStreamId` for each Execution report stream. The stream is bound to exactly one authenticated Runtime registration and one Execution; Platform rejects attempts to reuse it for another Execution or Runtime. It survives Runtime process restart and is not derived from a transient connection, Host session, process ID or Project cursor.
 - `sourceSequence` is a positive, contiguous, monotonically increasing sequence within that Execution's report stream, starting at 1. Runtime commits the report/outbox record and sequence allocation atomically with the corresponding Runtime state/checkpoint.
 - Report-level `sourceSequence` orders report envelopes for one Execution. Event-level `executionSequence` independently orders source Events within that Execution. One report may carry zero or more Events; neither sequence is inferred from the other.
-- Platform tracks the expected next report sequence independently for each `sourceStreamId`. A missing predecessor makes later reports for that Execution pending/retryable; it does not block ingestion for other Executions.
+- Platform tracks the expected next report sequence independently for each authenticated Runtime + `sourceStreamId` binding and verifies that every report's Execution identity matches the stream registration. A missing predecessor makes later reports for that Execution pending/retryable; it does not block ingestion for other Executions.
 - An exact duplicate `sourceStreamId + sourceSequence` with the same canonical report fingerprint returns the original ingestion receipt. Reuse with a different fingerprint is a permanent conflict and must not overwrite captured facts or allocate a new Project cursor.
 - Runtime retains and retries unacknowledged outbox reports until it receives the stable Platform receipt. Receipt loss/replay must not create duplicate Evidence, Usage, Artifact capture or Project journal Events.
 - No total order is promised across Executions, Runtime instances, Hosts or independent report streams. Platform Project cursors remain Platform commit order; Host-local ordinals remain diagnostic/session-local; Event `executionSequence` remains the Evidence source sequence.
@@ -45,7 +45,7 @@ Propose one durable Runtime result-report stream per Execution.
 
 - A missing report blocks only later reports in the same Execution stream; another Execution can be ingested.
 - Duplicate same-fingerprint reports return the original receipt/cursor mapping; conflicting fingerprints fail permanently.
-- Runtime restart preserves stream ID and next sequence.
+- Runtime restart preserves stream ID and next sequence; a stream cannot be rebound across Runtime registrations or Executions.
 - Report-level and Event-level sequences are independently validated and cannot be substituted for each other.
 - Project cursor assignment occurs only after the report's required predecessors and transactional capture are accepted.
 
