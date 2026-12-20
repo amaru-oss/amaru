@@ -33,10 +33,10 @@ Exit gate:
 Create or update ADRs for:
 1. Product topology and deployment/co-location.
 2. Platform–Runtime identity, trust and authorization context.
-3. Approval and consequential-action ownership (proposed ADR-0080).
+3. Approval and consequential-action ownership (accepted ADR-0080).
 4. Project/Work/Workflow/Execution data ownership.
 5. Operational events and governance audit.
-6. Cross-product result/Evidence/Event handoff (proposed ADR-0079).
+6. Cross-product result/Evidence/Event handoff (accepted ADR-0079).
 7. Assignment, Lease and Execution Host boundary.
 8. Contracts governance and versioning.
 9. Rust implementation architecture.
@@ -223,9 +223,9 @@ Do not copy the old Go package tree mechanically. Re-derive bounded contexts and
 
 ## 6. Immediate next steps after this PR
 
-1. Review and accept or amend ADR-0077 (product topology) and ADR-0078 (Platform–Runtime authorization context).
-2. Review and accept or amend ADR-0079 (cross-product result/Evidence/Event handoff).
-3. Review and accept or amend proposed ADR-0080 (Approval authority and Runtime execution gates).
+1. Treat ADR-0077 (product topology) and ADR-0078 (Platform–Runtime authorization context) as accepted; resolve only their explicitly deferred protocol and operational parameters in Contracts.
+2. Treat ADR-0079 (cross-product result/Evidence/Event handoff) as accepted; define its versioned report, receipt and Event envelopes in Contracts.
+3. Treat ADR-0080 (Approval authority and Runtime execution gates) as accepted; define its versioned request and decision references in Contracts.
 4. Complete the remaining Project/Work data-ownership decisions, explicitly reconciling all affected accepted ADRs.
 5. Define Contracts governance/versioning and Assignment/Lease/Execution Host boundaries.
 6. Only after these decisions are accepted, decompose the next batch of implementation and migration issues.
