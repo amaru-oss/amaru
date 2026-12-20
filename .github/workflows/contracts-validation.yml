@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "packages/contracts/**"
+      - "docs/**"
       - "Makefile"
       - ".github/workflows/contracts-validation.yml"
   push:
