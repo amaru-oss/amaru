@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/AuthorizationRevocation.json",
+  "title": "AuthorizationRevocation",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "revocationId",
+    "streamId",
+    "sequence",
+    "platformInstanceId",
+    "runtimeAudience",
+    "organizationId",
+    "subjectKind",
+    "subjectId",
+    "occurredAt",
+    "effectiveAt",
+    "reason"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "revocationId": {
+      "$ref": "Ulid.json"
+    },
+    "streamId": {
+      "$ref": "Ulid.json"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "platformInstanceId": {
+      "$ref": "Ulid.json"
+    },
+    "runtimeAudience": {
+      "$ref": "Ulid.json"
+    },
+    "organizationId": {
+      "$ref": "Ulid.json"
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subjectKind": {
+      "enum": [
+        "context",
+        "grant",
+        "approval",
+        "principal",
+        "project",
+        "policy_version",
+        "organization"
+      ]
+    },
+    "subjectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "occurredAt": {
+      "$ref": "Timestamp.json"
+    },
+    "effectiveAt": {
+      "$ref": "Timestamp.json"
+    },
+    "reason": {
+      "enum": [
+        "administrative",
+        "grant_revoked",
+        "approval_voided",
+        "approval_replaced",
+        "policy_changed",
+        "principal_disabled",
+        "project_access_removed",
+        "organization_disabled",
+        "context_invalidated",
+        "unknown"
+      ]
+    }
+  },
+  "description": "Audience-specific Platform invalidation fact. Sequence is contiguous within this Runtime authorization stream and is independent of trust and Project journal sequences. Runtime invalidates only matching contexts; a stream gap makes authorization state incomplete."
+}
