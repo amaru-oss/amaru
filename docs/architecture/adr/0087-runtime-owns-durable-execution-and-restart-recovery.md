@@ -19,12 +19,12 @@ Runtime is the sole authority for durable Execution and Step Execution state, at
 
 ### 1. Durable state and persistence ownership
 
-- Runtime persistence is engine-neutral at the semantic boundary: SQLite is the first-class default for standalone installations, and PostgreSQL is an optional operator-selected backend, as decided by ADR-0108. Runtime uses its own persistence boundary and credentials; it does not share Platform tables, schemas or transactions. If PostgreSQL is selected, a compact installation may run one supervised server for both products, but Platform and Runtime use separate databases, roles, migrations and connection credentials. Server/Cloud deployments may use separate instances or a shared managed cluster with the same logical separation.
+- Preserve ADR-0042's PostgreSQL choice for the Runtime durable execution state machine. Runtime uses its own logical database and credentials; it does not share Platform tables, schemas or transactions. A compact installation may run one supervised PostgreSQL server for both products, but Platform and Runtime use separate databases, roles, migrations and connection credentials. Server/Cloud deployments may use separate instances or a shared managed cluster with the same logical separation.
 - Runtime persists Execution and Step Execution records, monotonic state versions, per-Execution operational event sequence, timers, retry/backoff state, Approval wait gates, Assignment/Lease state, attempt counters, idempotency identities and result outbox records.
 - Every Runtime state transition and the Runtime event/outbox records it causes commit atomically in one Runtime transaction. External publication is at least once and uses stable identities.
 - Platform-owned Work state, Project journal, Governance Audit, Usage, Artifact metadata and Evidence records are not copied into Runtime tables. Runtime stores explicit references and immutable snapshots needed to execute and report.
 - Platform and Runtime do not share a database transaction. Runtime continues only while its bounded authorization context remains valid and sufficient; Platform unavailability does not erase Runtime state or force an unsafe replay. Runtime reports remain in its outbox until Platform returns a durable receipt under ADR-0079.
-- Timers and due work are claimed from Runtime persistence. Each backend uses an engine-appropriate concurrency/claiming mechanism while preserving the same lease, fencing and atomicity semantics; no Platform scheduler or execution coordinator is implied.
+- Timers and due work are claimed from Runtime persistence. The PostgreSQL implementation may retain ADR-0042's transactional row-claiming approach, but no Platform scheduler or execution coordinator is implied.
 - In compact deployments, the installation supervisor owns the bundled PostgreSQL server lifecycle, not the Platform application process. It keeps the server available across an individual Platform restart while Runtime remains active, and stops it only after both Platform and Runtime have shut down. This preserves one bundled PostgreSQL engine without coupling Runtime persistence to Platform process lifetime.
 
 ### 2. Runtime restart reconciliation
@@ -59,8 +59,8 @@ Preserve ADR-0044's clarifications with Runtime as the execution authority:
 
 ### 5. Relationship to prior ADRs
 
-- **ADR-0042:** partially amended. The durable state machine, transactional state/event/outbox, timers, idempotency and no-unsafe-replay semantics are preserved. Persistence-engine selection is superseded by ADR-0108: SQLite is first-class and PostgreSQL is optional. "The Platform runs Workflows" and "On start, the Platform reconciles" now mean Runtime owns and reconciles Execution state. Platform remains the Work/Policy/Approval authority, not the execution process.
-- **ADR-0015:** partially amended and scoped to Platform compact installs. Its bundled PostgreSQL server and installation-supervisor lifecycle apply where Platform selects PostgreSQL; they do not impose PostgreSQL on Runtime. If Runtime is configured to use the same physical server, Platform and Runtime still use separate logical databases and credentials.
+- **ADR-0042:** partially amended. The PostgreSQL-backed durable state machine, transactional state/event/outbox, timers, idempotency and no-unsafe-replay semantics are preserved. "The Platform runs Workflows" and "On start, the Platform reconciles" now mean Runtime owns and reconciles Execution state. Platform remains the Work/Policy/Approval authority, not the execution process.
+- **ADR-0015:** partially amended only for compact-process supervision. PostgreSQL remains the only database engine and the bundled server remains part of compact installs, but an installation supervisor—not the Platform application process—owns its lifecycle. Platform and Runtime use separate logical databases and credentials.
 - **ADR-0044:** partially amended. Its restart, embedded/remote Host, timeout, fencing and attempt rules remain normative. References to Platform process restart, Platform Lease/result authority and Platform execution Events are replaced by Runtime. Platform records the ingested Project journal fact after Runtime reports it.
 - **ADR-0077/0078/0079/0080/0082:** preserved. Runtime owns execution and local enforcement; Platform owns authorization and governance; Runtime reports facts through the outbox/receipt boundary; Approval decisions remain Platform-owned.
 - **ADR-0084:** preserved. The Rust Platform modular monolith does not include this state machine, scheduler or Host lifecycle.
@@ -69,7 +69,7 @@ No prior ADR is wholly superseded; this ADR changes the owner/process placement 
 
 ## Consequences
 
-- Runtime requires an independent persistence boundary for Execution, Step Execution, timers, Leases, operational events and outbox state. SQLite is first-class; PostgreSQL is optional. When PostgreSQL is selected, compact installs may share one server process with Platform but never a logical database or transaction.
+- Runtime requires an independent PostgreSQL persistence boundary for Execution, Step Execution, timers, Leases, operational events and outbox state. Compact installs may share one PostgreSQL server process with Platform but never a logical database or transaction.
 - Platform restart and Runtime restart are no longer interchangeable. Platform restart must not reset Runtime execution; Runtime restart triggers the reconciliation rules above.
 - Embedded Host recovery is immediate on Runtime restart; remote Host recovery respects a still-valid Lease.
 - Runtime owns per-Execution source ordering. Platform owns Project journal cursor allocation and public replay.
