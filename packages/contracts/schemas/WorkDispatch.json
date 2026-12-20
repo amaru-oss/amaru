@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/WorkDispatch.json",
+  "title": "WorkDispatch",
+  "description": "Platform-signed, immutable authority to create one Runtime Execution for an exact Work/Workflow/configuration snapshot (ADR-0093).",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "envelopeType",
+    "payload",
+    "signature"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "envelopeType": {
+      "const": "work_dispatch"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "dispatchId",
+        "issuer",
+        "audience",
+        "organizationId",
+        "instanceId",
+        "projectId",
+        "workPackageId",
+        "workItemId",
+        "workItemVersion",
+        "dependencyEligibility",
+        "workflowSnapshot",
+        "configurationSnapshot",
+        "authorizationContext",
+        "policyRevision",
+        "operation",
+        "initiatingPrincipal",
+        "idempotencyKey",
+        "issuedAt",
+        "expiresAt",
+        "revocationEpoch"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "dispatchId": {
+          "$ref": "Ulid.json"
+        },
+        "issuer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^*]+$"
+        },
+        "organizationId": {
+          "$ref": "Ulid.json"
+        },
+        "instanceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "workPackageId": {
+          "$ref": "WorkPackageId.json"
+        },
+        "workItemId": {
+          "$ref": "WorkItemId.json"
+        },
+        "workItemVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "dependencyEligibility": {
+          "type": "object",
+          "required": [
+            "decision",
+            "evaluatedAt",
+            "dependencies"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "decision": {
+              "const": "eligible"
+            },
+            "evaluatedAt": {
+              "$ref": "Timestamp.json"
+            },
+            "dependencies": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "workItemId",
+                  "observedVersion",
+                  "observedStatus"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "workItemId": {
+                    "$ref": "WorkItemId.json"
+                  },
+                  "observedVersion": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "observedStatus": {
+                    "$ref": "WorkItemStatus.json"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "workflowSnapshot": {
+          "type": "object",
+          "required": [
+            "snapshotId",
+            "workflowId",
+            "revision",
+            "digest"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "snapshotId": {
+              "$ref": "Ulid.json"
+            },
+            "workflowId": {
+              "$ref": "WorkflowId.json"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "digest": {
+              "$ref": "Digest.json"
+            }
+          }
+        },
+        "configurationSnapshot": {
+          "type": "object",
+          "required": [
+            "snapshotId",
+            "digest"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "snapshotId": {
+              "$ref": "Ulid.json"
+            },
+            "digest": {
+              "$ref": "Digest.json"
+            }
+          }
+        },
+        "authorizationContext": {
+          "type": "object",
+          "required": [
+            "contextId",
+            "digest"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "contextId": {
+              "$ref": "Ulid.json"
+            },
+            "digest": {
+              "$ref": "Digest.json"
+            }
+          }
+        },
+        "policyRevision": {
+          "$ref": "Digest.json"
+        },
+        "operation": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+        },
+        "initiatingPrincipal": {
+          "$ref": "Principal.json"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "issuedAt": {
+          "$ref": "Timestamp.json"
+        },
+        "expiresAt": {
+          "$ref": "Timestamp.json"
+        },
+        "revocationEpoch": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "signature": {
+      "$ref": "PlatformSignature.json"
+    }
+  }
+}
