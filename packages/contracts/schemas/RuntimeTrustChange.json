@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://amaru.invalid/contracts/v1/schemas/RuntimeTrustChange.json",
   "title": "RuntimeTrustChange",
-  "description": "Platform-signed ordered trust-stream change. It carries a complete replacement Runtime or Host record, never a partial patch, plus revocation tombstones.",
+  "description": "Platform-signed ordered trust-stream change. It carries a complete replacement Runtime or Host record, never a partial patch, plus revocation tombstones. Semantic invariants: changeId is idempotent; replay with the same identity and payload has no additional effect; sequence is contiguous within streamId and never moves backward; duplicate changeId with conflicting content is rejected; streamId, Platform instance and Runtime audience match the active projection; the complete replacement record advances the registration revision for its subject; a sequence gap requires a new complete signed RuntimeTrustProjection snapshot.",
   "type": "object",
   "required": [
     "schemaVersion",
@@ -77,13 +77,5 @@
     "signature": {
       "$ref": "PlatformSignature.json"
     }
-  },
-  "x-semantic-invariants": [
-    "changeId is idempotent; replay with the same identity and payload has no additional effect",
-    "sequence is contiguous within streamId and never moves backward",
-    "duplicate changeId with conflicting content is rejected",
-    "streamId, Platform instance and Runtime audience match the active projection",
-    "the complete replacement record advances the registration revision for its subject",
-    "a sequence gap requires a new complete signed RuntimeTrustProjection snapshot"
-  ]
+  }
 }
