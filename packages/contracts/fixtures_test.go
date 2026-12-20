@@ -241,8 +241,11 @@ func workerV2AssignmentErrors(envelope protoreflect.Message) map[string]bool {
 		for _, name := range []string{"assignment_id", "project_id", "dispatch_id", "execution_id", "step_id", "attempt_id", "capability"} {
 			outer := assignment.Descriptor().Fields().ByName(protoreflect.Name(name))
 			inner := authorization.Descriptor().Fields().ByName(protoreflect.Name(name))
-			if outer != nil && inner != nil && assignment.Get(outer).String() != authorization.Get(inner).String() {
-				ids["binding@/assignment/authorization/"+string(inner.JSONName())] = true
+			if outer != nil && inner != nil {
+				outerValue, innerValue := assignment.Get(outer).String(), authorization.Get(inner).String()
+				if outerValue != "" && innerValue != "" && outerValue != innerValue {
+					ids["binding@/assignment/authorization/"+string(inner.JSONName())] = true
+				}
 			}
 		}
 		if lease != nil {
@@ -250,11 +253,17 @@ func workerV2AssignmentErrors(envelope protoreflect.Message) map[string]bool {
 			innerID := authorization.Descriptor().Fields().ByName("lease_id")
 			outerFence := lease.Descriptor().Fields().ByName("fencing_token")
 			innerFence := authorization.Descriptor().Fields().ByName("fencing_token")
-			if outerID != nil && innerID != nil && lease.Get(outerID).String() != authorization.Get(innerID).String() {
-				ids["binding@/assignment/authorization/leaseId"] = true
+			if outerID != nil && innerID != nil {
+				outerValue, innerValue := lease.Get(outerID).String(), authorization.Get(innerID).String()
+				if outerValue != "" && innerValue != "" && outerValue != innerValue {
+					ids["binding@/assignment/authorization/leaseId"] = true
+				}
 			}
-			if outerFence != nil && innerFence != nil && lease.Get(outerFence).Uint() != authorization.Get(innerFence).Uint() {
-				ids["binding@/assignment/authorization/fencingToken"] = true
+			if outerFence != nil && innerFence != nil {
+				outerValue, innerValue := lease.Get(outerFence).Uint(), authorization.Get(innerFence).Uint()
+				if outerValue != 0 && innerValue != 0 && outerValue != innerValue {
+					ids["binding@/assignment/authorization/fencingToken"] = true
+				}
 			}
 		}
 	}
