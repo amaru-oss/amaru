@@ -238,10 +238,10 @@ Idempotency is scoped to the operation. A Work command key is not an Execution r
 1. Trust Projection and Authorization Context.
 2. Execution Dispatch, Execution Input Snapshot, Artifact Read Grant and Execution Configuration Snapshot.
 3. `ExecutionResultReport`, `PlatformIngestionReceipt` and `ArtifactUploadGrant` (now schema-defined; semantic conformance remains).
-4. Approval Decision Reference and Host Assignment/Lease.
+4. Approval Request/Decision Reference and Worker v2 Assignment/Lease (now schema-defined; semantic conformance remains).
 5. Event Envelope and Project journal ingestion.
 6. Plugin Desired-State Snapshot and event subscription.
 7. Delivery Loop control/report and ledger projection.
 8. Governance Audit read contract.
 
-The Platform trust/authorization, Execution Dispatch, Workflow/Execution Input/Configuration Snapshot, Artifact Read Grant, Runtime Result Report, Platform Ingestion Receipt and Artifact Upload Grant shapes are now defined in `packages/contracts`. Runtime report authentication, cross-envelope identity/digest checks, report/outbox replay, Platform receipt matching, Artifact byte verification and source-order enforcement remain semantic conformance work. Runtime Event source-envelope refinements, Approval Decision Reference, Host Assignment/Lease, plugin, Delivery Loop and Governance Audit families remain subsequent Contracts work.
+The Platform trust/authorization, Execution Dispatch, Workflow/Execution Input/Configuration Snapshot, Artifact Read Grant, Runtime Result Report, Platform Ingestion Receipt, Artifact Upload Grant, Approval Request/Decision Reference and Worker v2 Assignment shapes are now defined in `packages/contracts`. Runtime report authentication, cross-envelope identity/digest checks, report/outbox replay, Platform receipt matching, Artifact byte verification, Approval decision enforcement and Assignment/Lease scope checks remain semantic conformance work. Runtime Event source-envelope refinements, plugin, Delivery Loop and Governance Audit families remain subsequent Contracts work.
