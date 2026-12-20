@@ -1,7 +1,8 @@
 ---
 title: Ecosystem event integration is broker-neutral and backed by durable producer state
-status: proposed
+status: accepted
 date: 2026-12-20
+deciders: Ricardo Lüders
 ---
 
 # 0106. Ecosystem event integration is broker-neutral and backed by durable producer state
@@ -66,6 +67,6 @@ Domain events, operational facts and public integration events must be distingui
 - **Treat broker acknowledgement as exactly-once business processing:** rejected; consumer effects and deduplication still require transactional state.
 - **Share a database/event table across products:** rejected; it violates private persistence and authority boundaries.
 
-## Status and approval
+## Approval
 
-Proposed for product-owner review. This ADR does not select Platform↔Runtime transport or change the accepted NATS scope in ADR-0016/0088.
+Accepted by: Ricardo Lüders on 2026-12-20 under the product owner's explicit delegation recorded in ADR-0095. Acceptance establishes the product boundary and security/contract invariants described above; exact schemas, implementation details and conformance evidence remain follow-up work where identified in OPEN_QUESTIONS.
