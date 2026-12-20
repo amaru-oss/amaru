@@ -15,7 +15,7 @@ The report stream partition was left open under Q75. A Runtime-wide stream would
 
 ## Decision
 
-Propose one durable Runtime result-report stream per Execution.
+One durable Runtime result-report stream is owned by each Execution.
 
 - Runtime allocates and persists a stable, opaque `sourceStreamId` for each Execution report stream. It survives Runtime process restart and is not derived from a transient connection, Host session, process ID or Project cursor.
 - `sourceSequence` is a positive, contiguous, monotonically increasing sequence within that Execution's report stream, starting at 1. Runtime commits the report/outbox record and sequence allocation atomically with the corresponding Runtime state/checkpoint.
