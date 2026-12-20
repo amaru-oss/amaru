@@ -2951,7 +2951,7 @@
       "schema": "WorkflowSnapshot.json",
       "kind": "invalid",
       "expect": "invalid",
-      "error": "condition@/payload/workflow"
+      "error": "const@/payload/workflow/status"
     },
     {
       "file": "control/v1/ExecutionDispatch/valid-workflow-work.json",
