@@ -4,6 +4,14 @@ Questions that block or shape decisions. Each is closed by an ADR ([DECISIONS](D
 
 ## Questions
 
+### Q71. Runtime and Host machine-identity enrollment and proof of possession
+
+- **Question:** how do Runtime and Execution Hosts securely bind locally generated machine keys to Platform-owned registrations, prove possession to their operational peer, rotate keys and recover from compromise without making Platform a synchronous Host-session broker?
+- **Existing decisions:** ADR-0024 defines one-time Host enrollment and Ed25519 challenge identity for the former Worker-to-Platform topology. ADR-0082 moves Host operational sessions to Runtime while preserving Platform enrollment authority. ADR-0095 requires separate Runtime and Host identities but defers the exact enrollment/proof protocol. ADR-0092 keeps Platform envelope-signing keys separate from machine-identity keys.
+- **Proposal:** [ADR-0096](adr/0096-machine-identity-enrollment-and-proof-of-possession.md) proposes one-time registration-bound enrollment tokens, locally generated Ed25519 keys, domain-separated challenge proofs, Platform-mediated Host enrollment, Runtime-verified Host sessions and explicit rotation/recovery semantics. It is **proposed**, not accepted; it does not select transport framing or numeric TTL/overlap values.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending human review of ADR-0096. If accepted, Contracts must define challenge envelopes and fixtures; Runtime/Platform integration must implement and fault-test enrollment, replay rejection, rotation, revocation, freshness and reconnect before production use.
+
+
 ### Q70. Authored project assets and engine workspace materialization
 
 - **Question:** how should Amaru manage artist-authored Unreal/Unity models, textures, audio sources and other binary project inputs, and any engine code Ricardo includes in RustFS scope? The owner clarified this material workflow in the 2026-11-14 M3 orchestration conversation. Authored assets are not necessarily generated outputs or Git-managed files; ownership or storage must not be inferred from the file extension or its location in an engine workspace.
