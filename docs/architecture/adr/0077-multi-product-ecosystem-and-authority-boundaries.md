@@ -9,48 +9,63 @@ deciders:
 
 ## Context
 
-The original Amaru architecture defines one Platform product with a modular-monolith implementation and a separate Worker role ([ADR-0002](0002-one-platform-multiple-deployment-models.md), [ADR-0009](0009-modular-monolith-platform-with-separate-worker-role.md)). The Platform owns organizational concerns and durable execution coordination.
+The accepted architecture defines one Platform product with a modular-monolith implementation and a separate Worker role ([ADR-0002](0002-one-platform-multiple-deployment-models.md), [ADR-0009](0009-modular-monolith-platform-with-separate-worker-role.md)). Durable execution and its coordinator were subsequently specified as Platform-owned state ([ADR-0042](0042-durable-execution-with-explicit-restart-semantics.md), [ADR-0052](0052-adapt-the-prototype-execution-manager-into-the-execution-coordinator.md)).
 
-The ecosystem proposal separates governance authority from operational execution while retaining optional advisory and client products. The proposal is documented in the [ecosystem target architecture](../ecosystem/ECOSYSTEM_TARGET_ARCHITECTURE.md) and the [legacy architecture assessment](../ecosystem/LEGACY_ARCHITECTURE_ASSESSMENT.md). Those documents are proposed architecture, not accepted decisions.
+The ecosystem proposal separates governance/project authority from operational execution while retaining optional advisory and client products. The proposal is documented in the [ecosystem target architecture](../ecosystem/ECOSYSTEM_TARGET_ARCHITECTURE.md) and the [legacy architecture assessment](../ecosystem/LEGACY_ARCHITECTURE_ASSESSMENT.md). Those documents are proposals, not accepted decisions.
 
-The distinction must be explicit because the change affects the ownership of durable state, Policy enforcement, approvals, Worker lifecycle, artifacts, events and contracts. It must not be mistaken for a requirement to create microservices or repositories immediately.
+The boundary must not silently reassign domains already governed by accepted ADRs. In particular, accepted decisions place Project-scoped Work state and the Project journal in Platform ([ADR-0043](0043-project-definitions-in-git-teams-and-operational-state-in-platform.md), [ADR-0070](0070-project-scoped-work-command-contract.md), [ADR-0074](0074-project-change-events-for-work-workflows-and-agents.md), [ADR-0075](0075-serve-the-project-event-stream-over-websocket-from-the-committed-journal.md)); Artifact storage and version metadata in Platform ([ADR-0017](0017-content-addressed-artifact-store-filesystem-or-s3.md)); and durable Evidence capture and authorized bundle reads in Platform ([ADR-0069](0069-durable-evidence-capture-and-authorized-bundle-reads.md), [ADR-0071](0071-project-scoped-evidence-read-contract.md)). This ADR preserves those decisions rather than transferring their authority by implication.
 
 ## Decision
 
 Amaru is organized as a multi-product ecosystem with five logical product responsibilities:
 
-1. **Amaru Platform — governance authority.** Owns Organizations and Instances, human and machine identity authority, memberships and roles, Policy and Grants, Approval authority and decision records, Project registration and trust, secret ownership and authorization, Runtime enrollment and administrative trust, organizational quotas and budgets, and governance audit.
-2. **Amaru Runtime — operational execution authority.** Owns Work and delivery state, Workflow interpretation and snapshots, Executions and Step Executions, scheduling and durable timers, retries and recovery, Assignments and Leases, Worker/Execution Host coordination and health, Provider and plugin execution lifecycle, execution context assembly, Artifact lifecycle, operational Evidence, and operational event history.
+1. **Amaru Platform — governance and Project authority.** Owns Organizations and Instances, human and machine identity authority, memberships and Teams, Policy and Grants, Approval authority and decision records, Project registration and trust, secret ownership and authorization, Runtime enrollment and administrative trust, organizational quotas and budgets, and governance audit. It also retains the accepted Platform-owned Project and durable-record responsibilities listed below.
+2. **Amaru Runtime — execution control plane.** Owns Workflow execution, Executions and Step Executions, scheduling and durable execution timers, retries and recovery, Assignments and Leases, Worker/Execution Host coordination and health, Provider and plugin execution lifecycle, and per-execution context assembly. It validates and enforces bounded authorization context issued by Platform. Runtime produces execution facts, Artifact content and Evidence inputs; it does not independently establish the authoritative Project journal, Artifact version history or durable Evidence bundle.
 3. **Amaru Brain — advisory intelligence.** Produces semantic recommendations and assessments. It does not grant permissions, approve actions, issue credentials, create Assignments or mutate authoritative Platform or Runtime state.
 4. **Amaru Experience — human interaction.** Presents and accepts user intent through supported product APIs. It does not own authoritative state, Policy decisions, execution transitions or secrets.
 5. **Amaru Contracts — interoperability definitions.** Owns versioned schemas, protocol definitions and conformance fixtures. It does not own product business logic or runtime execution.
 
-The following rules apply across these products:
+### Existing Platform-owned Project and durable-record responsibilities
+
+Until a later ADR explicitly supersedes or amends the relevant accepted decisions, Platform remains authoritative for:
+
+- Project-scoped Work Packages and Work Items, their ownership, versions, command outcomes and delivery-loop ledgers ([ADR-0043](0043-project-definitions-in-git-teams-and-operational-state-in-platform.md), [ADR-0070](0070-project-scoped-work-command-contract.md)).
+- The authoritative per-Project journal and its committed Event cursor/replay surface. Runtime may produce execution facts, but Project journal persistence and the accepted client stream remain Platform responsibilities ([ADR-0074](0074-project-change-events-for-work-workflows-and-agents.md), [ADR-0075](0075-serve-the-project-event-stream-over-websocket-from-the-committed-journal.md)).
+- Artifact identity, immutable blob storage boundary, version metadata and provenance. Runtime produces output bytes and reports them through the Platform boundary ([ADR-0017](0017-content-addressed-artifact-store-filesystem-or-s3.md)).
+- Durable Evidence capture, authoritative metadata composition, Evidence bundle reads and their Project authorization boundary. Runtime and Execution Hosts are evidence producers; Platform validates attribution and persists the authoritative records ([ADR-0069](0069-durable-evidence-capture-and-authorized-bundle-reads.md), [ADR-0071](0071-project-scoped-evidence-read-contract.md)).
+- Project definitions remain Git-backed, and Teams/membership remain Platform-owned as already decided in ADR-0043.
+
+These are deliberate authority boundaries, not a claim that Platform executes the Workflow engine or owns the Runtime state machine. A future proposal may move one or more of these domains, but must name the affected ADRs, define data migration and compatibility, and preserve authorization, audit, replay and Evidence semantics.
+
+### Cross-product rules
 
 - Each authoritative concern has one owning product. Other products may hold references, projections or bounded snapshots, but must not create a competing source of truth.
 - Products interoperate through explicit, versioned APIs and event contracts. They do not share private databases or rely on another product's internal source structure.
-- Brain recommendations and Experience commands are inputs, never authority. Platform remains the authority for organizational permissions and human decisions; Runtime remains the authority for operational execution state.
+- Brain recommendations and Experience commands are inputs, never authority. Platform remains the authority for organizational/Project permissions and human decisions; Runtime remains the authority for execution lifecycle and Assignment/Lease state.
+- Runtime emits execution facts and results; Platform owns the durable Project journal, Artifact records and Evidence capture where accepted ADRs assign that authority.
 - The Execution Host remains an execution role within the Runtime product initially. It is not a separate product or repository by this decision.
 - Product boundaries are logical responsibility and lifecycle boundaries. They do not require separate processes, machines, deployment units or repositories.
 - Local deployments may co-locate Platform and Runtime while preserving the same authority rules and inter-product contracts used by separated deployments. Self-hosted and managed deployments may separate them when security, scaling or operational ownership justify it.
-- The ecosystem must preserve the supported local, self-hosted and managed deployment models without forking domain behavior or contract semantics.
+- The ecosystem must preserve supported local, self-hosted and managed deployment models without forking domain logic or contract semantics.
 - Existing repositories remain the initial homes for their current responsibilities. This decision does not create repositories, mandate an extraction date or authorize a code migration.
 
-If accepted, this decision supersedes the single-product Platform/Worker ownership assumptions in ADR-0009 and adapts ADR-0002's deployment model to a composition of products. Existing ADR records and statuses remain unchanged until this decision is accepted and the index is updated accordingly.
+If accepted, this decision supersedes the Platform-owned execution-coordinator/state-machine placement in ADR-0009, ADR-0042 and ADR-0052, and adapts ADR-0002's deployment model to a composition of logical products. It does not supersede or amend ADR-0017, ADR-0043, ADR-0069, ADR-0070, ADR-0071, ADR-0074 or ADR-0075. Those decisions continue to govern their stated responsibilities unless separately superseded by an accepted ADR. Existing ADR records and statuses must be updated only after this decision is accepted.
 
 ## Consequences
 
-- Product APIs, events, identity boundaries and data ownership must be defined before implementation is moved across products.
+- Product APIs, identity boundaries, execution persistence, Project journal ownership, Artifact/Evidence capture and failure semantics must be defined before implementation is moved across products.
+- Runtime owns durable execution lifecycle and coordination; Platform remains the authority for Project Work state, journal, Artifact records and Evidence capture under the accepted ADRs above.
 - Platform and Runtime may be developed and deployed independently only after their shared contracts and failure semantics are stable.
 - Co-located deployments must exercise the same product contracts and authorization semantics; co-location must not become a second architecture.
-- The current Platform implementation must be assessed by responsibility, not moved wholesale. Execution coordination and operational state are Runtime concerns even if legacy code currently places them in Platform.
+- The current Platform implementation must be assessed by responsibility, not moved wholesale. Execution coordination and the execution state machine move to Runtime; Project and durable-record responsibilities listed above do not move by this ADR.
 - Brain and Experience remain optional. Disabling or replacing either must not compromise authorization, execution correctness or human authority.
 - Contracts needs explicit compatibility, versioning and release governance, which is addressed separately.
-- The product boundary does not decide the exact deployment topology, API transport, event transport, database technology or repository extraction sequence.
+- This decision does not select the exact deployment topology, API transport, event transport, database technology or repository extraction sequence.
 
 ## Alternatives considered
 
-- **Keep one Platform product and a separate Worker role.** This preserves the legacy topology but does not establish the desired independent governance and execution responsibilities.
+- **Keep one Platform product and a separate Worker role.** This preserves the legacy topology but does not establish independent governance and execution responsibilities.
+- **Move all operational state, Events, Artifacts and Evidence to Runtime immediately.** Rejected because it would silently conflict with accepted ADRs and conflate execution coordination with Project authority and durable audit records. Each such transfer needs its own superseding decision and migration plan.
 - **Split every domain into microservices immediately.** Rejected because process and operational boundaries would precede stable ownership and contracts, increasing failure modes and deployment complexity.
 - **Create a separate repository and independently deployable service for every product immediately.** Rejected because repository and release independence are not prerequisites for logical product boundaries. Extraction should follow proven ownership, consumer and operational needs.
 
