@@ -19,7 +19,7 @@ A contract's presence in `packages/contracts` does not prove that its endpoint i
 
 The Platform→Runtime contract families in this catalog apply to **Platform-managed Runtime operation**. They are not prerequisites for standalone local execution. Standalone Runtime accepts local operator/API/Trigger requests using its own supported authentication and configuration model and creates its own immutable execution snapshots.
 
-Runtime→Execution Host/Worker Assignment and Lease semantics are shared where the Host is used. The current Worker v2 Assignment binds authority to Platform Dispatch and Authorization Context and therefore describes Platform-managed mode. Accepted ADR-0109 requires standalone remote Workers using operator-approved Runtime-local trust and authorization; Q89 is closed, but Q76 still gates peer authentication, transport and the Runtime-local Assignment authority contract. Do not claim standalone remote Worker support is implemented or contract-complete until those contracts and conformance tests exist.
+Runtime→Execution Host/Worker Assignment and Lease semantics are shared where the Host is used. The current Worker v2 Assignment binds authority to Platform Dispatch and Authorization Context and therefore describes Platform-managed mode. Accepted ADR-0109 requires standalone remote Workers using operator-approved Runtime-local trust and authorization; Q89 is closed, but Q76 still gates peer authentication, transport and the Runtime-local Assignment authority contract proposed in ADR-0110. Do not claim standalone remote Worker support is implemented or contract-complete until those contracts and conformance tests exist.
 
 ## 2. Current contract formats and maturity
 
