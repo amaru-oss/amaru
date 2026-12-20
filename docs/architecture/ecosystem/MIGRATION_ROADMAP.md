@@ -44,7 +44,7 @@ The authority decisions for this phase are accepted and indexed:
 11. Durable Execution state, PostgreSQL persistence and restart recovery (ADR-0087).
 12. NATS and Host delivery boundary (ADR-0088).
 13. Plugin package governance and target-specific execution ownership (ADR-0089).
-14. Configuration scope ownership and immutable Execution snapshots (ADR-0090).
+14. Configuration scope ownership and immutable Execution snapshots (ADR-0090).\n15. Cross-product trust/dispatch/report/receipt envelope semantics (ADR-0091).
 
 Exit gate:
 - Each critical authority boundary has one owner.
@@ -70,7 +70,7 @@ Exit gate:
 
 ### Phase 3 — Contracts-first boundary
 
-**Goal:** define minimum stable Platform↔Runtime and Runtime↔Host interfaces. Use the [Cross-Product Contract Boundary Catalog](CONTRACT_BOUNDARY_CATALOG.md) as the inventory and avoid creating parallel schemas for existing families.
+**Goal:** define minimum stable Platform↔Runtime and Runtime↔Host interfaces. Use the [Cross-Product Contract Boundary Catalog](CONTRACT_BOUNDARY_CATALOG.md) as the inventory and [Cross-Product Contract Envelope Design](CROSS_PRODUCT_CONTRACT_DESIGN.md) for logical members and failure semantics. Avoid creating parallel schemas for existing families.
 
 Initial contract families, in dependency order:
 - Principal and Organization scope.
