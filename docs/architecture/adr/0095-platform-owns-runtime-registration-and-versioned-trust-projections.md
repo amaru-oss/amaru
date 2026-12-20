@@ -98,7 +98,7 @@ The projection is scoped to its intended Runtime audience. Runtime must reject a
 
 ### 7. Relationship to existing ADRs
 
-- **ADR-0028:** preserved. This ADR defines the registration and trust distribution responsibilities but does not select a credential format, signing algorithm or revocation transport. Revocable machine identity remains mandatory.
+- **ADR-0028:** preserved. This ADR defines registration and trust-distribution responsibilities but does not select the Runtime/Host machine-identity credential format, proof-of-possession protocol or enrollment transport. Revocable machine identity remains mandatory; Platform trust-envelope signing follows ADR-0092.
 - **ADR-0078:** preserved. Runtime registration is a prerequisite for Platform issuance; a trust projection does not itself authorize an action.
 - **ADR-0082:** preserved. Platform owns Host enrollment/trust; Runtime owns Host sessions, scheduling, Assignments, Leases, fencing and result disposition. This ADR defines how the administrative trust view reaches Runtime.
 - **ADR-0083:** preserved. Contracts owns the schema and compatibility design for Runtime registration, trust snapshots, trust changes and Host identity references. Platform and Runtime retain semantic approval.
@@ -112,10 +112,10 @@ No prior ADR is superseded. This ADR makes the trust-distribution semantics expl
 
 - Platform needs explicit Runtime registration, key lifecycle, Organization scope and an auditable trust-change history.
 - Runtime needs a durable trust projection cache, contiguous sequence tracking, snapshot recovery, expiry enforcement and revocation handling.
-- Contracts must define versioned Runtime registration, trust snapshot, trust change/revocation and Host identity references before Runtime/Host integration is considered production-ready.
+- The logical trust and revocation schemas exist under Contracts governance. Runtime/Host enrollment endpoints, machine-identity proof, transport and semantic conformance must be defined and tested before integration is production-ready.
 - Runtime cannot accept Host sessions or create Assignments based solely on a Host-supplied manifest or an indefinitely cached registration.
 - Operations must choose numeric freshness and offline limits, and test delayed, duplicated, reordered and missing trust updates, key rotation, Runtime revocation, Host revocation and Platform outage.
-- No schema, credential format, cryptographic algorithm, network transport, code, migration or deployment topology is selected by this ADR.
+- No new wire schema, Runtime/Host machine-identity credential format, enrollment transport, code, migration or deployment topology is selected by this ADR. Platform trust-envelope cryptography is governed by ADR-0092.
 
 ## Alternatives considered
 
