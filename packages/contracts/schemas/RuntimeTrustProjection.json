@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/RuntimeTrustProjection.json",
+  "title": "RuntimeTrustProjection",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "projectionId",
+    "streamId",
+    "sequence",
+    "platformInstanceId",
+    "runtimeAudience",
+    "issuedAt",
+    "expiresAt",
+    "trustPolicyVersion",
+    "platformIssuer",
+    "runtime",
+    "hosts",
+    "revocations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "projectionId": {
+      "$ref": "Ulid.json"
+    },
+    "streamId": {
+      "$ref": "Ulid.json"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "platformInstanceId": {
+      "$ref": "Ulid.json"
+    },
+    "runtimeAudience": {
+      "$ref": "Ulid.json"
+    },
+    "issuedAt": {
+      "$ref": "Timestamp.json"
+    },
+    "expiresAt": {
+      "$ref": "Timestamp.json"
+    },
+    "trustPolicyVersion": {
+      "$ref": "Digest.json"
+    },
+    "platformIssuer": {
+      "type": "object",
+      "required": [
+        "platformInstanceId",
+        "keyId",
+        "fingerprint"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "platformInstanceId": {
+          "$ref": "Ulid.json"
+        },
+        "keyId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "fingerprint": {
+          "$ref": "Digest.json"
+        }
+      }
+    },
+    "runtime": {
+      "$ref": "RuntimeTrustRecord.json"
+    },
+    "hosts": {
+      "type": "array",
+      "items": {
+        "$ref": "HostTrustRecord.json"
+      },
+      "uniqueItems": true
+    },
+    "revocations": {
+      "type": "array",
+      "items": {
+        "$ref": "TrustRevocation.json"
+      },
+      "uniqueItems": true
+    }
+  },
+  "description": "Complete Platform trust snapshot for one Runtime audience. Semantic checks: runtime.runtimeId equals runtimeAudience; platformIssuer.platformInstanceId equals platformInstanceId; every Host Organization is in runtime.organizationIds; expiresAt is later than issuedAt; host identities and revocation IDs are unique."
+}
