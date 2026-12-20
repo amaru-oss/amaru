@@ -81,9 +81,26 @@
       "claimedHash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "stepExecutionId": "step-execution-1",
       "attemptId": "attempt-1"
+    },
+    {
+      "uploadRef": "upload-2",
+      "role": "evidence.diff",
+      "path": ".amaru/evidence/diff.patch",
+      "claimedHash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "stepExecutionId": "step-execution-1",
+      "attemptId": "attempt-1"
     }
   ],
   "evidence": [
+    {
+      "kind": "context",
+      "stepExecutionId": "step-execution-1",
+      "attemptId": "attempt-1",
+      "contentHash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "format": "application/vnd.amaru.context+json",
+      "items": 3,
+      "capturedAt": "2026-12-19T11:00:00Z"
+    },
     {
       "kind": "diff",
       "stepExecutionId": "step-execution-1",
@@ -110,6 +127,12 @@
     },
     {
       "kind": "context",
+      "stepExecutionId": "step-execution-1",
+      "attemptId": "attempt-1",
+      "status": "captured"
+    },
+    {
+      "kind": "workspace_snapshot",
       "stepExecutionId": "step-execution-1",
       "attemptId": "attempt-1",
       "status": "not_applicable",
