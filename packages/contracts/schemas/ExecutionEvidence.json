@@ -95,6 +95,60 @@
             "$ref": "#/$defs/RuntimeReportRef"
           },
           "description": "Runtime report provenance represented by this immutable Evidence snapshot."
+        },
+        "work": {
+          "type": "object",
+          "required": [
+            "workPackageId",
+            "workPackageVersion",
+            "workItemId",
+            "workItemVersion"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "workPackageId": {
+              "$ref": "WorkPackageId.json"
+            },
+            "workPackageVersion": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "workItemId": {
+              "$ref": "WorkItemId.json"
+            },
+            "workItemVersion": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "description": "Immutable Work identity and versions captured for this Execution; absent when the Execution is not tied to a Work Item."
+        },
+        "workflow": {
+          "type": "object",
+          "required": [
+            "workflowSnapshotId",
+            "workflowId",
+            "workflowRevision",
+            "definitionHash"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "workflowSnapshotId": {
+              "$ref": "Ulid.json"
+            },
+            "workflowId": {
+              "$ref": "WorkflowId.json"
+            },
+            "workflowRevision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "definitionHash": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "description": "Exact Workflow snapshot bound to this Execution; absent when the Execution did not originate from a Workflow."
         }
       }
     },
