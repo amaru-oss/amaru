@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/ExecutionInputSnapshot.json",
+  "title": "ExecutionInputSnapshot",
+  "description": "Immutable input for a direct single-Step Execution. Prompt bytes or an exact Artifact version are digest-bound; the enclosing snapshot digest is over the JCS-canonicalized payload.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "envelopeType",
+    "payload",
+    "snapshotDigest"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "envelopeType": {
+      "const": "execution_input_snapshot"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "snapshotId",
+        "projectId",
+        "kind",
+        "createdAt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "snapshotId": {
+          "$ref": "Ulid.json"
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "kind": {
+          "enum": [
+            "prompt",
+            "artifact"
+          ]
+        },
+        "prompt": {
+          "type": "object",
+          "required": [
+            "text",
+            "contentDigest"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1
+            },
+            "contentDigest": {
+              "$ref": "Digest.json",
+              "description": "SHA-256 digest of the exact UTF-8 prompt bytes."
+            }
+          }
+        },
+        "artifact": {
+          "type": "object",
+          "required": [
+            "artifactId",
+            "version",
+            "digest",
+            "mediaType",
+            "size",
+            "readGrant"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "artifactId": {
+              "$ref": "ArtifactId.json"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "digest": {
+              "$ref": "Digest.json"
+            },
+            "mediaType": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "readGrant": {
+              "type": "object",
+              "required": [
+                "grantId",
+                "digest"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "grantId": {
+                  "$ref": "Ulid.json"
+                },
+                "digest": {
+                  "$ref": "Digest.json",
+                  "description": "SHA-256 digest of the ArtifactReadGrant JCS-canonicalized payload, excluding the detached signature."
+                }
+              }
+            }
+          }
+        },
+        "createdAt": {
+          "$ref": "Timestamp.json"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "prompt"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "prompt"
+            ],
+            "not": {
+              "required": [
+                "artifact"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "artifact"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "artifact"
+            ],
+            "not": {
+              "required": [
+                "prompt"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "snapshotDigest": {
+      "$ref": "Digest.json"
+    }
+  }
+}

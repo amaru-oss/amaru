@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/ExecutionConfigValue.json",
+  "title": "ExecutionConfigValue",
+  "description": "One resolved non-secret value or an exact secret reference, with source and lock provenance. Literal values must not contain secret material.",
+  "type": "object",
+  "required": [
+    "key",
+    "kind",
+    "sourceScope",
+    "sourceRef",
+    "locked"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "kind": {
+      "enum": [
+        "literal",
+        "secret_reference"
+      ]
+    },
+    "value": true,
+    "secretReference": {
+      "$ref": "SecretReference.json"
+    },
+    "sourceScope": {
+      "enum": [
+        "deployment",
+        "organization",
+        "project"
+      ]
+    },
+    "sourceRef": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "locked": {
+      "type": "boolean"
+    },
+    "lockedByScope": {
+      "enum": [
+        "deployment",
+        "organization"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "literal"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "value"
+        ],
+        "not": {
+          "required": [
+            "secretReference"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "secret_reference"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "secretReference"
+        ],
+        "not": {
+          "required": [
+            "value"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "locked": {
+            "const": true
+          }
+        },
+        "required": [
+          "locked"
+        ]
+      },
+      "then": {
+        "required": [
+          "lockedByScope"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "locked": {
+            "const": false
+          }
+        },
+        "required": [
+          "locked"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "lockedByScope"
+          ]
+        }
+      }
+    }
+  ]
+}

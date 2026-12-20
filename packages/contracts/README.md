@@ -11,7 +11,7 @@ License: Apache-2.0 for contract packages is decided in [ADR-0026](../../docs/ar
 | Path | Content |
 |---|---|
 | `openapi/openapi.yaml` | OpenAPI 3.1, routes under `/v1` (29 paths, 44 operations). Shapes are `$ref`s into `schemas/`. |
-| `schemas/*.json` | JSON Schema 2020-12, one file per type: resources, requests, Approval, Policy, Grant, Principal, usage, signed Platform trust/authorization envelopes and revocation facts. |
+| `schemas/*.json` | JSON Schema 2020-12, one file per type: resources, requests, Approval, Policy, Grant, Principal, usage, signed Platform trust/authorization envelopes, unified Execution Dispatch, immutable input/Workflow/configuration snapshots and revocation facts. |
 | `schemas/events/*.json` | Event stream frames (`Hello`, `ResyncRequired`, `Event` and each event type). |
 | `schemas/provider/*.json` | External Provider protocol `amaru.provider/v1` (stdio, one JSON object per line). |
 | `proto/amaru/worker/v1/worker.proto` | Worker protocol `amaru.worker.v1` (WebSocket + Protobuf, [ADR-0029](../../docs/architecture/adr/0029-worker-protocol-over-websocket-and-protobuf.md)); design in [WORKER_PROTOCOL](../../docs/architecture/WORKER_PROTOCOL.md). |
@@ -40,17 +40,23 @@ License: Apache-2.0 for contract packages is decided in [ADR-0026](../../docs/ar
 
 These shapes are decided and have fixtures (an Approval and its decision, a replacement after a changed digest, a Trigger with and without a sponsor, explicit-deny and uncovered decisions, `needs_grant` rejected as a Policy decision). The complete Platform API and Runtime enforcement paths remain to be implemented and validated.
 
-### Platform/Runtime trust envelopes (ADR-0092)
+### Platform/Runtime trust and Execution Dispatch envelopes (ADR-0092/0093)
 
-The initial control-plane security schemas are now canonical JSON Schema 2020-12 contracts:
+The initial control-plane schemas are canonical JSON Schema 2020-12 contracts:
 
 - `PlatformSignature` and `PlatformSigningKey` define detached JCS/Ed25519 signature metadata and public-key shape.
 - `PlatformTrustKeySet` defines the versioned public signing-key set.
 - `RuntimeTrustProjection` defines Platform enrollment/trust scope for a Runtime identity.
 - `AuthorizationContext` defines a short-lived, audience-bound scope with Capabilities, resources, Grant/Approval references and revocation epoch.
-- `RevocationEvent` defines monotonic Platform revocation facts.
+- `RevocationEvent` defines monotonic Platform revocation facts, including unconsumed Execution Dispatch and Artifact Read Grant revocation.
+- `ProjectRevisionProvenance` preserves committed-Git versus dirty-worktree provenance.
+- `WorkflowSnapshot` carries an active, immutable Workflow definition and source provenance.
+- `ExecutionConfigurationSnapshot` binds effective configuration values, provenance, locked-key origin, secret references, Project, optional Work/Workflow identity and Authorization Context.
+- `ExecutionInputSnapshot` carries either prompt content or an exact Artifact version/digest for direct single-Step execution.
+- `ArtifactReadGrant` is a separate Platform-signed, Runtime-audience-bound grant for one immutable Artifact version.
+- `ExecutionDispatch` is one Platform-signed authorization with mutually exclusive Workflow or single-Step plan variants and an optional Work association.
 
-The associated fixtures use synthetic key/signature bytes and validate shape only. JSON Schema cannot verify cryptographic signatures, audience binding, time ordering or revocation freshness; Runtime conformance must perform those checks. No trust-key endpoint, revocation transport or runtime verifier is implemented by these schema additions.
+The associated fixtures use synthetic key/signature bytes and validate shape only. JSON Schema cannot verify cryptographic signatures, audience binding, time ordering or revocation freshness; Runtime conformance must perform those checks. No trust-key endpoint, revocation transport, Artifact transfer transport, Runtime verifier or dispatch-consumption implementation is implemented by these schema additions.
 
 ## Not in this package yet
 
@@ -60,6 +66,7 @@ The associated fixtures use synthetic key/signature bytes and validate shape onl
 | Consumer behavior with unknown fields, unknown enum values and unknown Worker `oneof` bodies | SDK (WP-M2-02), Platform (M3); a schema validator cannot show it |
 | Generated TypeScript SDK | WP-M2-02 ([#10](https://github.com/rluders/amaru/issues/10)) |
 | The guard wired to a complete composed Platform router | WP-M2-03 ([#11](https://github.com/rluders/amaru/issues/11)), M3; a complete public API is not yet composed |
+
 | Plugin manifest schema | M6 |
 | Identity endpoints and Platform signing-key/trust distribution endpoints | M7 and the ADR-0092 security implementation; the logical trust and revocation schemas now exist |
 | Routes for Grants, Policy evaluation, usage roll-ups, Skills, templates, hooks, intake | later features; shapes for Grant, Policy and usage exist, routes do not |
@@ -120,7 +127,7 @@ One corpus, two consumers: `fixtures_test.go` (Go) and `test/fixtures.test.ts` (
 | `note` | Required for `forward-compat`; used where the reason is a decision (ADR-0033, ADR-0044, ADR-0048). |
 | `source` | For imported fixtures, the prototype path (see [PROVENANCE](PROVENANCE.md)). |
 
-Counts at this commit: 400 fixtures (179 valid, 214 invalid, 1 forward-compat, 6 malformed). The corpus covers API v1, Events v1, Provider protocol v1, Worker protocol v1 and Control-plane trust/authorization envelopes. The latest control-plane fixtures cover PlatformSignature, PlatformSigningKey, PlatformTrustKeySet, RuntimeTrustProjection, AuthorizationContext and RevocationEvent. Signature/key values in those fixtures are synthetic shape examples only; JSON Schema does not perform cryptographic verification, audience/expiry checks or revocation processing.
+Counts at this commit: 427 fixtures (195 valid, 225 invalid, 1 forward-compat, 6 malformed). The corpus covers API v1, Events v1, Provider protocol v1, Worker protocol v1 and Control-plane trust/authorization envelopes. The control-plane fixtures cover PlatformSignature, PlatformSigningKey, PlatformTrustKeySet, RuntimeTrustProjection, AuthorizationContext, RevocationEvent, ProjectRevisionProvenance, SecretReference, ExecutionConfigValue, WorkflowSnapshot, ExecutionInputSnapshot, ExecutionConfigurationSnapshot, ArtifactReadGrant and ExecutionDispatch. Signature/key values in those fixtures are synthetic shape examples only; JSON Schema does not perform cryptographic verification, audience/expiry checks, cross-envelope digest binding, dispatch replay, Artifact retrieval or revocation processing.
 
 Checks beyond validation: every area in the list in `TestEveryAreaIsCovered` has at least one valid and one invalid fixture; no file name differs only by case (the corpus must check out on macOS and Windows); a scan rejects secret-like values (private keys, common token prefixes, `password`/`token` assignments) and the prototype names.
 

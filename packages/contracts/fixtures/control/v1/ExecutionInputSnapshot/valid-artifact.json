@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "envelopeType": "execution_input_snapshot",
+  "payload": {
+    "snapshotId": "01ARZ3NDEKTSV4RRFFQ69G5FB3",
+    "projectId": "project-01",
+    "kind": "artifact",
+    "artifact": {
+      "artifactId": "Assets/Player.md",
+      "version": 2,
+      "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "mediaType": "text/markdown",
+      "size": 1024,
+      "readGrant": {
+        "grantId": "01ARZ3NDEKTSV4RRFFQ69G5FB4",
+        "digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      }
+    },
+    "createdAt": "2026-12-18T12:00:00Z"
+  },
+  "snapshotDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+}

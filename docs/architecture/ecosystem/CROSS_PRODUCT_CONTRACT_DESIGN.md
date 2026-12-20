@@ -51,7 +51,7 @@ Execution Dispatch is the single signed, immutable, idempotent and revocable Pla
 | Property | Definition |
 |---|---|
 | Producer / consumer | Platform → Runtime |
-| Authority | Platform validates Work eligibility, dependency state, Project trust, Policy and expected Work version. Runtime coordinates the authorized execution. |
+| Authority | Platform validates Project trust and Policy, and validates Work eligibility/dependencies/version when a Work association is present. Runtime coordinates the authorized execution. |
 | Required semantics | Dispatch identity, Project, execution-plan variant, optional Work Package/Item/version and dependency snapshot, Workflow Snapshot or single-Step Capability/resource/Input Snapshot, Execution Configuration Snapshot reference/digest, initiating principal/sponsor, Authorization Context reference, permitted operation and validity. |
 | Validation | Runtime rejects stale, expired, wrong-Project or mismatched Workflow/configuration bindings. Platform returns a Work version conflict before dispatch when the expected version is stale. |
 | Idempotency | Same dispatch identity and payload returns the same dispatch outcome. A conflicting payload for that identity is rejected. |
