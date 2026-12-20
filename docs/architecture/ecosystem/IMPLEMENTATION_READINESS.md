@@ -13,6 +13,7 @@ The first implementation baseline is the existing Amaru Light product evolving i
 - **Deployment forms:** standalone, headless and Runtime Console are forms of the same Runtime product. Platform-managed operation is an optional integration mode, not a synonym for headless.
 - **Multiple Runtime instances:** may exist independently without Platform and remain isolated. Platform may govern a fleet but does not merge their execution state.
 - **Environment Workers:** optional bounded execution endpoints for capabilities unavailable locally. They are not Runtimes and do not own workflow scheduling, Assignments/Leases or execution lifecycle.
+- **Terminology:** reserve unqualified Runtime for the Amaru Runtime product/execution plane. Use Agent Runtime or Agent Driver for the CLI/backend configuration (Claude Code, Codex, OpenCode, etc.) currently named `Runtime` in parts of Amaru Light. Do not perform a blind rename of persisted settings or APIs; follow the inventory/compatibility plan in Amaru Light #431.
 
 ## 2. Execution and persistence invariants
 
