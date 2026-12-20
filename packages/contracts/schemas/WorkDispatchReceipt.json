@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/WorkDispatchReceipt.json",
+  "title": "WorkDispatchReceipt",
+  "description": "Runtime's durable acknowledgement of one WorkDispatch. accepted means an Execution was durably created and bound to the exact dispatched snapshots; rejected means no Execution was created. This receipt is not Work acceptance or completion. Platform records the Execution association and changes Work state only when current Work/Package versions still match the dispatched versions.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "receiptId",
+    "dispatchId",
+    "authorizationContextId",
+    "platformInstanceId",
+    "runtimeAudience",
+    "organizationId",
+    "projectId",
+    "workPackageId",
+    "workPackageVersion",
+    "workItemId",
+    "workItemVersion",
+    "workflowSnapshotId",
+    "workflowDefinitionHash",
+    "outcome",
+    "occurredAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "receiptId": {
+      "$ref": "Ulid.json"
+    },
+    "dispatchId": {
+      "$ref": "Ulid.json"
+    },
+    "authorizationContextId": {
+      "$ref": "Ulid.json"
+    },
+    "platformInstanceId": {
+      "$ref": "Ulid.json"
+    },
+    "runtimeAudience": {
+      "$ref": "Ulid.json"
+    },
+    "organizationId": {
+      "$ref": "Ulid.json"
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workPackageId": {
+      "$ref": "WorkPackageId.json"
+    },
+    "workPackageVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "workItemId": {
+      "$ref": "WorkItemId.json"
+    },
+    "workItemVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "workflowSnapshotId": {
+      "$ref": "Ulid.json"
+    },
+    "workflowDefinitionHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "outcome": {
+      "enum": [
+        "accepted",
+        "rejected"
+      ]
+    },
+    "executionId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rejectionCode": {
+      "enum": [
+        "dispatch_expired",
+        "authorization_invalid",
+        "project_scope_mismatch",
+        "work_reference_mismatch",
+        "workflow_snapshot_invalid",
+        "workflow_unsupported",
+        "conflicting_replay"
+      ]
+    },
+    "occurredAt": {
+      "$ref": "Timestamp.json"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "accepted"
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "required": [
+          "executionId"
+        ],
+        "not": {
+          "required": [
+            "rejectionCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "rejected"
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "required": [
+          "rejectionCode"
+        ],
+        "not": {
+          "required": [
+            "executionId"
+          ]
+        }
+      }
+    }
+  ]
+}
