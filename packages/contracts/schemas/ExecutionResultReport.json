@@ -286,7 +286,7 @@
                 "type": "string",
                 "minLength": 3,
                 "maxLength": 128,
-                "pattern": "^[a-z][a-z0-9_]*(\\\\.[a-z][a-z0-9_]*)+$"
+                "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
               },
               "occurredAt": {
                 "$ref": "Timestamp.json"
