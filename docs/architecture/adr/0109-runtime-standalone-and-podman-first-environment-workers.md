@@ -10,7 +10,7 @@ date: 2026-12-20
 
 Accepted ADR-0077 establishes Platform, Runtime, Brain, Experience and Contracts as distinct product responsibilities. Accepted ADR-0082 assigns live Execution Host coordination, Assignments and Leases to Runtime while Platform retains administrative enrollment and trust.
 
-The Amaru Light product baseline must remain intact as Runtime evolves. The existing product is a standalone daemon with its own API, Console/WebUI and local execution capability. Its normal execution model runs work in containers through Podman, with Docker support. The distributed-execution work in Amaru Light #270 adds remote execution capacity; it is not a replacement for local container execution and must not make a remote Worker a prerequisite for ordinary Runtime operation.
+The Amaru Light product baseline must remain intact as Runtime evolves. The existing product is a standalone daemon with its own API, Console/WebUI and local execution capability. Today, the agent driver starts CLI child processes through src/process.rs; the repository also has Podman/Docker provider code in bot/src/runtime.rs and a bot runner that can run a whole daemon/bot image. Per-assignment container execution is therefore a target migration, not a claim about the current agent-turn path. The target makes containerized task execution the default, with Podman preferred and Docker supported. The distributed-execution work in Amaru Light #270 adds optional remote capacity to that same target; it must not replace local execution or make a remote Worker a prerequisite.
 
 The topology also needs to distinguish two independent scaling dimensions:
 - Platform may govern a fleet of multiple independent Runtime instances.
@@ -44,7 +44,7 @@ Proposed:
 - Runtime owns container creation, image selection, workspace mounts, environment, resource limits, cancellation, cleanup and provider health/capability reporting.
 - Workloads and agents never receive the host's Podman/Docker socket or unrestricted container-runtime API access. Workspace mounts and host filesystem access remain explicitly bounded.
 - Native-process execution, if retained for a narrow compatibility or debugging case, is explicit opt-in. It is never the default and never an automatic fallback when a container provider is unavailable.
-- Preserve and reconcile the existing Amaru Light bot/ container runner rather than introducing a second independent container lifecycle implementation.
+- Reuse or deliberately reconcile the existing Podman/Docker provider code in Amaru Light bot/src/runtime.rs. Do not assume the whole-daemon amaru-bot container lifecycle is identical to per-Assignment container execution, and do not introduce duplicate provider discovery/command handling.
 
 ### 3. Environment Workers are optional extensions
 
