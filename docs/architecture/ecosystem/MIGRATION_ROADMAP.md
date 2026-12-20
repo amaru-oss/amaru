@@ -74,7 +74,7 @@ Exit gate:
 
 **Goal:** define minimum stable Platform↔Runtime and Runtime↔Host interfaces. Use the [Cross-Product Contract Boundary Catalog](CONTRACT_BOUNDARY_CATALOG.md) as the inventory and [Cross-Product Contract Envelope Design](CROSS_PRODUCT_CONTRACT_DESIGN.md) for logical members and failure semantics. Avoid creating parallel schemas for existing families.
 
-Initial security schema batch now exists in packages/contracts: PlatformSignature, PlatformSigningKey, PlatformTrustKeySet, RuntimeTrustProjection, AuthorizationContext and RevocationEvent. These schemas validate structure only; signature verification, trust bootstrap, revocation freshness and offline enforcement require Runtime/Platform conformance tests. Accepted ADR-0093 now defines one signed Execution Dispatch with Workflow/single-Step plan variants, optional Work association, immutable input/configuration snapshots, one-time Runtime consumption and pre-consumption revocation. The current Contracts PR adds the unified dispatch, input snapshot and Artifact Read Grant schemas; the next contract batch should define Runtime Result Report, Platform Ingestion Receipt and Artifact Upload Grant.
+Initial security schema batch now exists in packages/contracts: PlatformSignature, PlatformSigningKey, PlatformTrustKeySet, RuntimeTrustProjection, AuthorizationContext and RevocationEvent. These schemas validate structure only; signature verification, trust bootstrap, revocation freshness and offline enforcement require Runtime/Platform conformance tests. Accepted ADR-0093 now defines one signed Execution Dispatch with Workflow/single-Step plan variants, optional Work association, immutable input/configuration snapshots, one-time Runtime consumption and pre-consumption revocation. The current Contracts batches define unified Execution Dispatch, immutable input/configuration snapshots, Artifact Read Grant, Runtime Result Report, Platform Ingestion Receipt and Artifact Upload Grant. The next contract batch should define Approval Decision Reference and Host Assignment/Lease attenuation, followed by Runtime Event source-envelope and Project journal ingestion conformance.
 
 Initial contract families, in dependency order:
 - Principal and Organization scope.
@@ -83,7 +83,7 @@ Initial contract families, in dependency order:
 - Plugin package manifest/trust, desired-state activation, per-component authority, plugin-host identity and authorized event subscription.
 - Immutable Execution Configuration Snapshot, scope provenance, digest, secret references and Work dispatch binding.
 - Project reference, authorized Work dispatch, Work version and immutable Workflow snapshot.
-- Execution Request, accepted Result report, Runtime outbox identity, Platform ingestion receipt and Artifact/Evidence capture acknowledgement.
+- Execution Dispatch, accepted Runtime Result Report, Runtime outbox identity, Platform Ingestion Receipt and Artifact Upload Grant are now schema-defined; conformance must prove durable Artifact/Evidence capture acknowledgement.
 - Execution Host handshake, Assignment, Lease, heartbeat, cancellation, fencing and Result acknowledgement.
 - Approval gate/decision reference bound to exact occurrence and Evidence digest.
 - Delivery Loop enable/control commands, policy snapshot, phase/report, side-effect identity and governance ledger references.
