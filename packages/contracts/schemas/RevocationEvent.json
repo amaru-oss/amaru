@@ -116,6 +116,14 @@
           "items": {
             "$ref": "Ulid.json"
           }
+        },
+        "revokedArtifactUploadGrantIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "Ulid.json"
+          }
         }
       },
       "anyOf": [
