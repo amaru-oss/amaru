@@ -1,0 +1,114 @@
+# Amaru Implementation Readiness
+
+Status: **proposed execution plan**. This document translates the reconciled architecture and open ADRs into implementation order. It does not mark proposed ADRs accepted or claim that target capabilities already exist.
+
+## 1. Product baseline to preserve
+
+The first implementation baseline is the existing Amaru Light product evolving into Amaru Runtime. Runtime remains independently useful; Platform, Brain and remote Environment Workers are optional integrations/capacity, not prerequisites for local execution.
+
+- **Runtime repository:** `amaru-oss/amaru-light`. Preserve the existing daemon/API, Runtime Console/WebUI, local configuration/authentication, project/workspace context, ticket intake and lifecycle, Forge/Git/PR operations, workflows, agent sessions/drivers, checks, operational state and recovery behavior.
+- **Platform repository:** `amaru-oss/amaru`. Platform is an independently deployable Rust service with its own API and frontend for organizational authority, governance and optional fleet management. It does not absorb Runtime's scheduler, execution state machine, Host sessions or Console.
+- **Brain:** separate product and repository; advisory intelligence only. It cannot authorize or execute.
+- **Runtime Console:** remains in amaru-light. Platform UI is a separate enterprise/cross-Runtime interface.
+- **Deployment forms:** standalone, headless and Runtime Console are forms of the same Runtime product. Platform-managed operation is an optional integration mode, not a synonym for headless.
+- **Multiple Runtime instances:** may exist independently without Platform and remain isolated. Platform may govern a fleet but does not merge their execution state.
+- **Environment Workers:** optional bounded execution endpoints for capabilities unavailable locally. They are not Runtimes and do not own workflow scheduling, Assignments/Leases or execution lifecycle.
+
+## 2. Execution and persistence invariants
+
+- Runtime executes work in containers by default on the local host and on remote Workers. Podman is preferred; Docker and compatible providers are alternatives behind one Runtime-owned provider/strategy abstraction.
+- Reuse or deliberately reconcile the existing Amaru Light `bot/` container runner; do not create a second container lifecycle implementation.
+- Native-process/GUI/device access is an explicit capability exception, not the default or an automatic fallback.
+- Workload containers never receive the host Podman/Docker socket/API or unrestricted host filesystem access. Mounts, resource limits, cancellation and crash cleanup are enforced by Runtime/Host.
+- SQLite remains a first-class Runtime persistence backend and preserves the existing standalone path. PostgreSQL is an optional operator-selected backend under proposed ADR-0108. No forced migration is part of Runtime adoption.
+- Both persistence engines must pass the same semantic suite: durable transitions, transactional outbox, idempotency, Lease/fencing, timers, retry/recovery and no-unsafe-replay behavior.
+- Standalone Runtime accepts local operator/API/Trigger requests and uses local configuration/authority to create immutable execution snapshots. It does not require Platform-issued Execution Dispatch or Authorization Context.
+- Platform-managed Runtime consumes Platform-signed dispatch and bounded authorization envelopes. This is an optional mode layered on the same Runtime execution lifecycle.
+- Standalone Runtime local execution requires no Environment Worker and no external message broker.
+
+## 3. Target implementation technology
+
+- Backend services/components owned by Amaru target Rust: Platform, Runtime, Brain and Environment Host components, while retaining separate product/service boundaries.
+- Web remains TypeScript, React, shadcn/ui and Tailwind CSS.
+- Tauri desktop and a general-purpose CLI remain deferred future options.
+- Every supported HTTP API has a maintained, versioned OpenAPI specification. Non-HTTP contracts use canonical JSON Schema, Protobuf, event-envelope or protocol definitions as appropriate.
+- Existing Go implementation and validators are migration/behavioral evidence, not the target backend. Current Go contract checks are transitional and do not satisfy future Rust conformance.
+- Contracts remain language-neutral and are validated by shared fixtures and Rust/TypeScript conformance suites.
+
+## 4. Work that can start without Platform integration
+
+These workstreams do not depend on resolving Platform↔Runtime transport or remote Worker trust:
+
+1. Inventory Amaru Light behavior, APIs, configuration, SQLite schema/migrations, container lifecycle, recovery and acceptance tests.
+2. Define the Runtime Rust workspace and internal module boundaries without importing Platform authority into Runtime.
+3. Port the standalone Runtime persistence path while preserving SQLite behavior and data compatibility; add PostgreSQL only as an optional adapter after ADR-0108 is accepted.
+4. Preserve the current local container path and introduce a provider abstraction around Podman-first execution; validate Docker as an alternative.
+5. Route local work through the Runtime-owned execution lifecycle/Assignment model without requiring a separately deployed Worker.
+6. Maintain the TypeScript/React Runtime Console and preserve the existing Runtime API; inventory and version HTTP contracts with OpenAPI.
+7. Build language-neutral contract fixtures and the Rust/TypeScript conformance harness. Keep Go validation clearly transitional.
+
+## 5. Work that is gated by cross-product decisions
+
+| Workstream | Required decision/contract gate | What may proceed before the gate |
+|---|---|---|
+| Platform-managed Runtime dispatch and authorization | ADR-0078/0092/0093/0095 accepted; Q74, Q76, Q77; authenticated peer transport and stable Runtime audience | Platform domain/API design and standalone Runtime work |
+| Runtime result → Platform journal/Evidence | ADR-0079; Q72, Q73, Q75, Q78; source Event allowlist/projection, report ordering and durable receipt semantics | Runtime-local result persistence and standalone artifact/result behavior |
+| Remote Environment Workers in Platform-managed mode | ADR-0082/0094/0095; Q74 and Q76; Host identity, enrollment, transport, Assignment/Lease conformance | Local embedded Host and container execution |
+| Remote Environment Workers with Platform absent | Q89; local trust bootstrap, Worker identity, revocation and mode-aware Assignment authority | Standalone local Runtime; do not claim Platform-free remote Worker support |
+| Non-UI plugin execution | ADR-0089/0103 and Q79; desired-state, per-instance identity, host-function and Event subscription contracts | Runtime Provider/plugin architecture that does not expose unapproved cross-product authority |
+| Delivery Loop | ADR-0085 and Q80; Work opt-in, command/ack/report and recovery contracts | Core Runtime workflow/scheduler and Platform Work/Policy foundations |
+| Governance Audit API/read/export | ADR-0086 and Q81; retention, integrity, cursor, access control and audit-of-audit | Internal audit record model, without exposing an unapproved public read contract |
+| UI plugin loading | ADR-0089/0102 and Q82; immutable activation, sandbox/CSP and scoped API session | Core Web/Console UI and public APIs |
+
+## 6. Recommended implementation sequence
+
+### Phase A — Architecture and contract freeze
+
+- Review/accept proposed ADR-0108 (SQLite first-class; optional PostgreSQL) and ADR-0109 (standalone Runtime, Podman-first containers and optional Workers).
+- Keep accepted ADR-0077/0078/0079 and ADR-0080–0103 authoritative; only amend accepted decisions through explicit successor ADRs.
+- Finalize the standalone versus Platform-managed mode distinction in APIs and contract docs.
+- Decide Q89 before claiming Platform-free remote Worker support.
+- Keep Q72–Q82 open only where the corresponding optional integration is deferred; do not let those gaps block standalone Runtime work.
+
+### Phase B — Standalone Runtime baseline
+
+- Inventory and port current Light capabilities to Rust while preserving behavior, data and APIs.
+- Preserve SQLite persistence, local authentication/configuration, ticket/workspace/Forge lifecycle and Runtime Console.
+- Keep local execution container-first with Podman preferred and Docker supported.
+- Establish the local Execution Host/provider abstraction and shared lifecycle tests without requiring remote Workers.
+
+### Phase C — Platform foundations
+
+- Implement Platform as an independently deployable Rust modular monolith.
+- Build Organization/Instance identity, Project/Work authority, Policy/Grants, Approval records, configuration resolution and governance records according to accepted ADRs.
+- Maintain a distinct Platform API/frontend; do not move Runtime Console or execution coordination into Platform.
+
+### Phase D — Platform-managed Runtime integration
+
+- Implement authenticated Platform↔Runtime transport, Runtime registration/trust, bounded authorization, signed dispatch and stable Runtime audience.
+- Implement Runtime outbox and Platform idempotent result/Evidence/Project journal ingestion with source-to-public Event mapping and ordered receipts.
+- Keep Platform NATS as Platform infrastructure; do not make it a Runtime standalone dependency.
+
+### Phase E — Remote Environment Workers
+
+- Implement the Runtime↔Worker protocol and Host trust/Assignment semantics after Q74/Q76 are resolved.
+- Preserve the same Assignment, Lease/fencing and container strategy semantics as local execution.
+- Implement Platform-free Worker enrollment only if Q89 explicitly selects and specifies that mode.
+
+### Phase F — Optional advanced integrations
+
+- Implement plugin-host contracts, Delivery Loop controls, Governance Audit reads and UI plugin activation only after Q79–Q82 are resolved or explicitly deferred with bounded MVP scope.
+
+## 7. Definition of implementation readiness
+
+The architecture is ready to begin the **standalone Runtime baseline** when:
+
+- ADR-0108 and ADR-0109 have explicit product-owner disposition;
+- the current Light behavior/data/API compatibility inventory exists;
+- SQLite durability/recovery invariants and Podman-first container lifecycle are testable;
+- Runtime-local standalone execution is specified independently of Platform dispatch;
+- OpenAPI and shared contract ownership/conformance rules are in place.
+
+The architecture is ready for **Platform-managed integration** only when the relevant Q72–Q78 transport, trust, dispatch, report, journal and Evidence contracts have explicit decisions and conformance fixtures. Remote Worker operation without Platform additionally requires Q89.
+
+No phase authorizes a forced database migration, a mandatory Platform deployment, a mandatory Environment Worker, a mandatory external broker, a move of Runtime Console into Platform, or a rewrite of the Web UI in Rust.
