@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/PrincipalReference.json",
+  "title": "PrincipalReference",
+  "description": "Minimal identity attribution carried across the Platform/Runtime boundary. Excludes display names, roles and team membership; agent and trigger references retain their accountable human sponsor.",
+  "type": "object",
+  "required": [
+    "kind",
+    "id"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "enum": [
+        "human",
+        "agent",
+        "trigger",
+        "plugin"
+      ]
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "sponsor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "agent",
+              "trigger"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "sponsor"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "human"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "sponsor"
+          ]
+        }
+      }
+    }
+  ]
+}
