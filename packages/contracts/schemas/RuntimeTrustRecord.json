@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/RuntimeTrustRecord.json",
+  "title": "RuntimeTrustRecord",
+  "type": "object",
+  "required": [
+    "kind",
+    "runtimeId",
+    "status",
+    "organizationIds",
+    "keys",
+    "registrationRevision",
+    "updatedAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "runtime"
+    },
+    "runtimeId": {
+      "$ref": "Ulid.json"
+    },
+    "status": {
+      "enum": [
+        "active",
+        "suspended",
+        "revoked"
+      ]
+    },
+    "organizationIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "Ulid.json"
+      }
+    },
+    "keys": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "MachineKeyIdentity.json"
+      }
+    },
+    "registrationRevision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "updatedAt": {
+      "$ref": "Timestamp.json"
+    }
+  },
+  "description": "A complete Platform-owned Runtime registration record. An active Runtime must have at least one active key; enforce that semantic invariant when consuming the projection. An active registration must include at least one active key.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "active"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "keys": {
+            "contains": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "const": "active"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "minContains": 1
+          }
+        }
+      }
+    }
+  ]
+}
