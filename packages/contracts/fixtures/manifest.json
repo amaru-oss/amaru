@@ -2853,6 +2853,20 @@
       "kind": "invalid",
       "expect": "invalid",
       "error": "condition@/payload"
+    },
+    {
+      "file": "control/v1/RuntimeTrustProjection/invalid-wildcard-audience.json",
+      "schema": "RuntimeTrustProjection.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "not@/payload/audience"
+    },
+    {
+      "file": "control/v1/AuthorizationContext/invalid-wildcard-audience.json",
+      "schema": "AuthorizationContext.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "not@/payload/audience"
     }
   ]
 }
