@@ -2942,6 +2942,30 @@
       "schema": "WorkflowEdge.json",
       "kind": "invalid",
       "expect": "invalid"
+    },
+    {
+      "file": "api/v1/WorkflowSnapshot/valid-dirty-worktree.json",
+      "schema": "WorkflowSnapshot.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/WorkflowSnapshot/valid-remote-commit.json",
+      "schema": "WorkflowSnapshot.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/WorkDispatchReceipt/valid-rejected-expired.json",
+      "schema": "WorkDispatchReceipt.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/WorkDispatchReceipt/invalid-rejected-with-execution.json",
+      "schema": "WorkDispatchReceipt.json",
+      "kind": "invalid",
+      "expect": "invalid"
     }
   ]
 }
