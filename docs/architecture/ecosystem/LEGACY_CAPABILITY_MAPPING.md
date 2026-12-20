@@ -45,6 +45,7 @@ Where responsibility is shared, the matrix distinguishes authority from operatio
 | Execution coordinator / workflow engine | Runtime | Platform, Contracts | Move from services/platform; redesign around target contracts |
 | Assignment creation and dispatch | Runtime | Contracts | Runtime authoritative |
 | Lease lifecycle, expiry and fencing | Runtime | Contracts, Execution Host | Runtime authoritative; Host validates bounded Lease |
+| Containerized task execution and provider lifecycle | Runtime | local/remote Execution Host | Preserve current container-first behavior; Podman preferred, Docker/compatible providers supported; native process only by explicit exception |
 | Worker/Execution Host enrollment and identity | Platform | Runtime, Contracts | Platform registers/trusts identity; Runtime owns live connection and assignment |
 | Worker health, availability and scheduling | Runtime | Platform, Experience | Operational health/scheduling belong to Runtime |
 | Capability definitions and schemas | Contracts | Runtime, Platform | Contracts defines wire shape; Runtime catalogs executable capabilities; Platform governs grants |
