@@ -42,7 +42,7 @@ A restart does not itself consume an implementation or Step attempt. The accepte
 
 - The embedded Execution Host is part of Runtime's process lifecycle. When Runtime restarts, the embedded Host cannot resume its old process tree; its running Steps are reconciled immediately using section 2 and ADR-0042/0044.
 - A remote Host is independently running. If its Lease is still valid after Runtime restarts, the Step remains waiting while the Host reconnects and resumes the same attempt/session under the protocol's acknowledgement rules. Runtime must not invalidate a valid remote Lease solely because Runtime restarted.
-- When a remote Lease expires, Runtime applies the same recovery rules as a lost Host: resumable remote job reattaches; idempotent Step may be retried with a new Lease; other running Steps become interrupted.
+- When a remote Lease expires, Runtime applies the same recovery rules as a lost Host: resumable remote job reattaches; idempotent Step may be retried with a new Lease; other running Steps become interrupted with reason lease_expired.
 - An assigned but never started Step may be re-leased immediately because no execution was accepted. This is distinct from recovering a running remote Step under a still-valid Lease.
 - Local and remote Hosts follow the same Assignment, Lease fencing, accepted-result and attempt semantics. Their transport may differ; their authority contract does not.
 
