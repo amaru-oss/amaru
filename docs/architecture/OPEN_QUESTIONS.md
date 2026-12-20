@@ -4,6 +4,14 @@ Questions that block or shape decisions. Each is closed by an ADR ([DECISIONS](D
 
 ## Questions
 
+### Q74. Runtime report-stream identity and gap scope
+
+- **Question:** what is the scope of `ExecutionResultReport.payload.sourceStreamId` and its `sourceSequence`—one stream per Runtime, per Execution, or another partition—and what should Platform do when a report-stream sequence is missing while reports for other Executions remain available?
+- **Existing decisions:** ADR-0079 requires stable report identity, source ordering, idempotent outbox delivery and ordered Runtime facts. ADR-0098 separates report-stream ordering from per-Execution Event ordering, and ADR-0099 requires Evidence `seq` to preserve the per-Execution source sequence. The contract now carries report-level `sourceStreamId/sourceSequence` separately from each Event's `executionSequence`, but the report-stream partition and gap/recovery policy are not yet decided.
+- **Proposal:** decide the stream partition, sequence continuity, replay/retention and gap behavior before Runtime implementation. In particular, determine whether a missing report can block unrelated Executions or Projects, and how Platform can recover without treating report order as Event order. Do not reuse Project cursors or Host-local ordinals for either sequence.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN; review the Runtime outbox partition and expected delivery/recovery behavior, then record the choice in an ADR or amend ADR-0098 before implementing report ingestion.
+
+
 ### Q73. Evidence bundle source after Runtime owns live Execution state
 
 - **Question:** how should the accepted Project-scoped Evidence read compose historical Execution/Step/Event metadata after Runtime becomes the live authority for those records, without querying Runtime during a Platform Evidence read or claiming a distributed snapshot?
