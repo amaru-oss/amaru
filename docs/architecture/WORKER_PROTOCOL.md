@@ -54,14 +54,14 @@ The canonical shared corpus is `packages/contracts/fixtures/worker/v1`, indexed 
 
 ## 7. Evidence levels
 
-| Criterion (issue #7) | Level |
-|---|---|
-| Messages cover handshake, enrollment challenge, offer, assignment, lease, events, result, cancel, secret delivery | Documented; **not validated** against a running Worker. |
-| In-process transport for the embedded Worker | **Integration-tested on Linux** for the implemented Go message subset: actual embedded Worker with a fake Runner over the in-process link and a JSON serialization stand-in. Assignment/result/cancel, duplicate results and immediate restart reconciliation are covered; see the [ENV-001 record](../validation/m3/2026-11-12-linux-env-001.md). WebSocket/Protobuf transport, enrollment and complete protocol behavior remain **not validated**. |
-| Idempotency and lease fields | Documented (§2); **not validated**. The spike exercised leases and fencing semantics (86/86 crash cases) but not these messages. |
-| Protobuf lint/breaking checks | **Configured, not run in this review** | `packages/contracts/buf.yaml` and the committed Worker baseline exist; `make contracts-proto` is the documented check. |
-| Schemas and fixtures | **Present; not revalidated in this review** | Canonical `.proto`, manifest-driven Worker fixtures and Go/TypeScript consumers exist. |
-| Wire behavior (reconnect, NAT, proxy, Windows process trees) | **Not validated**; M5 spike ([ADR-0029](adr/0029-worker-protocol-over-websocket-and-protobuf.md)). |
+| Criterion (issue #7) | Level | Evidence |
+|---|---|---|
+| Message families cover handshake, enrollment challenge, offer, assignment, lease, events, result, cancel and secret delivery | Documented; **not validated** against a running Runtime Host endpoint | Canonical Protobuf source and shared Worker fixtures exist. |
+| In-process transport for the embedded Host | **Integration-tested on Linux for an implemented Go subset** | ENV-001 covers an embedded Worker, fake Runner, assignment/result/cancel, duplicate results and immediate restart reconciliation. This is not full Protobuf or Runtime conformance. |
+| Idempotency and Lease fields | Documented; **not validated end to end** | ADR-0042/0044 and protocol schema describe the semantics; the complete Runtime/Host message path remains unvalidated. |
+| Protobuf lint/breaking checks | **Configured; not run in this review** | `packages/contracts/buf.yaml`, `baseline/worker-v1.binpb` and `make contracts-proto`. |
+| Schemas and fixtures | **Present; not revalidated in this review** | Canonical `.proto`, manifest-driven Worker fixtures and Go/TypeScript fixture consumers exist. |
+| Remote wire behavior (reconnect, NAT, proxy, Windows process trees) | **Not validated** | Remains a Runtime/Host integration and fault-testing gate. |
 
 ## 8. Open points for the Runtime/Host contract reconciliation
 
