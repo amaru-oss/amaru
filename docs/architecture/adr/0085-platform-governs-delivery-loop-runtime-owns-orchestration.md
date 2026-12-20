@@ -99,7 +99,9 @@ The following rules from WRK-005 #221 are normative:
 
 ### 7. Contract restoration and relationship to prior ADRs
 
-- ADR-0076's removal of the unenforced `deliveryLoop` field is partially amended: the supervised Delivery Loop policy and per-Work-Package opt-in are now approved concepts with defined behavior. The public schema/field shape is not restored until Contracts publishes the corresponding versioned policy, command, ledger and Runtime event contracts with fixtures.
+- ADR-0076's removal of the unenforced `deliveryLoop` property from WorkPackage/UpdateWorkPackage is partially amended: the supervised policy and per-Work-Package opt-in are approved concepts with defined behavior. ADR-0076 did not remove the existing DeliveryLoopLedger/Item/Run/Decision schemas, the `delivery_loop.decision` Event schema or the GET `/v1/projects/{projectId}/work-packages/{id}/delivery-loop` OpenAPI operation. Those remain the starting v1 contract surface; this ADR does not create a parallel ledger or route.
+- The existing GET ledger is Platform-owned state/read model. Its per-item `phase`, attempt/run summaries, PR/check observations and decisions are projections/captured references of Runtime-owned operational facts. Runtime remains authoritative for the live phase machine, action journal and Execution state. `DeliveryLoopRun.state` is a captured Execution-state observation, not a second Execution authority in Platform.
+- The current WorkPackage and UpdateWorkPackage schemas do not expose a `deliveryLoop` policy property; the fixture `UpdateWorkPackage/invalid-delivery-loop.json` explicitly rejects it. The DeliveryLoopPolicy schema was removed, and the OpenAPI contract currently defines only the ledger GET route, not enable/pause/resume/cancel commands. Contracts must define the opt-in/control write surface and reconcile the existing read/event schemas before implementation. The package README records that there is no composed Platform public API yet and the route guard has not been exercised against a real router.
 - ADR-0043 is preserved: Platform owns the durable Delivery Loop governance ledger and Work/Project records. This ADR clarifies that Runtime separately owns operational orchestration checkpoints, action intents and recovery state; those are not a transfer of the Platform ledger.
 - ADR-0048 is preserved and applied: Policy values govern budgets and thresholds; sponsor/Trigger identity, Grant handling, Approval reuse and no-merge behavior remain.
 - ADR-0077/0078/0079/0080/0081/0082/0083 remain authoritative: Runtime orchestrates and reports; Platform authorizes, owns Work/Approvals/governance ledger and captures durable Evidence; Contracts defines interfaces.
@@ -116,11 +118,20 @@ This ADR addresses [migration task #87](https://github.com/amaru-oss/amaru/issue
 | 1. Component and exact source commit | Identified: `runtime/internal/app/autoloop*` at `c8a2f6e983beba59edc446f36df2f442edaa9855`. |
 | 2. Source behavior and test evidence | The component behavior and named source tests are documented in #220/#221 and #87. Source tests were inspected according to the issue record but were not executed in this review; no test result is claimed. |
 | 3. Accepted Amaru target boundary | Established by ADR-0077/0078/0079/0080/0081/0082/0083/0084 and this ADR: Platform policy/ledger/Work authority; Runtime orchestration/execution; Contracts interfaces. |
-| 4. Existing Amaru contracts | Work Package/Work Item, Workflow, Execution, Approval, Project Event and Provider/forge boundaries exist. The `deliveryLoop` schema field was removed by ADR-0076; no current public Delivery Loop contract is assumed to exist. |
+| 4. Existing Amaru contracts | Existing v1 draft schemas: `DeliveryLoopRun`, `DeliveryLoopItem`, `DeliveryLoopLedger`, `DeliveryLoopDecision`, `events/DeliveryLoopDecisionEvent`; `Event.json` includes the decision Event, and OpenAPI defines GET `/v1/projects/{projectId}/work-packages/{id}/delivery-loop`. WorkPackage/UpdateWorkPackage do not expose a `deliveryLoop` property; the invalid fixture rejects it. No DeliveryLoopPolicy schema or enable/control write routes exist. The contract package README says no composed public API exists and the GET route has not been checked against a real router. |
 | 5. Amaru-owned behavior tests | Required cases are enumerated below. They must be authored and executed in Amaru; predecessor tests are not a substitute. |
 | 6. Real validation | Not performed. WP-M4-07 #27 owns the recorded supervised run on a real repository and supported OS matrix; this is not represented as completed. |
 | 7. Licensing and provenance | ADR-0026 records the predecessor Runtime as MIT and the product owner's copyright/consent position. This decision imports no code/history and changes no license text. Any later source reuse must retain MIT notices and receive the required explicit review. |
 | 8. Product-owner approval | Accepted by Ricardo Lüders on 2026-12-19 under the explicit instruction to review, accept or amend proposed ADRs and continue the architecture work. |
+
+Existing contract details that must be reconciled before implementation:
+
+- Preserve the existing `DeliveryLoopLedger` GET response and schema family as the Platform-owned ledger/read model. Its `DeliveryLoopItem.phase` and `DeliveryLoopRun` values are projections/captured observations from Runtime, not authoritative Runtime state stored in Platform.
+- Preserve `DeliveryLoopDecisionEvent` in the Project Event union, but define its producer/source identity and ordering: the Project Event `seq` is the Platform cursor; `DeliveryLoopDecision.triggerSeq` must identify the triggering source event/sequence and must not be confused with that cursor.
+- Update the stale `DeliveryLoopItem.restartRecoveries` description from “Platform restart” to Runtime controller restart. The current schema also bounds this counter at 3; Contracts must decide and fixture the exhaustion behavior before implementation rather than silently removing the bound or treating it as an implementation attempt.
+- Reconcile `extraAttempts` and `reviewFloor` descriptions with Platform-authorized human unblock and Policy-bounded additional allowance; a person cannot directly grant an attempt outside Platform Policy.
+- Add the missing opt-in/policy and enable/pause/resume/cancel command contracts. Do not put the policy back into WorkPackage/UpdateWorkPackage until the command semantics, version/idempotency and compatibility impact are explicit. ADR-0083's strict-consumer compatibility rules apply; do not assume optional fields are automatically additive.
+- Existing fixtures include valid/invalid DeliveryLoopLedger shapes, CI/refresh cases, and a `delivery_loop.decision` Event. They are a contract baseline, not proof that Runtime/Platform behavior is implemented or that the public route is served.
 
 Required Amaru-owned verification before implementation can be considered complete:
 
@@ -138,7 +149,7 @@ Required Amaru-owned verification before implementation can be considered comple
 
 - Delivery Loop is not implemented by Platform Rust and does not become a second Platform Execution coordinator.
 - Platform needs durable policy/enablement, governance ledger, Work command and report-ingestion support. Runtime needs durable orchestration state and idempotent side-effect reconciliation.
-- A cross-product Delivery Loop contract family is required before implementation: enable/control commands, policy snapshot, dispatch authorization, Work eligibility/transition commands, loop event/report, side-effect identity, approval reference and ledger read model.
+- The existing Delivery Loop contract family must be reconciled before implementation: retain/evolve the ledger GET and decision Event, add policy/enable/control and Platform↔Runtime dispatch/report contracts, and specify source-versus-Project ordering, idempotency, version conflicts and projection freshness.
 - Platform and Runtime do not share a transaction. Runtime checkpoints and outbox are authoritative for operational recovery; Platform receipts and ledger are authoritative for governance capture.
 - The source behavior is adapted, not copied. The source tests are not Amaru tests and were not run here.
 - No implementation code, schema, fixture, migration, issue state or runtime behavior is changed by this ADR.
