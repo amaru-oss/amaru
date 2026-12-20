@@ -72,7 +72,7 @@ Before enabling cross-product Runtime integration, close or explicitly defer the
 - Runtime outbox, Platform receipt idempotency, Project cursor assignment and source-to-public Event projection;
 - scoped Artifact transfer and durable capture acknowledgement;
 - immutable Platform-captured Evidence snapshots, field-level redaction, completeness and retry/attempt selection; Evidence reads must not query live Runtime state (Q73);
-- per-plugin-instance identity (distinct from the per-Organization plugin-host process and Runtime/Execution Host keys; proposed ADR-0103), desired-state activation, key lifecycle/revocation, bounded host-function calls and Project Event subscription/replay;
+- per-`logic`-plugin-instance identity (distinct from the per-Organization plugin-host process and Runtime/Execution Host keys; proposed ADR-0103), desired-state activation, key lifecycle/revocation, bounded host-function calls and Project Event subscription/replay;
 - Delivery Loop WorkPackage opt-in (the current WorkPackage/UpdateWorkPackage contracts still lack this field/write path), command/ack/report idempotency and governance-ledger projection, with Runtime recovery counters and effective attempt/restart ceilings bound to an auditable Platform Policy revision rather than hard-coded schema limits;
 - separately authorized Governance Audit reads, retention and integrity, with an audit cursor independent from Project and Runtime source ordering;
 - immutable UI plugin activation and Experience-mediated, component-scoped Platform API authority across Web/Desktop (Q82).
