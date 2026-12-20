@@ -195,7 +195,7 @@ The core product authority boundaries are accepted in ADR-0077–0095. The follo
 2. **Runtime report ordering:** define the scope of `sourceStreamId/sourceSequence`, its gap/replay policy and whether a missing report can block unrelated Executions (Q75).
 3. **Platform–Runtime transport:** choose the control, trust, dispatch, report/receipt and Artifact-transfer transport and define authentication, retries, backpressure and observability (Q76).
 4. **Runtime target selection:** define how Platform selects the exact registered Runtime audience for a Project/Execution Dispatch when multiple Runtimes are available; keep this separate from Runtime's Host scheduling (Q77).
-5. **Project journal ingestion:** finalize source identity/report-to-cursor mapping, migration/backfill and replay semantics for Runtime-produced facts (Q72; proposed ADR-0098).
+5. **Project journal ingestion:** finalize source identity/report-to-cursor mapping, migration/backfill and replay semantics for Runtime-produced facts (Q72; proposed ADR-0098), plus the allowlist/projection from Runtime source Events to public Project Events (Q78).
 6. **Historical Evidence reads:** finalize the captured Execution snapshot DTO, completeness/pending states and compatibility with ADR-0071's public projection (Q73; proposed ADR-0099).
 7. **Authored binary assets and engine workspaces:** decide ownership/history, reproducible hydration, collaboration and promotion of generated outputs without conflating authored inputs with Artifacts (Q70).
 8. **Deferred product contracts:** plugin desired-state/event subscription/host functions, Delivery Loop control/report, Governance Audit reads and retention/tamper-evidence. Their ownership boundaries are decided; exact contracts and conformance remain.
