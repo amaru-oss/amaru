@@ -14,7 +14,7 @@ License: Apache-2.0 for contract packages is decided in [ADR-0026](../../docs/ar
 | `schemas/*.json` | JSON Schema 2020-12, one file per type: resources, requests, Approval, Policy, Grant, Principal, usage, Runtime/Host trust and authorization. |
 | `schemas/events/*.json` | Event stream frames (`Hello`, `ResyncRequired`, `Event` and each event type). |
 | `schemas/provider/*.json` | External Provider protocol `amaru.provider/v1` (stdio, one JSON object per line). |
-| `proto/amaru/worker/v1/worker.proto` | Worker protocol `amaru.worker.v1` (WebSocket + Protobuf, [ADR-0029](../../docs/architecture/adr/0029-worker-protocol-over-websocket-and-protobuf.md)); design in [WORKER_PROTOCOL](../../docs/architecture/WORKER_PROTOCOL.md). |
+| `proto/amaru/worker/v1/worker.proto` | Worker protocol `amaru.worker.v1` (WebSocket + Protobuf, including AssignmentAuthorization; [ADR-0029](../../docs/architecture/adr/0029-worker-protocol-over-websocket-and-protobuf.md)); design in [WORKER_PROTOCOL](../../docs/architecture/WORKER_PROTOCOL.md). |
 | `baseline/worker-v1.binpb` | Buf image that `buf breaking` compares against (see below). |
 | `routeguard/` | Reusable route-drift guard for the Platform's tests (M3). |
 | `fixtures/` | Shared fixture corpus (`manifest.json` and `<group>/v1/<Type>/<name>.json`), see [Fixtures](#fixtures). |
