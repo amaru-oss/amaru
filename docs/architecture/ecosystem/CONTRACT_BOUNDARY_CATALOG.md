@@ -92,7 +92,7 @@ For each family or cross-product flow:
 6. Add producer/consumer integration tests for stateful semantics such as Lease fencing, outbox receipts, Approval binding, Work replay and Project cursor ordering. Schema validation alone is insufficient.
 7. Record deprecation/release notes and do not release or adopt the contract until the relevant conformance gates pass.
 
-No schema changes are made by this catalog. Trust/authorization, unified Execution Dispatch/input snapshots, Runtime Result Report, Platform Ingestion Receipt and Artifact Upload Grant schemas now exist in packages/contracts. Approval request/decision and Worker v2 Assignment attenuation schemas now exist. `MachineKeyIdentity` now carries the Ed25519 algorithm, canonical public-key bytes and fingerprint; strict decoding/fingerprint binding and challenge/proof envelopes remain consumer/Contracts work under Q74. The next contract batches should prioritize Project journal migration and Runtime Event projection (Q72/Q78), per-plugin-instance identity/desired-state/host-function/event-subscription contracts (Q79), Delivery Loop control/report (Q80) and Governance Audit read/retention (Q81).
+No schema changes are made by this catalog. Trust/authorization, unified Execution Dispatch/input snapshots, Runtime Result Report, Platform Ingestion Receipt and Artifact Upload Grant schemas now exist in packages/contracts. Approval request/decision and Worker v2 Assignment attenuation schemas now exist. `MachineKeyIdentity` now carries the Ed25519 algorithm, canonical public-key bytes and fingerprint; strict decoding/fingerprint binding and challenge/proof envelopes remain consumer/Contracts work under Q74. The next contract batches should prioritize Project journal migration and Runtime Event projection (Q72/Q78), per-plugin-instance identity/desired-state/host-function/event-subscription contracts (Q79), Delivery Loop control/report (Q80), Governance Audit read/retention (Q81) and Experience UI activation/scoped API authority (Q82).
 
 ## 7. Explicitly deferred
 
@@ -100,7 +100,8 @@ No schema changes are made by this catalog. Trust/authorization, unified Executi
 - Exact cross-product transport and mutual peer authentication (Q76), upload/resume protocol and payload-size limits for Result/Receipt/Artifact transfer; Governance Audit schemas/read API (Q81). Trust/authorization, Execution Dispatch/snapshot and result-handoff schemas exist, but cryptographic, cross-envelope digest, source ordering, report/receipt replay, Artifact byte verification and revocation behavior still need semantic conformance tests.
 - Trust/revocation freshness values, offline windows, retry intervals, heartbeat thresholds and concurrency limits.
 - Retention durations, tamper-evident audit storage and telemetry vendor.
-- Plugin desired-state, per-plugin-instance identity, host-function, Event subscription/replay and lifecycle-report contracts (Q79).
+- Non-UI plugin desired-state, per-plugin-instance identity, host-function, Event subscription/replay and lifecycle-report contracts (Q79).
+- Experience UI activation descriptor, sandbox/session authority and revocation contract (Q82).
 - Delivery Loop control/ack/report contracts (Q80).
 - Provider sandbox/runtime implementation and new Provider capabilities.
 - Generated SDK changes, schema code generation and CI/release automation beyond the existing package checks.
