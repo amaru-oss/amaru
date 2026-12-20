@@ -214,3 +214,13 @@ yourself and continue. Never stop." The architecture review's open points
 (route and projection, status vocabulary, single-query limits, error mapping)
 are accepted as proposed, with the item 8 refinements. The product owner has
 not reviewed this ADR; they may revise or supersede it.
+
+
+
+## Amendment 2026-12-19: Runtime report provenance and Project cursor
+
+Under [ADR-0079](0079-runtime-result-handoff-to-platform-evidence-and-project-journal.md) and [ADR-0090](0090-runtime-execution-report-and-platform-ingestion-receipt-contract.md), the Evidence metadata snapshot now carries optional `runtimeReports` provenance (report ID, Runtime ID, per-Execution report sequence, payload fingerprint and Platform capture time) and `projectJournalCursor`. The latter is the Platform Project journal watermark; it is distinct from `metadata.events[].seq`, which remains the per-Execution Runtime source Event sequence. Events may additionally carry stable `sourceEventId`.
+
+The captured Execution is a historical snapshot assembled from accepted Runtime reports, never a live Runtime query. When available, Work Package/Item versions and Workflow snapshot ID/revision/hash are included in metadata. StepExecution and StepEvidence may expose `stepExecutionId` and `attemptId` to join Usage and Artifact records. Runtime report snapshots omit raw Step capability inputs and Platform-owned UsageRecord objects; UsageReport measurements are captured separately and Platform creates UsageRecords.
+
+The `metadataDigest` covers report provenance, Work/Workflow references and the Project cursor. Blob availability remains outside the digest. Completeness reasons now include `not_applicable` and `retention_expired`; Platform, not Runtime, determines retention expiry.
