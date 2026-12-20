@@ -53,7 +53,10 @@
           "maxLength": 200
         },
         "sourceStreamId": {
-          "$ref": "Ulid.json"
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Stable Runtime-owned source stream identity; sequence is monotonic within this stream."
         },
         "sourceSequence": {
           "type": "integer",
@@ -304,7 +307,8 @@
                   "type": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 64
+                    "maxLength": 64,
+                    "pattern": "^[a-z][a-z0-9_]*$"
                   },
                   "id": {
                     "type": "string",
