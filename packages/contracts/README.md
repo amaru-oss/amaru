@@ -48,7 +48,11 @@ The initial control-plane schemas are canonical JSON Schema 2020-12 contracts:
 - `PlatformTrustKeySet` defines the versioned public signing-key set.
 - `RuntimeTrustProjection` defines Platform enrollment/trust scope for a Runtime identity.
 - `AuthorizationContext` defines a short-lived, audience-bound scope with Capabilities, resources, Grant/Approval references and revocation epoch.
-- `RevocationEvent` defines monotonic Platform revocation facts, including unconsumed Work Dispatch revocation.\n- `ProjectRevisionProvenance` preserves committed-Git versus dirty-worktree provenance.\n- `WorkflowSnapshot` carries an active, immutable Workflow definition and source provenance.\n- `ExecutionConfigurationSnapshot` binds effective configuration values, provenance, locked-key origin, secret references, Work/Workflow identity and Authorization Context.\n- `WorkDispatch` is a Platform-signed one-time authorization to create a Workflow-backed Execution from those exact snapshots.
+- `RevocationEvent` defines monotonic Platform revocation facts, including unconsumed Work Dispatch revocation.
+- `ProjectRevisionProvenance` preserves committed-Git versus dirty-worktree provenance.
+- `WorkflowSnapshot` carries an active, immutable Workflow definition and source provenance.
+- `ExecutionConfigurationSnapshot` binds effective configuration values, provenance, locked-key origin, secret references, Work/Workflow identity and Authorization Context.
+- `WorkDispatch` is a Platform-signed one-time authorization to create a Workflow-backed Execution from those exact snapshots.
 
 The associated fixtures use synthetic key/signature bytes and validate shape only. JSON Schema cannot verify cryptographic signatures, audience binding, time ordering or revocation freshness; Runtime conformance must perform those checks. No trust-key endpoint, revocation transport, Runtime verifier or dispatch-consumption implementation is implemented by these schema additions.
 
