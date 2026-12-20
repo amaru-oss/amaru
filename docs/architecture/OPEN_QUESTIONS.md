@@ -4,6 +4,35 @@ Questions that block or shape decisions. Each is closed by an ADR ([DECISIONS](D
 
 ## Questions
 
+### Q86. Cross-ecosystem backend implementation language
+
+- **Question:** what implementation language should be used for Amaru-owned backend services and daemon/agent components, and how does that relate to independent Platform, Runtime and Brain architectures?
+- **Existing decisions:** ADR-0084 accepts Rust for the Platform modular monolith only. The current Go implementation remains in the historical repository; no accepted ADR defines the target language across Runtime and Brain.
+- **Proposal:** ADR-0104 proposes Rust for Amaru-owned Platform, Runtime, Brain and Environment Host backend components while preserving product/service boundaries and the TypeScript web stack.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending review/acceptance of ADR-0104 and confirmation of any narrowly justified exceptions.
+
+### Q85. OpenAPI coverage and source of truth
+
+- **Question:** which HTTP APIs are covered by canonical OpenAPI specifications, and how are specifications kept conformant with Rust handlers and TypeScript clients?
+- **Existing decisions:** ADR-0004/0025 require versioned contracts; ADR-0083 assigns schema governance to Contracts. The current OpenAPI 3.1 corpus is not a complete inventory of Platform, Runtime, Brain and Host HTTP surfaces.
+- **Proposal:** ADR-0105 proposes contract-first OpenAPI 3.1 specifications for every supported HTTP integration boundary, with route inventory, compatibility validation and Rust/TypeScript conformance.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending acceptance and completion of the per-product route inventory.
+
+### Q84. Broker-neutral ecosystem event integration
+
+- **Question:** how should durable asynchronous events be integrated across products without making an external broker a prerequisite for standalone Runtime?
+- **Existing decisions:** ADR-0016 assigns NATS JetStream to Platform messaging; ADR-0088 separates Runtime Host delivery; ADR-0079 defines durable Runtime outbox and Platform receipts.
+- **Proposal:** ADR-0106 proposes language- and broker-neutral event contracts, transactional outbox/inbox and scoped ordering/replay semantics. Platform may continue using NATS; standalone Runtime remains broker-independent.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending acceptance and a separate transport/deployment decision for each integration boundary.
+
+### Q83. Desktop and general-purpose CLI delivery scope
+
+- **Question:** are desktop/Tauri and a general-purpose CLI current product deliverables or future options?
+- **Existing decisions:** ADR-0003 establishes desktop as a client; ADR-0010 selects Web UI; ADR-0018 records Tauri v2 and an M8 schedule. Existing operational commands may be needed independently of a general-purpose CLI client.
+- **Proposal:** ADR-0107 proposes keeping the TypeScript/React/shadcn/ui/Tailwind Web UI as the current client, deferring desktop and general-purpose CLI product surfaces, and retaining Tauri as a future candidate.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending acceptance and reconciliation of ADR-0018's delivery timing.
+
+
 ### Q82. Experience UI plugin loading and scoped API authority
 
 - **Question:** how does Experience load an immutable, authorized UI plugin component in Web and Desktop, isolate it from application/native authority, and mediate scoped Platform API access and revocation?
