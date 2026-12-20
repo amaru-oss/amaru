@@ -228,4 +228,4 @@ Idempotency is scoped to the operation. A Work command key is not an Execution r
 7. Delivery Loop control/report and ledger projection.
 8. Governance Audit read contract.
 
-No wire schema is added by this design document. The canonical contract files are created or amended only in a subsequent Contracts PR after field-level review, fixtures and compatibility checks are ready.
+The initial Platform trust/authorization envelope schemas and shape fixtures are defined in `packages/contracts` by the Contracts foundation PR. The remaining dispatch, configuration snapshot, result/receipt, Artifact, Event, plugin and Delivery Loop families require separate field-level review and subsequent Contracts changes; this design document does not itself define their wire schemas.
