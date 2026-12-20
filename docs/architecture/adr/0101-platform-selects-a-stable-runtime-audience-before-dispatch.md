@@ -1,7 +1,8 @@
 ---
 title: Platform selects a stable Runtime audience before issuing Execution Dispatch
-status: proposed
+status: accepted
 date: 2026-12-20
+deciders: Ricardo Lüders
 deciders: Ricardo Lüders
 ---
 
@@ -52,4 +53,4 @@ Propose explicit, static Runtime placement as the initial routing policy.
 
 ## Approval
 
-Proposed by: ChatGPT. **Pending explicit product-owner review.** This proposal does not authorize implementation or change ADR-0093/0095 status.
+Accepted by: Ricardo Lüders on 2026-12-20 under the product owner's explicit delegation recorded in ADR-0095. Acceptance establishes the stated architecture boundary and invariants; the implementation, conformance and separately identified open contract details remain required work.
