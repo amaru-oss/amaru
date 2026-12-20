@@ -1,8 +1,8 @@
 # packages/contracts
 
-The versioned, UI-agnostic contract of the Amaru Platform: the public HTTP API, the event stream, the external Provider protocol and the Worker protocol. Clients, Workers and plugins depend on this package; the Platform (M3) must serve exactly what it declares.
+The canonical, versioned, UI-agnostic contract source for Amaru. It currently contains Platform HTTP/Project-event contracts and Runtime-owned Provider and Worker/Execution Host protocols. Platform serves its public API and Project journal; Runtime is the operational peer for Provider and Worker protocols. Clients, Hosts and Providers consume the contract versions owned here.
 
-**Status: 0.x contract package.** Platform core and SDK exist; the compact authentication adapter serves the ADR-0061 auth subset in loopback tests. There is no composed Platform public API yet. What exists and is checked here is the contract files, the route-drift guard and the shared fixture corpus validated in Go and TypeScript. Versioning rules: [CONTRACT_VERSIONING](../../docs/architecture/CONTRACT_VERSIONING.md), [ADR-0025](../../docs/architecture/adr/0025-api-and-protocol-versioning-policy.md). Origin of the files: [PROVENANCE](PROVENANCE.md) ([ADR-0047](../../docs/architecture/adr/0047-migrate-the-prototype-protocol-into-packages-contracts.md)). Owner: the Platform contract owner. Work: WP-M2-01 ([#9](https://github.com/rluders/amaru/issues/9)), API-001 ([#68](https://github.com/rluders/amaru/issues/68)), fixtures API-002 ([#117](https://github.com/rluders/amaru/issues/117)).
+**Status: 0.x contract package.** The contract source, route-drift guard, Protobuf compatibility configuration and shared Go/TypeScript fixture corpus exist. There is not yet a complete composed Platform public API or a validated Runtime Worker/Provider endpoint. Versioning rules: [CONTRACT_VERSIONING](../../docs/architecture/CONTRACT_VERSIONING.md), [ADR-0025](../../docs/architecture/adr/0025-api-and-protocol-versioning-policy.md) and [ADR-0083](../../docs/architecture/adr/0083-contracts-owns-cross-product-schemas-and-governance.md). Origin of migrated files: [PROVENANCE](PROVENANCE.md) ([ADR-0047](../../docs/architecture/adr/0047-migrate-the-prototype-protocol-into-packages-contracts.md)). Logical owner: Contracts; semantic approval remains with Platform and Runtime for their respective domains. Work: WP-M2-01 ([#9](https://github.com/rluders/amaru/issues/9)), API-001 ([#68](https://github.com/rluders/amaru/issues/68)), fixtures API-002 ([#117](https://github.com/rluders/amaru/issues/117)).
 
 License: Apache-2.0 for contract packages is decided in [ADR-0026](../../docs/architecture/adr/0026-fair-code-community-license-with-commercial-licensing.md). The package [`LICENSE`](LICENSE) is the unmodified Apache License 2.0 text from <https://www.apache.org/licenses/LICENSE-2.0.txt>, added at the product owner's explicit instruction on 2026-10-26.
 
@@ -24,10 +24,10 @@ License: Apache-2.0 for contract packages is decided in [ADR-0026](../../docs/ar
 
 ## Decisions made in this package
 
-- **Delivery-loop route:** `GET /v1/projects/{projectId}/work-packages/{id}/delivery-loop` returns `DeliveryLoopLedger`. The prototype registered `/work-packages/{id}/autoloop` without declaring it; the name follows the glossary (Autoloop → Delivery loop) and the kebab-case of the other path segments.
+- **Delivery-loop route:** `GET /v1/projects/{projectId}/work-packages/{id}/delivery-loop` returns the Platform-owned `DeliveryLoopLedger` read model. Per-item phases and Execution references are projections/captured facts from Runtime; Work Items remain Platform-owned and live Execution state remains Runtime-owned (ADR-0085). The route is declared in OpenAPI but has not been validated against a composed public Platform router.
 - **Events (WRK-003):** every event has `id` (deduplication), `seq` (the per-Project cursor, also the resume point), `resource`, optional `correlationId`. A cursor that cannot be served yields a `ResyncRequired` frame, not a socket close code.
 - **Usage (OBS-002, ADR-0033):** `UsageRecord` and the Protobuf `UsageReport` carry each number with a `source` (`reported`, `estimated`, `unknown`); unknown has no value, never zero. Cost is a decimal string plus currency.
-- **No merge anywhere:** the delivery-loop policy has no merge switch and the ledger no merge phase (baseline rule 2).
+- **No automated Amaru merge:** the Delivery Loop policy has no merge switch or merge phase. Runtime may create a draft PR and observe checks; a human promotes and merges it. Amaru does not invoke merge in the MVP (ADR-0048/0085).
 - **`buf breaking` baseline:** a committed Buf image, `baseline/worker-v1.binpb`, built with `buf build -o baseline/worker-v1.binpb` from the proto sources. It is the frozen state of the last released contract and is rebuilt only at a contracts release; until the first release it equals the current sources, so the gate is real (it fails on a breaking edit, shown below) but compares against the draft. This answers the open point in [CONTRACT_VERSIONING](../../docs/architecture/CONTRACT_VERSIONING.md#2-buf-breaking-for-protobuf-packages); the choice is proposed for review.
 
 ### Pieces decided by ADR-0048
@@ -38,7 +38,7 @@ License: Apache-2.0 for contract packages is decided in [ADR-0026](../../docs/ar
 - reason codes `policy.explicit_deny` and `policy.uncovered`, and `Principal` kind `trigger` requiring a `sponsor` (Q57). The reason `code` is an open string pattern;
 - no merge Capability and the `scm.pr.create` default (Q58) are defaults in configuration, not contract shapes. The delivery-loop policy has no merge switch.
 
-These shapes are decided and have fixtures (an Approval and its decision, a replacement after a changed digest, a Trigger with and without a sponsor, explicit-deny and uncovered decisions, `needs_grant` rejected as a Policy decision), but no Platform implements them yet; the M3 crash tests are still to come.
+These shapes are decided and have fixtures (an Approval and its decision, a replacement after a changed digest, a Trigger with and without a sponsor, explicit-deny and uncovered decisions, `needs_grant` rejected as a Policy decision). The complete Platform API and Runtime enforcement paths remain to be implemented and validated.
 
 ## Not in this package yet
 
@@ -47,7 +47,7 @@ These shapes are decided and have fixtures (an Approval and its decision, a repl
 | Replay of *released* fixtures against the current schema (the additive-only check) | The first contracts release; until then the corpus describes the draft |
 | Consumer behavior with unknown fields, unknown enum values and unknown Worker `oneof` bodies | SDK (WP-M2-02), Platform (M3); a schema validator cannot show it |
 | Generated TypeScript SDK | WP-M2-02 ([#10](https://github.com/rluders/amaru/issues/10)) |
-| The guard wired to a real router (the Platform does not exist) | WP-M2-03 ([#11](https://github.com/rluders/amaru/issues/11)), M3 |
+| The guard wired to a complete composed Platform router | WP-M2-03 ([#11](https://github.com/rluders/amaru/issues/11)), M3; a complete public API is not yet composed |
 | Plugin manifest schema | M6 |
 | Identity endpoints | M7 |
 | Routes for Grants, Policy evaluation, usage roll-ups, Skills, templates, hooks, intake | later features; shapes for Grant, Policy and usage exist, routes do not |
