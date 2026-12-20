@@ -37,7 +37,7 @@ WorkDispatch carries immutable snapshots of the Work Package and Work Item, incl
 
 The dispatchId is the stable idempotency identity. Re-delivery of the same dispatchId and same payload is idempotent. Reuse of that dispatchId with different content is rejected as a conflicting replay.
 
-The Authorization Context embedded in WorkDispatch must have binding.kind = work_dispatch and binding.id equal to dispatchId. Its Runtime audience, issuer, Organization and Project scope must match the dispatch. Its expiry must cover the dispatch interval; WorkDispatch cannot outlive the context.
+The Authorization Context embedded in WorkDispatch must have binding.kind = work_dispatch and binding.id equal to dispatchId. Its Runtime audience, issuer, Organization and Project scope must match the dispatch. Its permission set must cover the exact Capability/resource pairs required by the Workflow Steps; Runtime validates each Step against that bounded set. Its expiry must cover the dispatch interval; WorkDispatch cannot outlive the context.
 
 ### 2. WorkflowSnapshot pins executable content and provenance
 
