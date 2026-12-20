@@ -52,7 +52,10 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 200,
-          "description": "Exact Runtime identity; wildcard audiences are forbidden."
+          "description": "Exact Runtime identity; wildcard audiences are forbidden.",
+          "not": {
+            "const": "*"
+          }
         },
         "organizationId": {
           "$ref": "Ulid.json"
