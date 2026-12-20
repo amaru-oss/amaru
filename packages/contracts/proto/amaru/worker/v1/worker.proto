@@ -3,8 +3,8 @@ syntax = "proto3";
 package amaru.worker.v1;
 
 import "google/protobuf/duration.proto";
-import "google/protobuf/timestamp.proto";
 import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
 
 // Envelope wraps every frame (ADR-0029). Transport: WebSocket for remote
 // Workers, an in-process channel for the embedded Worker; same messages.
@@ -109,7 +109,7 @@ message Assignment {
   string idempotency_key = 9;
   // Declared by the Capability catalog (ADR-0042).
   bool capability_idempotent = 10;
-  // Deprecated: Grant references are not sent to the Host. Authority is carried only by authorization.
+  // Deprecated: receivers ignore this field and new senders omit it. Grant references are not sent to the Host.
   repeated string grant_ids = 11 [deprecated = true];
   // Set when the Step already has a remote job recorded (FEAT-CAP-004): the Worker
   // re-attaches to it and must not submit the work again.
