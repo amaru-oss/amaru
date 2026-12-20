@@ -35,7 +35,7 @@ import (
 // `buf build`, so they follow the sources and not the committed baseline.
 const protoPrefix = "proto:"
 
-func workerMessage(t *testing.T, name string) protoreflect.MessageDescriptor {
+func workerMessages(t *testing.T, names ...string) map[string]protoreflect.MessageDescriptor {
 	t.Helper()
 	out := filepath.Join(t.TempDir(), "worker.binpb")
 	if b, err := exec.Command("buf", "build", "-o", out).CombinedOutput(); err != nil {
@@ -53,11 +53,15 @@ func workerMessage(t *testing.T, name string) protoreflect.MessageDescriptor {
 	if err != nil {
 		t.Fatal(err)
 	}
-	d, err := files.FindDescriptorByName(protoreflect.FullName(name))
-	if err != nil {
-		t.Fatal(err)
+	outDescriptors := make(map[string]protoreflect.MessageDescriptor, len(names))
+	for _, name := range names {
+		d, err := files.FindDescriptorByName(protoreflect.FullName(name))
+		if err != nil {
+			t.Fatalf("find protobuf message %s: %v", name, err)
+		}
+		outDescriptors[name] = d.(protoreflect.MessageDescriptor)
 	}
-	return d.(protoreflect.MessageDescriptor)
+	return outDescriptors
 }
 
 type manifest struct {
@@ -165,7 +169,7 @@ func errorIDs(e *jsonschema.ValidationError, out map[string]bool) {
 }
 
 // outcome validates one fixture. For an invalid one it also returns the error ids.
-func outcome(c *jsonschema.Compiler, w protoreflect.MessageDescriptor, e entry) (string, map[string]bool, error) {
+func outcome(c *jsonschema.Compiler, workers map[string]protoreflect.MessageDescriptor, e entry) (string, map[string]bool, error) {
 	b, err := os.ReadFile(filepath.Join("fixtures", filepath.FromSlash(e.File)))
 	if err != nil {
 		return "", nil, err
@@ -177,6 +181,11 @@ func outcome(c *jsonschema.Compiler, w protoreflect.MessageDescriptor, e entry) 
 	if strings.HasPrefix(e.Schema, protoPrefix) {
 		// The error id of a decode failure is "decode@/": the two protobuf
 		// libraries do not share error vocabulary.
+		name := strings.TrimPrefix(e.Schema, protoPrefix)
+		w, ok := workers[name]
+		if !ok {
+			return "", nil, fmt.Errorf("no descriptor loaded for %s", name)
+		}
 		if err := protojson.Unmarshal(b, dynamicpb.NewMessage(w)); err != nil {
 			return "invalid", map[string]bool{"decode@/": true}, nil
 		}
@@ -201,11 +210,11 @@ func outcome(c *jsonschema.Compiler, w protoreflect.MessageDescriptor, e entry) 
 
 func TestFixturesMatchTheirDeclaredOutcome(t *testing.T) {
 	c := compiler(t)
-	w := workerMessage(t, "amaru.worker.v1.Envelope")
+	workers := workerMessages(t, "amaru.worker.v1.Envelope", "amaru.worker.v2.Envelope")
 	got := map[string]string{}
 	for _, e := range loadManifest(t).Entries {
 		t.Run(e.File, func(t *testing.T) {
-			out, ids, err := outcome(c, w, e)
+			out, ids, err := outcome(c, workers, e)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -264,7 +273,7 @@ func TestManifestIsCompleteAndConsistent(t *testing.T) {
 		if want, ok := kindOutcome[e.Kind]; !ok || e.Expect != want {
 			t.Errorf("%s: kind %q with expect %q", e.File, e.Kind, e.Expect)
 		}
-		if _, ok := schemas["schemas/"+e.Schema]; !ok && e.Schema != protoPrefix+"amaru.worker.v1.Envelope" {
+		if _, ok := schemas["schemas/"+e.Schema]; !ok && !strings.HasPrefix(e.Schema, protoPrefix) {
 			t.Errorf("%s: schema %q does not exist", e.File, e.Schema)
 		}
 		if (e.Expect == "invalid") != (e.Error != "") {
@@ -326,7 +335,7 @@ func TestEveryAreaIsCovered(t *testing.T) {
 		"UsageReport.json", "UsageRecord.json", "StepExecution.json",
 		"events/Event.json", "events/EventList.json", "events/Frame.json", "events/ResyncRequired.json",
 		"events/ApprovalEvent.json", "events/PolicyEvaluated.json", "events/GrantChanged.json", "events/UsageRecorded.json", "events/ResultRejectedStale.json",
-		"provider/Message.json", "provider/Request.json", protoPrefix + "amaru.worker.v1.Envelope",
+		"provider/Message.json", "provider/Request.json", protoPrefix + "amaru.worker.v1.Envelope", protoPrefix + "amaru.worker.v2.Envelope",
 	} {
 		if !have[s]["valid"] || !have[s]["invalid"] {
 			t.Errorf("%s needs at least one valid and one invalid fixture (has %v)", s, have[s])
