@@ -15,7 +15,7 @@ The ownership decision is clear, but the versioned handoff between Platform, Exp
 
 ## Decision
 
-Propose the following UI plugin boundary:
+The accepted UI plugin boundary is:
 
 - Platform remains authoritative for publisher/package trust, immutable package version/digest, Organization installation, Project/component enablement, Grants, Policy, compatibility and revocation.
 - Experience is the only product that loads and hosts `ui` components. It resolves an authorized component from a Platform-issued, versioned activation descriptor bound to Organization, Project where applicable, plugin installation, package/version/digest, component identity, compatibility range and the current grant/policy revision.
