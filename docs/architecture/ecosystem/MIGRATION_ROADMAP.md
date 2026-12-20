@@ -96,9 +96,9 @@ Initial contract families, in dependency order:
 Exit gate:
 - Every cross-product flow has a versioned envelope with explicit issuer, audience, subject/scope, expiry/revocation, idempotency identity, replay behavior and stable failure semantics.
 - Schemas have positive, negative and compatibility fixtures. Fixtures isolate the intended invalid condition rather than relying on validator error ordering.
-- Semantic conformance tests cover JCS/Ed25519 verification, key/fingerprint binding, challenge-purpose separation, trust freshness/revocation, dispatch audience and one-time consumption, Assignment attenuation, report/receipt replay, per-Execution Event ordering, Project cursor mapping, Artifact durability and Evidence capture.
+- Semantic conformance tests cover JCS/Ed25519 verification, key/fingerprint binding, challenge-purpose separation, trust freshness/revocation, dispatch audience and one-time consumption, Assignment attenuation, report/receipt replay, per-Execution Event ordering, Project cursor mapping, Artifact durability, Evidence capture, plugin-host identity/host-function/event-subscription semantics, Delivery Loop command/ack/report replay and Governance Audit read/retention.
 - Unknown-field, unknown-version and compatibility behavior is explicit; Go and Rust consumers validate the same shared fixtures.
-- Q72–Q78 are closed or explicitly deferred with a bounded MVP policy before the corresponding integration is implemented: Project journal migration (Q72), Evidence snapshot DTO/read selection (Q73), machine identity proof/freshness (Q74), report-stream ordering/gaps (Q75), Platform–Runtime transport (Q76), Runtime audience selection (Q77) and source-to-public Event projection (Q78).
+- Q72–Q81 are closed or explicitly deferred with a bounded MVP policy before the corresponding integration is implemented: Project journal migration (Q72), Evidence snapshot DTO/read selection (Q73), machine identity proof/freshness (Q74), report-stream ordering/gaps (Q75), cross-product transport and peer authentication (Q76), Runtime audience selection (Q77), source-to-public Event projection (Q78), plugin-host identity/contracts (Q79), Delivery Loop control/report (Q80) and Governance Audit read/retention (Q81).
 - No contract requires shared database access.
 
 ### Phase 4 — Amaru Platform in Rust
@@ -136,7 +136,7 @@ Exit gate:
 **Goal:** make Runtime the sole owner of operational execution.
 
 Actions:
-- Close or explicitly defer Q72–Q81 under the Phase 3 gate before implementing the affected cross-product integration; do not fill these gaps with implicit Runtime defaults.
+- Close or explicitly defer Q72–Q81 under the Phase 3 gate before implementing the affected cross-product integration; do not fill these gaps with implicit Runtime defaults. Phase 4 may implement Platform-owned governance records and policy/audit writes, but must not expose the unresolved external read/retention contract as stable API.
 - Inventory services/platform coordinator, execution state, event, Artifact, Worker and Provider code.
 - Decide what can be reused as behavior/reference versus what must be redesigned.
 - Define Runtime-owned execution persistence and event production. Preserve Platform-owned Work state, Project journal, Artifact metadata/storage and durable Evidence capture under accepted ADRs unless separately superseded.
