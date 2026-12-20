@@ -1,0 +1,381 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/ExecutionResultReport.json",
+  "title": "ExecutionResultReport",
+  "description": "Authenticated Runtime-to-Platform report emitted only after Runtime commits the accepted attempt, Execution transition and durable outbox entry. The payload fingerprint is SHA-256 over the JCS-canonicalized payload excluding payloadFingerprint.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "envelopeType",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "envelopeType": {
+      "const": "execution_result_report"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "reportId",
+        "runtimeId",
+        "sourceStreamId",
+        "sourceSequence",
+        "dispatchId",
+        "executionId",
+        "stepExecutionId",
+        "attemptId",
+        "attemptNumber",
+        "planKind",
+        "acceptedDisposition",
+        "stepState",
+        "executionSnapshot",
+        "configurationSnapshot",
+        "authorizationContext",
+        "payloadFingerprint",
+        "sourceCommittedAt",
+        "usageReports",
+        "artifactUploads",
+        "evidenceInputs",
+        "sourceEvents"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "reportId": {
+          "$ref": "Ulid.json"
+        },
+        "runtimeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "sourceStreamId": {
+          "$ref": "Ulid.json"
+        },
+        "sourceSequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "dispatchId": {
+          "$ref": "Ulid.json"
+        },
+        "executionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "stepExecutionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "attemptId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "attemptNumber": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "planKind": {
+          "enum": [
+            "workflow",
+            "single_step"
+          ]
+        },
+        "acceptedDisposition": {
+          "const": "accepted"
+        },
+        "stepState": {
+          "enum": [
+            "succeeded",
+            "failed",
+            "timed_out",
+            "cancelled",
+            "refused"
+          ]
+        },
+        "work": {
+          "type": "object",
+          "required": [
+            "workPackageId",
+            "workItemId",
+            "workItemVersion"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "workPackageId": {
+              "$ref": "WorkPackageId.json"
+            },
+            "workItemId": {
+              "$ref": "WorkItemId.json"
+            },
+            "workItemVersion": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "workflowSnapshot": {
+          "type": "object",
+          "required": [
+            "snapshotId",
+            "workflowId",
+            "revision",
+            "digest"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "snapshotId": {
+              "$ref": "Ulid.json"
+            },
+            "workflowId": {
+              "$ref": "WorkflowId.json"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "digest": {
+              "$ref": "Digest.json"
+            }
+          }
+        },
+        "inputSnapshot": {
+          "type": "object",
+          "required": [
+            "snapshotId",
+            "digest"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "snapshotId": {
+              "$ref": "Ulid.json"
+            },
+            "digest": {
+              "$ref": "Digest.json"
+            }
+          }
+        },
+        "configurationSnapshot": {
+          "type": "object",
+          "required": [
+            "snapshotId",
+            "digest"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "snapshotId": {
+              "$ref": "Ulid.json"
+            },
+            "digest": {
+              "$ref": "Digest.json"
+            }
+          }
+        },
+        "authorizationContext": {
+          "type": "object",
+          "required": [
+            "contextId",
+            "digest"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "contextId": {
+              "$ref": "Ulid.json"
+            },
+            "digest": {
+              "$ref": "Digest.json"
+            }
+          }
+        },
+        "executionSnapshot": {
+          "$ref": "Execution.json"
+        },
+        "payloadFingerprint": {
+          "$ref": "Digest.json"
+        },
+        "sourceCommittedAt": {
+          "$ref": "Timestamp.json"
+        },
+        "usageReports": {
+          "type": "array",
+          "items": {
+            "$ref": "UsageReport.json"
+          }
+        },
+        "artifactUploads": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "uploadId",
+              "grantId",
+              "digest",
+              "size",
+              "mediaType"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "uploadId": {
+                "$ref": "Ulid.json"
+              },
+              "grantId": {
+                "$ref": "Ulid.json"
+              },
+              "digest": {
+                "$ref": "Digest.json"
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "mediaType": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "displayName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            }
+          }
+        },
+        "evidenceInputs": {
+          "type": "array",
+          "items": {
+            "$ref": "EvidenceItem.json"
+          }
+        },
+        "sourceEvents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "eventId",
+              "ordinal",
+              "type",
+              "occurredAt",
+              "resource",
+              "data"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "eventId": {
+                "$ref": "Ulid.json"
+              },
+              "ordinal": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "type": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 128,
+                "pattern": "^[a-z][a-z0-9_]*(\\\\.[a-z][a-z0-9_]*)+$"
+              },
+              "occurredAt": {
+                "$ref": "Timestamp.json"
+              },
+              "stepExecutionId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "resource": {
+                "type": "object",
+                "required": [
+                  "type",
+                  "id"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                }
+              },
+              "correlationId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "causationId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "data": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "planKind": {
+                "const": "workflow"
+              }
+            },
+            "required": [
+              "planKind"
+            ]
+          },
+          "then": {
+            "required": [
+              "workflowSnapshot"
+            ],
+            "not": {
+              "required": [
+                "inputSnapshot"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "planKind": {
+                "const": "single_step"
+              }
+            },
+            "required": [
+              "planKind"
+            ]
+          },
+          "then": {
+            "required": [
+              "inputSnapshot"
+            ],
+            "not": {
+              "required": [
+                "workflowSnapshot"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}
