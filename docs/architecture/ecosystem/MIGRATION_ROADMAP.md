@@ -36,10 +36,9 @@ Create or update ADRs for:
 3. Approval and consequential-action ownership.
 4. Project/Work/Workflow/Execution data ownership.
 5. Operational events and governance audit.
-6. Cross-product result/Evidence/Event handoff (proposed ADR-0079).
-7. Assignment, Lease and Execution Host boundary.
-8. Contracts governance and versioning.
-9. Rust implementation architecture.
+6. Assignment, Lease and Execution Host boundary.
+7. Contracts governance and versioning.
+8. Rust implementation architecture.
 
 Exit gate:
 - Each critical authority boundary has one owner.
@@ -73,11 +72,11 @@ Initial contract families:
 - Runtime registration and identity.
 - Project reference and authorized configuration snapshot.
 - Execution Request and Execution Result.
-- Assignment, Lease, heartbeat, cancellation and fencing.
+- A single Platform-signed `ExecutionDispatch` for Workflow-backed Work, standalone Workflow and direct single-Step execution; Work is an optional association, never a separate dispatch protocol.
+- Assignment, Lease, heartbeat, cancellation and fencing, with Runtime attenuating dispatch authority to each exact Assignment/Host attempt.
 - Approval request/decision reference and Evidence digest.
-- Runtime result report, outbox identity and Platform ingestion receipt.
-- Artifact Reference and Evidence descriptor, including durable-upload acknowledgement.
-- Operational Event source identity/ordering and Platform Project cursor/watermark.
+- Artifact Reference and Evidence descriptor.
+- Operational Event and governance Audit Event envelopes.
 
 Exit gate:
 - Schemas have positive, negative and compatibility fixtures.
@@ -119,17 +118,17 @@ Exit gate:
 Actions:
 - Inventory services/platform coordinator, execution state, event, Artifact, Worker and Provider code.
 - Decide what can be reused as behavior/reference versus what must be redesigned.
-- Define Runtime-owned execution persistence and event production. Preserve Platform-owned Work state, Project journal, Artifact metadata/storage and durable Evidence capture under accepted ADRs unless separately superseded.
+- Define Runtime-owned Execution/Assignment/Lease persistence and operational outbox; preserve Platform ownership of Project Work state, the authoritative Project journal, Artifact metadata/storage and durable Evidence capture.
 - Implement durable Workflow/Execution lifecycle, Assignment and Lease semantics.
 - Implement local Execution Host using the same contract as remote Hosts.
 - Integrate Platform authorization context and secret delivery.
-- Preserve crash, idempotency, fencing and no-unsafe-replay invariants; integrate Runtime-produced facts with Platform-owned Evidence and Artifact capture.
+- Preserve crash, idempotency, fencing, Evidence and no-unsafe-replay invariants.
 
 Exit gate:
 - Local and remote Host paths pass the same contract suite.
 - Runtime cannot execute beyond its bounded authorization context.
 - Platform unavailability, Policy revocation and Runtime restart have explicit tested behavior.
-- Results are submitted by Runtime as Evidence inputs; Platform owns durable Evidence capture under ADR-0069/0071. Evidence is not itself authority or human acceptance.
+- Runtime reports accepted attempt facts as Evidence inputs; Platform owns durable Evidence capture. Execution success is not Work acceptance or organizational authority.
 
 ### Phase 6 — Brain and Experience integration
 
@@ -206,7 +205,7 @@ amaru-platform/
 
 This is a starting shape, not a mandate to create all crates immediately. Begin with a modular application and split crates when compile-time dependency boundaries, independent testing or reuse justify them.
 
-Do not copy the old Go package tree mechanically. Re-derive bounded contexts and ports from accepted Platform responsibilities. In particular, do not include the Workflow engine, Execution coordinator, Assignment scheduler or Worker OS layer in Rust Platform. Preserve Platform ownership of Project Work state, the Project journal, Artifact metadata/storage and durable Evidence capture unless separately superseded.
+Do not copy the old Go package tree mechanically. Re-derive bounded contexts and ports from accepted Platform responsibilities. In particular, do not include the Workflow engine, Execution coordinator, Assignment scheduler, Worker OS layer or operational Artifact lifecycle in Rust Platform.
 
 ## 5. Risks and mitigations
 
@@ -223,8 +222,8 @@ Do not copy the old Go package tree mechanically. Re-derive bounded contexts and
 
 ## 6. Immediate next steps after this PR
 
-1. Review and accept or amend ADR-0077 (product topology) and ADR-0078 (Platform–Runtime authorization context).
-2. Review and accept or amend proposed ADR-0079 for the cross-product result/Evidence/Event handoff, including Runtime outbox, idempotent Platform ingestion, acknowledgement, replay and read consistency.
-3. Complete the Approval and Project/Work data-ownership ADRs, explicitly reconciling all affected accepted decisions.
-4. Define Contracts governance/versioning and Assignment/Lease/Execution Host boundaries.
-5. Only after these decisions are accepted, decompose the next batch of implementation and migration issues.
+1. Review and correct the proposed product responsibility matrix.
+2. Resolve open questions in ECOSYSTEM_TARGET_ARCHITECTURE.md.
+3. Approve ADR reconciliation dispositions or request changes.
+4. Draft the first two ADRs: product topology and Platform–Runtime trust/authorization context.
+5. Only then create the next batch of implementation and migration issues.
