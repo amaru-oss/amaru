@@ -11,7 +11,7 @@ License: Apache-2.0 for contract packages is decided in [ADR-0026](../../docs/ar
 | Path | Content |
 |---|---|
 | `openapi/openapi.yaml` | OpenAPI 3.1, routes under `/v1` (29 paths, 44 operations). Shapes are `$ref`s into `schemas/`. |
-| `schemas/*.json` | JSON Schema 2020-12, one file per type: resources, requests, Approval, Policy, Grant, Principal, usage. |
+| `schemas/*.json` | JSON Schema 2020-12, one file per type: resources, requests, Approval, Policy, Grant, Principal, usage, Runtime/Host trust. |
 | `schemas/events/*.json` | Event stream frames (`Hello`, `ResyncRequired`, `Event` and each event type). |
 | `schemas/provider/*.json` | External Provider protocol `amaru.provider/v1` (stdio, one JSON object per line). |
 | `proto/amaru/worker/v1/worker.proto` | Worker protocol `amaru.worker.v1` (WebSocket + Protobuf, [ADR-0029](../../docs/architecture/adr/0029-worker-protocol-over-websocket-and-protobuf.md)); design in [WORKER_PROTOCOL](../../docs/architecture/WORKER_PROTOCOL.md). |
@@ -23,6 +23,8 @@ License: Apache-2.0 for contract packages is decided in [ADR-0026](../../docs/ar
 | `contract_test.go` | Structural checks: unique `$id`s, every `$ref` resolves, unique `operationId`s, no prototype names. |
 
 ## Decisions made in this package
+
+- **Runtime/Host trust (ADR-0087):** `RuntimeTrustProjection` is a complete Platform-to-Runtime snapshot for one Runtime audience; `RuntimeTrustChange` is an ordered full-record replacement. `RuntimeTrustRecord`, `HostTrustRecord`, `MachineKeyIdentity` and `TrustRevocation` represent administrative trust only. They do not authorize Capabilities and contain no private keys, secret values or reusable credentials.
 
 - **Delivery-loop route:** `GET /v1/projects/{projectId}/work-packages/{id}/delivery-loop` returns the Platform-owned `DeliveryLoopLedger` read model. Per-item phases and Execution references are projections/captured facts from Runtime; Work Items remain Platform-owned and live Execution state remains Runtime-owned (ADR-0085). The route is declared in OpenAPI but has not been validated against a composed public Platform router.
 - **Events (WRK-003):** every event has `id` (deduplication), `seq` (the per-Project cursor, also the resume point), `resource`, optional `correlationId`. A cursor that cannot be served yields a `ResyncRequired` frame, not a socket close code.
@@ -49,6 +51,7 @@ These shapes are decided and have fixtures (an Approval and its decision, a repl
 | Generated TypeScript SDK | WP-M2-02 ([#10](https://github.com/rluders/amaru/issues/10)) |
 | The guard wired to a complete composed Platform router | WP-M2-03 ([#11](https://github.com/rluders/amaru/issues/11)), M3; a complete public API is not yet composed |
 | Plugin manifest schema | M6 |
+| Runtime enrollment/proof-of-possession and Host challenge endpoints | Runtime/Platform integration work; trust schemas exist, but transport and credential mechanics remain deferred |
 | Identity endpoints | M7 |
 | Routes for Grants, Policy evaluation, usage roll-ups, Skills, templates, hooks, intake | later features; shapes for Grant, Policy and usage exist, routes do not |
 | Receiver behavior for unknown Worker `oneof` bodies across minor versions; `bytes` vs `Struct` for `inputs_json` | open points of [WORKER_PROTOCOL §8](../../docs/architecture/WORKER_PROTOCOL.md#8-open-points-for-the-runtimehost-contract-reconciliation) |
@@ -108,13 +111,13 @@ One corpus, two consumers: `fixtures_test.go` (Go) and `test/fixtures.test.ts` (
 | `note` | Required for `forward-compat`; used where the reason is a decision (ADR-0033, ADR-0044, ADR-0048). |
 | `source` | For imported fixtures, the prototype path (see [PROVENANCE](PROVENANCE.md)). |
 
-Counts at this commit: 315 fixtures (154 valid, 154 invalid, 1 forward-compat, 6 malformed); 208 re-validated from the prototype, 107 new. The new ones cover Approval (states, decision, voiding and replacement, mismatched outcome, bad digest, agent requester without sponsor), `DecideApproval`, Principal (Trigger with and without sponsor), `PolicyRequest`, `PolicyDecision` (allow, `require_approval`, `policy.explicit_deny`, `policy.uncovered`, `needs_grant` rejected as a decision), `Grant`, usage (each number with its source, unknown never zero, cost as a decimal string with currency), Step Execution `timed_out`, `interrupted` and `refused`, the events added in WRK-003 and ADR-0033/0036/0044/0048, `ResyncRequired` and the `Frame`, and the Worker envelope (assignment with Lease and fencing token, renew, revoke, reject, result with usage, result failed on timeout, two bodies set, bad enum, bad number, bad timestamp, truncated JSON).
+Counts at this commit: 396 fixtures (179 valid, 210 invalid, 1 forward-compat, 6 malformed); 208 re-validated from the prototype, 188 new. The new ones cover Runtime/Host trust records, key identities, revocation tombstones and snapshot/change envelopes; Approval (states, decision, voiding and replacement, mismatched outcome, bad digest, agent requester without sponsor), `DecideApproval`, Principal (Trigger with and without sponsor), `PolicyRequest`, `PolicyDecision` (allow, `require_approval`, `policy.explicit_deny`, `policy.uncovered`, `needs_grant` rejected as a decision), `Grant`, usage (each number with its source, unknown never zero, cost as a decimal string with currency), Step Execution `timed_out`, `interrupted` and `refused`, the events added in WRK-003 and ADR-0033/0036/0044/0048, `ResyncRequired` and the `Frame`, and the Worker envelope (assignment with Lease and fencing token, renew, revoke, reject, result with usage, result failed on timeout, two bodies set, bad enum, bad number, bad timestamp, truncated JSON).
 
 Checks beyond validation: every area in the list in `TestEveryAreaIsCovered` has at least one valid and one invalid fixture; no file name differs only by case (the corpus must check out on macOS and Windows); a scan rejects secret-like values (private keys, common token prefixes, `password`/`token` assignments) and the prototype names.
 
 `make contracts-ts` runs both suites with `CONTRACTS_OUTCOMES_OUT`, each writing one `fixture<TAB>outcome` line per fixture, and fails on any difference: the parity check. It was shown to catch a broken fixture (changing a valid Approval's `state` to an invalid value fails both suites).
 
-What the corpus does not show: the unknown-field behavior of Worker receivers (open point of [WORKER_PROTOCOL §8](../../docs/architecture/WORKER_PROTOCOL.md#8-open-points-for-the-m2-contract-work), so no fixture settles it); that a Platform produces these payloads; and `format` assertions beyond `date-time` (the only format the schemas use). Ajv runs with strict mode on except `strictRequired` and `strictTypes`, which reject the `if`/`then` and `unevaluatedProperties` idioms used here (valid Draft 2020-12). Worker fixtures are checked against descriptors built by `buf build` from the current sources, not the baseline image.
+What the corpus does not show: the unknown-field behavior of Worker receivers (open point of [WORKER_PROTOCOL §8](../../docs/architecture/WORKER_PROTOCOL.md#8-open-points-for-the-runtimehost-contract-reconciliation), so no fixture settles it); that a Platform produces these payloads; and `format` assertions beyond `date-time` (the only format the schemas use). Ajv runs with strict mode on except `strictRequired` and `strictTypes`, which reject the `if`/`then` and `unevaluatedProperties` idioms used here (valid Draft 2020-12). Worker fixtures are checked against descriptors built by `buf build` from the current sources, not the baseline image.
 
 Rules for changes: a fixture file is not edited to make it pass; fix the schema or delete the fixture with a reason in the PR. A new field adds a fixture. Fixtures contain placeholder values only.
 
