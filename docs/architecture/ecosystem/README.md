@@ -1,0 +1,22 @@
+# Amaru Ecosystem Architecture
+
+Status: **proposed working architecture**. This package is the first architecture-foundation deliverable for [#535](https://github.com/amaru-oss/amaru/issues/535). It does not supersede accepted ADRs or authorize implementation/backlog migration.
+
+## Documents
+1. [Legacy Architecture Assessment](LEGACY_ARCHITECTURE_ASSESSMENT.md)
+2. [Target Ecosystem Architecture](ECOSYSTEM_TARGET_ARCHITECTURE.md)
+3. [Legacy Capability Mapping](LEGACY_CAPABILITY_MAPPING.md)
+4. [ADR Reconciliation](ADR_RECONCILIATION.md)
+5. [Migration Roadmap](MIGRATION_ROADMAP.md)
+
+## Status vocabulary
+- **Observed**: directly supported by repository documentation, issue content or inspected structure.
+- **Proposed**: target direction recommended for review; not an accepted ADR.
+- **Open**: requires a product-owner decision or technical spike.
+- **Not validated**: inspected evidence does not support a stronger claim.
+
+## Review rules
+- Existing ADRs remain authoritative until superseding or amending ADRs are accepted.
+- Existing issues remain in place until scope and dependencies are reviewed.
+- No Go code is mechanically ported into Rust.
+- Product boundaries express responsibility and authority, not a mandate for microservices or immediate repository extraction.
