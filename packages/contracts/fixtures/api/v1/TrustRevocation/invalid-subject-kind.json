@@ -1,0 +1,9 @@
+{
+  "revocationId": "01ARZ3NDEKTSV4RRFFQ69G5FB2",
+  "subjectKind": "project",
+  "subjectId": "01ARZ3NDEKTSV4RRFFQ69G5FAX",
+  "organizationId": "01ARZ3NDEKTSV4RRFFQ69G5FAY",
+  "keyId": "host-key-old",
+  "reason": "credential_rotated",
+  "revokedAt": "2026-12-19T09:59:00Z"
+}
