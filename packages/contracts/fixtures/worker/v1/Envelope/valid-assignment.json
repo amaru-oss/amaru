@@ -19,8 +19,28 @@
     },
     "idempotencyKey": "idem_01",
     "capabilityIdempotent": false,
-    "grantIds": [
-      "01J0Q8Z3X50000000000000020"
-    ]
+    "projectId": "prj_01",
+    "assignmentId": "asgn_01",
+    "authorization": {
+      "authorizationId": "authz_01",
+      "sourceContextId": "ctx_01",
+      "runtimeAudience": "runtime_01",
+      "hostAudience": "worker_01",
+      "organizationId": "org_01",
+      "projectId": "prj_01",
+      "executionId": "exe_01",
+      "stepExecutionId": "step-exe_01",
+      "attemptId": "att_2",
+      "assignmentId": "asgn_01",
+      "leaseId": "lease_9",
+      "fencingToken": "4",
+      "capability": "agent.run",
+      "resource": {
+        "type": "repository",
+        "name": "example/app"
+      },
+      "issuedAt": "2026-10-26T09:00:00Z",
+      "expiresAt": "2026-10-26T09:01:00Z"
+    }
   }
 }
