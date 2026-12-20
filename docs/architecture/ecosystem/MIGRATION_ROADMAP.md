@@ -72,7 +72,9 @@ Exit gate:
 
 Initial contract families, in dependency order:
 - Principal and Organization scope.
-- Authorization Context / Policy Decision reference and Runtime trust projection.\n- Plugin package/manifest trust, desired-state activation, per-component authority, plugin-host identity and authorized event subscription.\n- Immutable Execution Configuration Snapshot, provenance, secret references and Work dispatch binding.
+- Authorization Context / Policy Decision reference and Runtime trust projection.
+- Plugin package/manifest trust, desired-state activation, per-component authority, plugin-host identity and authorized event subscription.
+- Immutable Execution Configuration Snapshot, provenance, secret references and Work dispatch binding.
 - Runtime registration and identity.
 - Project reference, authorized Work dispatch and immutable Workflow snapshot.
 - Execution Request, accepted Result report, outbox identity and Platform receipt. The transport is an explicit Contracts/implementation choice; Platform NATS is not assumed.
