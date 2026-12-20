@@ -51,7 +51,17 @@
     "payloadFingerprint": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
     "sourceCommittedAt": "2026-12-18T12:01:01Z",
     "usageReports": [],
-    "artifactUploads": [],
+    "artifactUploads": [
+      {
+        "uploadId": "01ARZ3NDEKTSV4RRFFQ69G5FC8",
+        "grantId": "01ARZ3NDEKTSV4RRFFQ69G5FC7",
+        "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "size": 1024,
+        "mediaType": "application/octet-stream",
+        "displayName": "output.bin",
+        "role": "artifact"
+      }
+    ],
     "evidenceInputs": [],
     "sourceEvents": [
       {
