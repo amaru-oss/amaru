@@ -28,13 +28,13 @@ Where responsibility is shared, the matrix distinguishes authority from operatio
 | Project registration and organizational ownership | Platform | Runtime, Experience | Separate identity/ownership from operational attachment |
 | Project trust and content authorization | Platform | Runtime | Platform records trust; Runtime refuses untrusted content before execution |
 | Project definitions in Git (.amaru) | Git-backed Project definitions | Platform, Runtime, Experience | Preserve ADR-0043; Platform controls trust and organizational constraints, Runtime consumes pinned revisions |
-| Project configuration and Policy tightening | Platform authority | Runtime | Platform owns Policy ceilings; Runtime validates/applies execution configuration |
+| Project configuration and Policy tightening | Platform authority | Runtime | Platform resolves effective configuration and Policy-constrained values into an immutable snapshot; Runtime validates, pins and applies only that snapshot |
 | Work Packages and Work Items | Platform | Runtime, Experience, Brain | Preserve accepted Project-scoped Work ownership under ADR-0043/0070; any move to Runtime requires a superseding ADR and migration plan |
-| Workflow execution snapshots | Runtime | Platform, Contracts | Runtime pins the exact Git-backed, Platform-authorized definition revision at Execution creation |
+| Workflow/input/configuration snapshots | Platform | Runtime, Contracts | Platform resolves and authorizes exact immutable Workflow, direct-Step input and configuration snapshots; Runtime validates and pins the exact snapshot references at Execution creation |
 | Execution and Step Execution state machines | Runtime | Contracts, Experience | Move from Platform; preserve explicit state and restart semantics |
 | Durable timers, retries, cancellation, recovery | Runtime | Contracts | Move from Platform; preserve ADR-0042 safety invariants |
 | Execution coordinator / workflow engine | Runtime | Platform, Contracts | Move from services/platform; redesign around target contracts |
-| Assignment creation and dispatch | Runtime | Contracts | Runtime authoritative |
+| Runtime-to-Host Assignment creation and dispatch | Runtime | Contracts, Execution Host | Runtime creates/fences Assignments and Leases for Hosts; the Platform-to-Runtime signed Execution Dispatch and its authorization/snapshot binding are Platform-owned under ADR-0093 |
 | Lease lifecycle, expiry and fencing | Runtime | Contracts, Execution Host | Runtime authoritative; Host validates bounded Lease |
 | Worker/Execution Host enrollment and identity | Platform | Runtime, Contracts | Platform registers/trusts identity; Runtime owns live connection and assignment |
 | Worker health, availability and scheduling | Runtime | Platform, Experience | Operational health/scheduling belong to Runtime |
