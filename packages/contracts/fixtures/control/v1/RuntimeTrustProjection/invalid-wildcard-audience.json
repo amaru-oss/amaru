@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "envelopeType": "runtime_trust_projection",
+  "payload": {
+    "issuer": "platform://deployment/primary",
+    "audience": "*",
+    "runtimeId": "runtime-01",
+    "organizationId": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+    "instanceId": "instance-01",
+    "runtimeKeyFingerprint": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "status": "active",
+    "trustRevision": 1,
+    "revocationEpoch": 0,
+    "projectScope": {
+      "mode": "all"
+    },
+    "hostScope": {
+      "mode": "all"
+    },
+    "issuedAt": "2026-12-18T12:00:00Z",
+    "expiresAt": "2026-12-18T12:05:00Z"
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "canonicalization": "RFC8785",
+    "keyId": "platform-2026-01",
+    "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  }
+}
