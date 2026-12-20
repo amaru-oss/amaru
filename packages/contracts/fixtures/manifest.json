@@ -3138,6 +3138,32 @@
       "kind": "invalid",
       "expect": "invalid",
       "error": "pattern@/payload/audience"
+    },
+    {
+      "file": "worker/v2/valid-workflow-assignment.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "worker/v2/valid-single-step-assignment.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "worker/v2/invalid-missing-project-id.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/assignment/projectId"
+    },
+    {
+      "file": "worker/v2/invalid-missing-authorization.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/assignment/authorization"
     }
   ]
 }
