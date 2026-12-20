@@ -146,8 +146,8 @@ Actions:
 - Implement durable Workflow/Execution lifecycle, Assignment and Lease semantics under ADR-0087. Preserve SQLite as a first-class Runtime backend and PostgreSQL as an optional configured backend under proposed ADR-0108; do not require an engine migration.
 - Implement the supervised Delivery Loop controller and idempotent side-effect reconciliation under ADR-0085.
 - Implement local Execution Host using the same Assignment and container strategy contracts as remote Hosts.
-- Preserve container-first execution locally and remotely: Podman preferred, Docker/compatible providers supported through one Runtime-owned abstraction; no silent native-process fallback.
-- Reuse or explicitly reconcile the existing Amaru Light bot/ container runner rather than introducing a second independent container lifecycle implementation.
+- Migrate local agent/command execution from direct child processes to per-Assignment containers; Podman preferred, Docker/compatible providers supported through one Runtime-owned provider abstraction. No silent native-process fallback.
+- Reuse or explicitly reconcile the Podman/Docker provider code in Amaru Light bot/src/runtime.rs. The existing whole-daemon bot runner is not assumed to be the same lifecycle as per-Assignment execution; avoid duplicate provider discovery/command handling.
 - Require bounded workspace mounts/resources, cancellation and crash cleanup, and no workload access to the host container-runtime socket/API.
 - In Platform-managed mode, integrate Platform-issued trust projections, machine identity, signed Authorization Context, exact Runtime-audience Execution Dispatch and immutable Execution snapshots. Runtime Host delivery must not depend on Platform NATS (ADR-0088). Standalone local execution must not require any of these Platform-issued envelopes.
 - In Platform-managed mode, implement Runtime outbox/report delivery and Platform receipt handling with independent report-stream and per-Execution Event ordering, explicit source-to-public Event projection, durable Artifact transfer and Platform cursor assignment. Standalone Runtime retains local result state without a Platform receipt.
