@@ -4,13 +4,6 @@ Questions that block or shape decisions. Each is closed by an ADR ([DECISIONS](D
 
 ## Questions
 
-### Q88. Runtime deployment and container execution baseline
-
-- **Question:** how do standalone Runtime operation, Platform fleet governance, local container execution and optional remote Environment Workers compose without making Platform or a Worker mandatory?
-- **Existing decisions:** accepted ADR-0077 defines product authority; accepted ADR-0082 assigns live Host coordination and Assignment/Lease ownership to Runtime. Amaru Light currently has Podman/Docker provider code for its bot/container runner, while agent CLI turns are spawned as child processes through src/process.rs. The target moves per-Assignment execution into containers; #270 adds optional remote Host capacity to that model.
-- **Proposal:** ADR-0109 proposes that Runtime remains independently operable, Podman remains the preferred local/remote container provider, Docker/compatible providers remain alternatives, and Environment Workers extend the local execution model only when capabilities are missing. Platform fleet management remains distinct from one Runtime coordinating optional Workers.
-- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending review/acceptance of ADR-0109 and implementation-level provider/isolation conformance.
-
 ### Q86. Cross-ecosystem backend implementation language
 
 - **Question:** what implementation language should be used for Amaru-owned backend services and daemon/agent components, and how does that relate to independent Platform, Runtime and Brain architectures?
@@ -278,6 +271,14 @@ Spikes no longer choose technologies; they validate accepted decisions. Each end
 7. **M9 — cross-tenant isolation test** ([ADR-0022](adr/0022-cloud-tenancy-row-level-isolation-by-organization.md)).
 
 ## Closed
+### Q88. Runtime deployment and container execution baseline
+
+- **Question:** how do standalone Runtime operation, Platform fleet governance, local container execution and optional remote Environment Workers compose without making Platform or a Worker mandatory?
+- **Existing decisions:** accepted ADR-0077 defines product authority; accepted ADR-0082 assigns live Host coordination and Assignment/Lease ownership to Runtime. Amaru Light currently has Podman/Docker provider code for its bot/container runner, while agent CLI turns are spawned as child processes through src/process.rs. The target moves per-Assignment execution into containers; #270 adds optional remote Host capacity to that model.
+- **Owner answer:** standalone Runtime remains independently operable; local per-Assignment container execution is the default with Podman preferred and Docker/compatible providers supported; remote Environment Workers are optional and do not require Platform.
+- **Decision:** accept ADR-0109. Keep Platform fleet governance distinct from one Runtime coordinating local execution and optional remote Workers. Container isolation/provider implementation and conformance remain required work.
+- **Status:** closed by explicit product-owner decisions on 2026-12-20; implementation and provider/isolation conformance remain outstanding.
+
 ### Q89. Standalone Runtime remote Worker trust and Assignment authority
 
 - **Question:** can a remote Environment Worker be enrolled and authorized by a standalone Runtime without Platform, and if so, what local trust bootstrap, machine identity, revocation, Assignment authorization and recovery contracts apply?
