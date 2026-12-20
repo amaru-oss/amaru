@@ -2,7 +2,6 @@
 title: Runtime hands execution results to Platform through an idempotent outbox
 status: proposed
 date: 2026-12-19
-deciders:
 ---
 
 # 0079. Runtime hands execution results to Platform through an idempotent outbox
