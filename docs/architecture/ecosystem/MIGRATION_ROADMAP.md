@@ -230,7 +230,7 @@ Do not copy the old Go package tree mechanically. Re-derive bounded contexts and
 1. Treat ADR-0077 (product topology) and ADR-0078 (Platform–Runtime authorization context) as accepted; resolve only their explicitly deferred protocol and operational parameters in Contracts.
 2. Treat ADR-0079 (cross-product result/Evidence/Event handoff) as accepted; define its versioned report, receipt and Event envelopes in Contracts.
 3. Treat ADR-0080 (Approval authority and Runtime execution gates) as accepted; define its versioned request and decision references in Contracts.
-4. Treat Project/Work ownership and immutable Workflow snapshot semantics as accepted in ADR-0081. Define any remaining Project dispatch envelope and delivery-loop behavior in Contracts/follow-up ADRs.
+4. Treat Project/Work ownership and immutable Workflow snapshot semantics as accepted in ADR-0081. Define the remaining Project dispatch envelope and Delivery Loop contracts in Contracts.
 5. Treat Host/Assignment/Lease ownership as accepted in ADR-0082 and Contracts governance as accepted in ADR-0083. Define the versioned trust, Host session, Assignment/Lease, Work dispatch, Workflow snapshot, result, receipt and Approval contracts.
 6. Treat Rust Platform architecture constraints as accepted in ADR-0084. Select frameworks, database adapter and migration tooling only through focused evidence-based decisions.
 7. Treat supervised Delivery Loop ownership and behavior as accepted in ADR-0085; define its contracts and Amaru-owned verification before implementation.
