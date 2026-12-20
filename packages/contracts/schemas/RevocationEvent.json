@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/RevocationEvent.json",
+  "title": "RevocationEvent",
+  "description": "Platform-signed monotonic revocation fact for one Organization/Instance scope. Delivery is at least once; consumers must not roll back epochs.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "envelopeType",
+    "payload",
+    "signature"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "envelopeType": {
+      "const": "revocation_event"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "revocationId",
+        "issuer",
+        "organizationId",
+        "instanceId",
+        "revocationEpoch",
+        "issuedAt",
+        "effectiveAt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "revocationId": {
+          "$ref": "Ulid.json"
+        },
+        "issuer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "organizationId": {
+          "$ref": "Ulid.json"
+        },
+        "instanceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "revocationEpoch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "issuedAt": {
+          "$ref": "Timestamp.json"
+        },
+        "effectiveAt": {
+          "$ref": "Timestamp.json"
+        },
+        "revokedContextIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "Ulid.json"
+          }
+        },
+        "revokedGrantIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "Ulid.json"
+          }
+        },
+        "revokedApprovalIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "Ulid.json"
+          }
+        },
+        "revokedRuntimeIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "revokedHostIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "revokedContextIds"
+          ]
+        },
+        {
+          "required": [
+            "revokedGrantIds"
+          ]
+        },
+        {
+          "required": [
+            "revokedApprovalIds"
+          ]
+        },
+        {
+          "required": [
+            "revokedRuntimeIds"
+          ]
+        },
+        {
+          "required": [
+            "revokedHostIds"
+          ]
+        }
+      ]
+    },
+    "signature": {
+      "$ref": "PlatformSignature.json"
+    }
+  }
+}
