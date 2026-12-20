@@ -142,3 +142,15 @@ No prior ADR is superseded. This ADR specifies the logical contract and enforcem
 ## Approval
 
 Proposed by: ChatGPT. Accepted by: Ricardo Lüders on 2026-12-19, under the product owner's explicit delegation to review, accept or amend proposed ADRs and continue the architecture work. Acceptance covers the logical Authorization Context, authorization revocation stream and per-Assignment attenuation semantics. Cryptographic representation, transport, numeric freshness/offline limits and implementation remain separate reviewed decisions.
+
+
+## Amendment 2026-12-19: Worker Protobuf Assignment mapping
+
+The Worker v1 Protobuf Assignment now carries:
+- field 13: canonical Project identity;
+- field 14: stable Assignment identity;
+- field 15: the Runtime-issued AssignmentAuthorization message.
+
+The nested message carries the Runtime/Host audiences, Organization/Project, Execution/Step, attempt, Assignment/Lease, fencing token, Capability/resource and validity interval. The legacy Assignment grant_ids field 11 is retained for wire compatibility but deprecated; new senders omit it. This is an additive v1 contract mapping and does not change the authority model above.
+
+Proto3 cannot require message presence or enforce cross-field equality. Runtime and Host must reject missing or mismatched authority, check the nested bindings against the containing Assignment/session, and enforce expiry and Lease fencing. Cryptographic envelope and transport remain deferred.
