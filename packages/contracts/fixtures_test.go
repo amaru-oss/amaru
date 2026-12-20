@@ -77,6 +77,7 @@ type entry struct {
 	Error  string `json:"error"`
 	Note   string `json:"note"`
 	Source string `json:"source"`
+	AuthenticatedHostID string `json:"authenticatedHostId"`
 }
 
 var kindOutcome = map[string]string{
@@ -170,7 +171,25 @@ func errorIDs(e *jsonschema.ValidationError, out map[string]bool) {
 
 // workerV2AssignmentErrors enforces required proto3 fields that define the
 // v2 security boundary. Proto3 itself cannot express required scalar fields.
-func workerV2AssignmentErrors(envelope protoreflect.Message) map[string]bool {
+func timestampParts(message protoreflect.Message, fieldName string) (int64, int32, bool) {
+	fd := message.Descriptor().Fields().ByName(protoreflect.Name(fieldName))
+	if fd == nil || !message.Has(fd) {
+		return 0, 0, false
+	}
+	value := message.Get(fd).Message()
+	seconds := value.Descriptor().Fields().ByName("seconds")
+	nanos := value.Descriptor().Fields().ByName("nanos")
+	if seconds == nil || nanos == nil {
+		return 0, 0, false
+	}
+	return value.Get(seconds).Int(), int32(value.Get(nanos).Int()), true
+}
+
+func timestampAfter(aSeconds int64, aNanos int32, bSeconds int64, bNanos int32) bool {
+	return aSeconds > bSeconds || (aSeconds == bSeconds && aNanos > bNanos)
+}
+
+func workerV2AssignmentErrors(envelope protoreflect.Message, authenticatedHostID string) map[string]bool {
 	ids := map[string]bool{}
 	body := envelope.Descriptor().Oneofs().ByName("body")
 	if body == nil {
@@ -238,6 +257,24 @@ func workerV2AssignmentErrors(envelope protoreflect.Message) map[string]bool {
 		if epoch := authorization.Descriptor().Fields().ByName("revocation_epoch"); epoch == nil || !authorization.Has(epoch) {
 			ids["required@/assignment/authorization/revocationEpoch"] = true
 		}
+		if authenticatedHostID != "" {
+			if audience := authorization.Descriptor().Fields().ByName("audience_worker_id"); audience != nil && authorization.Get(audience).String() != authenticatedHostID {
+				ids["binding@/assignment/authorization/audienceWorkerId"] = true
+			}
+		}
+		resourcesField := authorization.Descriptor().Fields().ByName("resources")
+		if resourcesField == nil {
+			ids["required@/assignment/authorization/resources"] = true
+		} else {
+			resources := authorization.Get(resourcesField).List()
+			if resources.Len() != 1 {
+				ids["cardinality@/assignment/authorization/resources"] = true
+			} else {
+				resource := resources.Get(0).Message()
+				addString(resource, "type", "assignment/authorization/resources/0")
+				addString(resource, "id", "assignment/authorization/resources/0")
+			}
+		}
 		for _, name := range []string{"assignment_id", "project_id", "dispatch_id", "execution_id", "step_id", "attempt_id", "capability"} {
 			outer := assignment.Descriptor().Fields().ByName(protoreflect.Name(name))
 			inner := authorization.Descriptor().Fields().ByName(protoreflect.Name(name))
@@ -249,6 +286,11 @@ func workerV2AssignmentErrors(envelope protoreflect.Message) map[string]bool {
 			}
 		}
 		if lease != nil {
+			authSeconds, authNanos, authOK := timestampParts(authorization, "expires_at")
+			leaseSeconds, leaseNanos, leaseOK := timestampParts(lease, "expires_at")
+			if authOK && leaseOK && timestampAfter(authSeconds, authNanos, leaseSeconds, leaseNanos) {
+				ids["bound@/assignment/authorization/expiresAt"] = true
+			}
 			outerID := lease.Descriptor().Fields().ByName("lease_id")
 			innerID := authorization.Descriptor().Fields().ByName("lease_id")
 			outerFence := lease.Descriptor().Fields().ByName("fencing_token")
@@ -293,7 +335,14 @@ func outcome(c *jsonschema.Compiler, workers map[string]protoreflect.MessageDesc
 			return "invalid", map[string]bool{"decode@/": true}, nil
 		}
 		if name == "amaru.worker.v2.Envelope" {
-			ids := workerV2AssignmentErrors(message)
+			ids := workerV2AssignmentErrors(message, e.AuthenticatedHostID)
+			if envelope, ok := v.(map[string]any); ok {
+				if assignment, ok := envelope["assignment"].(map[string]any); ok {
+					if _, present := assignment["grantIds"]; present {
+						ids["deprecated@/assignment/grantIds"] = true
+					}
+				}
+			}
 			if len(ids) > 0 {
 				return "invalid", ids, nil
 			}
