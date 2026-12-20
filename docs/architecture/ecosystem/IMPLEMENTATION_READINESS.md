@@ -74,7 +74,7 @@ These workstreams do not depend on resolving Platform↔Runtime transport or rem
 
 - Inventory and port current Light capabilities to Rust while preserving behavior, data and APIs.
 - Preserve SQLite persistence, local authentication/configuration, ticket/workspace/Forge lifecycle and Runtime Console.
-- Keep local execution container-first with Podman preferred and Docker supported.
+- Migrate local agent/command execution to per-Assignment containers, with Podman preferred and Docker supported; the current CLI child-process path is not yet container-isolated.
 - Establish the local Execution Host/provider abstraction and shared lifecycle tests without requiring remote Workers.
 
 ### Phase C — Platform foundations
