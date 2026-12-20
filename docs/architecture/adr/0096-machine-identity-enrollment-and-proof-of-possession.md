@@ -1,8 +1,8 @@
 ---
 title: Machine identities enroll with one-time proof of possession and separate key lifecycles
-status: proposed
+status: accepted
 date: 2026-12-20
-deciders:
+deciders: Ricardo Lüders
 ---
 
 # 0096. Machine identities enroll with one-time proof of possession and separate key lifecycles
@@ -111,4 +111,4 @@ This ADR does not select an HTTP route, WebSocket message layout, TLS/mTLS profi
 
 ## Approval
 
-Proposed by: ChatGPT. Awaiting explicit human approval; this proposal does not authorize implementation. It is a proposed protocol design for both managed and standalone modes under accepted ADR-0109; Q74 and Q76 remain open until issuer-specific contracts, peer authentication, transport and conformance are approved.
+Accepted by: Ricardo Lüders on 2026-12-20 under the product owner's explicit delegation recorded in ADR-0095. Acceptance establishes mode-specific enrollment authority, one-time challenge/proof-of-possession semantics, distinct machine identities, key rotation/revocation and fail-closed trust behavior. Exact wire schemas, transport/peer authentication, numeric TTL/overlap values and conformance remain follow-up work under Q76.
