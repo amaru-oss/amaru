@@ -82,7 +82,7 @@ A Runtime-issued Host session challenge only authenticates possession of an alre
 
 ### 5. Relationship to existing ADRs
 
-- **ADR-0024:** preserved and refined. Its one-time Host enrollment and locally generated Ed25519 identity remain; Platform is the enrollment authority and Runtime is the operational Host-session verifier.
+- **ADR-0024:** preserved and refined. Its one-time Host enrollment and locally generated Ed25519 identity remain. Platform is the enrollment authority in managed mode; standalone Runtime is the local enrollment authority after operator approval. Runtime is the operational Host-session verifier in both modes.
 - **ADR-0028:** preserved. Machine identities remain distinct, scoped and revocable; no long-lived bearer machine token is introduced.
 - **ADR-0082:** refined. Platform enrollment and Runtime operational challenge/session verification are separate phases.
 - **ADR-0092:** preserved. Platform envelope-signing keys remain separate from Runtime/Host machine-identity keys; JCS/Ed25519 is reused only with distinct domain separation and purpose.
@@ -102,7 +102,7 @@ This ADR does not select an HTTP route, WebSocket message layout, TLS/mTLS profi
 
 ## Alternatives considered
 
-- **Let Runtime enroll and revoke Hosts:** rejected because it transfers administrative Organization/Project trust out of Platform.
+- **Let Runtime enroll and revoke Hosts in Platform-managed mode:** rejected because it transfers administrative Organization/Project trust out of Platform. Standalone Runtime-local enrollment is a separate, explicitly accepted mode under ADR-0109 and cannot assert Platform organizational authority.
 - **Make Hosts connect directly to Platform for operational sessions:** rejected because it couples Host execution availability to Platform and bypasses Runtime ownership of Host sessions.
 - **Use one credential for Runtime and Host:** rejected because the identities have different audiences, scopes and revocation lifecycles.
 - **Trust a public key presented with an enrollment token without proof of possession:** rejected because a token alone does not prove control of the corresponding private key.
