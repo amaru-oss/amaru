@@ -101,6 +101,7 @@ Preserve ADR-0048's first-use secret rule:
 
 - Runtime persists the gate before it waits. A crash/restart cannot turn a pending Approval into permission.
 - If Platform is unavailable, Runtime cannot create a new Approval, infer a human decision or proceed with an action that requires fresh Approval. The gate remains pending.
+- A previously issued Approval may be honored offline only when its authenticated decision reference is already bound into a still-valid authorization context for the same occurrence/Evidence digest and ADR-0078's offline policy permits it; absence of a fresh Platform response is never itself approval.
 - Runtime may continue unrelated executions and actions covered by still-valid bounded Grants, subject to ADR-0078's expiry, revocation and offline rules.
 - A lost decision response is recovered by querying/replaying the same Platform Approval reference; duplicate delivery cannot create a second decision or cause a second action.
 - A revoked Runtime identity, invalid audience, wrong Project, wrong occurrence or changed Evidence digest fails closed.
