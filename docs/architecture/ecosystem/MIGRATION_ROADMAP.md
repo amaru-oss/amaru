@@ -221,8 +221,8 @@ Do not copy the old Go package tree mechanically. Re-derive bounded contexts and
 
 ## 6. Immediate next steps after this PR
 
-1. Review and correct the proposed product responsibility matrix.
-2. Resolve open questions in ECOSYSTEM_TARGET_ARCHITECTURE.md.
-3. Approve ADR reconciliation dispositions or request changes.
-4. Draft the first two ADRs: product topology and Platform–Runtime trust/authorization context.
-5. Only then create the next batch of implementation and migration issues.
+1. Review and accept or amend ADR-0077 (product topology) and ADR-0078 (Platform–Runtime authorization context).
+2. Draft the cross-product result/Evidence/Event handoff ADR, preserving the accepted Platform capture and Project journal guarantees while defining Runtime outbox, idempotent ingestion, acknowledgement, replay and read consistency.
+3. Complete the Approval and Project/Work data-ownership ADRs, explicitly reconciling all affected accepted decisions.
+4. Define Contracts governance/versioning and Assignment/Lease/Execution Host boundaries.
+5. Only after these decisions are accepted, decompose the next batch of implementation and migration issues.
