@@ -29,6 +29,12 @@
       "version": 1,
       "hash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "uploadRef": "upload-1"
+    },
+    {
+      "artifactId": "artifact-2",
+      "version": 1,
+      "hash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "uploadRef": "upload-2"
     }
   ]
 }
