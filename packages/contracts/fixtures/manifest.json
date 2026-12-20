@@ -3105,6 +3105,39 @@
       "kind": "invalid",
       "expect": "invalid",
       "error": "required@/"
+    },
+    {
+      "file": "control/v1/ApprovalRequest/valid-step-approval-request.json",
+      "schema": "ApprovalRequest.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ApprovalRequest/invalid-missing-evidence-digest.json",
+      "schema": "ApprovalRequest.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/payload"
+    },
+    {
+      "file": "control/v1/ApprovalDecisionReference/valid-approved-human-decision.json",
+      "schema": "ApprovalDecisionReference.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ApprovalDecisionReference/invalid-non-human-approver.json",
+      "schema": "ApprovalDecisionReference.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "const@/payload/decisionRecord/approver/kind"
+    },
+    {
+      "file": "control/v1/ApprovalDecisionReference/invalid-wildcard-audience.json",
+      "schema": "ApprovalDecisionReference.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/payload/audience"
     }
   ]
 }
