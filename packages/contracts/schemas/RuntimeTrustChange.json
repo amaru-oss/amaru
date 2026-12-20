@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/RuntimeTrustChange.json",
+  "title": "RuntimeTrustChange",
+  "description": "Platform-signed ordered trust-stream change. It carries a complete replacement Runtime or Host record, never a partial patch, plus revocation tombstones.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "envelopeType",
+    "payload",
+    "signature"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "envelopeType": {
+      "const": "runtime_trust_change"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "changeId",
+        "streamId",
+        "sequence",
+        "platformInstanceId",
+        "runtimeAudience",
+        "occurredAt",
+        "trustPolicyVersion",
+        "record",
+        "revocations"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "changeId": {
+          "$ref": "Ulid.json"
+        },
+        "streamId": {
+          "$ref": "Ulid.json"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "platformInstanceId": {
+          "$ref": "Ulid.json"
+        },
+        "runtimeAudience": {
+          "$ref": "Ulid.json"
+        },
+        "occurredAt": {
+          "$ref": "Timestamp.json"
+        },
+        "trustPolicyVersion": {
+          "$ref": "Digest.json"
+        },
+        "record": {
+          "oneOf": [
+            {
+              "$ref": "RuntimeTrustRecord.json"
+            },
+            {
+              "$ref": "HostTrustRecord.json"
+            }
+          ]
+        },
+        "revocations": {
+          "type": "array",
+          "items": {
+            "$ref": "TrustRevocation.json"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "signature": {
+      "$ref": "PlatformSignature.json"
+    }
+  },
+  "x-semantic-invariants": [
+    "changeId is idempotent; replay with the same identity and payload has no additional effect",
+    "sequence is contiguous within streamId and never moves backward",
+    "duplicate changeId with conflicting content is rejected",
+    "streamId, Platform instance and Runtime audience match the active projection",
+    "the complete replacement record advances the registration revision for its subject",
+    "a sequence gap requires a new complete signed RuntimeTrustProjection snapshot"
+  ]
+}
