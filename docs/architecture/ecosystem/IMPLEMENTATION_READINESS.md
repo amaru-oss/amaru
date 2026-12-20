@@ -65,10 +65,10 @@ These workstreams do not depend on resolving Platform↔Runtime transport or rem
 
 ### Phase A — Architecture and contract freeze
 
-- Treat ADR-0108 (SQLite first-class; optional PostgreSQL) as accepted. Resolve the remaining product-owner disposition for ADR-0109 (standalone Runtime, Podman-first containers and optional Workers).
+- Treat ADR-0108 (SQLite first-class; optional PostgreSQL) and ADR-0109 (standalone Runtime, Podman-first containers and Platform-independent remote Workers) as accepted.
 - Preserve accepted ADR-0077–0095 as authoritative; treat ADR-0096–0109 according to their explicitly recorded proposed status until each receives product-owner disposition. Amend accepted decisions only through explicit successor ADRs.
 - Finalize the standalone versus Platform-managed mode distinction in APIs and contract docs.
-- Decide Q89 before claiming Platform-free remote Worker support.
+- Implement Q89's accepted decision: standalone Runtime is the local trust authority for operator-approved remote Worker enrollment, bounded Worker identity, authorization and revocation.
 - Keep Q72–Q82 open only where the corresponding optional integration is deferred; do not let those gaps block standalone Runtime work.
 
 ### Phase B — Standalone Runtime baseline
@@ -104,7 +104,7 @@ These workstreams do not depend on resolving Platform↔Runtime transport or rem
 
 The architecture is ready to begin the **standalone Runtime baseline** when:
 
-- ADR-0108 is accepted and ADR-0109 has explicit product-owner disposition;
+- ADR-0108 and ADR-0109 are accepted;
 - the current Light behavior/data/API compatibility inventory exists;
 - SQLite durability/recovery invariants and Podman-first container lifecycle are testable;
 - Runtime-local standalone execution is specified independently of Platform dispatch;
