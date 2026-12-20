@@ -324,6 +324,7 @@ func TestEveryAreaIsCovered(t *testing.T) {
 		"UsageReport.json", "UsageRecord.json", "StepExecution.json",
 		"MachineKeyIdentity.json", "RuntimeTrustRecord.json", "HostTrustRecord.json", "TrustRevocation.json", "RuntimeTrustProjection.json", "RuntimeTrustChange.json",
 		"AuthorizationContext.json", "AuthorizationRevocation.json", "AssignmentAuthorization.json",
+		"AuthorizationContext.json", "AuthorizationRevocation.json", "AssignmentAuthorization.json",
 		"events/Event.json", "events/EventList.json", "events/Frame.json", "events/ResyncRequired.json",
 		"events/ApprovalEvent.json", "events/PolicyEvaluated.json", "events/GrantChanged.json", "events/UsageRecorded.json", "events/ResultRejectedStale.json",
 		"provider/Message.json", "provider/Request.json", protoPrefix + "amaru.worker.v1.Envelope",
