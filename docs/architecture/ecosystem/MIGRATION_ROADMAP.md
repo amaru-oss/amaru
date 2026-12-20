@@ -45,7 +45,7 @@ The authority decisions for this phase are accepted and indexed:
 12. NATS and Host delivery boundary (ADR-0088).
 13. Plugin package governance and target-specific execution ownership (ADR-0089).
 14. Configuration scope ownership and immutable Execution snapshots (ADR-0090).
-15. Cross-product trust/dispatch/report/receipt envelope semantics (ADR-0091).
+15. Cross-product trust/dispatch/report/receipt envelope semantics (ADR-0091).\n16. Authorization-context signing, Platform key trust and revocation epochs (ADR-0092).
 
 Exit gate:
 - Each critical authority boundary has one owner.
@@ -75,7 +75,7 @@ Exit gate:
 
 Initial contract families, in dependency order:
 - Principal and Organization scope.
-- Platform-issued Authorization Context, Policy/Grant/Approval references and Runtime trust projection.
+- Platform-issued Authorization Context, Policy/Grant/Approval references and Runtime trust projection, signed with JCS/Ed25519 and backed by revocable issuance records (ADR-0092).
 - Runtime registration identity and revocation/trust projection.
 - Plugin package manifest/trust, desired-state activation, per-component authority, plugin-host identity and authorized event subscription.
 - Immutable Execution Configuration Snapshot, scope provenance, digest, secret references and Work dispatch binding.
