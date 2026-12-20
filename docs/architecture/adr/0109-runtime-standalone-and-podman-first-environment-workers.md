@@ -38,7 +38,7 @@ Proposed:
 
 ### 2. Containerized execution remains the default
 
-- Runtime executes tasks in containers by default on its local execution host. This is the normal path, not a special remote-only capability.
+- Runtime executes each Assignment in a container by default on its local execution host and on remote Environment Workers. This is the normal target path, not a special remote-only capability; the current direct agent CLI child-process path must be migrated.
 - Podman is the preferred container provider. Docker and other compatible providers may be supported through one Runtime-owned provider/strategy abstraction.
 - The same container strategy contract and lifecycle semantics apply to local execution and remote Environment Workers.
 - Runtime owns container creation, image selection, workspace mounts, environment, resource limits, cancellation, cleanup and provider health/capability reporting.
