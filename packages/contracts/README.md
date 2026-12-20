@@ -73,7 +73,7 @@ Before enabling cross-product Runtime integration, close or explicitly defer the
 - scoped Artifact transfer and durable capture acknowledgement;
 - immutable Platform-captured Evidence snapshots, field-level redaction, completeness and retry/attempt selection; Evidence reads must not query live Runtime state (Q73);
 - per-plugin-instance identity (distinct from the per-Organization plugin-host process and Runtime/Execution Host keys), desired-state activation, key lifecycle/revocation, bounded host-function calls and Project Event subscription/replay;
-- Delivery Loop command/ack/report idempotency and governance-ledger projection, with Runtime recovery counters and effective attempt/restart ceilings bound to an auditable Platform Policy revision rather than hard-coded schema limits;
+- Delivery Loop WorkPackage opt-in, command/ack/report idempotency and governance-ledger projection, with Runtime recovery counters and effective attempt/restart ceilings bound to an auditable Platform Policy revision rather than hard-coded schema limits;
 - separately authorized Governance Audit reads, retention and integrity, with an audit cursor independent from Project and Runtime source ordering.
 
 A passing JSON Schema validator cannot establish cryptographic validity, cross-envelope identity equality, contiguous source history, revocation freshness, transaction atomicity or correct redaction. These remain consumer-level acceptance criteria.
