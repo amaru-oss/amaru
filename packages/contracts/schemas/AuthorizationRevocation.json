@@ -82,5 +82,24 @@
       ]
     }
   },
-  "description": "Audience-specific Platform invalidation fact. Sequence is contiguous within this Runtime authorization stream and is independent of trust and Project journal sequences. Runtime invalidates only matching contexts; a stream gap makes authorization state incomplete."
+  "description": "Audience-specific Platform invalidation fact. Sequence is contiguous within this Runtime authorization stream and is independent of trust and Project journal sequences. Runtime invalidates only matching contexts; a stream gap makes authorization state incomplete.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "subjectKind": {
+            "const": "project"
+          }
+        },
+        "required": [
+          "subjectKind"
+        ]
+      },
+      "then": {
+        "required": [
+          "projectId"
+        ]
+      }
+    }
+  ]
 }
