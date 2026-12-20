@@ -1,8 +1,8 @@
-# Worker / Execution Host Protocol `amaru.worker.v1`
+# Worker / Execution Host Protocols `amaru.worker.v1` and `amaru.worker.v2`
 
-Status: **Draft contract; canonical Protobuf source and Worker fixtures exist** in `packages/contracts`. No running Runtime endpoint or cross-product conformance is claimed by this document. The canonical source is `packages/contracts/proto/amaru/worker/v1/worker.proto`; update that file, not a parallel schema copy. In the tables below, W means Execution Host (the existing wire term is Worker) and R means Runtime.
+Status: **Draft contracts; canonical Protobuf sources and fixtures exist** in `packages/contracts`. v1 remains the unchanged legacy major; v2 adds the canonical Project and attenuated Assignment authority required by ADR-0082/0094. No running Runtime endpoint or cross-product conformance is claimed by this document. The canonical sources are `packages/contracts/proto/amaru/worker/v1/worker.proto` and `packages/contracts/proto/amaru/worker/v2/worker.proto`. In the tables below, W means Execution Host (the existing wire term is Worker) and R means Runtime.
 
-Applies [ADR-0029](adr/0029-worker-protocol-over-websocket-and-protobuf.md) (WebSocket + Protobuf, package `amaru.worker.v1`), [ADR-0024](adr/0024-remote-worker-registration-identity-and-delivery.md) (Host enrollment, Ed25519 identity, revision and secrets), [ADR-0042](adr/0042-durable-execution-with-explicit-restart-semantics.md), [ADR-0044](adr/0044-restart-semantics-clarifications-from-the-m1-spike.md), [ADR-0082](adr/0082-runtime-owns-execution-host-assignment-and-lease.md), [ADR-0087](adr/0087-runtime-owns-durable-execution-and-restart-recovery.md) and [ADR-0088](adr/0088-nats-remains-platform-infrastructure-runtime-owns-host-delivery.md). Platform remains authoritative for Host enrollment/trust; Runtime is the operational protocol peer and owns Host sessions, Assignments, Leases, fencing and result disposition. Contracts owns the wire definition. Lifecycle: [EXECUTION_ENVIRONMENTS §3](EXECUTION_ENVIRONMENTS.md#3-worker-lifecycle-and-protocol-draft).
+Applies [ADR-0094](adr/0094-worker-v2-carries-scoped-assignment-authority.md) (v2 scope-complete Assignment and no unsafe downgrade), [ADR-0029](adr/0029-worker-protocol-over-websocket-and-protobuf.md) (WebSocket + Protobuf, package `amaru.worker.v1`), [ADR-0024](adr/0024-remote-worker-registration-identity-and-delivery.md) (Host enrollment, Ed25519 identity, revision and secrets), [ADR-0042](adr/0042-durable-execution-with-explicit-restart-semantics.md), [ADR-0044](adr/0044-restart-semantics-clarifications-from-the-m1-spike.md), [ADR-0082](adr/0082-runtime-owns-execution-host-assignment-and-lease.md), [ADR-0087](adr/0087-runtime-owns-durable-execution-and-restart-recovery.md) and [ADR-0088](adr/0088-nats-remains-platform-infrastructure-runtime-owns-host-delivery.md). Platform remains authoritative for Host enrollment/trust; Runtime is the operational protocol peer and owns Host sessions, Assignments, Leases, fencing and result disposition. Contracts owns the wire definition. Lifecycle: [EXECUTION_ENVIRONMENTS §3](EXECUTION_ENVIRONMENTS.md#3-worker-lifecycle-and-protocol-draft).
 
 ## 1. Message map
 
@@ -10,7 +10,7 @@ Applies [ADR-0029](adr/0029-worker-protocol-over-websocket-and-protobuf.md) (Web
 |---|---|---|---|
 | Handshake and enrollment | `Hello`, `Welcome`, `ChallengeResponse`, `Authenticated` | W→R, R→W, W→R, R→W | Host proves its enrolled identity to Runtime. Platform remains authoritative for Host registration/public key/revocation and supplies a versioned trust projection; Runtime validates it and negotiates the protocol major. |
 | Offer | `Offer` | W→R | Pull-based dispatch: the Host announces free slots to Runtime. |
-| Assignment | `Assignment`, `AcceptAttempt`, `RejectAttempt` | R→W, W→R | Runtime offers the Assignment and owns accept/reject disposition. Current fields include `attempt_id`, `Revision`, `idempotency_key` and `capability_idempotent`; ADR-0078/0082 require explicit Project scope and bounded Assignment authority, which are not yet represented in this message. |
+| Assignment | v1 `Assignment`; v2 `Assignment`, `AcceptAttempt`, `RejectAttempt` | R→W, W→R | v1 remains unchanged and lacks explicit Project scope/attenuated authority. v2 Assignment carries Project/Dispatch identity, snapshot digests and required AssignmentAuthorization. Runtime owns accept/reject disposition. |
 | Lease | `LeaseRenew`, `LeaseRelease`, `LeaseRevoked` | W→R, W→R, R→W | Runtime owns Lease issue/renewal/expiry/revocation and fencing. Heartbeat/Lease periods remain negotiated values; exact operational defaults must be reconciled with Runtime configuration. |
 | Events and result | `StepEvents`, `Result`, `ResultAck` | W→R, W→R, R→W | Runtime validates/fences results and assigns source ordering per Execution. Platform assigns the Project journal cursor only after authenticated ingestion. Host ordinals deduplicate messages only. |
 | Cancel and drain | `Cancel`, `Drain` | R→W, W→R | Runtime asks the Host to end the attempt's process tree within a grace period; the attempt and Lease end through Runtime's accepted result disposition. |
@@ -46,7 +46,7 @@ The embedded Worker uses the same `Envelope` messages over an in-process, ordere
 
 ## 5. Canonical schema source
 
-The canonical Protobuf schema is `packages/contracts/proto/amaru/worker/v1/worker.proto`. This guide intentionally does not duplicate the full message definitions; the earlier inline schema snapshot drifted from the canonical file, including its UsageReport shape and Runtime ownership. Change the canonical `.proto`, update the shared Worker fixtures and run `make contracts-proto` as part of a contract PR. The repository has a committed `buf.yaml` and `baseline/worker-v1.binpb`; see [CONTRACT_VERSIONING](CONTRACT_VERSIONING.md). No Protobuf field or wire behavior is changed by this document.
+The canonical Protobuf schemas are `packages/contracts/proto/amaru/worker/v1/worker.proto` and `packages/contracts/proto/amaru/worker/v2/worker.proto`. v2 imports unchanged v1 handshake, Lease, event, result and control messages, but uses its own Envelope and scope-complete Assignment. This guide does not duplicate the full message definitions. Change the canonical `.proto`, update shared Worker fixtures and run `make contracts-proto` as part of a contract PR. The repository has a committed `buf.yaml` and v1 baseline; see [CONTRACT_VERSIONING](CONTRACT_VERSIONING.md).
 
 ## 6. Fixtures
 
@@ -68,9 +68,31 @@ The canonical shared corpus is `packages/contracts/fixtures/worker/v1`, indexed 
 - Exact receiver behavior for unknown `oneof` bodies across negotiated protocol versions.
 - Whether `inputs_json`/`data_json` stay `bytes` or move to `google.protobuf.Struct`.
 - Chunking threshold and upload protocol for logs/Artifacts; Host uploads must be mediated by Runtime and Platform remains the Artifact/Evidence capture authority.
-- Explicit canonical Project identity and bounded Assignment authorization context; the current Assignment message does not carry these fields.
+- v1's missing Project identity and bounded Assignment authorization are resolved only by v2; Runtime must not send new Platform-dispatched Assignments to v1 peers.
 - Platform-to-Runtime Host enrollment/trust projection, Runtime identity and revocation freshness.
 - Source sequence and ResultAck semantics after Runtime commits Execution state/outbox, distinct from Platform Project cursor assignment.
 - Negotiated heartbeat/Lease defaults and local/remote conformance across the Runtime endpoint.
 
 Related: [ADR-0029](adr/0029-worker-protocol-over-websocket-and-protobuf.md) · [ADR-0024](adr/0024-remote-worker-registration-identity-and-delivery.md) · [ADR-0042](adr/0042-durable-execution-with-explicit-restart-semantics.md) · [ADR-0044](adr/0044-restart-semantics-clarifications-from-the-m1-spike.md) · [EXECUTION_ENVIRONMENTS](EXECUTION_ENVIRONMENTS.md) · [WP-M1-06](WORK_PACKAGES.md#wp-m1-06-worker-protocol-schemas) (#7) · [WP-M1-02 report](investigations/2026-10-26-wp-m1-02-storage-and-execution.md) (#3).
+
+
+## 9. Worker v2 scoped Assignment
+
+ADR-0094 introduces `amaru.worker.v2` as a separate major rather than adding security-critical optional fields to v1. The v1 package remains unchanged.
+
+The v2 Envelope reuses unchanged v1 message types for handshake, Offer, Accept/RejectAttempt, Lease renewal/release/revocation, StepEvents, Result/ResultAck, Cancel, SecretDelivery, Drain and protocol errors. Its Assignment field uses the v2 `Assignment` message.
+
+Every v2 Assignment semantically requires:
+
+- `assignment_id`, canonical `project_id` and Platform `dispatch_id`;
+- Execution, Step and attempt identity, plus the current Lease and fencing token;
+- `configuration_snapshot_digest`;
+- exactly one `workflow_snapshot_digest` or `input_snapshot_digest`;
+- `inputs_digest`, SHA-256 of the exact `inputs_json` bytes;
+- a present `AssignmentAuthorization` with context ID/digest, Policy revision, operation, resource scope, expiry, revocation epoch and `audience_worker_id`.
+
+Proto3 does not express required scalar presence. The shared fixture harness therefore checks the required v2 Assignment fields in addition to parsing the Protobuf message. Runtime/Host conformance must also verify digest formats/bindings, audience equality, Project restrictions, authorization expiry no later than Lease expiry, current revocation epoch and exact Assignment/attempt binding.
+
+`AssignmentAuthorization` is a Runtime-attenuated scope, not the full Platform Authorization Context and not a bearer token. It is meaningful only inside its enclosing Assignment on the authenticated Runtime session. Grant IDs remain references, not authority; secret values remain confined to SecretDelivery.
+
+Runtime negotiates the highest common major. It must not downgrade a new Platform-dispatched Assignment to v1 if the Host lacks v2; it selects another eligible v2 Host or fails closed. v1 remains a legacy compatibility path under ADR-0025's previous-major support window, not a path for new Platform-governed Assignments. Embedded/local Hosts use the same v2 Assignment semantics as remote Hosts.
