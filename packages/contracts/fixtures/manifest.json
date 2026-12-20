@@ -2958,6 +2958,13 @@
       "schema": "RevocationEvent.json",
       "kind": "valid",
       "expect": "valid"
+    },
+    {
+      "file": "control/v1/WorkflowSnapshot/invalid-draft-workflow.json",
+      "schema": "WorkflowSnapshot.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "const@/payload/workflow/status"
     }
   ]
 }
