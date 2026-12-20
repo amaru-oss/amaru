@@ -20,6 +20,7 @@ import (
 	"sort"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/santhosh-tekuri/jsonschema/v6"
 	"google.golang.org/protobuf/encoding/protojson"
@@ -324,7 +325,6 @@ func TestEveryAreaIsCovered(t *testing.T) {
 		"UsageReport.json", "UsageRecord.json", "StepExecution.json",
 		"MachineKeyIdentity.json", "RuntimeTrustRecord.json", "HostTrustRecord.json", "TrustRevocation.json", "RuntimeTrustProjection.json", "RuntimeTrustChange.json",
 		"AuthorizationContext.json", "AuthorizationRevocation.json", "AssignmentAuthorization.json", "PrincipalReference.json",
-		"AuthorizationContext.json", "AuthorizationRevocation.json", "AssignmentAuthorization.json",
 		"events/Event.json", "events/EventList.json", "events/Frame.json", "events/ResyncRequired.json",
 		"events/ApprovalEvent.json", "events/PolicyEvaluated.json", "events/GrantChanged.json", "events/UsageRecorded.json", "events/ResultRejectedStale.json",
 		"provider/Message.json", "provider/Request.json", protoPrefix + "amaru.worker.v1.Envelope",
@@ -332,6 +332,90 @@ func TestEveryAreaIsCovered(t *testing.T) {
 		if !have[s]["valid"] || !have[s]["invalid"] {
 			t.Errorf("%s needs at least one valid and one invalid fixture (has %v)", s, have[s])
 		}
+	}
+}
+
+// The Worker protobuf parser cannot express required message presence or
+// cross-field equality. Keep the valid Assignment fixture aligned with the
+// logical AssignmentAuthorization contract and reject stale/mismatched binding.
+func TestAssignmentAuthorizationMatchesAssignment(t *testing.T) {
+	b, err := os.ReadFile(filepath.Join("fixtures", "worker", "v1", "Envelope", "valid-assignment.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var frame struct {
+		Assignment struct {
+			ExecutionID  string   `json:"executionId"`
+			StepID       string   `json:"stepId"`
+			AttemptID    string   `json:"attemptId"`
+			Capability   string   `json:"capability"`
+			ProjectID    string   `json:"projectId"`
+			AssignmentID string   `json:"assignmentId"`
+			GrantIDs     []string `json:"grantIds"`
+			Lease        struct {
+				LeaseID      string `json:"leaseId"`
+				FencingToken string `json:"fencingToken"`
+				ExpiresAt    string `json:"expiresAt"`
+			} `json:"lease"`
+			Authorization struct {
+				AuthorizationID string         `json:"authorizationId"`
+				SourceContextID string         `json:"sourceContextId"`
+				RuntimeAudience string         `json:"runtimeAudience"`
+				HostAudience    string         `json:"hostAudience"`
+				OrganizationID  string         `json:"organizationId"`
+				ProjectID       string         `json:"projectId"`
+				ExecutionID     string         `json:"executionId"`
+				StepExecutionID string         `json:"stepExecutionId"`
+				AttemptID       string         `json:"attemptId"`
+				AssignmentID    string         `json:"assignmentId"`
+				LeaseID         string         `json:"leaseId"`
+				FencingToken    string         `json:"fencingToken"`
+				Capability      string         `json:"capability"`
+				Resource        map[string]any `json:"resource"`
+				IssuedAt        string         `json:"issuedAt"`
+				ExpiresAt       string         `json:"expiresAt"`
+			} `json:"authorization"`
+		} `json:"assignment"`
+	}
+	if err := json.Unmarshal(b, &frame); err != nil {
+		t.Fatal(err)
+	}
+	a := frame.Assignment
+	x := a.Authorization
+	for name, value := range map[string]string{
+		"project_id": a.ProjectID, "assignment_id": a.AssignmentID,
+		"authorization_id": x.AuthorizationID, "source_context_id": x.SourceContextID,
+		"runtime_audience": x.RuntimeAudience, "host_audience": x.HostAudience,
+		"organization_id": x.OrganizationID, "step_execution_id": x.StepExecutionID,
+		"resource": fmt.Sprint(x.Resource),
+	} {
+		if value == "" || value == "map[]" {
+			t.Errorf("%s must be present", name)
+		}
+	}
+	if x.ProjectID != a.ProjectID || x.AssignmentID != a.AssignmentID ||
+		x.ExecutionID != a.ExecutionID || x.AttemptID != a.AttemptID ||
+		x.LeaseID != a.Lease.LeaseID || x.FencingToken != a.Lease.FencingToken ||
+		x.Capability != a.Capability {
+		t.Fatal("AssignmentAuthorization binding differs from its containing Assignment")
+	}
+	if len(a.GrantIDs) != 0 {
+		t.Fatal("deprecated grant_ids must not be sent to the Host")
+	}
+	issuedAt, err := time.Parse(time.RFC3339, x.IssuedAt)
+	if err != nil {
+		t.Fatalf("invalid authorization issuedAt: %v", err)
+	}
+	expiresAt, err := time.Parse(time.RFC3339, x.ExpiresAt)
+	if err != nil {
+		t.Fatalf("invalid authorization expiresAt: %v", err)
+	}
+	leaseExpiresAt, err := time.Parse(time.RFC3339, a.Lease.ExpiresAt)
+	if err != nil {
+		t.Fatalf("invalid Lease expiresAt: %v", err)
+	}
+	if !expiresAt.After(issuedAt) || expiresAt.After(leaseExpiresAt) {
+		t.Fatal("AssignmentAuthorization expiry must follow issue time and not exceed Lease expiry")
 	}
 }
 
