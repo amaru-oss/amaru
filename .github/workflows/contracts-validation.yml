@@ -21,13 +21,13 @@ permissions:
 
 jobs:
   contracts:
-    name: Go, Protobuf, TypeScript and fixture parity
+    name: Legacy Go, Protobuf, TypeScript and fixture parity
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Go
+      - name: Set up legacy Go validator
         uses: actions/setup-go@v5
         with:
           go-version-file: packages/contracts/go.mod
@@ -53,11 +53,11 @@ jobs:
       - name: Validate architecture documentation
         run: make docs-check
 
-      - name: Validate Go schemas and shared fixtures
+      - name: Validate legacy Go schemas and shared fixtures
         run: make contracts-test
 
       - name: Validate Protobuf format and compatibility
         run: make contracts-proto
 
-      - name: Validate TypeScript schemas and Go/TypeScript parity
+      - name: Validate TypeScript schemas and legacy parity
         run: make contracts-ts
