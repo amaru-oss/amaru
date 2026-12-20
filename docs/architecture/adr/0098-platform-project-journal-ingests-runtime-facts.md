@@ -3,7 +3,6 @@ title: Platform Project journal ingests Runtime facts without sharing Execution 
 status: accepted
 date: 2026-12-20
 deciders: Ricardo Lüders
-deciders:
 ---
 
 # 0098. Platform Project journal ingests Runtime facts without sharing Execution transactions
