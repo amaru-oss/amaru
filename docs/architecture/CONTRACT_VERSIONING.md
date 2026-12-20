@@ -10,6 +10,16 @@ In: how accepted ADR-0025/0083 rules are checked through shared fixtures, `buf b
 - The previous major stays supported at least 12 months after the next ships.
 - Deprecations use `Deprecation` and `Sunset` headers plus the changelog.
 
+## Worker v1/v2 migration
+
+ADR-0094 introduces `amaru.worker.v2` because v1 Assignment lacks canonical Project scope and attenuated authority. v1 remains unchanged. v2 has its own Envelope/Assignment and reuses unchanged v1 handshake, Lease, event, result and control message types.
+
+- Runtime negotiates the highest common major from `Hello.protocol_versions`.
+- Runtime must not downgrade a new Platform-dispatched Assignment to v1. If the Host lacks v2, Runtime selects another eligible v2 Host or fails closed.
+- v1 remains a legacy compatibility path subject to ADR-0025's previous-major support window.
+- Proto3 cannot mark scalar Assignment fields required. The shared Go fixture harness validates semantic presence of the v2 Project, Dispatch, snapshot digests and AssignmentAuthorization fields in addition to Protobuf parsing.
+- Unknown-field/unknown-oneof receiver behavior remains a separate compatibility decision; a major bump does not silently settle it.
+
 ## 1. Fixture conventions for additive changes
 Fixtures are shared by all consumers (Go and TypeScript) ([ADR-0004](adr/0004-shared-versioned-contracts.md)). Rules (as built by API-002, with the layout differences listed under the table):
 
@@ -25,7 +35,7 @@ Fixtures are shared by all consumers (Go and TypeScript) ([ADR-0004](adr/0004-sh
 
 Additive change checklist for a PR: new fixture added; old fixtures untouched; replay passes in Go and TypeScript; changelog entry written.
 
-**As built ([`packages/contracts/fixtures`](../../packages/contracts/README.md#fixtures)).** Directories are `fixtures/<group>/v1/<Type>/<name>.json` with `group` one of `api`, `events`, `provider-protocol`, `worker`, plus `fixtures/manifest.json`. Differences from the proposal above, and why:
+**As built ([`packages/contracts/fixtures`](../../packages/contracts/README.md#fixtures)).** Directories are `fixtures/<group>/v1/<Type>/<name>.json` with `group` one of `api`, `events`, `provider-protocol`, `worker`, plus `fixtures/worker/v2/` for the new Worker major and `fixtures/manifest.json`. Differences from the proposal above, and why:
 - `valid/`, `invalid/` and `forward/` are not directories. Each manifest entry has a `kind` (`valid`, `invalid`, `forward-compat`, `malformed`) and an `expect`; one directory per type keeps a type's valid and invalid cases together, and the manifest can carry what a directory cannot (the schema to validate against, the stable error id, a note).
 - The "expected error code" is a stable error id `keyword@/instance/path`; composition failures (`allOf`, `if`/`then`, `not`, `oneOf`, `anyOf`) normalize to the keyword `condition`. Both validators must report the declared id. Worker (Protobuf JSON) fixtures use `decode@/`.
 - Nothing is released yet, so "never edited once released" and "every released fixture is replayed against the current schema" have nothing to act on. They start applying at the first contracts release, when the corpus is frozen as the baseline; until then the corpus describes the current draft of `v1`.
@@ -34,9 +44,9 @@ Additive change checklist for a PR: new fixture added; old fixtures untouched; r
 ## 2. `buf breaking` for Protobuf packages
 Applies only to contracts that are Protobuf ([ADR-0025](adr/0025-api-and-protocol-versioning-policy.md): packages `amaru.<kind>.v<major>`). Per the buf documentation, `buf breaking` compares the current schema with a past version and reports breaking changes; its rule categories, strictest to most lenient, are `FILE`, `PACKAGE`, `WIRE_JSON` and `WIRE`, with `FILE` the default ([buf docs](https://buf.build/docs/breaking/), [rules](https://buf.build/docs/breaking/rules/), read 2026-10-26).
 
-Applied: `packages/contracts/buf.yaml` uses `STANDARD` lint and `FILE` breaking rules. The canonical Worker source is under `packages/contracts/proto/`, and `packages/contracts/baseline/worker-v1.binpb` is committed. The baseline is a draft snapshot until the first stable release; the package README documents how it is frozen at release. Any baseline replacement must be reviewed with the contract change and must not be used to hide a breaking change within the same wire major.
+Applied: `packages/contracts/buf.yaml` uses `STANDARD` lint and `FILE` breaking rules. The canonical Worker sources are under `packages/contracts/proto/`; `worker/v1/worker.proto` and `worker/v2/worker.proto` are separate negotiated majors. `packages/contracts/baseline/worker-v1.binpb` is committed. The baseline is a draft snapshot until the first stable release; the package README documents how it is frozen at release. Any baseline replacement must be reviewed with the contract change and must not be used to hide a breaking change within the same wire major.
 
-The repository configuration is the source of truth: `packages/contracts/buf.yaml` selects Buf v2, STANDARD lint and FILE breaking checks; `make contracts-proto` runs the configured checks. The committed `baseline/worker-v1.binpb` is the current draft compatibility snapshot because no stable contract release has occurred. At first stable release it becomes the frozen release baseline. Any later baseline change must be tied to a reviewed contract-major release; it cannot be updated simply to make a breaking edit pass.
+The repository configuration is the source of truth: `packages/contracts/buf.yaml` selects Buf v2, STANDARD lint and FILE breaking checks; `make contracts-proto` runs the configured checks. The committed `baseline/worker-v1.binpb` is the current draft v1 compatibility snapshot because no stable contract release has occurred. Worker v2 is a new major and must receive its own generated/frozen baseline before its first stable release; never replace the v1 baseline with a v2 descriptor set. At first stable release each major's baseline becomes its frozen release baseline. Any later baseline change must be tied to a reviewed contract-major release; it cannot be updated simply to make a breaking edit pass.
 
 ## 3. Deprecation headers
 Proposal, aligned with ADR-0025:
