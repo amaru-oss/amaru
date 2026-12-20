@@ -84,5 +84,5 @@
       "$ref": "Timestamp.json"
     }
   },
-  "description": "Runtime-issued authority attenuated to one Host, Project, Execution/Step occurrence, attempt, Assignment, Lease, fencing token and one Capability/resource. It contains no original Platform context, Principal profile, Grant/Approval records or secret values."
+  "description": "Runtime-issued authority attenuated to one Host, Project, Execution/Step occurrence, attempt, Assignment, Lease, fencing token and one Capability/resource. It contains no original Platform context, Principal profile, Grant/Approval records or secret values. Semantic checks require its permissions to be a strict subset of the source context and expiresAt not to exceed source-context or Lease expiry."
 }
