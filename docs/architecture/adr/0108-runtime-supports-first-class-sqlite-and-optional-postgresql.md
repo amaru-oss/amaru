@@ -2,6 +2,7 @@
 title: Runtime persistence keeps SQLite first-class and supports PostgreSQL as an option
 status: accepted
 date: 2026-12-20
+deciders: Ricardo Lüders
 ---
 
 # 0108. Runtime persistence keeps SQLite first-class and supports PostgreSQL as an option
