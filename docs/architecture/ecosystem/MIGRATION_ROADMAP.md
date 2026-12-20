@@ -40,7 +40,8 @@ The authority decisions for this phase are accepted and indexed:
 7. Assignment, Lease and Execution Host boundary (ADR-0082).
 8. Contracts governance and versioning (ADR-0083).
 9. Rust Platform modular-monolith architecture (ADR-0084).
-10. Supervised Delivery Loop governance and Runtime orchestration (ADR-0085).\n11. Durable Execution state, PostgreSQL persistence and restart recovery (ADR-0087).
+10. Supervised Delivery Loop governance and Runtime orchestration (ADR-0085).
+11. Durable Execution state, PostgreSQL persistence and restart recovery (ADR-0087).
 
 Exit gate:
 - Each critical authority boundary has one owner.
