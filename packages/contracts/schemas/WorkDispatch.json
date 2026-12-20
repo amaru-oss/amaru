@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/WorkDispatch.json",
+  "title": "WorkDispatch",
+  "description": "Platform-issued immutable dispatch snapshot. dispatchId is the stable idempotency identity. Runtime persists these exact Work and Workflow snapshots and does not query mutable Platform state or re-resolve a Git branch. Semantic invariants require packageId/workPackage.id, workflowId/WorkflowSnapshot.workflowId, Project/Organization, Runtime audience, Platform issuer, authorizationContext binding.id/dispatchId and validity intervals to match.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "dispatchId",
+    "platformInstanceId",
+    "runtimeAudience",
+    "organizationId",
+    "projectId",
+    "workPackage",
+    "workItem",
+    "workflowSnapshot",
+    "authorizationContext",
+    "issuedAt",
+    "expiresAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "dispatchId": {
+      "$ref": "Ulid.json"
+    },
+    "platformInstanceId": {
+      "$ref": "Ulid.json"
+    },
+    "runtimeAudience": {
+      "$ref": "Ulid.json"
+    },
+    "organizationId": {
+      "$ref": "Ulid.json"
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workPackage": {
+      "$ref": "WorkPackage.json"
+    },
+    "workItem": {
+      "$ref": "WorkItem.json"
+    },
+    "workflowSnapshot": {
+      "$ref": "WorkflowSnapshot.json"
+    },
+    "authorizationContext": {
+      "$ref": "AuthorizationContext.json"
+    },
+    "issuedAt": {
+      "$ref": "Timestamp.json"
+    },
+    "expiresAt": {
+      "$ref": "Timestamp.json"
+    }
+  },
+  "allOf": [
+    {
+      "properties": {
+        "workPackage": {
+          "properties": {
+            "status": {
+              "const": "active"
+            }
+          }
+        },
+        "workItem": {
+          "required": [
+            "workflowId"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "todo",
+                "in_progress"
+              ]
+            }
+          }
+        },
+        "authorizationContext": {
+          "properties": {
+            "binding": {
+              "properties": {
+                "kind": {
+                  "const": "work_dispatch"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}
