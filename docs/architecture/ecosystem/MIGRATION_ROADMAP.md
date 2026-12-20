@@ -47,6 +47,7 @@ The authority decisions for this phase are accepted and indexed:
 14. Configuration scope ownership and immutable Execution snapshots (ADR-0090).
 15. Cross-product trust/dispatch/report/receipt envelope semantics (ADR-0091).
 16. Authorization-context signing, Platform key trust and revocation epochs (ADR-0092).
+17. Runtime registration, Host trust projection and ordered trust revocation (ADR-0095).
 17. Unified signed Execution Dispatch, optional Work association, immutable inputs and one-time Runtime consumption (ADR-0093).
 18. Worker v2 major with canonical Project scope and attenuated Assignment authority; v1 remains unchanged (ADR-0094).
 
@@ -81,7 +82,7 @@ Initial security schema batch now exists in packages/contracts: PlatformSignatur
 Initial contract families, in dependency order:
 - Principal and Organization scope.
 - Platform-issued Authorization Context, Policy/Grant/Approval references and Runtime trust projection, signed with JCS/Ed25519 and backed by revocable issuance records (ADR-0092).
-- Runtime registration identity and revocation/trust projection.
+- Runtime registration identity, Host trust projection and ordered trust revocation under ADR-0095; machine-identity enrollment and numeric freshness/offline policy remain operational decisions.
 - Plugin package manifest/trust, desired-state activation, per-component authority, plugin-host identity and authorized event subscription.
 - Immutable Execution Configuration Snapshot, scope provenance, digest, secret references and Execution Dispatch binding (ADR-0090/0093).
 - Unified Execution Dispatch for Workflow and direct single-Step plans, optional Work version/dependency eligibility, immutable Workflow/Input snapshots and Artifact Read Grants (ADR-0093).
