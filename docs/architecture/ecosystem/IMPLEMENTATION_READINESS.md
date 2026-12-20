@@ -52,9 +52,9 @@ These workstreams do not depend on resolving Platform↔Runtime transport or rem
 
 | Workstream | Required decision/contract gate | What may proceed before the gate |
 |---|---|---|
-| Platform-managed Runtime dispatch and authorization | ADR-0078/0092/0093/0095 accepted; Q74, Q76, Q77; authenticated peer transport and stable Runtime audience | Platform domain/API design and standalone Runtime work |
-| Runtime result → Platform journal/Evidence | ADR-0079; Q72, Q73, Q75, Q78; source Event allowlist/projection, report ordering and durable receipt semantics | Runtime-local result persistence and standalone artifact/result behavior |
-| Remote Environment Workers in Platform-managed mode | ADR-0082/0094/0095; Q74 and Q76; Host identity, enrollment, transport, Assignment/Lease conformance | Local embedded Host and container execution |
+| Platform-managed Runtime dispatch and authorization | accepted ADR-0097/0101 and ADR-0078/0092/0093/0095; Q74/Q76 for peer authentication, transport and credential freshness | Platform domain/API design and standalone Runtime work |
+| Runtime result → Platform journal/Evidence | accepted ADR-0098/0099/0100 and ADR-0079; Q73/Q78 remain for Evidence projection/redaction and public Event allowlist/mapping | Runtime-local result persistence and standalone artifact/result behavior |
+| Remote Environment Workers in Platform-managed mode | ADR-0082/0094/0095; Q74/Q76; managed Host identity, enrollment, transport, Assignment/Lease conformance | Local embedded Host and container execution |
 | Remote Environment Workers with Platform absent | accepted ADR-0109 / closed Q89; local operator-approved enrollment, bounded Worker identity, revocation and mode-aware Assignment authority | Standalone local Runtime and local Podman execution |
 | Non-UI plugin execution | ADR-0089/0103 and Q79; desired-state, per-instance identity, host-function and Event subscription contracts | Runtime Provider/plugin architecture that does not expose unapproved cross-product authority |
 | Delivery Loop | ADR-0085 and Q80; Work opt-in, command/ack/report and recovery contracts | Core Runtime workflow/scheduler and Platform Work/Policy foundations |
@@ -65,11 +65,11 @@ These workstreams do not depend on resolving Platform↔Runtime transport or rem
 
 ### Phase A — Architecture and contract freeze
 
-- Treat ADR-0108 (SQLite first-class; optional PostgreSQL) and ADR-0109 (standalone Runtime, Podman-first containers and Platform-independent remote Workers) as accepted.
-- Preserve accepted ADR-0077–0095 as authoritative; ADR-0096 and ADR-0102–0107 remain proposed; ADR-0097–0101 and ADR-0108–0109 are accepted. Amend accepted decisions only through explicit successor ADRs.
+- Treat ADR-0097–0101 and ADR-0108–0109 as accepted architecture decisions, alongside the accepted ADR-0077–0095 baseline. ADR-0109 partially amends ADR-0095 for standalone Worker trust authority; managed-mode Platform trust remains unchanged.
+- ADR-0096 and ADR-0102–0107 remain proposed. Amend accepted decisions only through explicit successor ADRs.
 - Finalize the standalone versus Platform-managed mode distinction in APIs and contract docs.
 - Implement accepted ADR-0109's Q89 decision: standalone Runtime is the local trust authority for operator-approved remote Worker enrollment, bounded Worker identity, authorization and revocation.
-- Keep Q73–Q82 open only where the corresponding optional integration is deferred; do not let those gaps block standalone Runtime work.
+- Keep Q73 and Q78 open for Evidence projection/redaction and public Event mapping; Q79–Q82 remain gated optional plugin/Delivery Loop/audit/UI work. Q74/Q76 remain transport and peer-authentication gates for cross-product and remote Worker integration. None blocks the standalone local Runtime baseline.
 
 ### Phase B — Standalone Runtime baseline
 
