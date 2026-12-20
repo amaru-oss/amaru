@@ -426,6 +426,206 @@ func TestAssignmentAuthorizationMatchesAssignment(t *testing.T) {
 	}
 }
 
+// JSON Schema validates each payload's shape; these cross-field checks keep
+// the dispatch fixture aligned with ADR-0089's immutable snapshot bindings.
+func TestWorkDispatchSnapshotBindings(t *testing.T) {
+	b, err := os.ReadFile(filepath.Join("fixtures", "api", "v1", "WorkDispatch", "valid-dispatch.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var d struct {
+		DispatchID         string `json:"dispatchId"`
+		PlatformInstanceID string `json:"platformInstanceId"`
+		RuntimeAudience    string `json:"runtimeAudience"`
+		OrganizationID     string `json:"organizationId"`
+		ProjectID          string `json:"projectId"`
+		IssuedAt           string `json:"issuedAt"`
+		ExpiresAt          string `json:"expiresAt"`
+		WorkPackage struct {
+			ID      string `json:"id"`
+			Version int    `json:"version"`
+			Status  string `json:"status"`
+		} `json:"workPackage"`
+		WorkItem struct {
+			ID         string `json:"id"`
+			PackageID  string `json:"packageId"`
+			WorkflowID string `json:"workflowId"`
+			Version    int    `json:"version"`
+			Status     string `json:"status"`
+		} `json:"workItem"`
+		WorkflowSnapshot struct {
+			SnapshotID       string `json:"snapshotId"`
+			ProjectID        string `json:"projectId"`
+			WorkflowID       string `json:"workflowId"`
+			WorkflowRevision int    `json:"workflowRevision"`
+			DefinitionHash   string `json:"definitionHash"`
+			Definition struct {
+				ID       string `json:"id"`
+				Status   string `json:"status"`
+				Revision int    `json:"revision"`
+				Hash     string `json:"hash"`
+				Steps []struct {
+					ID string `json:"id"`
+				} `json:"steps"`
+				Edges []struct {
+					From string `json:"from"`
+					To   string `json:"to"`
+				} `json:"edges"`
+			} `json:"definition"`
+			Source struct {
+				Kind          string `json:"kind"`
+				CommitSHA     string `json:"commitSha"`
+				BaseCommitSHA string `json:"baseCommitSha"`
+				ContentDigest string `json:"contentDigest"`
+			} `json:"source"`
+		} `json:"workflowSnapshot"`
+		AuthorizationContext struct {
+			ContextID         string `json:"contextId"`
+			PlatformInstanceID string `json:"platformInstanceId"`
+			RuntimeAudience   string `json:"runtimeAudience"`
+			Scope struct {
+				OrganizationID string `json:"organizationId"`
+				ProjectID      string `json:"projectId"`
+			} `json:"scope"`
+			Binding struct {
+				Kind string `json:"kind"`
+				ID   string `json:"id"`
+			} `json:"binding"`
+			ExpiresAt string `json:"expiresAt"`
+		} `json:"authorizationContext"`
+	}
+	if err := json.Unmarshal(b, &d); err != nil {
+		t.Fatal(err)
+	}
+	if d.WorkPackage.ID == "" || d.WorkPackage.Status != "active" ||
+		d.WorkItem.ID == "" || d.WorkItem.PackageID != d.WorkPackage.ID ||
+		d.WorkItem.WorkflowID != d.WorkflowSnapshot.WorkflowID ||
+		(d.WorkItem.Status != "todo" && d.WorkItem.Status != "in_progress") {
+		t.Fatal("Work Package/Item snapshot is not dispatchable or its references do not match")
+	}
+	w := d.WorkflowSnapshot
+	if w.ProjectID != d.ProjectID || w.WorkflowID != w.Definition.ID ||
+		w.WorkflowRevision != w.Definition.Revision || w.DefinitionHash != w.Definition.Hash ||
+		w.Definition.Status != "active" || len(w.Definition.Steps) == 0 {
+		t.Fatal("WorkflowSnapshot identity, revision, hash or active definition does not match")
+	}
+	if w.Source.ContentDigest == "" || (w.Source.Kind == "local_commit" && w.Source.CommitSHA == "") ||
+		(w.Source.Kind == "dirty_worktree" && (w.Source.BaseCommitSHA == "" || w.Source.CommitSHA != "")) {
+		t.Fatal("WorkflowSnapshot source provenance is incomplete or misrepresented")
+	}
+	stepIDs := make(map[string]bool, len(w.Definition.Steps))
+	indegree := make(map[string]int, len(w.Definition.Steps))
+	adjacency := make(map[string][]string, len(w.Definition.Steps))
+	for _, step := range w.Definition.Steps {
+		if step.ID == "" || stepIDs[step.ID] {
+			t.Fatalf("duplicate or empty Workflow Step ID %q", step.ID)
+		}
+		stepIDs[step.ID] = true
+		indegree[step.ID] = 0
+	}
+	for _, edge := range w.Definition.Edges {
+		if !stepIDs[edge.From] || !stepIDs[edge.To] {
+			t.Fatalf("Workflow edge %q -> %q references an unknown Step", edge.From, edge.To)
+		}
+		adjacency[edge.From] = append(adjacency[edge.From], edge.To)
+		indegree[edge.To]++
+	}
+	queue := make([]string, 0, len(stepIDs))
+	for id := range stepIDs {
+		if indegree[id] == 0 {
+			queue = append(queue, id)
+		}
+	}
+	visited := 0
+	for len(queue) > 0 {
+		id := queue[0]
+		queue = queue[1:]
+		visited++
+		for _, next := range adjacency[id] {
+			indegree[next]--
+			if indegree[next] == 0 {
+				queue = append(queue, next)
+			}
+		}
+	}
+	if visited != len(stepIDs) {
+		t.Fatal("Workflow graph contains a cycle")
+	}
+	a := d.AuthorizationContext
+	if a.ContextID == "" || a.PlatformInstanceID != d.PlatformInstanceID ||
+		a.RuntimeAudience != d.RuntimeAudience || a.Scope.OrganizationID != d.OrganizationID ||
+		a.Scope.ProjectID != d.ProjectID || a.Binding.Kind != "work_dispatch" || a.Binding.ID != d.DispatchID {
+		t.Fatal("Authorization Context is not bound to this dispatch audience and scope")
+	}
+	issuedAt, err := time.Parse(time.RFC3339, d.IssuedAt)
+	if err != nil {
+		t.Fatalf("invalid WorkDispatch issuedAt: %v", err)
+	}
+	expiresAt, err := time.Parse(time.RFC3339, d.ExpiresAt)
+	if err != nil {
+		t.Fatalf("invalid WorkDispatch expiresAt: %v", err)
+	}
+	contextExpiresAt, err := time.Parse(time.RFC3339, a.ExpiresAt)
+	if err != nil {
+		t.Fatalf("invalid Authorization Context expiresAt: %v", err)
+	}
+	if !expiresAt.After(issuedAt) || expiresAt.After(contextExpiresAt) {
+		t.Fatal("WorkDispatch validity must be positive and cannot exceed Authorization Context expiry")
+	}
+}
+
+func TestWorkDispatchReceiptMatchesDispatch(t *testing.T) {
+	read := func(path string, target any) {
+		t.Helper()
+		b, err := os.ReadFile(filepath.Join("fixtures", "api", "v1", path))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := json.Unmarshal(b, target); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var d struct {
+		DispatchID string `json:"dispatchId"`
+		PlatformInstanceID string `json:"platformInstanceId"`
+		RuntimeAudience string `json:"runtimeAudience"`
+		OrganizationID string `json:"organizationId"`
+		ProjectID string `json:"projectId"`
+		WorkPackage struct { ID string `json:"id"`; Version int `json:"version"` } `json:"workPackage"`
+		WorkItem struct { ID string `json:"id"`; Version int `json:"version"` } `json:"workItem"`
+		WorkflowSnapshot struct { SnapshotID string `json:"snapshotId"`; DefinitionHash string `json:"definitionHash"` } `json:"workflowSnapshot"`
+		AuthorizationContext struct { ContextID string `json:"contextId"` } `json:"authorizationContext"`
+	}
+	var r struct {
+		DispatchID string `json:"dispatchId"`
+		AuthorizationContextID string `json:"authorizationContextId"`
+		PlatformInstanceID string `json:"platformInstanceId"`
+		RuntimeAudience string `json:"runtimeAudience"`
+		OrganizationID string `json:"organizationId"`
+		ProjectID string `json:"projectId"`
+		WorkPackageID string `json:"workPackageId"`
+		WorkPackageVersion int `json:"workPackageVersion"`
+		WorkItemID string `json:"workItemId"`
+		WorkItemVersion int `json:"workItemVersion"`
+		WorkflowSnapshotID string `json:"workflowSnapshotId"`
+		WorkflowDefinitionHash string `json:"workflowDefinitionHash"`
+		Outcome string `json:"outcome"`
+		ExecutionID string `json:"executionId"`
+	}
+	read("WorkDispatch/valid-dispatch.json", &d)
+	read("WorkDispatchReceipt/valid-accepted.json", &r)
+	if r.Outcome != "accepted" || r.ExecutionID == "" ||
+		r.DispatchID != d.DispatchID || r.AuthorizationContextID != d.AuthorizationContext.ContextID ||
+		r.PlatformInstanceID != d.PlatformInstanceID || r.RuntimeAudience != d.RuntimeAudience ||
+		r.OrganizationID != d.OrganizationID || r.ProjectID != d.ProjectID ||
+		r.WorkPackageID != d.WorkPackage.ID || r.WorkPackageVersion != d.WorkPackage.Version ||
+		r.WorkItemID != d.WorkItem.ID || r.WorkItemVersion != d.WorkItem.Version ||
+		r.WorkflowSnapshotID != d.WorkflowSnapshot.SnapshotID ||
+		r.WorkflowDefinitionHash != d.WorkflowSnapshot.DefinitionHash {
+		t.Fatal("WorkDispatchReceipt does not acknowledge the exact dispatched snapshots and scope")
+	}
+}
+
 // Fixtures are shared by every consumer, so they must carry no secret values
 // and none of the prototype's names.
 func TestFixturesHaveNoSecretsOrPrototypeNames(t *testing.T) {
