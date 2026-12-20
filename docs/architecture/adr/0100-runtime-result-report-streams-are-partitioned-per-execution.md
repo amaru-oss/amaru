@@ -1,7 +1,8 @@
 ---
 title: Runtime result-report streams are partitioned per Execution
-status: proposed
+status: accepted
 date: 2026-12-20
+deciders: Ricardo Lüders
 deciders: Ricardo Lüders
 ---
 
@@ -52,4 +53,4 @@ Propose one durable Runtime result-report stream per Execution.
 
 ## Approval
 
-Proposed by: ChatGPT. **Pending explicit product-owner review.** This proposal does not authorize implementation or change ADR-0079/0098/0099 status.
+Accepted by: Ricardo Lüders on 2026-12-20 under the product owner's explicit delegation recorded in ADR-0095. Acceptance establishes the stated architecture boundary and invariants; the implementation, conformance and separately identified open contract details remain required work.
