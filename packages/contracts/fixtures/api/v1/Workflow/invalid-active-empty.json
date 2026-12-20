@@ -1,0 +1,13 @@
+{
+  "id": "generate-lods",
+  "name": "Generate LODs",
+  "description": "",
+  "status": "active",
+  "type": "pipeline",
+  "variables": [],
+  "createdAt": "2026-12-19T10:00:00Z",
+  "updatedAt": "2026-12-19T10:00:00Z",
+  "steps": [],
+  "revision": 1,
+  "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}
