@@ -2874,6 +2874,90 @@
       "kind": "invalid",
       "expect": "invalid",
       "error": "minItems@/payload/operations"
+    },
+    {
+      "file": "control/v1/ProjectRevisionProvenance/valid-git-commit.json",
+      "schema": "ProjectRevisionProvenance.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ProjectRevisionProvenance/invalid-git-commit-missing-sha.json",
+      "schema": "ProjectRevisionProvenance.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/"
+    },
+    {
+      "file": "control/v1/SecretReference/valid-project-scope.json",
+      "schema": "SecretReference.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/SecretReference/invalid-project-scope-missing-project.json",
+      "schema": "SecretReference.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/"
+    },
+    {
+      "file": "control/v1/ExecutionConfigValue/valid-secret-reference.json",
+      "schema": "ExecutionConfigValue.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ExecutionConfigValue/invalid-literal-missing-value.json",
+      "schema": "ExecutionConfigValue.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/"
+    },
+    {
+      "file": "control/v1/WorkflowSnapshot/valid-immutable-snapshot.json",
+      "schema": "WorkflowSnapshot.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/WorkflowSnapshot/invalid-dirty-source-missing-digest.json",
+      "schema": "WorkflowSnapshot.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/payload/source"
+    },
+    {
+      "file": "control/v1/ExecutionConfigurationSnapshot/valid-bound-snapshot.json",
+      "schema": "ExecutionConfigurationSnapshot.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ExecutionConfigurationSnapshot/invalid-user-preference-source.json",
+      "schema": "ExecutionConfigurationSnapshot.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "enum@/payload/effectiveValues/0/sourceScope"
+    },
+    {
+      "file": "control/v1/WorkDispatch/valid-signed-dispatch.json",
+      "schema": "WorkDispatch.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/WorkDispatch/invalid-wildcard-audience.json",
+      "schema": "WorkDispatch.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/payload/audience"
+    },
+    {
+      "file": "control/v1/RevocationEvent/valid-dispatch-revocation.json",
+      "schema": "RevocationEvent.json",
+      "kind": "valid",
+      "expect": "valid"
     }
   ]
 }
