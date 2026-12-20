@@ -2,7 +2,6 @@
 title: Runtime enforces bounded authorization context issued by Platform
 status: proposed
 date: 2026-12-19
-deciders:
 ---
 
 # 0078. Runtime enforces bounded authorization context issued by Platform
