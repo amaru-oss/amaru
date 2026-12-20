@@ -2762,6 +2762,97 @@
       "expect": "invalid",
       "error": "enum@/type",
       "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "control/v1/PlatformSignature/valid.json",
+      "schema": "PlatformSignature.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "Synthetic signature validates shape only; cryptographic verification is mandatory."
+    },
+    {
+      "file": "control/v1/PlatformSignature/invalid-signature-length.json",
+      "schema": "PlatformSignature.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/value"
+    },
+    {
+      "file": "control/v1/PlatformSigningKey/valid.json",
+      "schema": "PlatformSigningKey.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "Synthetic public key validates encoding shape only; it is not a usable trust anchor."
+    },
+    {
+      "file": "control/v1/PlatformSigningKey/invalid-public-key-length.json",
+      "schema": "PlatformSigningKey.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/publicKey"
+    },
+    {
+      "file": "control/v1/PlatformTrustKeySet/valid.json",
+      "schema": "PlatformTrustKeySet.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "Synthetic signature/public key validate schema shape only; cryptographic verification is separate."
+    },
+    {
+      "file": "control/v1/PlatformTrustKeySet/invalid-algorithm.json",
+      "schema": "PlatformTrustKeySet.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "const@/payload/keys/0/algorithm"
+    },
+    {
+      "file": "control/v1/RuntimeTrustProjection/valid.json",
+      "schema": "RuntimeTrustProjection.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "Synthetic signature validates shape only; Runtime must verify signature, audience, scope and freshness."
+    },
+    {
+      "file": "control/v1/RuntimeTrustProjection/invalid-empty-project-allowlist.json",
+      "schema": "RuntimeTrustProjection.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "minItems@/payload/projectScope/projectIds"
+    },
+    {
+      "file": "control/v1/AuthorizationContext/valid-step.json",
+      "schema": "AuthorizationContext.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "Synthetic signature validates shape only; no real authorization is granted by this fixture."
+    },
+    {
+      "file": "control/v1/AuthorizationContext/invalid-project-scope-missing-project.json",
+      "schema": "AuthorizationContext.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/payload/scope"
+    },
+    {
+      "file": "control/v1/AuthorizationContext/invalid-step-scope-missing-attempt.json",
+      "schema": "AuthorizationContext.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/payload/scope"
+    },
+    {
+      "file": "control/v1/RevocationEvent/valid-context-revocation.json",
+      "schema": "RevocationEvent.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "Synthetic signature validates shape only; Runtime must verify source, signature and monotonic epoch."
+    },
+    {
+      "file": "control/v1/RevocationEvent/invalid-no-targets.json",
+      "schema": "RevocationEvent.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/payload"
     }
   ]
 }
