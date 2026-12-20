@@ -144,8 +144,9 @@ The exact API choreography, ownership of pending Approval requests, and behavior
 ### 4.4 Result and acceptance
 
 1. Host returns an Execution Result and Artifact references.
-2. Runtime validates the response against the Assignment/Lease, records execution state, and submits attributable result/Evidence inputs and Artifact content to Platform.
-3. Platform durably captures accepted Evidence and Artifact metadata under ADR-0017/0069; Runtime transitions the Step/Execution according to its state machine.
+2. Runtime validates the response against the Assignment/Lease and commits the execution transition within its own durable state boundary.
+3. Runtime reports the result, Evidence inputs and Artifact content to Platform using an idempotent, versioned cross-product contract.
+4. Platform validates attribution and durably captures Evidence and Artifact metadata under ADR-0017/0069. The handoff, acknowledgement, replay and partial-failure semantics are not defined by this overview; a dedicated ADR must preserve the accepted Evidence guarantees without assuming a distributed database transaction.
 4. Brain may assess completeness or quality and return a recommendation.
 5. A human or deterministic Policy gate decides acceptance where required.
 
