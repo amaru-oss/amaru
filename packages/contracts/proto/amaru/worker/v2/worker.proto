@@ -1,0 +1,96 @@
+syntax = "proto3";
+
+package amaru.worker.v2;
+
+import "google/protobuf/timestamp.proto";
+import "amaru/worker/v1/worker.proto";
+
+// v2 is a negotiated major, not an in-place extension of v1. It reuses
+// unchanged v1 handshake, Lease, event, result and control messages, but
+// replaces Assignment with a scope-complete, attenuated form. Runtime must
+// never send a Platform-dispatched Assignment to a v1 peer.
+message Envelope {
+  uint64 message_id = 1;
+  uint64 ack_id = 2;
+  oneof body {
+    amaru.worker.v1.Hello hello = 10;
+    amaru.worker.v1.Welcome welcome = 11;
+    amaru.worker.v1.ChallengeResponse challenge_response = 12;
+    amaru.worker.v1.Authenticated authenticated = 13;
+    amaru.worker.v1.Offer offer = 20;
+    Assignment assignment = 21;
+    amaru.worker.v1.AcceptAttempt accept_attempt = 22;
+    amaru.worker.v1.RejectAttempt reject_attempt = 23;
+    amaru.worker.v1.LeaseRenew lease_renew = 30;
+    amaru.worker.v1.LeaseRelease lease_release = 31;
+    amaru.worker.v1.LeaseRevoked lease_revoked = 32;
+    amaru.worker.v1.StepEvents step_events = 40;
+    amaru.worker.v1.Result result = 41;
+    amaru.worker.v1.ResultAck result_ack = 42;
+    amaru.worker.v1.Cancel cancel = 50;
+    amaru.worker.v1.SecretDelivery secret_delivery = 60;
+    amaru.worker.v1.Drain drain = 70;
+    amaru.worker.v1.ProtocolError error = 99;
+  }
+}
+
+// Runtime-issued work assignment. The scope and snapshot references are
+// mandatory by v2 semantics; proto3 presence is checked by conformance
+// validators before a Host accepts the Assignment.
+message Assignment {
+  string execution_id = 1;
+  string step_id = 2;
+  // Unique per attempt; the idempotency scope for results and events.
+  string attempt_id = 3;
+  string capability = 4;
+  // Canonical JSON (UTF-8) resolved inputs. inputs_digest hashes these exact bytes.
+  bytes inputs_json = 5;
+  amaru.worker.v1.Revision revision = 6;
+  google.protobuf.Timestamp deadline = 7;
+  amaru.worker.v1.Lease lease = 8;
+  string idempotency_key = 9;
+  bool capability_idempotent = 10;
+  // Grant identifiers are references only, never standalone authority.
+  repeated string grant_ids = 11;
+  amaru.worker.v1.RemoteJob remote_job = 12;
+
+  // Canonical Platform Project and authorized dispatch binding.
+  string assignment_id = 13;
+  string project_id = 14;
+  string dispatch_id = 15;
+  string configuration_snapshot_digest = 16;
+
+  // Exactly one immutable plan snapshot is bound to this Assignment.
+  oneof plan_snapshot {
+    string workflow_snapshot_digest = 17;
+    string input_snapshot_digest = 18;
+  }
+
+  // SHA-256 of the exact inputs_json bytes.
+  string inputs_digest = 19;
+
+  // Minimal Runtime-attenuated authority for this Assignment/Lease.
+  AssignmentAuthorization authorization = 20;
+}
+
+// This is not a bearer token and does not contain the Platform's full
+// AuthorizationContext. It is meaningful only inside its enclosing v2
+// Assignment, on the authenticated Runtime session, for the stated Host,
+// Project, Lease and attempt.
+message AssignmentAuthorization {
+  string authorization_context_id = 1;
+  // SHA-256 of the JCS-canonicalized Platform AuthorizationContext payload.
+  string authorization_context_digest = 2;
+  string policy_revision = 3;
+  string operation = 4;
+  repeated Resource resources = 5;
+  google.protobuf.Timestamp expires_at = 6;
+  uint64 revocation_epoch = 7;
+  // Must equal the Host identity authenticated on this Runtime session.
+  string audience_worker_id = 8;
+}
+
+message Resource {
+  string type = 1;
+  string id = 2;
+}
