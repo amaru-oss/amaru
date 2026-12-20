@@ -32,7 +32,7 @@ Every Execution Dispatch has a unique dispatch ID and is signed using the JCS/Ed
 
 The envelope type and plan kind are explicit and versioned. A Workflow plan cannot also carry direct single-Step input; a single-Step plan cannot carry a Workflow Snapshot. The dispatch signature authenticates envelope type, schema version, key ID and canonicalized payload under ADR-0092.
 
-Snapshot and Authorization Context digests are SHA-256 digests of their respective JCS-canonicalized payloads, excluding the digest field itself. The Workflow definition hash, exact source-content digest and enclosing Workflow Snapshot digest are distinct and are not interchangeable.
+Workflow, Execution Input and Execution Configuration Snapshot digests, plus the Authorization Context reference digest, are SHA-256 digests of their respective JCS-canonicalized payloads, excluding the digest field itself. Prompt content digest is SHA-256 of exact UTF-8 prompt bytes. Artifact Read Grant reference digest is SHA-256 of its JCS-canonicalized payload excluding the detached signature; the grant itself is signed under ADR-0092. The Workflow definition hash, exact source-content digest and enclosing Workflow Snapshot digest are distinct and are not interchangeable.
 
 ### 2. Platform issuance is the authorization boundary
 
