@@ -4,11 +4,11 @@ Questions that block or shape decisions. Each is closed by an ADR ([DECISIONS](D
 
 ## Questions
 
-### Q78. Runtime source Event projection into the Project journal
+### Q78. Runtime source Event projection into Project journal and Evidence
 
-- **Question:** which Runtime source Event types and payloads may Platform ingest into the public Project journal, and how are they mapped to the versioned Project Event contract?
+- **Question:** which Runtime source Event types and payloads may Platform ingest, and how are they mapped into the versioned public Project Event contract and Evidence's payload-free `kind` projection?
 - **Existing decisions:** ADR-0074 defines typed public Project Events and a single Platform cursor. ADR-0079 requires Runtime to report stable, ordered, redacted source Events through its outbox. Proposed ADR-0098 defines Platform ingestion and cursor assignment. However, `ExecutionResultReport.sourceEvents` currently permits a generic Event type/data object, while the public `events/Event.json` is a closed union of typed Event schemas; no normative mapping/allowlist is recorded.
-- **Proposal:** define an explicit, versioned mapping from allowed Runtime source facts to public Project Event types and data fields. Platform must validate and redact/project the payload before journal commit; it must not blindly pass through arbitrary Runtime Event data. Unknown or unmapped source types need a defined reject/quarantine policy and must not silently become public Events.
+- **Proposal:** define an explicit, versioned mapping from allowed Runtime source facts to public Project Event types/data and Evidence Event `kind`. Platform must validate and redact/project the payload before journal commit or Evidence projection; it must not blindly pass through arbitrary Runtime Event data. Unknown or unmapped source types need a defined reject/quarantine policy and must not silently become public Events.
 - **Owner / next action:** Ricardo Lüders. **Status:** OPEN; review the Runtime Event catalog and public client needs, then record the allowlist, mapping, redaction and unknown-type behavior before Project journal ingestion implementation.
 
 ### Q77. Runtime audience selection and dispatch routing
