@@ -64,7 +64,7 @@ The associated fixtures use synthetic key/signature bytes and validate shape onl
 | Consumer behavior with unknown fields, unknown enum values and unknown Worker `oneof` bodies | SDK (WP-M2-02), Platform (M3); a schema validator cannot show it |
 | Generated TypeScript SDK | WP-M2-02 ([#10](https://github.com/rluders/amaru/issues/10)) |
 | The guard wired to a complete composed Platform router | WP-M2-03 ([#11](https://github.com/rluders/amaru/issues/11)), M3; a complete public API is not yet composed |
-| Plugin manifest schema | M6 |
+| Direct single-Step Execution dispatch envelope | Next Contracts stage; separate from the Workflow-backed `WorkDispatch` schema under ADR-0093. |\n| Plugin manifest schema | M6 |
 | Identity endpoints and Platform signing-key/trust distribution endpoints | M7 and the ADR-0092 security implementation; the logical trust and revocation schemas now exist |
 | Routes for Grants, Policy evaluation, usage roll-ups, Skills, templates, hooks, intake | later features; shapes for Grant, Policy and usage exist, routes do not |
 | Receiver behavior for unknown Worker `oneof` bodies across minor versions; `bytes` vs `Struct` for `inputs_json` | open points of [WORKER_PROTOCOL §8](../../docs/architecture/WORKER_PROTOCOL.md#8-open-points-for-the-runtimehost-contract-reconciliation) |
