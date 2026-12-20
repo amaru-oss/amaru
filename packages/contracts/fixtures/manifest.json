@@ -3098,6 +3098,13 @@
       "schema": "ExecutionResultReport.json",
       "kind": "valid",
       "expect": "valid"
+    },
+    {
+      "file": "control/v1/ArtifactUploadGrant/invalid-missing-signature.json",
+      "schema": "ArtifactUploadGrant.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/"
     }
   ]
 }
