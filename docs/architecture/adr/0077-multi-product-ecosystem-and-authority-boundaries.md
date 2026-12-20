@@ -2,7 +2,6 @@
 title: Amaru is a multi-product ecosystem with explicit authority boundaries
 status: proposed
 date: 2026-12-19
-deciders:
 ---
 
 # 0077. Amaru is a multi-product ecosystem with explicit authority boundaries
