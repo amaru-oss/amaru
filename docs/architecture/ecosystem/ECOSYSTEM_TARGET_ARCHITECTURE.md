@@ -6,7 +6,7 @@ Status: **proposed**. This is a target to review, not an accepted ADR.
 
 Separate the ecosystem by **authority, responsibility and lifecycle**, not by extracting every module into a service.
 
-> Brain recommends. Platform governs and authorizes. Runtime coordinates and executes. Experience lets humans observe and direct. Contracts define how products interoperate.
+> Brain recommends. Platform governs Project authority and durable records. Runtime coordinates and executes. Experience lets humans observe and direct. Contracts define how products interoperate.
 
 Humans remain the ultimate authority for decisions that require human approval.
 
