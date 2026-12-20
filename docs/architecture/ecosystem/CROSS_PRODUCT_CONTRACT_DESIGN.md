@@ -113,12 +113,12 @@ The existing Worker Protobuf Assignment does not yet carry explicit canonical Pr
 |---|---|
 | Producer / consumer | Runtime → Platform |
 | Authority | Runtime attests accepted Host result, Execution state and attempt disposition. Platform captures durable Evidence, Usage, Artifact metadata and Project Events. |
-| Required semantics | Report identity, payload fingerprint, Runtime identity, source stream/sequence, Execution/Step/attempt, Work/dispatch references, accepted disposition, immutable Execution summary/state snapshot, Workflow/configuration snapshot references, result/error, Artifact refs, Usage measurements, Evidence inputs, ordered Runtime facts and source commit time. |
+| Required semantics | `ExecutionResultReport.json`: report ID/fingerprint, authenticated Runtime identity, source stream/sequence, Execution/Step/attempt, dispatch and optional Work references, mutually exclusive Workflow or direct-input snapshot references, configuration/Authorization Context references, accepted disposition, immutable `Execution` snapshot, Artifact upload references, Usage measurements, Evidence inputs, ordered redacted source Event facts and source commit time. |
 | Validation | Platform authenticates Runtime, verifies scope/provenance/order/fingerprint and never infers Lease fencing from Host-supplied fields. |
 | Idempotency | Same report identity/fingerprint returns the original durable receipt; conflicting fingerprint is rejected. |
 | Must not contain | Unredacted secrets, raw credentials, broad authorization context or Host claims treated as authority. |
 
-`ExecutionResultReport.json` defines the v1 envelope. The authenticated Runtime transport identifies the producer; the report is not a Host-signed statement. `payloadFingerprint` is SHA-256 over the JCS-canonicalized payload excluding that field. It carries the dispatch and snapshot references, optional Work association, immutable `Execution` snapshot, accepted attempt identity/disposition, Usage measurements, Artifact Upload Grant references, Evidence inputs and ordered source Events. `sourceSequence` orders reports within a Runtime source stream; each nested Event has an ordinal within the report. The report is emitted only after Runtime has committed the accepted result, Execution transition and outbox entry in one Runtime transaction. Platform verifies the report's Runtime identity against the authenticated channel and registered trust/scope; the payload's Runtime ID is not authority by itself.
+`ExecutionResultReport.json` defines the v1 envelope. The authenticated Runtime transport identifies the producer; the report is not a Host-signed statement. `payloadFingerprint` is SHA-256 over the JCS-canonicalized payload excluding that field. It carries the dispatch and snapshot references, optional Work association, immutable `Execution` snapshot, accepted attempt identity/disposition, Usage measurements, Artifact Upload Grant references, Evidence inputs and ordered source Events. `sourceSequence` orders reports within a Runtime source stream; each nested Event has an ordinal within the report. The report is emitted only after Runtime has committed the accepted result, Execution transition and outbox entry in one Runtime transaction. The `sourceSequence` orders reports within one Runtime stream; each nested source Event has a stable ID and ordinal within the report. Event ordinals must be unique and increasing. An empty Usage report list means no Usage was reported; it never means zero. Event data is bounded and redacted: no secret values, credentials, raw Authorization Contexts or unredacted sensitive content. Platform verifies the report's Runtime identity against the authenticated channel and registered trust/scope; the payload's Runtime ID is not authority by itself.
 
 ### 2.9 Platform Ingestion Receipt
 
@@ -126,7 +126,7 @@ The existing Worker Protobuf Assignment does not yet carry explicit canonical Pr
 |---|---|
 | Producer / consumer | Platform → Runtime |
 | Authority | Platform attests which Platform-owned records were durably committed. |
-| Required semantics | Receipt identity, report identity/fingerprint, capture status, captured Evidence/Usage/Artifact/Event references, Project cursor where applicable and Platform commit time. |
+| Required semantics | `PlatformIngestionReceipt.json`: receipt/report identity and fingerprint, Platform-derived Organization/Instance/Project scope, Evidence capture ID/metadata digest, Usage record IDs, Artifact version references correlated to upload/grant IDs, source-to-Project Event ID/cursor mappings, per-kind Evidence completeness and Platform commit time. |
 | Validation | Runtime verifies the receipt matches the pending outbox report and fingerprint before marking it delivered. |
 | Idempotency | Duplicate report returns the same original receipt; no second Usage record, Evidence capture or Project cursor allocation. |
 | Must not claim | Runtime's live Execution state is owned by Platform or that one transaction spans both products. |
@@ -139,10 +139,10 @@ The existing Worker Protobuf Assignment does not yet carry explicit canonical Pr
 |---|---|
 | Producer / consumer | Platform → Runtime |
 | Authority | Platform owns ArtifactStore, content verification, immutable version metadata and retention Policy. Runtime mediates Host output. |
-| Required semantics | Upload identity, Organization/Project, Execution/attempt, expected hash, size/media type, target Artifact identity where known, allowed Runtime audience, expiry and resumable upload scope. |
+| Required semantics | `ArtifactUploadGrant.json`: signed grant/upload IDs, Organization/Instance/Project, Runtime audience, dispatch/Execution/Step/attempt/Assignment, exact expected SHA-256 digest, size/media type, optional target Artifact identity, issue/expiry and revocation epoch. |
 | Validation | Platform verifies uploaded bytes against the declared hash and makes content durable before committing Artifact metadata. |
 | Must not allow | Host direct writes to Platform Artifact/Evidence endpoints or reuse of an upload grant for another Project/Execution. |
-| Idempotency | Same content hash and upload identity are idempotent; different bytes cannot replace an immutable Artifact version. |
+| Idempotency | `uploadId` is stable for retries. Same upload ID and exact bytes are idempotent; different bytes for the same upload ID are a conflict and cannot replace an immutable Artifact version. |
 
 `ArtifactUploadGrant.json` defines the signed v1 grant. It binds one Runtime audience and one Organization/Instance/Project, dispatch, Execution, Step, attempt and Assignment to an upload ID, expected SHA-256 digest, exact size/media type, optional target Artifact identity, expiry and revocation epoch. The grant is signed using the Platform JCS/Ed25519 mechanism under ADR-0092. It is not a storage URL or Host credential; Runtime mediates the upload and Platform verifies bytes and durability before metadata commit. An orphan blob after failed metadata commit is reconcilable; a committed dangling reference is not acceptable.
 
