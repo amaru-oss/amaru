@@ -10,6 +10,7 @@ Status: **maintained working architecture**. This package is the first architect
 5. [Migration Roadmap](MIGRATION_ROADMAP.md)
 6. [Cross-Product Contract Boundary Catalog](CONTRACT_BOUNDARY_CATALOG.md)
 7. [Cross-Product Contract Envelope Design](CROSS_PRODUCT_CONTRACT_DESIGN.md)
+8. [Implementation Readiness and Phased Execution Plan](IMPLEMENTATION_READINESS.md)
 
 ## Status vocabulary
 - **Observed**: directly supported by repository documentation, issue content or inspected structure.
