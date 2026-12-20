@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/PlatformIngestionReceipt.json",
+  "title": "PlatformIngestionReceipt",
+  "description": "Immutable Platform response for one RuntimeExecutionReport. A captured receipt is issued only after Evidence, Usage, Artifact metadata and Project journal records are durable in one Platform transaction. A rejected receipt has no capture references. receiptId is stable for the same reportId and payloadFingerprint.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "receiptId",
+    "reportId",
+    "payloadFingerprint",
+    "runtimeId",
+    "runtimeAudience",
+    "projectId",
+    "executionId",
+    "reportSequence",
+    "outcome"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "receiptId": {
+      "$ref": "Ulid.json"
+    },
+    "reportId": {
+      "$ref": "Ulid.json"
+    },
+    "payloadFingerprint": {
+      "$ref": "Digest.json"
+    },
+    "runtimeId": {
+      "$ref": "Ulid.json"
+    },
+    "runtimeAudience": {
+      "$ref": "Ulid.json"
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "executionId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reportSequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "outcome": {
+      "enum": [
+        "captured",
+        "rejected"
+      ]
+    },
+    "capturedAt": {
+      "$ref": "Timestamp.json"
+    },
+    "projectJournalCursor": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Platform Project journal cursor watermark at the ingestion transaction commit."
+    },
+    "eventCursors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "sourceEventId",
+          "projectCursor"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "sourceEventId": {
+            "$ref": "Ulid.json"
+          },
+          "projectCursor": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "evidenceRecordIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "usageRecordIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "artifactVersions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "artifactId",
+          "version",
+          "hash",
+          "uploadRef"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "artifactId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "hash": {
+            "$ref": "Digest.json"
+          },
+          "uploadRef": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "rejectionCode": {
+      "enum": [
+        "runtime_revoked",
+        "audience_mismatch",
+        "unauthorized_project",
+        "execution_scope_mismatch",
+        "invalid_report",
+        "invalid_source_order",
+        "conflicting_replay",
+        "invalid_attempt_attestation",
+        "artifact_not_durable",
+        "artifact_hash_mismatch"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "captured"
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "required": [
+          "capturedAt",
+          "projectJournalCursor"
+        ],
+        "not": {
+          "required": [
+            "rejectionCode"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "rejected"
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "required": [
+          "rejectionCode"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "capturedAt"
+              ]
+            },
+            {
+              "required": [
+                "projectJournalCursor"
+              ]
+            },
+            {
+              "required": [
+                "eventCursors"
+              ]
+            },
+            {
+              "required": [
+                "evidenceRecordIds"
+              ]
+            },
+            {
+              "required": [
+                "usageRecordIds"
+              ]
+            },
+            {
+              "required": [
+                "artifactVersions"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
