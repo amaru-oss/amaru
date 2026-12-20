@@ -7,7 +7,8 @@
   "required": [
     "sourceKind",
     "resolutionMethod",
-    "contentDigest"
+    "contentDigest",
+    "path"
   ],
   "additionalProperties": false,
   "properties": {
@@ -33,6 +34,12 @@
     },
     "contentDigest": {
       "$ref": "Digest.json"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "Repository-relative source path under `.amaru/`; the exact path is part of the provenance identity."
     }
   },
   "allOf": [
