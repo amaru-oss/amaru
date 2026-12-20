@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/MachineKeyIdentity.json",
+  "title": "MachineKeyIdentity",
+  "type": "object",
+  "required": [
+    "keyId",
+    "fingerprint",
+    "status",
+    "activatedAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "keyId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "fingerprint": {
+      "$ref": "Digest.json"
+    },
+    "status": {
+      "enum": [
+        "active",
+        "revoked"
+      ]
+    },
+    "activatedAt": {
+      "$ref": "Timestamp.json"
+    },
+    "revokedAt": {
+      "$ref": "Timestamp.json"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "revoked"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "revokedAt"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "active"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "revokedAt"
+          ]
+        }
+      }
+    }
+  ]
+}
