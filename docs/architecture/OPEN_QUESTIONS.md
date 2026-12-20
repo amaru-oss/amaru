@@ -35,9 +35,9 @@ Questions that block or shape decisions. Each is closed by an ADR ([DECISIONS](D
 
 ### Q73. Evidence bundle source after Runtime owns live Execution state
 
-- **Question:** how should the accepted Project-scoped Evidence read compose historical Execution/Step/Event metadata after Runtime becomes the live authority for those records, without querying Runtime during a Platform Evidence read or claiming a distributed snapshot?
+- **Question:** how should the accepted Project-scoped Evidence read compose historical Execution/Step/Event metadata after Runtime becomes the live authority for those records, without querying Runtime during a Platform Evidence read or claiming a distributed snapshot—and which fields may be captured/exposed without leaking raw Step inputs or losing Step identity?
 - **Existing decisions:** ADR-0069/0071 define a bounded Platform-authorized Evidence read and metadata snapshot. ADR-0079 requires Platform to capture an immutable Execution summary and accepted result facts through the Runtime outbox/Platform receipt, and explicitly says ADR-0071 needs a reviewed amendment.
-- **Proposal:** [ADR-0099](adr/0099-evidence-reads-use-platform-captured-runtime-snapshots.md) proposes that Evidence reads use only Platform-captured immutable Runtime snapshots, retain Runtime per-Execution Event sequence separately from the Project cursor, and expose pending/incomplete capture honestly. It is **proposed**, not accepted.
+- **Proposal:** [ADR-0099](adr/0099-evidence-reads-use-platform-captured-runtime-snapshots.md) proposes that Evidence reads use only Platform-captured immutable Runtime snapshots, retain Runtime per-Execution Event sequence separately from the Project cursor, and expose pending/incomplete capture honestly. The follow-up must define a versioned allowlisted snapshot projection, field-level redaction (especially optional raw prompt/Step input/answer fields) and the mapping from source `stepExecutionId` to public `stepId`. It is **proposed**, not accepted.
 - **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending human review of ADR-0099 and reconciliation of ADR-0071's response projection against the captured snapshot.
 
 ### Q72. Project journal storage and cursor ownership across Platform/Runtime boundary
