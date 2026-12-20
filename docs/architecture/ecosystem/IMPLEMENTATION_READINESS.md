@@ -110,6 +110,6 @@ The architecture is ready to begin the **standalone Runtime baseline** when:
 - Runtime-local standalone execution is specified independently of Platform dispatch;
 - OpenAPI and shared contract ownership/conformance rules are in place.
 
-The architecture is ready for **Platform-managed integration** only when the relevant Q72–Q78 transport, trust, dispatch, report, journal and Evidence contracts have explicit decisions and conformance fixtures. Remote Worker operation without Platform is architecturally accepted by ADR-0109; implementation still requires the enrollment/credential protocol and conformance tests.
+The architecture is ready for **Platform-managed integration** only when the remaining Q73/Q74/Q76/Q78 Evidence, machine-identity, transport/peer-authentication and public Event projection contracts have explicit decisions and conformance fixtures. Q72 (journal/cursor ownership), Q75 (report-stream partitioning) and Q77 (Runtime audience placement) are already decided by accepted ADRs 0098, 0100 and 0101. Remote Worker operation without Platform is architecturally accepted by ADR-0109; implementation still requires the enrollment/credential protocol and conformance tests.
 
 No phase authorizes a forced database migration, a mandatory Platform deployment, a mandatory Environment Worker, a mandatory external broker, a move of Runtime Console into Platform, or a rewrite of the Web UI in Rust.
