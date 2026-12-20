@@ -46,7 +46,7 @@ A valid Runtime Trust Projection is necessary but not sufficient for an action. 
 
 ### 2.3 Work Dispatch
 
-Work Dispatch is signed, immutable, idempotent and revocable before consumption under ADR-0093. Its signature binds the Work version, dependency eligibility, exact Workflow and configuration snapshot digests, Authorization Context digest, operation, audience and expiry. Runtime consumes one dispatch ID at most once.
+Work Dispatch is signed, immutable, idempotent and revocable before consumption under ADR-0093. Its signature binds the Work version, dependency eligibility, exact Workflow and configuration snapshot digests, Authorization Context digest, operation, audience and expiry. Runtime consumes one dispatch ID at most once. The canonical shape is `WorkDispatch.json`; it is specifically for Workflow-backed Work. Direct single-Step Execution requires its own explicit Platform command/authorization contract.
 
 | Property | Definition |
 |---|---|
@@ -230,4 +230,4 @@ Idempotency is scoped to the operation. A Work command key is not an Execution r
 7. Delivery Loop control/report and ledger projection.
 8. Governance Audit read contract.
 
-The initial Platform trust/authorization envelope schemas and shape fixtures are defined in `packages/contracts`. The next Contracts batch defines the ADR-0093 Work Dispatch, Workflow Snapshot and Execution Configuration Snapshot schemas. Result/receipt, Artifact, Event, plugin and Delivery Loop families require separate field-level review and subsequent Contracts changes; this design document does not itself define their wire schemas.
+The Platform trust/authorization, Work Dispatch, Workflow Snapshot and Execution Configuration Snapshot shapes are defined in `packages/contracts`. Result/receipt, Artifact, Event, plugin and Delivery Loop families require separate field-level review and subsequent Contracts changes; this design document does not itself define their wire schemas.
