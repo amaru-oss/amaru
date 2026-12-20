@@ -62,7 +62,7 @@ The Assignment's Project and Dispatch references are explicit. A Host must not i
 
 It is not the full Platform Authorization Context, a user session, a reusable Project credential or a bearer token. It is meaningful only inside its enclosing v2 Assignment, on the authenticated Runtime session, for that Host, Project, Assignment, Lease and attempt.
 
-Runtime verifies the Platform context and performs the attenuation. The Host checks that the audience matches its authenticated identity, Project matches its enrolled restrictions, the scope matches the Assignment, the authorization expiry does not exceed the Lease expiry, and the revocation epoch is acceptable. The Host does not evaluate Platform Policy or expand its authority.
+Runtime verifies the Platform context and performs the attenuation. The Host checks that every repeated Assignment/Project/Dispatch/Execution/Step/attempt/Lease/fencing/Capability field matches the enclosing Assignment, the audience matches its authenticated identity, Project matches its enrolled restrictions, the authorization expiry does not exceed the Lease expiry, and the revocation epoch is acceptable. The Host does not evaluate Platform Policy or expand its authority.
 
 Grant IDs remain references only. Secret values are delivered only through the existing scoped SecretDelivery flow and never appear in Assignment or authorization metadata.
 
