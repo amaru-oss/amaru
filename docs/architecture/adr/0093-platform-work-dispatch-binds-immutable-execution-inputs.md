@@ -30,7 +30,7 @@ Every Work Dispatch has a unique dispatch ID and is signed using the JCS/Ed25519
 - Initiating principal and human sponsor attribution where applicable.
 - Dispatch issue/expiry times, revocation epoch and idempotency identity.
 
-The dispatch signature authenticates the envelope type, schema version, key ID and canonicalized payload under ADR-0092. A valid signature does not replace Runtime validation of audience, scope, expiry, revocation, snapshot digests or Authorization Context coverage.
+The dispatch signature authenticates the envelope type, schema version, key ID and canonicalized payload under ADR-0092. Snapshot and Authorization Context digests are SHA-256 digests of their respective JCS-canonicalized payloads, excluding the digest field itself; Workflow definition content hash remains the Workflow schema's canonical-definition hash and is not interchangeable with the enclosing Workflow Snapshot digest. A valid signature does not replace Runtime validation of audience, scope, expiry, revocation, snapshot digests or Authorization Context coverage.
 
 ### 2. Platform issuance is the authorization boundary
 
