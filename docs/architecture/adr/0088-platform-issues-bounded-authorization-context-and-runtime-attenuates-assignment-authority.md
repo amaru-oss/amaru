@@ -33,7 +33,7 @@ Platform issues an Authorization Context only to a registered, currently trusted
 A context binds, at minimum:
 - Platform instance issuer and exact Runtime audience.
 - Organization and optional Project scope.
-- The requesting Principal, preserving Agent/Trigger sponsor attribution.
+- A minimal Principal reference (kind, identity and, for Agent/Trigger, sponsor), preserving accountability without copying display names, roles or team membership.
 - The command, Work dispatch, Execution or Delivery Loop resource to which the context applies.
 - One or more permitted Capability/resource pairs. Omitted Capabilities and resources are not authorized.
 - The final Policy decision reference: Policy request identity, Policy version, effective configuration digest and evaluation time.
@@ -60,7 +60,7 @@ Before accepting a command, creating an Assignment or invoking a Capability, Run
 - Context issue/expiry time and current authorization-stream identity/watermark.
 - Organization, Project, Principal, binding, Capability and resource scope.
 - Policy version and effective configuration reference.
-- Every referenced Grant and Approval, including exact Approval occurrence and Evidence digest.
+- Every referenced Grant and Approval as Platform-issued authority claims, including exact Approval occurrence and Evidence digest, and checks those references against local revocation state. Runtime does not read Platform's database or independently re-evaluate the underlying Grant/Approval decision.
 - Known revocations and the applicable offline policy.
 
 Runtime may narrow the permission set and validity interval. It cannot add a Principal, Organization, Project, Capability, resource, Grant, Approval, duration or audience. Runtime does not independently re-evaluate organizational Policy and does not call Platform for every internal transition.
@@ -97,7 +97,7 @@ Runtime creates an AssignmentAuthorization for one Host and one exact execution 
 
 The AssignmentAuthorization is a strict subset of the source context's permissions and validity. It is not the original Platform Authorization Context and does not carry the full Principal profile, Grant records, Approval records, Policy configuration, secret values or reusable credentials.
 
-The Host may use it only for the named Assignment/Lease and must stop when the Lease is revoked or expires. It cannot choose another Project, Execution, Step, Capability or resource, renew authority on its own, or infer additional permission from its manifest. Runtime remains responsible for validation, fencing, result acceptance and attribution. Runtime attaches the authoritative Principal/sponsor and decision references to accepted reports; the Host does not become an approver or authorization authority.
+The Host accepts it only over its authenticated Runtime session, verifies that runtimeAudience matches that session and hostAudience matches its own enrolled identity, and uses it only for the named Assignment/Lease. It must stop when the Lease is revoked or expires. It cannot choose another Project, Execution, Step, Capability or resource, renew authority on its own, or infer additional permission from its manifest. Runtime remains responsible for validation, fencing, result acceptance and attribution. Runtime attaches the authoritative Principal/sponsor and decision references to accepted reports; the Host does not become an approver or authorization authority.
 
 The logical AssignmentAuthorization schema is canonical even before its field mapping is added to the Protobuf Worker envelope. No Host is authorized merely because it can parse the payload.
 
