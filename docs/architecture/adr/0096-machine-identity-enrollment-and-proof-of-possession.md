@@ -40,14 +40,14 @@ The proof-of-possession payload is canonicalized using JCS and signed with Ed255
 - Protocol purpose and version (machine_identity_enrollment or machine_identity_session).
 - Challenge ID and unpredictable server-generated nonce.
 - Platform instance ID and subject kind/ID.
-- Key ID and the fingerprint of the exact registered public key.
+- Key ID, algorithm and the fingerprint of the exact registered public key.
 - Intended verifier/audience (Platform for Runtime enrollment/session; Runtime ID for Host operational session).
 - Issued-at and expiry timestamps.
 
-The verifier checks the signature against the public key in the authoritative registration or the latest valid trust projection, checks exact subject/audience/scope binding, and consumes the challenge once. Challenge state is short-lived and bound to the connection/session that requested it. A challenge from another connection, audience, subject, key or Platform instance is invalid. Reconnect always requires a fresh challenge; an old proof is not a resumable credential.
+The verifier checks the signature against the public key in the authoritative registration or the latest valid trust projection, checks exact subject/audience/scope binding, and consumes the challenge once. Because a fingerprint alone cannot verify a signature, the signed Runtime Trust Projection must make the corresponding public key available to Runtime (or identify an equally authenticated key-resolution contract); the proposed canonical MachineKeyIdentity therefore carries the Ed25519 algorithm and raw public key as well as its SHA-256 fingerprint. Runtime verifies that the fingerprint matches the supplied public-key bytes before use. Challenge state is short-lived and bound to the connection/session that requested it. A challenge from another connection, audience, subject, key or Platform instance is invalid. Reconnect always requires a fresh challenge; an old proof is not a resumable credential.
 
 - **Runtime ↔ Platform:** Runtime proves possession of its registered key to Platform when establishing or re-establishing its authenticated control relationship. The Platform identity is independently pinned during installation/enrollment bootstrap; a Runtime Trust Projection cannot bootstrap or replace the Platform trust anchor used to verify it.
-- **Host ↔ Runtime:** Host proves possession of its registered key directly to Runtime during the operational handshake. Runtime verifies the key, status, Organization and Project restrictions from its latest fresh, authenticated Platform trust projection. Host enrollment itself remains Platform-mediated; Runtime does not create or activate Host registrations.
+- **Host ↔ Runtime:** Host proves possession of its registered key directly to Runtime during the operational handshake. Runtime verifies the key, status, Organization and Project restrictions from its latest fresh, authenticated Platform trust projection. The v2 handshake uses a versioned, domain-separated challenge proof that binds the Runtime audience, Host identity, key ID, Platform instance and session; it does not silently reinterpret v1 ChallengeResponse bytes or change v1 behavior. Host enrollment itself remains Platform-mediated; Runtime does not create or activate Host registrations.
 - Successful proof authenticates only the machine identity and the bounded session audience. It does not grant Project access, Capability authority, Policy permission or Approval. Those remain governed by ADR-0078/0092/0093/0094.
 - Subsequent session messages are bound to the authenticated connection/session and protected by the selected transport. A session must be terminated when its identity is revoked, its trust projection expires, or the authenticated key is no longer valid. Exact transport framing and session resumption mechanics remain Contracts work.
 
@@ -83,7 +83,7 @@ This ADR does not select an HTTP route, WebSocket message layout, TLS/mTLS profi
 - Platform needs pending registration and one-time token lifecycle, challenge issuance/consumption, key activation/rotation/recovery and audit operations.
 - Runtime needs a Platform-authenticated machine session and Host challenge verification against its durable trust projection.
 - Host enrollment is no longer conflated with the Runtime operational handshake; Host does not connect to Platform for every operational session.
-- Contracts must define challenge request/response envelopes and conformance cases for replay, expiry, wrong audience, wrong subject, wrong key, cross-Platform use, rotation overlap, revocation and reconnect.
+- Contracts must define challenge request/response envelopes, the public-key-bearing MachineKeyIdentity projection and conformance cases for replay, expiry, wrong audience, wrong subject, wrong key, cross-Platform use, rotation overlap, revocation and reconnect.
 - Production readiness requires tests for Platform outage, stale trust projection, sequence gaps, key compromise, Host revocation with active Lease and Runtime revocation with active sessions.
 - No implementation code, endpoint, Protobuf field, schema, migration or deployment topology is changed by this proposal.
 
