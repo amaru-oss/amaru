@@ -69,7 +69,7 @@ The canonical shared corpus is `packages/contracts/fixtures/worker/v1` and `pack
 - Whether `inputs_json`/`data_json` stay `bytes` or move to `google.protobuf.Struct`.
 - Chunking threshold and upload protocol for logs/Artifacts; Host uploads must be mediated by Runtime and Platform remains the Artifact/Evidence capture authority.
 - v1's missing Project identity and bounded Assignment authorization are resolved only by v2; Runtime must not send new Platform-dispatched Assignments to v1 peers.
-- Complete Platform-to-Runtime Runtime/Host trust records and ordered change schema, machine-identity enrollment, and numeric revocation freshness/offline policy.
+- Platform-to-Runtime machine-identity enrollment proof, authenticated trust delivery, numeric revocation freshness/offline policy and Runtime/Host semantic conformance.
 - Source sequence and ResultAck semantics after Runtime commits Execution state/outbox, distinct from Platform Project cursor assignment.
 - Negotiated heartbeat/Lease defaults and local/remote conformance across the Runtime endpoint.
 
