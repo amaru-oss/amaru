@@ -44,7 +44,9 @@ This projection establishes whether the Runtime identity is trusted. It does not
 
 A valid Runtime Trust Projection is necessary but not sufficient for an action. An Authorization Context is necessary but does not itself prove that an Execution result has been captured by Platform.
 
-### 2.3 Work Dispatch\n\nWork Dispatch is signed, immutable, idempotent and revocable before consumption under ADR-0093. Its signature binds the Work version, dependency eligibility, exact Workflow and configuration snapshot digests, Authorization Context digest, operation, audience and expiry. Runtime consumes one dispatch ID at most once.
+### 2.3 Work Dispatch
+
+Work Dispatch is signed, immutable, idempotent and revocable before consumption under ADR-0093. Its signature binds the Work version, dependency eligibility, exact Workflow and configuration snapshot digests, Authorization Context digest, operation, audience and expiry. Runtime consumes one dispatch ID at most once.
 
 | Property | Definition |
 |---|---|
