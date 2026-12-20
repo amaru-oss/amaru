@@ -1,0 +1,101 @@
+---
+title: Machine identities enroll with one-time proof of possession and separate key lifecycles
+status: proposed
+date: 2026-12-20
+deciders:
+---
+
+# 0096. Machine identities enroll with one-time proof of possession and separate key lifecycles
+
+## Context
+
+The accepted architecture separates Platform administrative trust from Runtime operational execution:
+
+- [ADR-0024](0024-remote-worker-registration-identity-and-delivery.md) establishes one-time Host enrollment, locally generated Ed25519 keys, challenge proof and revocation.
+- [ADR-0028](0028-identity-local-accounts-oidc-and-opaque-tokens.md) requires machine credentials to be scoped, expiring and revocable; long-lived bearer credentials are not an acceptable substitute.
+- [ADR-0082](0082-runtime-owns-execution-host-assignment-and-lease.md) makes Platform authoritative for Host enrollment and public-key identity while Runtime owns Host sessions and Leases.
+- [ADR-0092](0092-platform-authorization-contexts-use-ed25519-and-revocable-records.md) defines Platform signing keys and signed trust/authorization envelopes, distinct from machine-identity keys.
+- [ADR-0095](0095-platform-owns-runtime-registration-and-versioned-trust-projections.md) requires separate Runtime and Host machine identities, but explicitly leaves enrollment transport, proof of possession and machine-identity credential format open.
+
+The canonical trust projection contracts now carry Runtime/Host records, key identities and revocation tombstones. They do not define how a key becomes bound to a registration, how Runtime proves its identity to Platform, or how a Host proves its identity to Runtime. [WORKER_PROTOCOL §8](../WORKER_PROTOCOL.md#8-open-points-for-the-runtimehost-contract-reconciliation) records this remaining gap.
+
+The existing Host challenge in ADR-0024 was designed when Worker connected to Platform. Under ADR-0082/0095, Host operational sessions terminate at Runtime. Enrollment authority remains Platform-owned, but operational Host authentication must be verifiable by Runtime from a fresh Platform trust projection without making Platform a synchronous session broker.
+
+## Decision
+
+Platform remains the sole authority that creates, scopes, activates, suspends, rotates and revokes Runtime and Host registrations. Runtime and Host are separate machine identities with separate Ed25519 key pairs, registrations, credentials and revocation lifecycles. Neither may enroll itself or inherit the other's identity.
+
+### 1. Registration and one-time enrollment
+
+- An authorized Platform administrator or trusted installation workflow creates a pending Runtime or Host registration before enrollment. The registration fixes the subject kind and stable ID, Platform instance, permitted Organization scope and, for a Host, its Organization and Project restrictions.
+- Platform issues a high-entropy, one-time enrollment token bound to that exact pending registration, subject kind, Platform instance and permitted scope. Platform stores only a verifier/hash, enforces a finite expiry, supports administrative revocation and consumes the token atomically once.
+- Runtime/Host generates its Ed25519 key pair locally. The private key never leaves that machine or its protected key store. A public key is not trusted merely because it is presented with a valid enrollment token.
+- Enrollment uses a fresh Platform-issued challenge and proof of possession before the public key is activated. Token redemption, challenge consumption, key registration and the activation audit record are one atomic Platform operation. A replayed, expired, revoked, cross-subject or already-consumed token/challenge is rejected.
+- Pending registrations are not distributed as active trust records. A Runtime/Host becomes visible as active to consumers only after Platform has verified proof of possession and committed the active key identity.
+
+### 2. Challenge proof and authenticated sessions
+
+The proof-of-possession payload is canonicalized using JCS and signed with Ed25519. It is domain-separated from Platform envelope signatures and from every other machine-identity purpose. It binds at least:
+
+- Protocol purpose and version (machine_identity_enrollment or machine_identity_session).
+- Challenge ID and unpredictable server-generated nonce.
+- Platform instance ID and subject kind/ID.
+- Key ID and the fingerprint of the exact registered public key.
+- Intended verifier/audience (Platform for Runtime enrollment/session; Runtime ID for Host operational session).
+- Issued-at and expiry timestamps.
+
+The verifier checks the signature against the public key in the authoritative registration or the latest valid trust projection, checks exact subject/audience/scope binding, and consumes the challenge once. Challenge state is short-lived and bound to the connection/session that requested it. A challenge from another connection, audience, subject, key or Platform instance is invalid. Reconnect always requires a fresh challenge; an old proof is not a resumable credential.
+
+- **Runtime ↔ Platform:** Runtime proves possession of its registered key to Platform when establishing or re-establishing its authenticated control relationship. The Platform identity is independently pinned during installation/enrollment bootstrap; a Runtime Trust Projection cannot bootstrap or replace the Platform trust anchor used to verify it.
+- **Host ↔ Runtime:** Host proves possession of its registered key directly to Runtime during the operational handshake. Runtime verifies the key, status, Organization and Project restrictions from its latest fresh, authenticated Platform trust projection. Host enrollment itself remains Platform-mediated; Runtime does not create or activate Host registrations.
+- Successful proof authenticates only the machine identity and the bounded session audience. It does not grant Project access, Capability authority, Policy permission or Approval. Those remain governed by ADR-0078/0092/0093/0094.
+- Subsequent session messages are bound to the authenticated connection/session and protected by the selected transport. A session must be terminated when its identity is revoked, its trust projection expires, or the authenticated key is no longer valid. Exact transport framing and session resumption mechanics remain Contracts work.
+
+### 3. Key lifecycle and rotation
+
+- Each registration may have multiple key identities to support controlled rotation. Key IDs are stable within the subject registration; fingerprints identify the exact public key. Runtime and Host keys are never shared or reused for Platform envelope signing, plugin-host identity, user identity or another machine.
+- Routine rotation requires proof of possession of the new key and authorization by the current registered key or an explicit Platform administrator recovery operation. Platform publishes the new key and old-key status through the versioned trust projection/change stream.
+- During a configured overlap, both old and new keys may be active for authentication. The overlap must be finite, observable and bounded by deployment policy. At its end, Platform revokes the old key and publishes a tombstone. Numeric overlap duration is an operational/security parameter, not selected here.
+- Suspected compromise or lost-key recovery is an explicit Platform administrative operation. Platform may revoke the compromised key immediately without requiring proof from it, then require fresh enrollment or an independently authorized replacement-key ceremony. Recovery must be audited and cannot reactivate the revoked key.
+- A revoked key is never accepted because it remains in a stale local cache. Runtime fails closed when it cannot establish current trust within ADR-0095's freshness bound.
+
+### 4. Scope and revocation effects
+
+- Runtime identity is bound to one Platform instance and its explicitly authorized Organization set. Host identity is bound to one Organization and its explicit Project access rule. Co-location, network reachability, Host manifests and Runtime configuration do not widen these scopes.
+- Platform revokes or suspends registrations and keys. Runtime consumes those changes through ADR-0095's signed, ordered trust stream; it does not maintain an independent enrollment authority.
+- Host revocation prevents new sessions/Assignments, terminates the authenticated Host session and invalidates its active Leases under ADR-0082 fencing rules. Late results cannot revive revoked or fenced attempts.
+- Runtime suspension/revocation prevents new Platform authorization contexts and dispatches and initiates the bounded operational drain required by ADR-0095.
+- Trust freshness expiry, sequence gaps, invalid signatures, unknown keys or inability to verify the Platform trust anchor fail closed for new sessions and new Assignments. No static shared secret, Host credential or human session is a fallback.
+
+### 5. Relationship to existing ADRs
+
+- **ADR-0024:** preserved and refined. Its one-time Host enrollment and locally generated Ed25519 identity remain; Platform is the enrollment authority and Runtime is the operational Host-session verifier.
+- **ADR-0028:** preserved. Machine identities remain distinct, scoped and revocable; no long-lived bearer machine token is introduced.
+- **ADR-0082:** refined. Platform enrollment and Runtime operational challenge/session verification are separate phases.
+- **ADR-0092:** preserved. Platform envelope-signing keys remain separate from Runtime/Host machine-identity keys; JCS/Ed25519 is reused only with distinct domain separation and purpose.
+- **ADR-0095:** refined. This ADR supplies the enrollment and proof-of-possession semantics deliberately deferred there; trust projection distribution, ordering, freshness and revocation behavior remain governed by ADR-0095.
+- **ADR-0094:** preserved. A successfully authenticated Host session still receives only the scoped v2 Assignment authority; authentication is not authorization.
+
+This ADR does not select an HTTP route, WebSocket message layout, TLS/mTLS profile, hardware key store, numeric token/challenge TTL, rotation overlap or offline grace. Those are implementation/security parameters that must be specified and fault-tested before production.
+
+## Consequences
+
+- Platform needs pending registration and one-time token lifecycle, challenge issuance/consumption, key activation/rotation/recovery and audit operations.
+- Runtime needs a Platform-authenticated machine session and Host challenge verification against its durable trust projection.
+- Host enrollment is no longer conflated with the Runtime operational handshake; Host does not connect to Platform for every operational session.
+- Contracts must define challenge request/response envelopes and conformance cases for replay, expiry, wrong audience, wrong subject, wrong key, cross-Platform use, rotation overlap, revocation and reconnect.
+- Production readiness requires tests for Platform outage, stale trust projection, sequence gaps, key compromise, Host revocation with active Lease and Runtime revocation with active sessions.
+- No implementation code, endpoint, Protobuf field, schema, migration or deployment topology is changed by this proposal.
+
+## Alternatives considered
+
+- **Let Runtime enroll and revoke Hosts:** rejected because it transfers administrative Organization/Project trust out of Platform.
+- **Make Hosts connect directly to Platform for operational sessions:** rejected because it couples Host execution availability to Platform and bypasses Runtime ownership of Host sessions.
+- **Use one credential for Runtime and Host:** rejected because the identities have different audiences, scopes and revocation lifecycles.
+- **Trust a public key presented with an enrollment token without proof of possession:** rejected because a token alone does not prove control of the corresponding private key.
+- **Use long-lived bearer tokens or static shared secrets:** rejected because they are difficult to bind to one machine identity and safely revoke, and conflict with ADR-0028.
+- **Reuse Platform envelope-signing keys as machine keys:** rejected because compromise and rotation domains must remain independent.
+
+## Approval
+
+Proposed by: ChatGPT. Awaiting explicit human approval; this proposal does not authorize implementation.
