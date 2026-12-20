@@ -3143,34 +3143,39 @@
       "file": "worker/v2/valid-workflow-assignment.json",
       "schema": "proto:amaru.worker.v2.Envelope",
       "kind": "valid",
-      "expect": "valid"
+      "expect": "valid",
+      "authenticatedHostId": "worker-01"
     },
     {
       "file": "worker/v2/valid-single-step-assignment.json",
       "schema": "proto:amaru.worker.v2.Envelope",
       "kind": "valid",
-      "expect": "valid"
+      "expect": "valid",
+      "authenticatedHostId": "worker-01"
     },
     {
       "file": "worker/v2/invalid-missing-project-id.json",
       "schema": "proto:amaru.worker.v2.Envelope",
       "kind": "invalid",
       "expect": "invalid",
-      "error": "required@/assignment/projectId"
+      "error": "required@/assignment/projectId",
+      "authenticatedHostId": "worker-01"
     },
     {
       "file": "worker/v2/invalid-missing-authorization.json",
       "schema": "proto:amaru.worker.v2.Envelope",
       "kind": "invalid",
       "expect": "invalid",
-      "error": "required@/assignment/authorization"
+      "error": "required@/assignment/authorization",
+      "authenticatedHostId": "worker-01"
     },
     {
       "file": "worker/v2/invalid-authorization-project-mismatch.json",
       "schema": "proto:amaru.worker.v2.Envelope",
       "kind": "invalid",
       "expect": "invalid",
-      "error": "binding@/assignment/authorization/projectId"
+      "error": "binding@/assignment/authorization/projectId",
+      "authenticatedHostId": "worker-01"
     },
     {
       "file": "api/v1/HostTrustRecord/invalid-status.json",
@@ -3236,6 +3241,38 @@
       "schema": "RuntimeTrustChange.json",
       "kind": "valid",
       "expect": "valid"
+    },
+    {
+      "file": "worker/v2/invalid-audience-host-mismatch.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "binding@/assignment/authorization/audienceWorkerId",
+      "authenticatedHostId": "worker-01"
+    },
+    {
+      "file": "worker/v2/invalid-authorization-expires-after-lease.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "bound@/assignment/authorization/expiresAt",
+      "authenticatedHostId": "worker-01"
+    },
+    {
+      "file": "worker/v2/invalid-empty-authorization-resources.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "cardinality@/assignment/authorization/resources",
+      "authenticatedHostId": "worker-01"
+    },
+    {
+      "file": "worker/v2/invalid-deprecated-grant-ids.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "deprecated@/assignment/grantIds",
+      "authenticatedHostId": "worker-01"
     }
   ]
 }
