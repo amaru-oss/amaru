@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "contextId": "01ARZ3NDEKTSV4RRFFQ69G5FB0",
+  "platformInstanceId": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "runtimeAudience": "01ARZ3NDEKTSV4RRFFQ69G5FAW",
+  "scope": {
+    "organizationId": "01ARZ3NDEKTSV4RRFFQ69G5FAY",
+    "projectId": "project-alpha"
+  },
+  "principal": {
+    "kind": "agent",
+    "id": "agent-42",
+    "sponsor": "human-7"
+  },
+  "binding": {
+    "kind": "execution",
+    "id": "01ARZ3NDEKTSV4RRFFQ69G5FB3"
+  },
+  "policyDecision": {
+    "requestId": "01ARZ3NDEKTSV4RRFFQ69G5FB6",
+    "decision": "require_approval",
+    "policyVersion": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "effectiveConfigHash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "evaluatedAt": "2026-12-19T10:00:00Z"
+  },
+  "permissions": [
+    {
+      "capability": "repo.checkout",
+      "resource": {
+        "type": "repository",
+        "name": "repo-alpha"
+      }
+    }
+  ],
+  "grantIds": [
+    "01ARZ3NDEKTSV4RRFFQ69G5FB1"
+  ],
+  "approvalReferences": [
+    {
+      "approvalId": "01ARZ3NDEKTSV4RRFFQ69G5FB2",
+      "evidenceDigest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "occurrence": {
+        "stepExecutionId": "01ARZ3NDEKTSV4RRFFQ69G5FB4",
+        "capability": "repo.checkout",
+        "resource": {
+          "type": "repository",
+          "name": "repo-alpha"
+        }
+      }
+    }
+  ],
+  "authorizationStream": {
+    "streamId": "01ARZ3NDEKTSV4RRFFQ69G5FAZ",
+    "sequence": 15
+  },
+  "issuedAt": "2026-12-19T10:00:00Z",
+  "expiresAt": "2026-12-19T10:05:00Z"
+}
