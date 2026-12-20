@@ -54,6 +54,10 @@ These labels are recommendations for review; they do not change ADR status.
 8. **Contracts governance** — ownership, compatibility, versioning and release process across products.
 9. **Rust implementation architecture** — workspace strategy, module boundaries, persistence, error model, testing and dependency policy for Platform.
 
+### Proposed follow-up ADR — not accepted
+
+- **ADR-0079 — Runtime result handoff to Platform Evidence and Project journal:** proposes a durable Runtime outbox, idempotent Platform ingestion/receipt, scoped Artifact transfer and ordered Project journal/Evidence capture without shared databases or distributed transactions. Exact schemas, transport, source sequence scope and numeric retry/retention parameters remain follow-up work.
+
 ## 5. Acceptance rule
 
 Do not mark an ADR superseded merely because this document recommends it. The architecture review should produce explicit ADRs with:
