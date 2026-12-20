@@ -54,6 +54,7 @@ If accepted, this decision supersedes the Platform-owned execution-coordinator/s
 ## Consequences
 
 - Product APIs, identity boundaries, execution persistence, Project journal ownership, Artifact/Evidence capture and failure semantics must be defined before implementation is moved across products.
+- Moving execution state to Runtime while retaining Platform-owned Evidence capture creates a cross-product result handoff. This ADR does not claim a distributed atomic transaction or silently weaken ADR-0069. A follow-up ADR must define idempotent reporting, acceptance/acknowledgement, replay, stale-attempt fencing, outbox behavior and how partial failure is represented before implementation.
 - Runtime owns durable execution lifecycle and coordination; Platform remains the authority for Project Work state, journal, Artifact records and Evidence capture under the accepted ADRs above.
 - Platform and Runtime may be developed and deployed independently only after their shared contracts and failure semantics are stable.
 - Co-located deployments must exercise the same product contracts and authorization semantics; co-location must not become a second architecture.
