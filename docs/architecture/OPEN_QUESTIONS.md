@@ -19,13 +19,6 @@ Questions that block or shape decisions. Each is closed by an ADR ([DECISIONS](D
 - **Proposal:** ADR-0109 proposes that Runtime remains independently operable, Podman remains the preferred local/remote container provider, Docker/compatible providers remain alternatives, and Environment Workers extend the local execution model only when capabilities are missing. Platform fleet management remains distinct from one Runtime coordinating optional Workers.
 - **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending review/acceptance of ADR-0109 and implementation-level provider/isolation conformance.
 
-### Q87. Runtime persistence engine compatibility
-
-- **Question:** how can Runtime preserve durable Execution, outbox, idempotency, Lease/fencing and restart semantics while retaining SQLite as a first-class standalone backend and supporting PostgreSQL as an operator-selected alternative?
-- **Existing decisions:** ADR-0042/0044 define durability and restart guarantees; accepted ADR-0087 moves the state machine to Runtime but carries forward PostgreSQL as its only engine. Amaru Light's current standalone persistence path is SQLite.
-- **Proposal:** ADR-0108 proposes SQLite-first compatibility plus optional PostgreSQL, with one semantic conformance suite and no forced migration. Engine-specific locking, timers, backup/restore and recovery behavior must be tested.
-- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending review/acceptance of ADR-0108 and evidence that both adapters satisfy the same Runtime semantics.
-
 ### Q86. Cross-ecosystem backend implementation language
 
 - **Question:** what implementation language should be used for Amaru-owned backend services and daemon/agent components, and how does that relate to independent Platform, Runtime and Brain architectures?
@@ -294,6 +287,13 @@ Spikes no longer choose technologies; they validate accepted decisions. Each end
 
 ## Closed
 
+### Q87. Runtime persistence engine compatibility
+
+- **Question:** how can Runtime preserve durable Execution, outbox, idempotency, Lease/fencing and restart semantics while retaining SQLite as a first-class standalone backend and supporting PostgreSQL as an operator-selected alternative?
+- **Existing decisions:** ADR-0042/0044 define durability and restart guarantees. ADR-0087 assigns the durable state machine to Runtime. Amaru Light's standalone persistence path is SQLite.
+- **Owner answer:** SQLite remains the first-class Runtime persistence backend; PostgreSQL is an optional operator-selected substitute.
+- **Decision:** Accept ADR-0108. Preserve ADR-0087's Runtime ownership, independent persistence boundary and all durability, transaction/outbox, idempotency, Lease/fencing, timer, restart and no-unsafe-replay guarantees. Require both adapters to pass the same semantic conformance suite; no forced engine migration.
+- **Status:** closed by explicit product-owner decision on 2026-12-20; implementation and cross-engine conformance validation remain pending.
 ### Q67. Platform process readiness and shutdown ownership
 - **Question:** should Lane supervise the first production Platform process, and which owner keeps storage/messaging alive while HTTP, embedded Worker and background work stop?
 - **Owner answer:** “Proposal at PR #358 is approved.”
