@@ -8,7 +8,7 @@ Applies [ADR-0029](adr/0029-worker-protocol-over-websocket-and-protobuf.md) (Web
 
 | Family | Messages | Direction | Source rule |
 |---|---|---|---|
-| Handshake and enrollment | `Hello`, `Welcome`, `ChallengeResponse`, `Authenticated` | W→R, R→W, W→R, R→W | Host proves its enrolled identity to Runtime. Platform remains authoritative for Host registration/public key/revocation and supplies a versioned trust projection; Runtime compares the fingerprint of `Hello.public_key` with an active `MachineKeyIdentity` in that projection, verifies the challenge proof and negotiates the protocol major. |
+| Handshake and enrollment | `Hello`, `Welcome`, `ChallengeResponse`, `Authenticated` | W→R, R→W, W→R, R→W | Host proves its enrolled identity to Runtime. Platform remains authoritative for Host registration/public key/revocation and supplies a versioned trust projection; Runtime computes the fingerprint of `Hello.public_key` using the agreed canonical key encoding, compares it with an active `MachineKeyIdentity` in that projection, verifies the challenge proof and negotiates the protocol major. Canonical key encoding remains an open cryptographic profile decision. |
 | Offer | `Offer` | W→R | Pull-based dispatch: the Host announces free slots to Runtime. |
 | Assignment | `Assignment`, `AcceptAttempt`, `RejectAttempt` | R→W, W→R | Runtime offers the Assignment and owns accept/reject disposition. Current fields include `attempt_id`, `Revision`, `idempotency_key` and `capability_idempotent`; ADR-0078/0082 require explicit Project scope and bounded Assignment authority, which are not yet represented in this message. |
 | Lease | `LeaseRenew`, `LeaseRelease`, `LeaseRevoked` | W→R, W→R, R→W | Runtime owns Lease issue/renewal/expiry/revocation and fencing. Heartbeat/Lease periods remain negotiated values; exact operational defaults must be reconciled with Runtime configuration. |
@@ -37,7 +37,7 @@ The embedded Worker uses the same `Envelope` messages over an in-process, ordere
 
 ## 4. Security notes
 
-- Host public keys are presented in `Hello` and must match an active Platform-registered key fingerprint in the current Runtime trust projection before challenge proof is accepted. The fingerprint identifies the key; it does not replace proof of private-key possession.
+- Host public keys are presented in `Hello` and must match an active Platform-registered key fingerprint in the current Runtime trust projection before challenge proof is accepted. The SHA-256 fingerprint identifies the key; canonical public-key encoding remains to be fixed by the cryptographic profile. It does not replace proof of private-key possession.
 - Secrets only in `SecretDelivery`, never in `Assignment`, `StepEvents`, `Result` or any error text. `Revision.credential_secret_ref` names a secret delivered separately; it is not the credential.
 - `SecretValue.value` is `bytes` so it can be zeroed; implementations must not log protocol frames that can contain it.
 - Events carry text already redacted on the Host (known secret values removed before leaving it) and are redacted again by Runtime and, before durable capture, Platform ([DATA_ARCHITECTURE §5](DATA_ARCHITECTURE.md#5-retention-and-redaction)).
