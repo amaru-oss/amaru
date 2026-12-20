@@ -74,7 +74,7 @@ No prior ADR is wholly superseded; this ADR changes the owner/process placement 
 - Embedded Host recovery is immediate on Runtime restart; remote Host recovery respects a still-valid Lease.
 - Runtime owns per-Execution source ordering. Platform owns Project journal cursor allocation and public replay.
 - Existing validation of the legacy Go implementation is evidence for behavior, not proof that the new Runtime implementation passes. Runtime-owned crash-injection, Lease and Host conformance tests are required.
-- No implementation code, database migration, table schema, protocol field, test or deployment topology is changed by this ADR.
+- No implementation code, database migration, table schema, protocol field or test is changed by this ADR. The compact-install supervisor ownership is an architecture requirement; the supervisor implementation and packaging topology remain unspecified.
 
 ## Alternatives considered
 
