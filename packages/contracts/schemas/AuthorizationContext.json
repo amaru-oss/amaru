@@ -179,5 +179,39 @@
       "$ref": "Timestamp.json"
     }
   },
-  "description": "Platform-issued bounded authority for one registered Runtime audience. This is a logical payload, not a bearer token. Cross-field checks include binding/scope equality with the requested resource, approval occurrence matching a permission, and expiresAt later than issuedAt."
+  "description": "Platform-issued bounded authority for one registered Runtime audience. This is a logical payload, not a bearer token. Work dispatch, Execution and Delivery Loop bindings require Project scope. Cross-field checks include binding/scope equality with the requested resource, approval occurrence matching a permission, and expiresAt later than issuedAt. The authorization stream is independent from the Runtime trust stream and Project journal.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "binding": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "work_dispatch",
+                  "execution",
+                  "delivery_loop"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        },
+        "required": [
+          "binding"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scope": {
+            "required": [
+              "projectId"
+            ]
+          }
+        }
+      }
+    }
+  ]
 }
