@@ -3,7 +3,6 @@ title: Evidence reads use Platform-captured Runtime snapshots, not live cross-pr
 status: accepted
 date: 2026-12-20
 deciders: Ricardo Lüders
-deciders:
 ---
 
 # 0099. Evidence reads use Platform-captured Runtime snapshots, not live cross-product joins
