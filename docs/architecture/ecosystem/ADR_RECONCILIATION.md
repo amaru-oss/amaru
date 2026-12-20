@@ -82,7 +82,20 @@ The following proposals refine the accepted architecture but do not change its s
 - **ADR-0100 — Per-Execution Runtime report streams:** proposes stable per-Execution report stream identity/sequence, isolated gaps and independent Event ordering; pending approval (Q75). 
 - **ADR-0101 — Stable Runtime audience selection:** proposes static Platform-owned Organization/Project placement before dispatch signing, with explicit dispatch replacement semantics; pending approval (Q77).
 
-## 5. Acceptance rule
+## 5. Technology and interface-contract reconciliation
+
+The following proposals apply the product-owner's clarified implementation direction without changing product/service ownership:
+
+| Proposed ADR | Existing decisions / source | Proposed treatment |
+|---|---|---|
+| [0104](../adr/0104-rust-is-the-target-language-for-amaru-backend-services.md) — Rust backend language | ADR-0084; legacy Go services and tooling | **Propose cross-ecosystem baseline.** Rust applies to Amaru-owned Platform, Runtime, Brain and Environment Host backend components. ADR-0084 remains Platform-specific; independent products do not become one Rust monolith. Go remains behavioral/migration evidence, not the target backend. |
+| [0105](../adr/0105-openapi-is-the-canonical-contract-for-http-apis.md) — OpenAPI | ADR-0004, ADR-0025, ADR-0047, ADR-0083; existing OpenAPI 3.1 corpus | **Extend contract governance.** Every supported HTTP integration API needs a maintained OpenAPI specification and Rust/TypeScript conformance. JSON Schema, Protobuf and other native protocol specifications remain authoritative for non-HTTP contracts. |
+| [0106](../adr/0106-event-integration-is-broker-neutral-and-outbox-backed.md) — Event integration | ADR-0016, ADR-0079, ADR-0088, ADR-0091 | **Clarify broker boundary.** Keep NATS as Platform infrastructure under existing ADRs; preserve outbox/inbox and explicit delivery semantics. Do not require a broker for standalone Runtime or assume Platform NATS is the Platform↔Runtime transport. |
+| [0107](../adr/0107-desktop-and-general-purpose-cli-surfaces-are-deferred.md) — Client delivery scope | ADR-0003, ADR-0010, ADR-0018 | **Defer delivery, retain evaluation.** Web remains current with TypeScript/React, shadcn/ui and Tailwind. Tauri and a general-purpose CLI are future options; preserve required lifecycle/operator commands. |
+
+These are proposed dispositions only. Existing accepted ADR status remains unchanged until explicit human approval. In particular, ADR-0018's Tauri technical evaluation is retained while its former M8 delivery commitment is proposed for deferral.
+
+## 6. Acceptance rule
 
 Do not mark an ADR superseded merely because this document recommends it. The architecture review should produce explicit ADRs with:
 - exact prior decision being replaced or amended;
