@@ -1,47 +1,47 @@
-# Worker Protocol `amaru.worker.v1` (Draft Schemas)
+# Worker / Execution Host Protocol `amaru.worker.v1`
 
-Status: **Proposed** (2026-10-26), not implemented. Design deliverable of [WP-M1-06](WORK_PACKAGES.md#wp-m1-06-worker-protocol-schemas) ([#7](https://github.com/rluders/amaru/issues/7)). Implementation is M5; the contract package that will hold the final `.proto` files and fixtures is created at M2 ([repository layout](../engineering/repository-layout.md), [CONTRACT_VERSIONING](CONTRACT_VERSIONING.md)). No `.proto` file or directory is added to the repository now ([AGENTS.md](../../AGENTS.md) rule 5); the draft lives here as reviewable text.
+Status: **Draft contract; canonical Protobuf source and Worker fixtures exist** in `packages/contracts`. No running Runtime endpoint or cross-product conformance is claimed by this document. The canonical source is `packages/contracts/proto/amaru/worker/v1/worker.proto`; update that file, not a parallel schema copy. The protocol remains subject to the accepted Platform/Runtime ownership boundary in ADR-0082.
 
-Applies [ADR-0029](adr/0029-worker-protocol-over-websocket-and-protobuf.md) (WebSocket + Protobuf, package `amaru.worker.v1`), [ADR-0024](adr/0024-remote-worker-registration-identity-and-delivery.md) (enrollment, Ed25519 identity, revision, secrets), [ADR-0042](adr/0042-durable-execution-with-explicit-restart-semantics.md) and [ADR-0044](adr/0044-restart-semantics-clarifications-from-the-m1-spike.md) (leases, idempotency, fenced results). Lifecycle: [EXECUTION_ENVIRONMENTS §3](EXECUTION_ENVIRONMENTS.md#3-worker-lifecycle-and-protocol-draft).
+Applies [ADR-0029](adr/0029-worker-protocol-over-websocket-and-protobuf.md) (WebSocket + Protobuf, package `amaru.worker.v1`), [ADR-0024](adr/0024-remote-worker-registration-identity-and-delivery.md) (Host enrollment, Ed25519 identity, revision and secrets), [ADR-0042](adr/0042-durable-execution-with-explicit-restart-semantics.md), [ADR-0044](adr/0044-restart-semantics-clarifications-from-the-m1-spike.md) and [ADR-0082](adr/0082-runtime-owns-execution-host-assignment-and-lease.md). Platform remains authoritative for Host enrollment/trust; Runtime is the operational protocol peer and owns Host sessions, Assignments, Leases, fencing and result disposition. Contracts owns the wire definition. Lifecycle: [EXECUTION_ENVIRONMENTS §3](EXECUTION_ENVIRONMENTS.md#3-worker-lifecycle-and-protocol-draft).
 
 ## 1. Message map
 
 | Family | Messages | Direction | Source rule |
 |---|---|---|---|
-| Handshake and enrollment | `Hello`, `Welcome`, `ChallengeResponse`, `Authenticated` | W→P, P→W, W→P, P→W | ADR-0024: one-time token, Ed25519 signed challenge, short-lived session; version negotiation (ADR-0029). |
-| Offer | `Offer` | W→P | Pull-based dispatch: the Worker announces free slots. |
-| Assignment | `Assignment`, `AcceptAttempt`, `RejectAttempt` | P→W, W→P | Lease starts on accept. Carries `attempt_id`, `Revision`, `idempotency_key`, `capability_idempotent`. |
-| Lease | `LeaseRenew`, `LeaseRelease`, `LeaseRevoked` | W→P, W→P, P→W | Heartbeat 10 s, Lease 30 s by default (periods are set in `Authenticated`). Expiry is decided in PostgreSQL, not by the Worker. |
-| Events and result | `StepEvents`, `Result`, `ResultAck` | W→P, W→P, P→W | Platform assigns `seq`; Worker ordinals deduplicate only. Duplicate completions are ignored by `attempt_id`. |
-| Cancel and drain | `Cancel`, `Drain` | P→W, W→P | `Cancel` asks the Worker to end the attempt's whole process tree within a grace period; the attempt and its Lease end with the Worker's `cancelled` Result (implemented, FEAT-EXE-003). |
-| Secrets | `SecretDelivery` | P→W | Scoped to the Step, memory only, wiped at Lease end, redacted from Events. |
+| Handshake and enrollment | `Hello`, `Welcome`, `ChallengeResponse`, `Authenticated` | W→R, R→W, W→R, R→W | Host proves its enrolled identity to Runtime. Platform remains authoritative for Host registration/public key/revocation and supplies a versioned trust projection; Runtime validates it and negotiates the protocol major. |
+| Offer | `Offer` | W→R | Pull-based dispatch: the Host announces free slots to Runtime. |
+| Assignment | `Assignment`, `AcceptAttempt`, `RejectAttempt` | R→W, W→R | Runtime offers the Assignment and owns accept/reject disposition. Carries `attempt_id`, `Revision`, `idempotency_key`, `capability_idempotent` and a bounded Assignment authority. |
+| Lease | `LeaseRenew`, `LeaseRelease`, `LeaseRevoked` | W→R, W→R, R→W | Runtime owns Lease issue/renewal/expiry/revocation and fencing. Heartbeat/Lease periods remain negotiated values; exact operational defaults must be reconciled with Runtime configuration. |
+| Events and result | `StepEvents`, `Result`, `ResultAck` | W→R, W→R, R→W | Runtime validates/fences results and assigns source ordering per Execution. Platform assigns the Project journal cursor only after authenticated ingestion. Host ordinals deduplicate messages only. |
+| Cancel and drain | `Cancel`, `Drain` | R→W, W→R | Runtime asks the Host to end the attempt's process tree within a grace period; the attempt and Lease end through Runtime's accepted result disposition. |
+| Secrets | `SecretDelivery` | R→W | Platform authorizes the secret reference; Runtime delivers only the scoped value for the assigned Step/Lease. Memory-only, wiped at Lease end, redacted from Events. |
 | Errors | `ProtocolError` | both | Unsupported version, authentication failure, revocation, malformed frame. |
 
-Large payloads (Artifacts, logs over a threshold) do not use this socket: resumable HTTP uploads or presigned S3 URLs ([ADR-0017](adr/0017-content-addressed-artifact-store-filesystem-or-s3.md)). `OutputRef.upload_ref` points to them.
+Large payloads (Artifacts, logs over a threshold) do not use this socket. Upload is mediated by Runtime; Hosts do not write directly to Platform Artifact/Evidence endpoints. Platform verifies content and commits Artifact metadata under ADR-0017/0079. `OutputRef.upload_ref` identifies the mediated upload.
 
 ## 2. Reliability and idempotency fields
 
-- **Application acks.** `Envelope.message_id` is strictly increasing per sender and session; `ack_id` is the highest received. On reconnect the Worker sends `Hello.session_id` and `last_ack_id`; the Platform resends unacknowledged messages (ADR-0029).
+- **Application acks.** `Envelope.message_id` is strictly increasing per sender and session; `ack_id` is the highest received. On reconnect the Host sends `Hello.session_id` and `last_ack_id`; Runtime resends unacknowledged messages (ADR-0029).
 - **Attempt identity.** `attempt_id` scopes results and events. A second `Result` for the same `attempt_id` gets `RESULT_DISPOSITION_DUPLICATE` and changes nothing.
-- **Fencing.** `Lease.fencing_token` increases on every lease of a Step. `Result`, `StepEvents`, `LeaseRenew` and `SecretDelivery` carry it. A message with a token below the Step's current one is rejected; for a `Result` the Platform answers `RESULT_DISPOSITION_REJECTED_STALE` and records `result.rejected_stale` (ADR-0044 point 4). The Worker must stop work on `LeaseRevoked`.
-- **Side-effect keys.** `Assignment.idempotency_key` is stable across attempts of the same Step and is the key the Capability must pass to anything externally visible. `capability_idempotent` reflects the Capability catalog flag the Platform used to decide a retry ([ADR-0042](adr/0042-durable-execution-with-explicit-restart-semantics.md)); the Worker does not decide retries.
-- **Attempts.** Which outcomes consume an attempt is Platform policy (ADR-0044 point 5), not a protocol field. `RESULT_OUTCOME_FAILED` is a reported failure; interruption, timeout and lease loss are Platform-observed and have no `Result`.
-- **Timeouts.** `Assignment.deadline` is informative for the Worker; the Platform enforces `timed_out` (ADR-0044 point 3).
+- **Fencing.** `Lease.fencing_token` increases on every lease of a Step. `Result`, `StepEvents`, `LeaseRenew` and `SecretDelivery` carry it. A message with a token below the Step's current one is rejected; for a `Result` Runtime answers `RESULT_DISPOSITION_REJECTED_STALE` and records the stale-result fact for Platform ingestion (ADR-0044 point 4). The Worker must stop work on `LeaseRevoked`.
+- **Side-effect keys.** `Assignment.idempotency_key` is Runtime-issued and stable across attempts of the same Step; it is the key the Capability must pass to anything externally visible. `capability_idempotent` reflects the Capability catalog flag used by Runtime under Platform policy ([ADR-0042](adr/0042-durable-execution-with-explicit-restart-semantics.md)); the Host does not decide retries.
+- **Attempts.** Runtime applies attempt/recovery semantics under the applicable Platform Policy (ADR-0044 point 5), not a protocol field. `RESULT_OUTCOME_FAILED` is a reported failure; interruption, timeout and lease loss are Runtime-observed and may have no Host `Result`.
+- **Timeouts.** `Assignment.deadline` is informative for the Worker; Runtime enforces `timed_out` (ADR-0044 point 3).
 
 ## 3. In-process transport (embedded Worker)
 
 The embedded Worker uses the same `Envelope` messages over an in-process, ordered, reliable channel. Differences, all deliberate:
 - No WebSocket framing, TLS, enrollment or key challenge: the process boundary is the trust boundary; `Hello`/`Welcome` still run so version negotiation and `Manifest` are exercised by the same code.
-- The embedded Worker lives and dies with the Platform: after a Platform restart its `running` Steps are recovered at once ([ADR-0044](adr/0044-restart-semantics-clarifications-from-the-m1-spike.md) point 2). Acks and resume (`last_ack_id`) therefore do not span restarts for it.
+- The embedded Host lives and dies with Runtime: after a Runtime restart its `running` Steps are recovered under ([ADR-0044](adr/0044-restart-semantics-clarifications-from-the-m1-spike.md) point 2). Acks and resume (`last_ack_id`) therefore do not span restarts for it.
 - Messages are still encoded (or at least pass through the same types) so the in-process path cannot drift from the wire path; conformance fixtures run against both ([CONTRACT_VERSIONING](CONTRACT_VERSIONING.md)).
 
 ## 4. Security notes
 
 - Secrets only in `SecretDelivery`, never in `Assignment`, `StepEvents`, `Result` or any error text. `Revision.credential_secret_ref` names a secret delivered separately; it is not the credential.
 - `SecretValue.value` is `bytes` so it can be zeroed; implementations must not log protocol frames that can contain it.
-- Events carry text already redacted on the Worker (known secret values removed before leaving it) and are redacted again on the Platform ([DATA_ARCHITECTURE §5](DATA_ARCHITECTURE.md#5-retention-and-redaction)).
+- Events carry text already redacted on the Host (known secret values removed before leaving it) and are redacted again by Runtime and, before durable capture, Platform ([DATA_ARCHITECTURE §5](DATA_ARCHITECTURE.md#5-retention-and-redaction)).
 - `OutputRef.claimed_sha256` is a claim; the Platform hashes content itself.
-- Authorization stays on the Platform: a Worker only receives Capabilities its Environment Policy allows, and consequential Capabilities need Grants or Approvals before assignment (EXECUTION_ENVIRONMENTS §3).
+- Platform owns Policy, Grants and Approval decisions. Runtime validates the bounded authorization context and attenuates it to the exact Assignment/Lease; the Host receives only the minimum authorized context and never evaluates Policy or receives a reusable Project-wide credential (EXECUTION_ENVIRONMENTS §3).
 - Unknown fields are ignored by receivers; unknown `oneof` bodies produce `ERROR_CODE_MALFORMED` only if the version was negotiated as equal, otherwise they are skipped (additive evolution, [ADR-0025](adr/0025-api-and-protocol-versioning-policy.md)). Exact behavior is a decision for the M2 contract work.
 
 ## 5. Schema draft
@@ -98,7 +98,7 @@ message Hello {
   bytes public_key = 4;
   string worker_version = 5;
   Manifest manifest = 6;
-  // Session resume: last message_id received from the Platform.
+  // Session resume: last message_id received from Runtime.
   uint64 last_ack_id = 7;
   // Empty for a new session.
   string session_id = 8;
@@ -155,7 +155,7 @@ message Assignment {
   Revision revision = 6;
   google.protobuf.Timestamp deadline = 7;
   Lease lease = 8;
-  // Platform-assigned key for side effects of idempotent Capabilities.
+  // Runtime-issued key for side effects of idempotent Capabilities.
   string idempotency_key = 9;
   // Declared by the Capability catalog (ADR-0042).
   bool capability_idempotent = 10;
@@ -166,7 +166,7 @@ message Assignment {
   RemoteJob remote_job = 12;
 }
 
-// RemoteJob identifies a job that runs outside the Platform and the Worker, for
+// RemoteJob identifies a job that runs outside Runtime and the Host, for
 // example at a remote service. A Worker records it with a StepEvent of type
 // "remote_job" (data_json: {"id": "...", "resumable": true|false}) as soon as the
 // service accepts the work (ADR-0042 rule 2).
@@ -180,7 +180,7 @@ message RemoteJob {
 message Revision {
   string repository = 1;
   string commit_sha = 2;
-  // Short-lived, repository-scoped credential, if the Platform issues one.
+  // Short-lived, repository-scoped credential, if Platform authorization permits Runtime to issue one.
   // Delivered through SecretDelivery, never inline.
   string credential_secret_ref = 3;
 }
@@ -225,7 +225,7 @@ message LeaseRelease {
   uint64 fencing_token = 2;
 }
 
-// Platform to Worker: the Worker no longer holds the Lease.
+// Runtime to Host: the Host no longer holds the Lease.
 message LeaseRevoked {
   string attempt_id = 1;
   string reason = 2;
@@ -236,7 +236,7 @@ message LeaseRevoked {
 message StepEvents {
   string attempt_id = 1;
   uint64 fencing_token = 2;
-  // Worker-local ordinal, used only to deduplicate; the Platform assigns the
+  // Host-local ordinal, used only to deduplicate; Runtime assigns the
   // authoritative per-Execution seq.
   repeated StepEvent events = 3;
 }
