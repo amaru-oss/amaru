@@ -38,6 +38,9 @@ Runtime is an independently deployable daemon/service with its own API and an op
 - Scheduling, concurrency, retries, timeouts, cancellation, recovery and durable timers.
 - Assignment creation, dispatch, acceptance, Lease renewal, expiry and fencing.
 - Worker/Execution Host coordination and Provider resolution.
+- Containerized execution is the default for Runtime work on both the local host and remote Environment Workers. Podman is the preferred container provider; Docker and other compatible providers may be supported through the same provider/strategy abstraction. Native-process execution, if retained, is an explicit opt-in/exception and never an automatic fallback.
+- Runtime owns the execution strategy/provider lifecycle, container creation, workspace mounts, resource limits, cancellation and cleanup. Workloads/agents never receive the host's container runtime socket/API or unrestricted host filesystem access.
+- Environment Workers extend this existing container-based execution model to other machines and capabilities; they do not replace it or make remote execution mandatory.
 - Context assembly for a specific execution, using explicit and versioned inputs.
 - Production of output bytes and execution Evidence facts for submission to Platform's Artifact and Evidence capture boundaries.
 - Runtime-local execution events and durable result outbox; the authoritative Project journal and replay surface remain Platform-owned.
