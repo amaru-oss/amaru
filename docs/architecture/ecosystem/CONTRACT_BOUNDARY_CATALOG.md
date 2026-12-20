@@ -8,7 +8,7 @@ The canonical contract source remains `packages/contracts` in the current Amaru 
 
 Apply the accepted boundaries:
 
-- **Platform:** Organization/Project identity, Policy, Grants, Approval decisions, Work, Project journal/cursors, governance audit, Usage accounting, Artifact metadata/storage and durable Evidence capture.
+- **Platform:** Organization/Project identity, Runtime and Host administrative registration/trust, Policy, Grants, Approval decisions, Work, Project journal/cursors, governance audit, Usage accounting, Artifact metadata/storage and durable Evidence capture.
 - **Runtime:** Workflow execution, Execution/Step Execution state, Assignment/Lease, Execution Host sessions, Provider invocation, operational event facts and Delivery Loop orchestration.
 - **Contracts:** canonical interface shapes, versioning, compatibility declarations, fixtures and conformance rules; no business logic or independent domain authority.
 - **Experience/Brain:** consumers/advisors; neither creates authoritative domain state or authorization.
@@ -57,7 +57,7 @@ The package is currently versioned `0.x`. The package version is a maturity/rele
 | Execution result handoff | Runtime → Platform | Worker Result, Execution/Step schemas, ADR-0079 | Runtime report envelope, source ordering, accepted-attempt attestation, outbox identity/fingerprint, ingestion receipt and replay/conflict behavior. |
 | Artifact/Evidence capture | Runtime → Platform | OutputRef, Artifact and Evidence shapes | Upload path, content hash verification, artifact durability acknowledgement, Evidence completeness and immutable historical snapshot. |
 | Approval gate | Platform → Runtime | Approval and decision schemas | Decision reference bound to exact Execution occurrence, Evidence digest, scope, authority and validity; Runtime gate reference and resume semantics. |
-| Host trust/session | Platform → Runtime → Host | Worker handshake and key proof | Separate administrative enrollment from Runtime session; trust projection, challenge lifecycle, bounded Host assignment authority and revocation handling. |
+| Host trust/session | Platform → Runtime → Host | Accepted ADR-0082/0087; Worker handshake and key proof | Separate administrative enrollment from Runtime session; versioned Host trust projection, challenge lifecycle, bounded Host Assignment authority and revocation handling. |
 | Runtime operational events | Runtime → Platform Project journal | Event union and Worker StepEvents | Runtime event identity/source sequence, authenticated report, ordering preservation, idempotent ingestion and Platform cursor assignment. |
 | Delivery Loop control/read | Platform ↔ Runtime; clients read Platform | DeliveryLoopLedger GET and decision Event | Opt-in/policy, enable/pause/resume/cancel commands, control acknowledgement, dispatch reference, phase source/projection semantics and report receipt. |
 | Governance audit | Platform → authorized audit consumers | Approval/Grant/Policy related Events | Dedicated audit contract/read model; Project journal is not sufficient. |
