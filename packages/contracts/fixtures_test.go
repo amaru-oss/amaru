@@ -465,7 +465,8 @@ func TestWorkDispatchSnapshotBindings(t *testing.T) {
 				Revision int    `json:"revision"`
 				Hash     string `json:"hash"`
 				Steps []struct {
-					ID string `json:"id"`
+					ID         string `json:"id"`
+					Capability string `json:"capability"`
 				} `json:"steps"`
 				Edges []struct {
 					From string `json:"from"`
@@ -492,6 +493,9 @@ func TestWorkDispatchSnapshotBindings(t *testing.T) {
 				ID   string `json:"id"`
 			} `json:"binding"`
 			ExpiresAt string `json:"expiresAt"`
+			Permissions []struct {
+				Capability string `json:"capability"`
+			} `json:"permissions"`
 		} `json:"authorizationContext"`
 	}
 	if err := json.Unmarshal(b, &d); err != nil {
@@ -552,6 +556,15 @@ func TestWorkDispatchSnapshotBindings(t *testing.T) {
 		t.Fatal("Workflow graph contains a cycle")
 	}
 	a := d.AuthorizationContext
+	permitted := make(map[string]bool, len(a.Permissions))
+	for _, permission := range a.Permissions {
+		permitted[permission.Capability] = true
+	}
+	for _, step := range w.Definition.Steps {
+		if step.Capability != "" && !permitted[step.Capability] {
+			t.Fatalf("Authorization Context does not cover Workflow Capability %q", step.Capability)
+		}
+	}
 	if a.ContextID == "" || a.PlatformInstanceID != d.PlatformInstanceID ||
 		a.RuntimeAudience != d.RuntimeAudience || a.Scope.OrganizationID != d.OrganizationID ||
 		a.Scope.ProjectID != d.ProjectID || a.Binding.Kind != "work_dispatch" || a.Binding.ID != d.DispatchID {
