@@ -60,10 +60,9 @@ Provider binaries and Provider protocol invocations remain Runtime-owned under A
 
 ### 3. Plugin Host identity and authority
 
-- The per-Organization plugin-host process is a Runtime-managed supervisor/execution boundary, not the Runtime product identity, an Execution Host identity, a human principal or an Agent identity. Its internal process/session identity authenticates the supervisor to Runtime control and lifecycle APIs only; it is not exposed to plugin code and does not itself grant the union of all hosted plugins' capabilities.
-- Each isolated plugin instance (one instance per plugin per Organization, as preserved by ADR-0040) receives a separate, least-privilege workload identity/authority binding to Organization, installation, package/version/digest, its enabled component set, permitted host functions and Project scope where applicable. Multiple plugin instances sharing the per-Organization supervisor must never share this plugin workload identity or credential.
-- The plugin-instance identity is distinct from Runtime and Execution Host machine identities. Whether Platform issues the instance credential directly or Runtime derives a short-lived session credential from a Platform-signed desired-state grant, including key/token lifecycle and proof format, remains open under Q79; either design must preserve the per-instance isolation and prevent the supervisor from widening authority.
-- Runtime validates the Platform-issued trust/authorization snapshot before process start and before consequential host-function calls. The supervisor may route a request only under the calling plugin instance's identity and grant; it cannot substitute its own process identity for plugin authority. Expired, revoked, mismatched or insufficient authority fails closed.
+- A plugin-host process is a Runtime-managed execution host role, not the Runtime product identity, an Execution Host identity, a human principal or an Agent identity.
+- Each plugin-host process/instance receives a distinct machine identity bound to Organization, plugin package/version/digest, enabled component set and permitted host functions. It is audience-bound, short-lived/revocable and cannot be used as a general Runtime or Host credential.
+- Runtime validates the Platform-issued trust/authorization snapshot before process start and before consequential host-function calls. Expired, revoked, mismatched or insufficient authority fails closed.
 - Plugin key-value state is Runtime-owned, namespaced by Organization, plugin package/version and component. A plugin cannot read another plugin's state or treat its private state as authoritative Work, Project, Policy, Approval or Evidence. State migration across package versions is explicit and versioned; retention/backup details remain Contracts/operations work.
 - A plugin component receives no general Project session, broad Platform bearer token, database credential, private signing key or unrestricted environment. Secret values are delivered only for the authorized operation and are redacted from output/events.
 - Plugin code cannot create Grants, approve actions, change publisher trust, alter its own permissions, mutate Work state directly or write Project journal Events. It submits versioned command requests through authorized host functions; Platform validates and commits authoritative state/events.
@@ -98,7 +97,7 @@ No prior ADR is wholly superseded. The amendments change plugin execution placem
 
 ## Consequences
 
-- Runtime requires a per-Organization plugin-host supervisor identity plus a separate bounded workload identity and durable state boundary for each plugin instance.
+- Runtime requires a plugin-host supervisor, plugin-scoped durable state boundary and bounded per-plugin/Organization execution identity.
 - Platform requires a versioned desired-state/trust/authorization handoff and authorized event/command contracts; it remains the plugin registry and governance authority.
 - Experience needs a separate UI component loading/sandbox contract; UI plugins do not run in Runtime.
 - Contracts must define plugin manifest, component target, desired-state snapshot, host-function request, event subscription/replay, plugin-host identity and lifecycle report shapes.
