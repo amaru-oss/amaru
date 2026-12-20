@@ -118,7 +118,7 @@ Exit gate:
 Actions:
 - Inventory services/platform coordinator, execution state, event, Artifact, Worker and Provider code.
 - Decide what can be reused as behavior/reference versus what must be redesigned.
-- Define Runtime-owned persistence and operational event history.
+- Define Runtime-owned Execution/Assignment/Lease persistence and operational outbox; preserve Platform ownership of Project Work state, the authoritative Project journal, Artifact metadata/storage and durable Evidence capture.
 - Implement durable Workflow/Execution lifecycle, Assignment and Lease semantics.
 - Implement local Execution Host using the same contract as remote Hosts.
 - Integrate Platform authorization context and secret delivery.
@@ -128,7 +128,7 @@ Exit gate:
 - Local and remote Host paths pass the same contract suite.
 - Runtime cannot execute beyond its bounded authorization context.
 - Platform unavailability, Policy revocation and Runtime restart have explicit tested behavior.
-- Results are recorded as Evidence, not accepted as authority.
+- Runtime reports accepted attempt facts as Evidence inputs; Platform owns durable Evidence capture. Execution success is not Work acceptance or organizational authority.
 
 ### Phase 6 — Brain and Experience integration
 
