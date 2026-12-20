@@ -1,0 +1,443 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/RuntimeExecutionReport.json",
+  "title": "RuntimeExecutionReport",
+  "description": "Immutable report for one committed Runtime transaction affecting one Execution. reportSequence is monotonic per Execution; each Event has its own sourceSequence and stable sourceEventId. payloadFingerprint is SHA-256 over the canonical report with this field omitted. projectId is a selector, not authority: Platform derives Project/Organization scope from authenticated Runtime registration. Step capability inputs and Platform-owned UsageRecord objects are omitted from executionSnapshot; UsageReport measurements are carried separately.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "reportId",
+    "payloadFingerprint",
+    "runtimeId",
+    "runtimeAudience",
+    "projectId",
+    "executionId",
+    "reportSequence",
+    "occurredAt",
+    "executionSnapshot",
+    "events",
+    "usage",
+    "artifactUploads",
+    "evidence",
+    "completeness"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "reportId": {
+      "$ref": "Ulid.json"
+    },
+    "payloadFingerprint": {
+      "$ref": "Digest.json"
+    },
+    "runtimeId": {
+      "$ref": "Ulid.json"
+    },
+    "runtimeAudience": {
+      "$ref": "Ulid.json"
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "executionId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reportSequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "occurredAt": {
+      "$ref": "Timestamp.json"
+    },
+    "executionSnapshot": {
+      "$ref": "Execution.json"
+    },
+    "work": {
+      "type": "object",
+      "required": [
+        "workPackageId",
+        "workPackageVersion",
+        "workItemId",
+        "workItemVersion"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "workPackageId": {
+          "$ref": "WorkPackageId.json"
+        },
+        "workPackageVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "workItemId": {
+          "$ref": "WorkItemId.json"
+        },
+        "workItemVersion": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "workflow": {
+      "type": "object",
+      "required": [
+        "workflowSnapshotId",
+        "workflowId",
+        "workflowRevision",
+        "definitionHash"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "workflowSnapshotId": {
+          "$ref": "Ulid.json"
+        },
+        "workflowId": {
+          "$ref": "WorkflowId.json"
+        },
+        "workflowRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "definitionHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "acceptedResult": {
+      "type": "object",
+      "required": [
+        "stepExecutionId",
+        "stepId",
+        "attemptId",
+        "assignmentId",
+        "leaseId",
+        "fencingToken",
+        "outcome",
+        "acceptedAt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "stepExecutionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stepId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attemptId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "assignmentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "leaseId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fencingToken": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "outcome": {
+          "enum": [
+            "succeeded",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "acceptedAt": {
+          "$ref": "Timestamp.json"
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "sourceEventId",
+          "sourceSequence",
+          "kind",
+          "at"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "sourceEventId": {
+            "$ref": "Ulid.json"
+          },
+          "sourceSequence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "kind": {
+            "type": "string",
+            "pattern": "^[a-z_]+(\\.[a-z_]+)+$"
+          },
+          "at": {
+            "$ref": "Timestamp.json"
+          },
+          "stepId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "data": {
+            "type": "object",
+            "description": "Redacted public event facts; never include secret values.",
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    "usage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "stepExecutionId",
+          "attemptId",
+          "capturedAt",
+          "reports"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "stepExecutionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "attemptId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "capturedAt": {
+            "$ref": "Timestamp.json"
+          },
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "UsageReport.json"
+            }
+          }
+        }
+      }
+    },
+    "artifactUploads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "uploadRef",
+          "role",
+          "claimedHash",
+          "stepExecutionId",
+          "attemptId"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "uploadRef": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Opaque, report/attempt-scoped upload reference; not a reusable credential."
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "claimedHash": {
+            "$ref": "Digest.json"
+          },
+          "stepExecutionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "attemptId": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "stepExecutionId",
+          "attemptId",
+          "uploadRef",
+          "contentHash",
+          "format",
+          "capturedAt"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "context",
+              "diff",
+              "log",
+              "check",
+              "workspace_snapshot"
+            ]
+          },
+          "stepExecutionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "attemptId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uploadRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "contentHash": {
+            "$ref": "Digest.json"
+          },
+          "format": {
+            "type": "string",
+            "minLength": 1
+          },
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "capturedAt": {
+            "$ref": "Timestamp.json"
+          }
+        }
+      }
+    },
+    "completeness": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "status"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "context",
+              "diff",
+              "log",
+              "check",
+              "usage",
+              "workspace_snapshot"
+            ]
+          },
+          "stepExecutionId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "attemptId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "captured",
+              "pending",
+              "unavailable",
+              "not_applicable"
+            ]
+          },
+          "reason": {
+            "enum": [
+              "recorder_not_implemented",
+              "producer_failed",
+              "not_yet_produced",
+              "not_recorded",
+              "not_applicable"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "captured"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "not": {
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "pending",
+                    "unavailable",
+                    "not_applicable"
+                  ]
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "required": [
+                "reason"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "allOf": [
+    {
+      "properties": {
+        "executionSnapshot": {
+          "properties": {
+            "steps": {
+              "items": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "input"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "usage"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
