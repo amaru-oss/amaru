@@ -48,8 +48,8 @@ The authority decisions for this phase are accepted and indexed:
 15. Cross-product trust/dispatch/report/receipt envelope semantics (ADR-0091).
 16. Authorization-context signing, Platform key trust and revocation epochs (ADR-0092).
 17. Runtime registration, Host trust projection and ordered trust revocation (ADR-0095).
-17. Unified signed Execution Dispatch, optional Work association, immutable inputs and one-time Runtime consumption (ADR-0093).
-18. Worker v2 major with canonical Project scope and attenuated Assignment authority; v1 remains unchanged (ADR-0094).
+18. Unified signed Execution Dispatch, optional Work association, immutable inputs and one-time Runtime consumption (ADR-0093).
+19. Worker v2 major with canonical Project scope and attenuated Assignment authority; v1 remains unchanged (ADR-0094).
 
 Exit gate:
 - Each critical authority boundary has one owner.
