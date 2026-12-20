@@ -46,9 +46,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 200,
-          "not": {
-            "const": "*"
-          }
+          "pattern": "^[^*]+$"
         },
         "runtimeId": {
           "type": "string",
