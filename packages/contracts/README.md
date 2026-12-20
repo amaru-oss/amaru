@@ -67,8 +67,8 @@ Passing `make contracts-test`, `make contracts-proto` and `make contracts-ts` pr
 Before enabling cross-product Runtime integration, close or explicitly defer the architecture gates Q72–Q81 and add semantic conformance tests for:
 - machine-identity enrollment/session proof, purpose separation, key binding, rotation, revocation and trust freshness;
 - mutual peer authentication and exact Runtime audience binding for Platform↔Runtime and Runtime↔Host transports;
-- Platform Runtime-audience selection and signed Execution Dispatch one-time consumption;
-- report-stream ordering/replay separately from per-Execution Event sequence, preferably isolating gaps to one Execution rather than blocking unrelated work;
+- Platform Runtime-audience selection before signing (static Organization/Project placement proposed under ADR-0101, Q77) and signed Execution Dispatch one-time consumption;
+- report-stream ordering/replay separately from per-Execution Event sequence, with per-Execution gap isolation proposed under ADR-0100 (Q75);
 - Runtime outbox, Platform receipt idempotency, Project cursor assignment and source-to-public Event projection;
 - scoped Artifact transfer and durable capture acknowledgement;
 - immutable Platform-captured Evidence snapshots, field-level redaction, completeness and retry/attempt selection; Evidence reads must not query live Runtime state (Q73);
