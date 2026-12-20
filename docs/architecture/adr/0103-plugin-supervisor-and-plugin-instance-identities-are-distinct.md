@@ -11,7 +11,7 @@ deciders: Ricardo Lüders
 
 ADR-0040 preserves one isolated plugin-host process per Organization and one plugin instance per plugin per Organization. Accepted ADR-0089 moves process supervision to Runtime and requires bounded plugin-host identity, but its phrase "process/instance" leaves an important cardinality ambiguity: a shared supervisor process may host multiple isolated plugin instances, and a single process credential must not become the union of every plugin's granted authority.
 
-This is a security boundary, not merely naming. A compromise of one plugin instance must not let it invoke another plugin's host functions, read its private state, or inherit the supervisor's lifecycle authority.
+This is a security boundary, not merely naming. A compromise of one plugin instance must not let it invoke another plugin's host functions, read its private state, or inherit the supervisor's lifecycle authority. This proposal concerns the `logic` target hosted under ADR-0040; it does not define one universal identity for `service`, `worker-adapter` or `local-adapter` targets, whose authority remains bound to their own Runtime process/container or Execution Host/Lease boundary under ADR-0089.
 
 ## Decision
 
@@ -24,7 +24,7 @@ Propose two distinct identity/authority layers:
    - Is not the Runtime product identity, Execution Host identity, human principal or Agent identity.
 
 2. **Per-plugin-instance workload identity**
-   - One identity per plugin instance per Organization, preserving ADR-0040's cardinality; it is not one identity per shared supervisor process.
+   - One identity per `logic` plugin instance per Organization, preserving ADR-0040's cardinality; it is not one identity per shared supervisor process. Other component targets use their target-specific Runtime/Host execution authority and do not inherit this identity.
    - Is bound to Organization, installation identity, immutable package/version/digest, enabled component set and permitted host functions. Project scope is included only where the grant is Project-specific; otherwise each consequential request carries its own bounded Project authorization.
    - Is used for every plugin-originated host-function call, Event subscription and command request. The supervisor cannot substitute its own identity or combine identities.
    - Has independent enable/disable, revocation and package-upgrade lifecycle. A new package digest/activation does not inherit the prior instance's credential implicitly.
