@@ -51,5 +51,37 @@
       "$ref": "Timestamp.json"
     }
   },
-  "description": "A complete Platform-owned Runtime registration record. An active Runtime must have at least one active key; enforce that semantic invariant when consuming the projection."
+  "description": "A complete Platform-owned Runtime registration record. An active Runtime must have at least one active key; enforce that semantic invariant when consuming the projection. An active registration must include at least one active key.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "active"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "keys": {
+            "contains": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "const": "active"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "minContains": 1
+          }
+        }
+      }
+    }
+  ]
 }
