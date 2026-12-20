@@ -5,6 +5,8 @@
   "type": "object",
   "required": [
     "keyId",
+    "algorithm",
+    "publicKey",
     "fingerprint",
     "status",
     "activatedAt"
@@ -16,8 +18,17 @@
       "minLength": 1,
       "maxLength": 128
     },
+    "algorithm": {
+      "const": "Ed25519"
+    },
+    "publicKey": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$",
+      "description": "Raw 32-byte Ed25519 public key encoded as unpadded base64url."
+    },
     "fingerprint": {
-      "$ref": "Digest.json"
+      "$ref": "Digest.json",
+      "description": "SHA-256 fingerprint of the decoded publicKey bytes; consumers must verify this binding."
     },
     "status": {
       "enum": [
