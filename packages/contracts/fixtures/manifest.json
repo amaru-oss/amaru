@@ -2859,14 +2859,14 @@
       "schema": "RuntimeTrustProjection.json",
       "kind": "invalid",
       "expect": "invalid",
-      "error": "not@/payload/audience"
+      "error": "pattern@/payload/audience"
     },
     {
       "file": "control/v1/AuthorizationContext/invalid-wildcard-audience.json",
       "schema": "AuthorizationContext.json",
       "kind": "invalid",
       "expect": "invalid",
-      "error": "not@/payload/audience"
+      "error": "pattern@/payload/audience"
     },
     {
       "file": "control/v1/AuthorizationContext/invalid-empty-operations.json",
