@@ -29,7 +29,7 @@ Platform is the authority for Project identity, Project authorization, Work Pack
 
 - Platform owns the canonical Project identity and its Organization/Instance association. A repository URL, local clone, Git branch, Work key or caller-supplied Project identifier is not independently authoritative.
 - Every Work command and read is scoped to one Platform-authorized Project, preserving ADR-0062, ADR-0070 and the redacted behavior for foreign or inaccessible resources.
-- A Runtime request carries an explicit Project reference and is accepted only when its authenticated Runtime identity and bounded authorization context permit that Project and requested operation under ADR-0078.
+- A Runtime request carries an explicit Project reference and a Platform-authorized Work dispatch reference. Platform validates the current Work Item version and Project/Workflow association before issuing that dispatch authority; a stale version is rejected at the Platform command boundary. Runtime accepts the request only when its authenticated identity, bounded authorization context and dispatch reference permit that exact Project, Work Item, version and operation under ADR-0078.
 - Runtime does not resolve Project authority from a Git remote, repository path, Work key or ambient process configuration.
 - Two clones of the same canonical Project share Platform Work state. A clone does not create a second Work authority or independent Work history.
 
@@ -37,7 +37,7 @@ Platform is the authority for Project identity, Project authorization, Work Pack
 
 - Project definitions remain in the Git-backed `.amaru/` tree under ADR-0043. Platform remains responsible for authorized Project access and for the existing Workflow revision discovery/index behavior.
 - A Work Item's `workflowId` is a reference to a Workflow in the same selected Project, validated according to ADR-0076. It is not a copied Workflow definition, an authorization grant or a revision pin.
-- Before dispatching an Execution, the initiating boundary resolves the Workflow reference against the selected Project and obtains one immutable definition snapshot. The snapshot records the Workflow ID, canonical Project identity, source revision (Git commit when applicable), content hash and the relevant resolution provenance.
+- Before dispatching an Execution, Platform resolves the Workflow reference against the selected Project and obtains one immutable definition snapshot. The snapshot records the Workflow ID, canonical Project identity, source revision (Git commit when applicable), content hash and the relevant resolution provenance.
 - Runtime accepts and persists that explicit snapshot as part of the Execution's immutable input. It must not re-resolve a mutable branch, working tree or `workflowId` during retries or recovery of that Execution.
 - For a clean committed tree, the Git commit SHA and content hash identify the revision. For a local dirty working tree, the snapshot must preserve the exact content hash and dirty-state provenance required by ADR-0043; dirty content must not be represented as if it came from a clean commit. Remote/managed resolution uses an explicitly fetched commit and verifies the content hash.
 - A new Execution may resolve a newer Workflow revision. An existing Execution never silently changes revision because the branch, file, Project clone or Workflow head changes.
@@ -50,7 +50,7 @@ Platform is the authority for Project identity, Project authorization, Work Pack
 - Runtime owns the Execution-to-Work reference within its Execution record. Platform may retain the accepted report and references needed for Work history, Evidence and journal presentation, but does not mirror Runtime's mutable Execution state machine.
 - One Work Item may be associated with multiple Executions over its lifetime, including retries represented as attempts within an Execution and separately initiated follow-up Executions. The association must not imply that all such Executions are simultaneously authorized or that a later result overwrites earlier Evidence.
 - A Work Item's `workflowId` may be changed through an authorized Platform Work command. That change affects future Execution requests only; it does not rewrite the Workflow snapshot of an Execution already accepted by Runtime.
-- Runtime must reject an Execution request whose Work Item reference, Project scope, Workflow snapshot or authorization context is inconsistent. A stale Work Item version is surfaced as a conflict for the caller to resolve; Runtime must not silently execute against a different Work revision.
+- Runtime must reject an Execution request whose Work Item reference, Project scope, Workflow snapshot or authorization context is inconsistent. The Platform dispatch boundary returns a conflict when the requested Work Item version is stale. Runtime validates the exact version bound into the authenticated dispatch reference; it does not query or infer mutable Platform Work state and must not silently execute against a different Work revision.
 
 ### 4. Work state transitions and acceptance
 
