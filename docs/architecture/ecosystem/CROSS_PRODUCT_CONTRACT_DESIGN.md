@@ -23,12 +23,12 @@ Status: **accepted semantic design under ADR-0091 and ADR-0093**. The initial se
 |---|---|
 | Producer / consumer | Platform → Runtime |
 | Authority | Platform owns Host/Runtime enrollment, trust, enabled/revoked state and Project restrictions. |
-| Required semantics | Runtime identity, Organization/Instance scope, registered key fingerprint, trust revision, revocation epoch, allowed Project/Host restrictions, issued/expiry time, audience, issuer and JCS-canonicalized detached Ed25519 signature/key ID under ADR-0092. |
-| Validation | Runtime authenticates the Platform source, verifies audience/scope/freshness and fails closed for unknown, disabled, revoked or stale trust. |
+| Required semantics | Runtime identity, Organization/Instance scope, registered Ed25519 key algorithm, raw public-key bytes and SHA-256 fingerprint, trust revision, revocation epoch, allowed Project/Host restrictions, issued/expiry time, audience, issuer and JCS-canonicalized detached Ed25519 signature/key ID under ADR-0092. |
+| Validation | Runtime authenticates the Platform source, verifies that each key fingerprint matches its decoded public-key bytes, verifies audience/scope/freshness and fails closed for unknown, disabled, revoked or stale trust. |
 | Must not contain | Runtime private key, Host private key, general user session or reusable Organization-wide bearer credential. |
 | Idempotency | Same trust revision is idempotent; older revisions cannot roll back a newer revocation/enablement state. |
 
-This projection establishes whether the Runtime identity is trusted. It does not authorize a Work action or replace the separate Authorization Context.
+This projection establishes whether the Runtime identity is trusted. It does not authorize a Work action or replace the separate Authorization Context. Machine-identity challenge/proof purposes and their issuer/verifier split are proposed in ADR-0096; the four distinct purposes are `runtime_enrollment`, `host_enrollment`, `runtime_platform_session` and `host_runtime_session`. Their wire envelopes and fixtures remain a Contracts follow-up.
 
 ### 2.2 Authorization Context
 
