@@ -103,6 +103,9 @@ The Runtime API and Console remain directly accessible under the Runtime's own a
 
 ## 3. Authority and state ownership
 
+The matrix below describes the **Platform-managed integration mode**. Standalone Runtime preserves its existing local single-installation Project/workspace, ticket, Workflow, Forge and operational state model; it does not create or emulate Platform Organization/Work governance. Platform-owned Work/Project authority applies when the Runtime is connected to Platform-managed workflows.
+
+
 | Concern | Authority / owner | Operational participant |
 |---|---|---|
 | Human identity, membership and roles | Platform | Experience presents; Runtime validates supplied identity context |
