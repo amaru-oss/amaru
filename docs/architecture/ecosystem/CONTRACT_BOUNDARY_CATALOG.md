@@ -1,6 +1,6 @@
 # Amaru Cross-Product Contract Boundary Catalog
 
-Status: **architecture inventory maintained under ADR-0083**. This document records the current contract artifacts and the gaps created or exposed by the Platform/Runtime split. It is not a wire-schema specification and does not authorize implementation.
+Status: **architecture inventory maintained under ADR-0083**. This document records the current contract artifacts and the gaps created or exposed by the Platform/Runtime split. The accepted logical envelope model and field-level design are in [Cross-Product Contract Envelope Design](CROSS_PRODUCT_CONTRACT_DESIGN.md) and [ADR-0091](../adr/0091-cross-product-contracts-use-explicit-versioned-envelopes.md). It is not a wire-schema specification and does not authorize implementation.
 
 ## 1. Purpose and authority
 
