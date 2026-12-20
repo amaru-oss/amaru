@@ -89,7 +89,7 @@ Every v2 Assignment semantically requires:
 - `configuration_snapshot_digest`;
 - exactly one `workflow_snapshot_digest` or `input_snapshot_digest`;
 - `inputs_digest`, SHA-256 of the exact `inputs_json` bytes;
-- a present `AssignmentAuthorization` with context ID/digest, Policy revision, operation, resource scope, expiry, revocation epoch and `audience_worker_id`.
+- a present `AssignmentAuthorization` repeating Assignment/Project/Dispatch/Execution/Step/attempt/Lease/fencing/Capability identity, plus context ID/digest, Policy revision, operation, resource scope, expiry, revocation epoch and `audience_worker_id`.
 
 Proto3 does not express required scalar presence. The shared fixture harness therefore checks the required v2 Assignment fields in addition to parsing the Protobuf message. Runtime/Host conformance must also verify digest formats/bindings, every repeated identity field, audience equality, Project restrictions, authorization expiry no later than Lease expiry, current revocation epoch and exact Assignment/attempt binding.
 
