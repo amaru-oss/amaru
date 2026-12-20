@@ -1,0 +1,70 @@
+---
+title: Platform Project journal ingests Runtime facts without sharing Execution transactions
+status: proposed
+date: 2026-12-20
+deciders:
+---
+
+# 0098. Platform Project journal ingests Runtime facts without sharing Execution transactions
+
+## Context
+
+[ADR-0074](0074-project-change-events-for-work-workflows-and-agents.md) defines one per-Project journal cursor and originally commits Execution Event rows in the same transaction as Platform Execution state. That transaction boundary no longer exists after [ADR-0077](0077-multi-product-ecosystem-and-authority-boundaries.md) and [ADR-0087](0087-runtime-owns-durable-execution-and-restart-recovery.md) move durable Execution state to Runtime.
+
+[ADR-0079](0079-runtime-result-handoff-to-platform-evidence-and-project-journal.md) now requires Runtime to commit accepted Execution facts and an outbox in its own transaction, then Platform to ingest them idempotently and atomically commit Platform-owned Evidence, Usage, Artifact metadata, Project journal rows and an ingestion receipt. It explicitly requires the Platform journal schema to be decoupled from Runtime-private Execution Event storage.
+
+ADR-0074 remains accepted and still says that Project journal Execution rows reference execution_events through a foreign key and share the transaction that commits Execution. Read literally, that conflicts with ADR-0079 and would couple Platform storage to Runtime-private tables.
+
+## Decision
+
+Platform remains the sole authority for the Project journal, its per-Project cursor and public Event replay. Runtime remains the authority for operational Execution state and source Event facts. The two products exchange those facts only through the authenticated, idempotent report/receipt handoff in ADR-0079.
+
+### 1. Two producer classes, one Platform journal
+
+- Platform-native mutations (Work, Workflow, Agent, Team and other Platform-owned Project resources) commit their domain mutation and Project journal row in the same Platform transaction. ADR-0074's atomicity rule remains unchanged for these producers.
+- Runtime Execution facts are first committed with the accepted Runtime Execution transition and durable outbox in a Runtime-owned transaction. Runtime never writes Platform journal tables or Platform-private stores.
+- Platform ingests Runtime reports only after authenticating the registered Runtime, validating scope, source identity/sequence and payload fingerprint, and verifying required Artifact durability under ADR-0079.
+- The Platform ingestion transaction commits the accepted Runtime-derived Project journal rows together with applicable Evidence, Usage, Artifact metadata and the durable Ingestion Receipt. It does not include Runtime's Execution transaction and is not a distributed atomic commit.
+
+### 2. Journal storage and identity
+
+- The Project journal stores Platform-native change rows and Runtime-ingested fact rows behind one Platform-owned per-Project cursor.
+- Runtime-ingested rows reference stable Runtime source identity, source stream/sequence, report identity/fingerprint and the Runtime Event identity. They do not require a foreign key to Runtime-private Execution Event tables.
+- Platform assigns Project cursor values only when the ingestion transaction commits. The Project cursor is not copied from Runtime source sequence, Host-local ordinal, Execution sequence or wall-clock time.
+- A duplicate report with the same identity and fingerprint returns the original receipt and Project cursor assignments. A conflicting fingerprint, invalid source order or cross-Project binding is rejected without allocating new Project cursors.
+- Source ordering is validated within its declared Runtime stream. Cross-Runtime wall-clock order or a global causal order is not implied.
+
+### 3. Replay and delivery
+
+- [ADR-0075](0075-serve-the-project-event-stream-over-websocket.md) continues to serve committed Platform journal rows in Project cursor order. Its authorization, replay window and ResyncRequired behavior remain the client delivery contract.
+- Filtered streams may omit journal rows and therefore show non-contiguous Project cursor values on the wire, as ADR-0075 already specifies. A skipped value is not evidence of lost ingestion.
+- Runtime outbox replay and Platform receipt replay are separate from client WebSocket replay. A client cursor never acknowledges a Runtime report.
+- Governance Audit remains a separate Platform-owned record family under ADR-0086; a Project Event is not automatically an audit record.
+
+### 4. Relationship to existing ADRs
+
+- **ADR-0074:** refined. Its single Project cursor and atomic Platform-native mutation/Event rule remain. Its Execution-row foreign-key and same-transaction assumptions are superseded for Runtime-produced Execution facts by the ingestion boundary in this ADR and ADR-0079.
+- **ADR-0075:** preserved. It serves the Platform-owned committed journal; it does not read Runtime storage directly.
+- **ADR-0077/0087:** preserved. Runtime owns durable Execution and operational source facts.
+- **ADR-0079:** made explicit for the Project journal schema and source-to-cursor mapping; its outbox, receipt and Platform transaction semantics remain authoritative.
+- **ADR-0086:** preserved. Governance Audit and operational/Project Event facts remain distinct.
+
+## Consequences
+
+- Platform's Project journal schema must represent Runtime-ingested facts without foreign keys to Runtime-private Execution tables.
+- Platform ingestion must persist source identity, source ordering and receipt-to-cursor mapping so retries cannot allocate duplicate cursor values.
+- Runtime outbox and Platform journal have independent durable progress. A Runtime result may be committed while its Project Event/Evidence capture remains pending; clients must not infer Platform capture from Runtime completion.
+- Migration/backfill must preserve existing Project cursor identity and replay behavior without pretending legacy Execution rows are owned by Runtime after the boundary moves.
+- Required tests cover Runtime crash/retry, duplicate/conflicting reports, source gaps, cross-Project spoofing, Platform transaction rollback, stable receipt/cursor replay, and WebSocket replay/resync.
+- No schema migration, endpoint, implementation code or deployment topology is authorized by this proposal.
+
+## Alternatives considered
+
+- **Keep a foreign key from Platform journal rows to Runtime Execution Event tables:** rejected because it creates a cross-product storage dependency and violates product ownership.
+- **Let Runtime assign Project cursor values:** rejected because the cursor is Platform's committed journal order and must include Platform-native mutations.
+- **Write Runtime Events directly to Platform before Runtime commits:** rejected because it can publish facts for an uncommitted or fenced result.
+- **Use separate public Project streams for Platform and Runtime:** rejected because clients require one authoritative Project cursor and a unified replay boundary.
+
+## Approval
+
+Proposed by: ChatGPT. Awaiting explicit human approval; this proposal does not authorize implementation.
