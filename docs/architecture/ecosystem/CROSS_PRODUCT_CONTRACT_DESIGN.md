@@ -23,7 +23,7 @@ Status: **accepted semantic design under ADR-0091**. This document defines the l
 |---|---|
 | Producer / consumer | Platform → Runtime |
 | Authority | Platform owns Host/Runtime enrollment, trust, enabled/revoked state and Project restrictions. |
-| Required semantics | Runtime identity, Organization/Instance scope, registered key fingerprint, trust revision, revocation epoch, allowed Project/Host restrictions, issued/expiry time, audience and issuer. |
+| Required semantics | Runtime identity, Organization/Instance scope, registered key fingerprint, trust revision, revocation epoch, allowed Project/Host restrictions, issued/expiry time, audience, issuer and JCS-canonicalized detached Ed25519 signature/key ID under ADR-0092. |
 | Validation | Runtime authenticates the Platform source, verifies audience/scope/freshness and fails closed for unknown, disabled, revoked or stale trust. |
 | Must not contain | Runtime private key, Host private key, general user session or reusable Organization-wide bearer credential. |
 | Idempotency | Same trust revision is idempotent; older revisions cannot roll back a newer revocation/enablement state. |
