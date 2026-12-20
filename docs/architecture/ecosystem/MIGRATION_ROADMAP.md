@@ -37,8 +37,8 @@ Create or update ADRs for:
 4. Project/Work/Workflow/Execution data ownership (accepted ADR-0081).
 5. Operational events and governance audit.
 6. Cross-product result/Evidence/Event handoff (accepted ADR-0079).
-7. Assignment, Lease and Execution Host boundary.
-8. Contracts governance and versioning.
+7. Assignment, Lease and Execution Host boundary (accepted ADR-0082).
+8. Contracts governance and versioning (accepted ADR-0083).
 9. Rust implementation architecture.
 
 Exit gate:
@@ -227,5 +227,5 @@ Do not copy the old Go package tree mechanically. Re-derive bounded contexts and
 2. Treat ADR-0079 (cross-product result/Evidence/Event handoff) as accepted; define its versioned report, receipt and Event envelopes in Contracts.
 3. Treat ADR-0080 (Approval authority and Runtime execution gates) as accepted; define its versioned request and decision references in Contracts.
 4. Treat Project/Work ownership and immutable Workflow snapshot semantics as accepted in ADR-0081. Define any remaining Project dispatch envelope and delivery-loop behavior in Contracts/follow-up ADRs.
-5. Define Contracts governance/versioning and Assignment/Lease/Execution Host boundaries, including the Platform-authorized Work dispatch reference and immutable Workflow snapshot.
-6. Only after these decisions are accepted, decompose the next batch of implementation and migration issues.
+5. Treat Host/Assignment/Lease ownership as accepted in ADR-0082 and Contracts governance as accepted in ADR-0083. Define the versioned trust, Host session, Assignment/Lease, Work dispatch, Workflow snapshot, result, receipt and Approval contracts.
+6. Complete the Rust Platform architecture decision and any remaining delivery-loop decision before decomposing implementation and migration issues.
