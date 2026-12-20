@@ -75,7 +75,7 @@ A receipt with outcome accepted means that Runtime durably created an Execution 
 
 ### 4. Platform reconciles receipt without surrendering Work authority
 
-Platform authenticates and idempotently records WorkDispatchReceipt. It verifies that the receipt matches the issued dispatch, audience, Project, Work Package/Item versions, WorkflowSnapshot and Authorization Context.
+Platform authenticates and idempotently records WorkDispatchReceipt. It verifies that the receipt matches the issued dispatch, audience, Project, Work Package/Item versions, WorkflowSnapshot and Authorization Context. Receipt persistence, Execution association, any permitted Work state transition (or reconciliation conflict) and the Project journal fact are committed atomically.
 
 After an accepted receipt:
 - Platform records the Execution association on the Work Item/Project journal.
