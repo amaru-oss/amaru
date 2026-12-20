@@ -16,7 +16,18 @@
       "metadataDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
     },
     "usageRecordIds": [],
-    "artifactVersions": [],
+    "artifactVersions": [
+      {
+        "uploadId": "01ARZ3NDEKTSV4RRFFQ69G5FC8",
+        "grantId": "01ARZ3NDEKTSV4RRFFQ69G5FC7",
+        "artifactId": "Assets/output.bin",
+        "version": 1,
+        "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "size": 1024,
+        "mediaType": "application/octet-stream",
+        "createdAt": "2026-12-18T12:01:02Z"
+      }
+    ],
     "projectEvents": [
       {
         "sourceEventId": "01ARZ3NDEKTSV4RRFFQ69G5FC3",
