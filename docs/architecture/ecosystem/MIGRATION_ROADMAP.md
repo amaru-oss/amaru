@@ -131,6 +131,8 @@ Actions:
 - Define Runtime-owned Execution/Assignment/Lease persistence and operational outbox; preserve Platform ownership of Project Work state, the authoritative Project journal, Artifact metadata/storage and durable Evidence capture.
 - Implement durable Workflow/Execution lifecycle, Assignment and Lease semantics.
 - Implement local Execution Host using the same contract as remote Hosts.
+- Preserve the current container-first execution path when introducing the local/remote Host abstraction: Podman preferred, Docker and compatible providers supported through one strategy contract; no silent native-process fallback.
+- Reuse or explicitly reconcile the existing `bot/` container runner rather than introducing a second independent container lifecycle implementation.
 - Integrate Platform authorization context and secret delivery.
 - Preserve crash, idempotency, fencing, Evidence and no-unsafe-replay invariants.
 
