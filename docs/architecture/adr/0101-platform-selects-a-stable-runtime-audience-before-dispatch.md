@@ -15,7 +15,7 @@ Q77 leaves open how Platform selects a Runtime when an Organization has multiple
 
 ## Decision
 
-Propose explicit, static Runtime placement as the initial routing policy.
+Use explicit, static Runtime placement as the initial routing policy.
 
 - Platform owns the authoritative placement mapping. The initial resolution order is an explicit Project-to-Runtime binding, otherwise the Organization's configured default Runtime. No placement is inferred from a caller-supplied Runtime ID, Host address, Provider preference, repository, or network topology.
 - The selected Runtime must have an active Platform registration and be authorized for the Organization and canonical Project under its current trust record. Platform resolves eligibility immediately before dispatch issuance and signs the exact selected Runtime audience into the immutable Execution Dispatch.
