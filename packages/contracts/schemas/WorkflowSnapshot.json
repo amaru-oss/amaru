@@ -5,6 +5,7 @@
   "description": "Immutable executable Workflow definition for one Project dispatch. Cross-field invariants require workflowId/definition.id, workflowRevision/definition.revision and definitionHash/definition.hash to match. source.contentDigest hashes exact source bytes; definitionHash is the canonical Workflow hash. repositoryPath is normalized and relative to the Project root; workflowPath identifies the canonical workflow file. Dirty content is identified by baseCommitSha plus contentDigest, never by pretending it exists in that commit.",
   "type": "object",
   "required": [
+    "schemaVersion",
     "snapshotId",
     "projectId",
     "workflowId",
@@ -15,6 +16,9 @@
   ],
   "additionalProperties": false,
   "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
     "snapshotId": {
       "$ref": "Ulid.json"
     },
