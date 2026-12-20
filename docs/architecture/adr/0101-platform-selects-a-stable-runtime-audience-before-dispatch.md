@@ -3,7 +3,6 @@ title: Platform selects a stable Runtime audience before issuing Execution Dispa
 status: accepted
 date: 2026-12-20
 deciders: Ricardo Lüders
-deciders: Ricardo Lüders
 ---
 
 # 0101. Platform selects a stable Runtime audience before issuing Execution Dispatch
