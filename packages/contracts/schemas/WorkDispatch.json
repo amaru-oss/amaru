@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://amaru.invalid/contracts/v1/schemas/WorkDispatch.json",
   "title": "WorkDispatch",
-  "description": "Platform-issued immutable dispatch snapshot. dispatchId is the stable idempotency identity. Runtime persists these exact Work and Workflow snapshots and does not query mutable Platform state or re-resolve a Git branch. The Authorization Context permission set must cover the exact Capability/resource pairs required by the Workflow Steps; Runtime validates each Step against that bounded set. Semantic invariants require packageId/workPackage.id, workflowId/WorkflowSnapshot.workflowId, Project/Organization, Runtime audience, Platform issuer, authorizationContext binding.id/dispatchId and validity intervals to match.",
+  "description": "Platform-issued immutable dispatch snapshot. dispatchId is the stable idempotency identity. Runtime persists these exact Work and Workflow snapshots and does not query mutable Platform state or re-resolve a Git branch. The Authorization Context permission set must cover the exact Capability/resource pairs required by the Workflow Steps; Runtime validates each Step against that bounded set. Semantic invariants require packageId/workPackage.id, workflowId/WorkflowSnapshot.workflowId, Project/Organization, Runtime audience, Platform issuer, authorizationContext binding.id/dispatchId and validity intervals to match. Workflow inputs may contain secret references only, never secret values.",
   "type": "object",
   "required": [
     "schemaVersion",
