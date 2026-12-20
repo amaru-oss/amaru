@@ -2896,6 +2896,12 @@
       "expect": "invalid"
     },
     {
+      "file": "api/v1/WorkflowSnapshot/invalid-active-empty-definition.json",
+      "schema": "WorkflowSnapshot.json",
+      "kind": "invalid",
+      "expect": "invalid"
+    },
+    {
       "file": "api/v1/WorkDispatch/valid-dispatch.json",
       "schema": "WorkDispatch.json",
       "kind": "valid",
@@ -2924,12 +2930,6 @@
       "schema": "Workflow.json",
       "kind": "valid",
       "expect": "valid"
-    },
-    {
-      "file": "api/v1/Workflow/invalid-active-empty.json",
-      "schema": "Workflow.json",
-      "kind": "invalid",
-      "expect": "invalid"
     }
   ]
 }
