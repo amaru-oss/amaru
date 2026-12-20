@@ -2,6 +2,7 @@
 title: Runtime remains standalone and Environment Workers extend Podman-first container execution
 status: accepted
 date: 2026-12-20
+deciders: Ricardo Lüders
 ---
 
 # 0109. Runtime remains standalone and Environment Workers extend Podman-first container execution
