@@ -49,6 +49,9 @@ jobs:
         with:
           version: 1.69.0
 
+      - name: Validate architecture documentation
+        run: make docs-check
+
       - name: Validate Go schemas and shared fixtures
         run: make contracts-test
 
