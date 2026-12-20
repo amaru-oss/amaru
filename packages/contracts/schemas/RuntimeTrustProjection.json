@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://amaru.invalid/contracts/v1/schemas/RuntimeTrustProjection.json",
   "title": "RuntimeTrustProjection",
-  "description": "Platform-signed enrollment/trust projection for one Runtime identity. It is not an authorization to perform a specific Work action.",
+  "description": "Platform-signed complete trust snapshot for one registered Runtime audience. It carries complete Runtime and Host trust records and a trust-stream watermark; it is not authorization to perform a specific Work action.",
   "type": "object",
   "required": [
     "schemaVersion",
@@ -21,199 +21,97 @@
     "payload": {
       "type": "object",
       "required": [
-        "issuer",
-        "audience",
-        "runtimeId",
-        "organizationId",
-        "instanceId",
-        "runtimeKeyFingerprint",
-        "status",
-        "trustRevision",
-        "revocationEpoch",
-        "projectScope",
-        "hostScope",
+        "projectionId",
+        "streamId",
+        "sequence",
+        "platformInstanceId",
+        "runtimeAudience",
         "issuedAt",
-        "expiresAt"
+        "expiresAt",
+        "trustPolicyVersion",
+        "platformIssuer",
+        "runtime",
+        "hosts",
+        "revocations"
       ],
       "additionalProperties": false,
       "properties": {
-        "issuer": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256
-        },
-        "audience": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 200,
-          "pattern": "^[^*]+$"
-        },
-        "runtimeId": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 200
-        },
-        "organizationId": {
+        "projectionId": {
           "$ref": "Ulid.json"
         },
-        "instanceId": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 200
+        "streamId": {
+          "$ref": "Ulid.json"
         },
-        "runtimeKeyFingerprint": {
-          "$ref": "Digest.json"
-        },
-        "status": {
-          "enum": [
-            "active",
-            "suspended"
-          ]
-        },
-        "trustRevision": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "revocationEpoch": {
+        "sequence": {
           "type": "integer",
           "minimum": 0
         },
-        "projectScope": {
-          "type": "object",
-          "required": [
-            "mode"
-          ],
-          "additionalProperties": false,
-          "properties": {
-            "mode": {
-              "enum": [
-                "all",
-                "allowlist"
-              ]
-            },
-            "projectIds": {
-              "type": "array",
-              "minItems": 1,
-              "uniqueItems": true,
-              "items": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 200
-              }
-            }
-          },
-          "allOf": [
-            {
-              "if": {
-                "properties": {
-                  "mode": {
-                    "const": "allowlist"
-                  }
-                },
-                "required": [
-                  "mode"
-                ]
-              },
-              "then": {
-                "required": [
-                  "projectIds"
-                ]
-              }
-            },
-            {
-              "if": {
-                "properties": {
-                  "mode": {
-                    "const": "all"
-                  }
-                },
-                "required": [
-                  "mode"
-                ]
-              },
-              "then": {
-                "not": {
-                  "required": [
-                    "projectIds"
-                  ]
-                }
-              }
-            }
-          ]
+        "platformInstanceId": {
+          "$ref": "Ulid.json"
         },
-        "hostScope": {
-          "type": "object",
-          "required": [
-            "mode"
-          ],
-          "additionalProperties": false,
-          "properties": {
-            "mode": {
-              "enum": [
-                "all",
-                "allowlist"
-              ]
-            },
-            "hostIds": {
-              "type": "array",
-              "minItems": 1,
-              "uniqueItems": true,
-              "items": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 200
-              }
-            }
-          },
-          "allOf": [
-            {
-              "if": {
-                "properties": {
-                  "mode": {
-                    "const": "allowlist"
-                  }
-                },
-                "required": [
-                  "mode"
-                ]
-              },
-              "then": {
-                "required": [
-                  "hostIds"
-                ]
-              }
-            },
-            {
-              "if": {
-                "properties": {
-                  "mode": {
-                    "const": "all"
-                  }
-                },
-                "required": [
-                  "mode"
-                ]
-              },
-              "then": {
-                "not": {
-                  "required": [
-                    "hostIds"
-                  ]
-                }
-              }
-            }
-          ]
+        "runtimeAudience": {
+          "$ref": "Ulid.json"
         },
         "issuedAt": {
           "$ref": "Timestamp.json"
         },
         "expiresAt": {
           "$ref": "Timestamp.json"
+        },
+        "trustPolicyVersion": {
+          "$ref": "Digest.json"
+        },
+        "platformIssuer": {
+          "type": "object",
+          "required": [
+            "platformInstanceId",
+            "keyId",
+            "fingerprint"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "platformInstanceId": {
+              "$ref": "Ulid.json"
+            },
+            "keyId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "fingerprint": {
+              "$ref": "Digest.json"
+            }
+          }
+        },
+        "runtime": {
+          "$ref": "RuntimeTrustRecord.json"
+        },
+        "hosts": {
+          "type": "array",
+          "items": {
+            "$ref": "HostTrustRecord.json"
+          },
+          "uniqueItems": true
+        },
+        "revocations": {
+          "type": "array",
+          "items": {
+            "$ref": "TrustRevocation.json"
+          },
+          "uniqueItems": true
         }
       }
     },
     "signature": {
       "$ref": "PlatformSignature.json"
     }
-  }
+  },
+  "x-semantic-invariants": [
+    "payload.runtime.runtimeId equals payload.runtimeAudience",
+    "payload.platformIssuer.platformInstanceId equals payload.platformInstanceId",
+    "every Host organizationId is included in Runtime organizationIds",
+    "expiresAt is later than issuedAt",
+    "Host identities, key IDs and revocation IDs are unique within their scope",
+    "the projection signature is verified using the trusted Platform key set before any record is applied"
+  ]
 }
