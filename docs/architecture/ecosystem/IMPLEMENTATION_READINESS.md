@@ -29,9 +29,9 @@ The first implementation baseline is the existing Amaru Light product evolving i
 
 ## 3. Target implementation technology
 
-- Backend services/components owned by Amaru target Rust: Platform, Runtime, Brain and Environment Host components, while retaining separate product/service boundaries.
+- Platform's backend remains Rust under accepted ADR-0084. A cross-ecosystem Rust target for Runtime, Brain and Environment Host components is proposed under ADR-0104 and is not yet an accepted implementation constraint.
 - Web remains TypeScript, React, shadcn/ui and Tailwind CSS.
-- Tauri desktop and a general-purpose CLI remain deferred future options.
+- Deferring Tauri desktop and a general-purpose CLI is proposed under ADR-0107; neither is a current implementation prerequisite until that product-scope decision is accepted.
 - Every supported HTTP API has a maintained, versioned OpenAPI specification. Non-HTTP contracts use canonical JSON Schema, Protobuf, event-envelope or protocol definitions as appropriate.
 - Existing Go implementation and validators are migration/behavioral evidence, not the target backend. Current Go contract checks are transitional and do not satisfy future Rust conformance.
 - Contracts remain language-neutral and are validated by shared fixtures and Rust/TypeScript conformance suites.
