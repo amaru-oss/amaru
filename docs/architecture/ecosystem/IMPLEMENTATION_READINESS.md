@@ -73,7 +73,8 @@ These workstreams do not depend on resolving Platform↔Runtime transport or rem
 
 ### Phase B — Standalone Runtime baseline
 
-- Inventory and port current Light capabilities to Rust while preserving behavior, data and APIs.
+- Produce a current Amaru Light behavior/data/API compatibility inventory before implementation, classifying each capability as preserve, adapt or explicitly defer. `LEGACY_CAPABILITY_MAPPING.md` is an ownership mapping, not a substitute for this detailed Light inventory.
+- Port the inventoried Light behavior into the selected Runtime implementation language only after the cross-ecosystem language decision in ADR-0104 is accepted; ADR-0084's Rust decision is Platform-specific and does not decide Runtime's language.
 - Preserve SQLite persistence, local authentication/configuration, ticket/workspace/Forge lifecycle and Runtime Console.
 - Migrate local agent/command execution to per-Assignment containers, with Podman preferred and Docker supported; the current CLI child-process path is not yet container-isolated.
 - Establish the local Execution Host/provider abstraction and shared lifecycle tests without requiring remote Workers.
@@ -105,7 +106,7 @@ These workstreams do not depend on resolving Platform↔Runtime transport or rem
 The architecture is ready to begin the **standalone Runtime baseline** when:
 
 - ADR-0108 and ADR-0109 are accepted;
-- the current Light behavior/data/API compatibility inventory exists;
+- the current Light behavior/data/API compatibility inventory exists and is linked from the migration roadmap;
 - SQLite durability/recovery invariants and Podman-first container lifecycle are testable;
 - Runtime-local standalone execution is specified independently of Platform dispatch;
 - OpenAPI and shared contract ownership/conformance rules are in place.
