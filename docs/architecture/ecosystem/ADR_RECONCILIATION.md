@@ -1,6 +1,6 @@
 # ADR Reconciliation
 
-Status: **proposed reconciliation**. Existing accepted ADRs remain authoritative until a superseding or amending ADR is accepted.
+Status: **maintained reconciliation**. Accepted ADRs remain authoritative except where an accepted superseding or amending ADR explicitly changes their scope.
 
 ## 1. Reconciliation vocabulary
 
@@ -37,8 +37,9 @@ These labels are recommendations for review; they do not change ADR status.
 | Versioned contracts and compatibility | ADR-0004, ADR-0025, ADR-0047 | Preserve versioning and fixtures; add cross-product compatibility/deprecation rules |
 | Plugin extensibility and isolation | ADR-0005, ADR-0012, ADR-0019, ADR-0020, ADR-0021, ADR-0040, ADR-0041 | Runtime owns plugin lifecycle/host; Platform owns trust/grants; Contracts owns manifest/protocol shapes |
 | Project configuration scopes | ADR-0039 | Adapt so Platform Policy ceilings and Runtime execution configuration cannot be confused |
-| Approval authority and execution gates | ADR-0006, ADR-0036, ADR-0037, ADR-0038, ADR-0048, accepted ADR-0080 | Preserve human-only, Evidence-bound Approval and standing-Grant semantics. Platform owns Approval records/Policy/approver authority; Runtime owns gate/wait/resume state. |\n| Project, Work and Workflow revision ownership | ADR-0043, ADR-0070, ADR-0074, ADR-0076, accepted ADR-0081 | Preserve Git-backed Project definitions and Platform-owned Work/journal/acceptance. Platform resolves and authorizes the Workflow revision; Runtime pins the immutable snapshot per Execution. Delivery-loop orchestration remains a separate decision. |
-| Event ordering and durability | ADR-0016, ADR-0042, ADR-0069, ADR-0071, ADR-0074, ADR-0075, proposed ADR-0079 | Preserve Platform-owned Evidence capture/read and Project journal/replay authority. Proposed ADR-0079 defines Runtime's durable result outbox, idempotent Platform ingestion, receipts, source ordering, Project cursor allocation and historical Evidence snapshots; it partially amends the single-Platform transaction/snapshot assumptions in ADR-0069/0071/0074. |
+| Approval authority and execution gates | ADR-0006, ADR-0036, ADR-0037, ADR-0038, ADR-0048, accepted ADR-0080 | Preserve human-only, Evidence-bound Approval and standing-Grant semantics. Platform owns Approval records/Policy/approver authority; Runtime owns gate/wait/resume state. |
+| Project, Work and Workflow revision ownership | ADR-0043, ADR-0070, ADR-0074, ADR-0076, accepted ADR-0081 | Preserve Git-backed Project definitions and Platform-owned Work/journal/acceptance. Platform resolves and authorizes the Workflow revision; Runtime pins the immutable snapshot per Execution. Delivery-loop orchestration remains a separate decision. |
+| Event ordering and durability | ADR-0016, ADR-0042, ADR-0069, ADR-0071, ADR-0074, ADR-0075, accepted ADR-0079 | Preserve Platform-owned Evidence capture/read and Project journal/replay authority. Accepted ADR-0079 defines Runtime's durable result outbox, idempotent Platform ingestion, receipts, source ordering, Project cursor allocation and historical Evidence snapshots; it partially amends the single-Platform transaction/snapshot assumptions in ADR-0069/0071/0074. |
 | Worker protocol and transport | ADR-0013, ADR-0029 | Preserve outbound connection and bounded Assignment model; clarify Runtime vs Host responsibilities |
 | Artifacts, Evidence and data retention | ADR-0017, ADR-0069, ADR-0071, ADR-0022, ADR-0050, ADR-0062, Security Model | Preserve Platform-owned Artifact identity/version/storage and durable Evidence capture/read authority. Runtime produces content and evidence inputs; retention/redaction must be explicit. |
 | Local deployment and clients | ADR-0002, ADR-0003, ADR-0010, ADR-0018, ADR-0045 | Preserve local-first simplicity and client parity while allowing Platform/Runtime co-location |
@@ -48,7 +49,7 @@ These labels are recommendations for review; they do not change ADR status.
 1. **Ecosystem product topology** — product boundaries, independent lifecycle, deployment modes and co-location.
 2. **Platform–Runtime trust and authorization context** — bounded context, audience, expiry, revocation, offline behavior and high-risk online checks.
 3. **Authority and Approval ownership** — accepted ADR-0080 allocates Platform Approval records/Policy/approver authority and Runtime gate/wait/resume state while preserving Evidence-bound decisions and standing-Grant semantics.
-4. **Project and operational data ownership** — Project identity, Git definitions, Work Items, Workflows, execution records, Artifacts and cross-Runtime behavior.
+4. **Project and operational data ownership** — accepted ADR-0081 fixes Project/Work authority and Workflow snapshot pinning; Contracts and delivery-loop decisions remain follow-up work.
 5. **Event and audit ownership** — operational facts vs governance audit, ordering, correlation, replay and retention.
 6. **Cross-product result and Evidence handoff** — accepted ADR-0079 defines Runtime transactional outbox, Platform idempotent capture, Artifact transfer, acknowledgement, replay, stale-attempt fencing, Project cursor ordering and Evidence completeness/read consistency.
 7. **Assignment and Execution Host boundary** — Assignment/Lease lifecycle, Host identity, secret delivery and local/remote parity.
