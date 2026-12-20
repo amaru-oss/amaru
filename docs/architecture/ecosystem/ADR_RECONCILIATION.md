@@ -34,7 +34,7 @@ These labels are recommendations for review; they do not change ADR status.
 
 | Area | Existing ADRs / sources | Current treatment |
 |---|---|---|
-| Versioned contracts and compatibility | ADR-0004, ADR-0025, ADR-0047, accepted ADR-0083 | Preserve major-version and additive-change rules; Contracts owns canonical schemas, fixtures, compatibility and release governance. Runtime negotiates Runtime-owned Worker/Provider protocols. |
+| Versioned contracts and compatibility | ADR-0004, ADR-0025, ADR-0047, accepted ADR-0083, [Contract Boundary Catalog](CONTRACT_BOUNDARY_CATALOG.md) | Preserve major-version and additive-change rules; Contracts owns canonical schemas, fixtures, compatibility and release governance. Runtime negotiates Runtime-owned Worker/Provider protocols. The catalog inventories existing artifacts and cross-product gaps. |
 | Plugin extensibility and isolation | ADR-0005, ADR-0012, ADR-0019, ADR-0020, ADR-0021, ADR-0040, ADR-0041 | Runtime owns plugin lifecycle/host; Platform owns trust/grants; Contracts owns manifest/protocol shapes |
 | Project configuration scopes | ADR-0039 | Adapt so Platform Policy ceilings and Runtime execution configuration cannot be confused |
 | Rust Platform implementation architecture | ADR-0002, ADR-0008, ADR-0009, ADR-0015, ADR-0017, ADR-0042, ADR-0051, accepted ADR-0084 | Preserve one Platform domain across deployment models and a modular monolith. Rust re-derives bounded contexts and ports; Runtime execution is excluded. Framework, database adapter and migration-tool choices remain deferred. |
