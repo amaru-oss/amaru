@@ -54,9 +54,7 @@
           "minLength": 1,
           "maxLength": 200,
           "description": "Exact Runtime identity; wildcard audiences are forbidden.",
-          "not": {
-            "const": "*"
-          }
+          "pattern": "^[^*]+$"
         },
         "organizationId": {
           "$ref": "Ulid.json"
