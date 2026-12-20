@@ -35,7 +35,7 @@ Platform issues a WorkDispatch only after validating, in its own transaction:
 
 WorkDispatch carries immutable snapshots of the Work Package and Work Item, including their versions, the WorkflowSnapshot and the complete Authorization Context. Runtime must not query Platform's mutable Work tables or resolve the Workflow again from a branch, working tree or mutable reference.
 
-The dispatchId is the stable idempotency identity. Re-delivery of the same dispatchId and same payload is idempotent. Reuse of that dispatchId with different content is rejected as a conflicting replay.
+The Platform commits the WorkDispatch record and outbound publication intent with the Work command outcome and Project journal fact; publication may be at least once. The dispatchId is the stable idempotency identity. Re-delivery of the same dispatchId and same payload is idempotent. Reuse of that dispatchId with different content is rejected as a conflicting replay.
 
 The Authorization Context embedded in WorkDispatch must have binding.kind = work_dispatch and binding.id equal to dispatchId. Its Runtime audience, issuer, Organization and Project scope must match the dispatch. Its permission set must cover the exact Capability/resource pairs required by the Workflow Steps; Runtime validates each Step against that bounded set. Its expiry must cover the dispatch interval; WorkDispatch cannot outlive the context.
 
