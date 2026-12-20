@@ -59,7 +59,7 @@ It contains, at minimum:
 
 - Platform instance identity, Runtime audience identity and the authorized Organization scope.
 - A monotonically ordered projection revision and the time at which the projection was issued and ceases to be fresh.
-- Runtime registration status and the currently accepted Runtime key identities needed to authenticate the Platform relationship.
+- Runtime registration status, authorized Organization scope and the Runtime key identifiers currently acknowledged by Platform; plus the Platform issuer/key identifiers Runtime needs to validate the projection and subsequent Platform-issued authorization contexts against its configured trust anchor.
 - The Host registrations visible to that Runtime: Host identity, Organization, registered public-key identity/key identifiers, status, Project restrictions and Host trust revision.
 - Explicit revocation/tombstone information sufficient to reject a Host or Runtime identity that was previously valid.
 - A reference to the trust-policy revision under which the projection was produced.
@@ -71,7 +71,7 @@ The projection is scoped to its intended Runtime audience. Runtime must reject a
 ### 4. Snapshot, change ordering and recovery
 
 - Platform provides a complete snapshot and an ordered change stream (or equivalent ordered delivery mechanism) for trust changes. The transport is a Contracts/implementation choice; the ordering semantics are normative.
-- Each change has a stable identity and a monotonically increasing sequence within its Platform trust stream. Runtime persists the highest contiguous sequence it has applied.
+- Each change has a stable identity and a monotonically increasing sequence within its Platform trust stream. This watermark is independent of the Project journal cursor, Runtime operational-event source sequence and Execution sequence. Runtime persists the highest contiguous trust sequence it has applied.
 - Runtime applies a change idempotently. Replaying the same change identity and payload has no additional effect. A duplicate identity with conflicting content is rejected and audited.
 - Runtime never applies a change with a sequence lower than its current watermark. If it detects a gap, an invalid signature/authentication result, an unknown issuer or an inconsistent snapshot revision, it must stop advancing the projection and obtain a new complete snapshot.
 - A snapshot establishes a new sequence watermark. Runtime must not combine a snapshot with deltas from a different Platform instance, Runtime audience or stream generation.
