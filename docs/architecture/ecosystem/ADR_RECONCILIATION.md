@@ -63,7 +63,9 @@ These labels are recommendations for review; they do not change ADR status.
 9. **Rust implementation architecture** — accepted ADR-0084 establishes modular-monolith, dependency, persistence and testing constraints; specific frameworks and adapters remain deferred.
 10. **Delivery Loop authority and migration** — accepted ADR-0085 assigns Platform governance/ledger and Runtime orchestration; exact contracts and Amaru-owned verification remain before implementation.
 11. **Durable Execution and restart recovery** — accepted ADR-0087 assigns the PostgreSQL-backed state machine, Lease/recovery and restart semantics to Runtime; Platform retains Work/Approval/Evidence/Project journal authority.
-12. **NATS and Host delivery boundary** — accepted ADR-0088 preserves Platform NATS for Platform internals/client Events and moves Host delivery/Assignment queues to Runtime; Runtime-to-Platform transport remains open.\n13. **Plugin execution ownership** — accepted ADR-0089 assigns package trust/install/Grants to Platform, non-UI execution to Runtime and UI hosting to Experience.\n14. **Configuration scope resolution** — accepted ADR-0090 assigns Organization/Project resolution and immutable execution snapshots to Platform; Runtime pins them and owns only its deployment/operational configuration.
+12. **NATS and Host delivery boundary** — accepted ADR-0088 preserves Platform NATS for Platform internals/client Events and moves Host delivery/Assignment queues to Runtime; Runtime-to-Platform transport remains open.
+13. **Plugin execution ownership** — accepted ADR-0089 assigns package trust/install/Grants to Platform, non-UI execution to Runtime and UI hosting to Experience.
+14. **Configuration scope resolution** — accepted ADR-0090 assigns Organization/Project resolution and immutable execution snapshots to Platform; Runtime pins them and owns only its deployment/operational configuration.
 
 ## 5. Acceptance rule
 
