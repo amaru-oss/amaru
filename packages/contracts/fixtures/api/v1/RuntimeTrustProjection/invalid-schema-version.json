@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 2,
+  "projectionId": "01ARZ3NDEKTSV4RRFFQ69G5FB0",
+  "streamId": "01ARZ3NDEKTSV4RRFFQ69G5FAZ",
+  "sequence": 12,
+  "platformInstanceId": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "runtimeAudience": "01ARZ3NDEKTSV4RRFFQ69G5FAW",
+  "issuedAt": "2026-12-19T10:00:00Z",
+  "expiresAt": "2026-12-19T10:05:00Z",
+  "trustPolicyVersion": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "platformIssuer": {
+    "platformInstanceId": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+    "keyId": "platform-signing-2026-01",
+    "fingerprint": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "runtime": {
+    "kind": "runtime",
+    "runtimeId": "01ARZ3NDEKTSV4RRFFQ69G5FAW",
+    "status": "active",
+    "organizationIds": [
+      "01ARZ3NDEKTSV4RRFFQ69G5FAY"
+    ],
+    "keys": [
+      {
+        "keyId": "runtime-key-2026-01",
+        "fingerprint": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "status": "active",
+        "activatedAt": "2026-12-19T10:00:00Z"
+      }
+    ],
+    "registrationRevision": 1,
+    "updatedAt": "2026-12-19T10:00:00Z"
+  },
+  "hosts": [
+    {
+      "kind": "host",
+      "hostId": "01ARZ3NDEKTSV4RRFFQ69G5FAX",
+      "organizationId": "01ARZ3NDEKTSV4RRFFQ69G5FAY",
+      "status": "active",
+      "keys": [
+        {
+          "keyId": "host-key-2026-01",
+          "fingerprint": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "status": "active",
+          "activatedAt": "2026-12-19T10:00:00Z"
+        }
+      ],
+      "projectAccess": {
+        "mode": "allowlist",
+        "projectIds": [
+          "project-alpha"
+        ]
+      },
+      "labels": {
+        "pool": "linux"
+      },
+      "registrationRevision": 1,
+      "updatedAt": "2026-12-19T10:00:00Z"
+    }
+  ],
+  "revocations": [
+    {
+      "revocationId": "01ARZ3NDEKTSV4RRFFQ69G5FB2",
+      "subjectKind": "host_key",
+      "subjectId": "01ARZ3NDEKTSV4RRFFQ69G5FAX",
+      "organizationId": "01ARZ3NDEKTSV4RRFFQ69G5FAY",
+      "keyId": "host-key-old",
+      "reason": "credential_rotated",
+      "revokedAt": "2026-12-19T09:59:00Z"
+    }
+  ]
+}
