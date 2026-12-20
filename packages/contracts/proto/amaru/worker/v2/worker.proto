@@ -74,22 +74,29 @@ message Assignment {
 }
 
 // This is not a bearer token and does not contain the Platform's full
-// AuthorizationContext. It is meaningful only inside its enclosing v2
-// Assignment, on the authenticated Runtime session, for the stated Host,
-// Project, Lease and attempt.
+// AuthorizationContext. It repeats the exact Assignment/Lease identity so
+// the Host can reject detached, stale or cross-Assignment scope.
 message AssignmentAuthorization {
-  string authorization_context_id = 1;
+  string assignment_id = 1;
+  string project_id = 2;
+  string dispatch_id = 3;
+  string execution_id = 4;
+  string step_id = 5;
+  string attempt_id = 6;
+  string lease_id = 7;
+  uint64 fencing_token = 8;
+  string capability = 9;
+  string authorization_context_id = 10;
   // SHA-256 of the JCS-canonicalized Platform AuthorizationContext payload.
-  string authorization_context_digest = 2;
-  string policy_revision = 3;
-  string operation = 4;
-  repeated Resource resources = 5;
-  google.protobuf.Timestamp expires_at = 6;
-  optional uint64 revocation_epoch = 7;
+  string authorization_context_digest = 11;
+  string policy_revision = 12;
+  string operation = 13;
+  repeated Resource resources = 14;
+  google.protobuf.Timestamp expires_at = 15;
+  optional uint64 revocation_epoch = 16;
   // Must equal the Host identity authenticated on this Runtime session.
-  string audience_worker_id = 8;
+  string audience_worker_id = 17;
 }
-
 message Resource {
   string type = 1;
   string id = 2;
