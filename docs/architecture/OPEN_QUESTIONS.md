@@ -32,6 +32,12 @@ Questions that block or shape decisions. Each is closed by an ADR ([DECISIONS](D
 - **Proposal:** decide the stream partition, sequence continuity, replay/retention and gap behavior before Runtime implementation. In particular, determine whether a missing report can block unrelated Executions or Projects, and how Platform can recover without treating report order as Event order. Do not reuse Project cursors or Host-local ordinals for either sequence.
 - **Owner / next action:** Ricardo Lüders. **Status:** OPEN; review the Runtime outbox partition and expected delivery/recovery behavior, then record the choice in an ADR or amend ADR-0098 before implementing report ingestion.
 
+### Q74. Runtime and Host machine-identity enrollment and proof of possession
+
+- **Question:** how do Runtime and Execution Hosts securely bind locally generated machine keys to Platform-owned registrations, prove possession to their operational peer, rotate keys and recover from compromise without making Platform a synchronous Host-session broker?
+- **Existing decisions:** ADR-0024 defines one-time Host enrollment and Ed25519 challenge identity for the former Worker-to-Platform topology. ADR-0082 moves Host operational sessions to Runtime while preserving Platform enrollment authority. ADR-0095 requires separate Runtime and Host identities but defers the exact enrollment/proof protocol. ADR-0092 keeps Platform envelope-signing keys separate from machine-identity keys.
+- **Proposal:** [ADR-0096](adr/0096-machine-identity-enrollment-and-proof-of-possession.md) proposes one-time registration-bound enrollment tokens, locally generated Ed25519 keys, domain-separated challenge proofs, Platform-mediated Host enrollment, Runtime-verified Host sessions and explicit rotation/recovery semantics. It is **proposed**, not accepted; it does not select transport framing or numeric TTL/overlap values.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending human review of ADR-0096. If accepted, Contracts must define challenge envelopes and fixtures; Runtime/Platform integration must implement and fault-test enrollment, replay rejection, rotation, revocation, freshness and reconnect before production use.
 
 ### Q73. Evidence bundle source after Runtime owns live Execution state
 
@@ -46,14 +52,6 @@ Questions that block or shape decisions. Each is closed by an ADR ([DECISIONS](D
 - **Existing decisions:** ADR-0074 defines one Project journal cursor and originally commits Execution Events in the same transaction as Execution state. ADR-0077/0087 move durable Execution to Runtime. ADR-0079 requires Runtime outbox reporting and Platform-owned journal ingestion with a Platform receipt; it explicitly requires decoupling the Project journal from Runtime-private Execution Event storage.
 - **Proposal:** [ADR-0098](adr/0098-platform-project-journal-ingests-runtime-facts.md) preserves atomic Platform-native mutations, but ingests Runtime facts through ADR-0079 and assigns Project cursors only in the Platform commit. It is **proposed**, not accepted.
 - **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending human review of ADR-0098 and schema/migration design for source identity, report-to-cursor mapping and replay.
-
-### Q74. Runtime and Host machine-identity enrollment and proof of possession
-
-- **Question:** how do Runtime and Execution Hosts securely bind locally generated machine keys to Platform-owned registrations, prove possession to their operational peer, rotate keys and recover from compromise without making Platform a synchronous Host-session broker?
-- **Existing decisions:** ADR-0024 defines one-time Host enrollment and Ed25519 challenge identity for the former Worker-to-Platform topology. ADR-0082 moves Host operational sessions to Runtime while preserving Platform enrollment authority. ADR-0095 requires separate Runtime and Host identities but defers the exact enrollment/proof protocol. ADR-0092 keeps Platform envelope-signing keys separate from machine-identity keys.
-- **Proposal:** [ADR-0096](adr/0096-machine-identity-enrollment-and-proof-of-possession.md) proposes one-time registration-bound enrollment tokens, locally generated Ed25519 keys, domain-separated challenge proofs, Platform-mediated Host enrollment, Runtime-verified Host sessions and explicit rotation/recovery semantics. It is **proposed**, not accepted; it does not select transport framing or numeric TTL/overlap values.
-- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending human review of ADR-0096. If accepted, Contracts must define challenge envelopes and fixtures; Runtime/Platform integration must implement and fault-test enrollment, replay rejection, rotation, revocation, freshness and reconnect before production use.
-
 
 ### Q70. Authored project assets and engine workspace materialization
 
