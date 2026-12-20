@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "reportId": "01ARZ3NDEKTSV4RRFFQ69G5FD3",
+  "payloadFingerprint": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "runtimeId": "01ARZ3NDEKTSV4RRFFQ69G5FD1",
+  "runtimeAudience": "01ARZ3NDEKTSV4RRFFQ69G5FD2",
+  "projectId": "project-alpha",
+  "executionId": "execution-1",
+  "reportSequence": 1,
+  "occurredAt": "2026-12-19T11:00:00Z",
+  "executionSnapshot": {
+    "id": "execution-1",
+    "projectId": "project-alpha",
+    "state": "succeeded",
+    "createdAt": "2026-12-19T11:00:00Z",
+    "startedAt": "2026-12-19T11:00:00Z",
+    "endedAt": "2026-12-19T11:00:00Z",
+    "workItemId": "01ARZ3NDEKTSV4RRFFQ69G5FC5",
+    "workflowId": "release-check",
+    "steps": [
+      {
+        "stepExecutionId": "step-execution-1",
+        "attemptId": "attempt-1",
+        "stepId": "build",
+        "name": "Build",
+        "type": "tool",
+        "executable": true,
+        "state": "succeeded",
+        "startedAt": "2026-12-19T11:00:00Z",
+        "endedAt": "2026-12-19T11:00:00Z"
+      }
+    ]
+  },
+  "work": {
+    "workPackageId": "01ARZ3NDEKTSV4RRFFQ69G5FC4",
+    "workPackageVersion": 1,
+    "workItemId": "01ARZ3NDEKTSV4RRFFQ69G5FC5",
+    "workItemVersion": 1
+  },
+  "workflow": {
+    "workflowSnapshotId": "01ARZ3NDEKTSV4RRFFQ69G5FC6",
+    "workflowId": "release-check",
+    "workflowRevision": 3,
+    "definitionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "acceptedResult": {
+    "stepExecutionId": "step-execution-1",
+    "stepId": "build",
+    "attemptId": "attempt-1",
+    "assignmentId": "assignment-1",
+    "leaseId": "lease-1",
+    "fencingToken": "3",
+    "outcome": "succeeded",
+    "acceptedAt": "2026-12-19T11:00:00Z"
+  },
+  "events": [
+    {
+      "sourceEventId": "01ARZ3NDEKTSV4RRFFQ69G5FD4",
+      "sourceSequence": 1,
+      "kind": "step.succeeded",
+      "at": "2026-12-19T11:00:00Z",
+      "stepId": "build",
+      "data": {
+        "outcome": "succeeded"
+      }
+    }
+  ],
+  "usage": [
+    {
+      "stepExecutionId": "step-execution-1",
+      "attemptId": "attempt-1",
+      "capturedAt": "2026-12-19T11:00:00Z",
+      "reports": []
+    }
+  ],
+  "artifactUploads": [
+    {
+      "uploadRef": "upload-1",
+      "role": "output",
+      "path": "dist/app.zip",
+      "claimedHash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "stepExecutionId": "step-execution-1",
+      "attemptId": "attempt-1"
+    },
+    {
+      "uploadRef": "upload-2",
+      "role": "evidence.diff",
+      "path": ".amaru/evidence/diff.patch",
+      "claimedHash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "stepExecutionId": "step-execution-1",
+      "attemptId": "attempt-1"
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "context",
+      "stepExecutionId": "step-execution-1",
+      "attemptId": "attempt-1",
+      "contentHash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "format": "application/vnd.amaru.context+json",
+      "items": 3,
+      "capturedAt": "2026-12-19T11:00:00Z"
+    },
+    {
+      "kind": "diff",
+      "stepExecutionId": "step-execution-1",
+      "attemptId": "attempt-1",
+      "contentHash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "format": "unified-diff",
+      "items": 1,
+      "capturedAt": "2026-12-19T11:00:00Z"
+    }
+  ],
+  "completeness": [
+    {
+      "kind": "context",
+      "stepExecutionId": "step-execution-1",
+      "attemptId": "attempt-1",
+      "status": "captured"
+    },
+    {
+      "kind": "diff",
+      "stepExecutionId": "step-execution-1",
+      "attemptId": "attempt-1",
+      "status": "captured"
+    },
+    {
+      "kind": "usage",
+      "stepExecutionId": "step-execution-1",
+      "attemptId": "attempt-1",
+      "status": "captured"
+    },
+    {
+      "kind": "workspace_snapshot",
+      "stepExecutionId": "step-execution-1",
+      "attemptId": "attempt-1",
+      "status": "not_applicable",
+      "reason": "not_applicable"
+    }
+  ]
+}
