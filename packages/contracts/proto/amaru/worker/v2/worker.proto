@@ -2,8 +2,8 @@ syntax = "proto3";
 
 package amaru.worker.v2;
 
-import "google/protobuf/timestamp.proto";
 import "amaru/worker/v1/worker.proto";
+import "google/protobuf/timestamp.proto";
 
 // v2 is a negotiated major, not an in-place extension of v1. It reuses
 // unchanged v1 handshake, Lease, event, result and control messages, but
