@@ -1,13 +1,13 @@
 # Amaru Ecosystem Architecture
 
-Status: **proposed working architecture**. This package is the first architecture-foundation deliverable for [#535](https://github.com/amaru-oss/amaru/issues/535). It does not supersede accepted ADRs or authorize implementation/backlog migration.
+Status: **maintained working architecture**. This package is the first architecture-foundation deliverable for [#535](https://github.com/amaru-oss/amaru/issues/535). It does not supersede accepted ADRs or authorize implementation/backlog migration.
 
 ## Documents
 1. [Legacy Architecture Assessment](LEGACY_ARCHITECTURE_ASSESSMENT.md)
 2. [Target Ecosystem Architecture](ECOSYSTEM_TARGET_ARCHITECTURE.md)
 3. [Legacy Capability Mapping](LEGACY_CAPABILITY_MAPPING.md)
 4. [ADR Reconciliation](ADR_RECONCILIATION.md)
-5. [Migration Roadmap](MIGRATION_ROADMAP.md)
+5. [Migration Roadmap](MIGRATION_ROADMAP.md)\n6. [Cross-Product Contract Boundary Catalog](CONTRACT_BOUNDARY_CATALOG.md)
 
 ## Status vocabulary
 - **Observed**: directly supported by repository documentation, issue content or inspected structure.
