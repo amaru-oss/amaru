@@ -43,6 +43,8 @@ The authority decisions for this phase are accepted and indexed:
 10. Supervised Delivery Loop governance and Runtime orchestration (ADR-0085).
 11. Durable Execution state, PostgreSQL persistence and restart recovery (ADR-0087).
 12. NATS and Host delivery boundary (ADR-0088).
+13. Plugin package governance and target-specific execution ownership (ADR-0089).
+14. Configuration scope ownership and immutable Execution snapshots (ADR-0090).
 
 Exit gate:
 - Each critical authority boundary has one owner.
@@ -72,19 +74,17 @@ Exit gate:
 
 Initial contract families, in dependency order:
 - Principal and Organization scope.
-- Authorization Context / Policy Decision reference and Runtime trust projection.
-- Plugin package/manifest trust, desired-state activation, per-component authority, plugin-host identity and authorized event subscription.
-- Immutable Execution Configuration Snapshot, provenance, secret references and Work dispatch binding.
-- Runtime registration and identity.
-- Project reference, authorized Work dispatch and immutable Workflow snapshot.
-- Execution Request, accepted Result report, outbox identity and Platform receipt. The transport is an explicit Contracts/implementation choice; Platform NATS is not assumed.
-- Delivery Loop enablement/control, policy snapshot, phase/report, side-effect identity and governance ledger references.
-- Governance audit references, Runtime operational events, Project journal ingestion, correlation, ordering and receipts.
-- Assignment, Lease, heartbeat, cancellation and fencing.
-- Approval request/decision reference and Evidence digest.
-- Runtime result report, outbox identity and Platform ingestion receipt.
-- Artifact Reference and Evidence descriptor, including durable-upload acknowledgement.
-- Operational Event source identity/ordering and Platform Project cursor/watermark.
+- Platform-issued Authorization Context, Policy/Grant/Approval references and Runtime trust projection.
+- Runtime registration identity and revocation/trust projection.
+- Plugin package manifest/trust, desired-state activation, per-component authority, plugin-host identity and authorized event subscription.
+- Immutable Execution Configuration Snapshot, scope provenance, digest, secret references and Work dispatch binding.
+- Project reference, authorized Work dispatch, Work version and immutable Workflow snapshot.
+- Execution Request, accepted Result report, Runtime outbox identity, Platform ingestion receipt and Artifact/Evidence capture acknowledgement.
+- Execution Host handshake, Assignment, Lease, heartbeat, cancellation, fencing and Result acknowledgement.
+- Approval gate/decision reference bound to exact occurrence and Evidence digest.
+- Delivery Loop enable/control commands, policy snapshot, phase/report, side-effect identity and governance ledger references.
+- Governance audit references, Runtime operational events, Project journal ingestion, correlation, source ordering and Project cursor/watermark.
+- Provider invocation/negotiation, Usage measurement and Artifact reference contracts.
 
 Exit gate:
 - Schemas have positive, negative and compatibility fixtures.
@@ -98,12 +98,13 @@ Exit gate:
 
 Recommended first vertical slice:
 1. Organization/Instance and principal identity.
-2. Membership and fixed roles.
-3. Runtime registration and trust.
-4. Policy and Grant evaluation as a pure deterministic domain function.
-5. Bounded authorization context issuance/validation.
-6. Approval authority and immutable decision records.
-7. Governance audit events.
+2. Membership, fixed roles and separation of duties.
+3. Plugin package/publisher trust, manifest validation and component enablement.
+4. Project/Trust registration and deterministic Project configuration resolution.
+5. Policy and Grant evaluation as a pure deterministic domain function.
+6. Bounded authorization context and immutable Execution Configuration Snapshot issuance.
+7. Approval authority and immutable decision records.
+8. Governance audit records and authorized read model.
 
 Implementation guidance:
 - Start with a small Rust workspace; create crates only for real dependency boundaries.
@@ -112,6 +113,7 @@ Implementation guidance:
 - Avoid making Platform a synchronous authorization proxy for every Runtime operation.
 - Keep machine identity, human identity and Runtime identity distinct.
 - Build contract-conformance tests before expanding the API surface.
+- Platform issues desired-state and config snapshots; it does not start/supervise non-UI plugin code.
 
 Exit gate:
 - Platform can register/trust a Runtime, govern a principal/action/scope and issue bounded authorization context.
@@ -130,7 +132,8 @@ Actions:
 - Implement durable Workflow/Execution lifecycle, Assignment and Lease semantics, including Runtime-owned PostgreSQL persistence and restart reconciliation under ADR-0087.
 - Implement the supervised Delivery Loop controller and idempotent side-effect reconciliation under ADR-0085.
 - Implement local Execution Host using the same contract as remote Hosts.
-- Integrate Platform authorization context and secret delivery. Runtime Host delivery must not depend on Platform NATS (ADR-0088).
+- Integrate Platform authorization context, immutable Execution Configuration Snapshots and secret delivery. Runtime Host delivery must not depend on Platform NATS (ADR-0088).
+- Supervise non-UI plugin components and plugin-host processes under ADR-0089; Platform retains package trust and desired-state authority.
 - Preserve crash, idempotency, fencing and no-unsafe-replay invariants; integrate Runtime-produced facts with Platform-owned Evidence and Artifact capture.
 
 Exit gate:
@@ -148,6 +151,7 @@ Actions:
 - Runtime and Platform remain responsible for validating and acting on recommendations.
 - Experience combines Platform governance views and Runtime operational views through public APIs.
 - Keep Runtime Console in Runtime until standalone Experience has a real release/ownership case.
+- Experience hosts UI plugin components in its sandbox; it never hosts non-UI plugin code or owns plugin grants.
 
 Exit gate:
 - Disabling Brain does not break authorization or execution.
