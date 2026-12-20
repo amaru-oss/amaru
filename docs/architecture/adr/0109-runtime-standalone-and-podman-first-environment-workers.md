@@ -77,7 +77,7 @@ Proposed:
 - **Make Platform mandatory for every Runtime:** rejected because it breaks standalone operation and makes governance infrastructure a prerequisite for local execution.
 - **Run a full independent Runtime on every remote machine for one distributed workload:** rejected as the default distributed-execution model; one Runtime should coordinate optional bounded Workers. Multiple standalone Runtimes remain valid for independent workloads.
 - **Make Workers mandatory and move all execution off the Runtime host:** rejected because it discards the existing local execution model and adds deployment/operational complexity to every installation.
-- **Make native processes the default and containers optional:** rejected because it reverses the current Amaru Light container-first execution baseline.
+- **Make native processes the default and containers optional:** rejected because it reverses the confirmed container-first Runtime target and weakens the existing Podman/Docker deployment/provider capability. The current agent-turn child-process path must be migrated explicitly.
 - **Require Podman exclusively:** rejected because Docker and compatible providers are useful alternatives; provider abstraction must preserve one execution contract.
 - **Give workload containers access to the host container socket:** rejected because it lets workloads control the host runtime and escape the intended isolation boundary.
 
