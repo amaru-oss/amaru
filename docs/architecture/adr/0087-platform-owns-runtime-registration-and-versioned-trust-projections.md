@@ -11,7 +11,7 @@ deciders: Ricardo Lüders
 
 The accepted ecosystem decisions separate administrative trust from operational execution:
 
-- [ADR-0028](0028-revocable-credentials-for-machine-identities.md) requires distinct machine identity and revocable credentials; long-lived stateless bearer credentials are not an acceptable substitute for revocation.
+- [ADR-0028](0028-identity-local-accounts-oidc-and-opaque-tokens.md) requires distinct machine identity and revocable credentials; long-lived stateless bearer credentials are not an acceptable substitute for revocation.
 - [ADR-0077](0077-multi-product-ecosystem-and-authority-boundaries.md) makes Platform the governance authority and Runtime the execution product.
 - [ADR-0078](0078-platform-issued-bounded-authorization-context.md) requires a registered, trusted Runtime audience before Platform issues bounded authorization context.
 - [ADR-0082](0082-runtime-owns-execution-host-assignment-and-lease.md) keeps Host enrollment, registered public-key identity, Project restrictions and revocation in Platform, while Runtime owns Host sessions, Assignments and Leases.
