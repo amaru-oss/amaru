@@ -137,11 +137,11 @@ Amaru records significant decisions as Architecture Decision Records (ADRs) in [
 | [0099](adr/0099-evidence-reads-use-platform-captured-runtime-snapshots.md) | Evidence reads use Platform-captured Runtime snapshots, not live cross-product joins | accepted | 2026-12-20 |
 | [0100](adr/0100-runtime-result-report-streams-are-partitioned-per-execution.md) | Runtime result-report streams are partitioned per Execution | accepted | 2026-12-20 |
 | [0101](adr/0101-platform-selects-a-stable-runtime-audience-before-dispatch.md) | Platform selects a stable Runtime audience before issuing Execution Dispatch | accepted | 2026-12-20 |
-| [0102](adr/0102-experience-hosts-ui-plugin-components-with-scoped-platform-authority.md) | Experience hosts UI plugin components with scoped Platform authority | proposed | 2026-12-20 |
-| [0103](adr/0103-plugin-supervisor-and-plugin-instance-identities-are-distinct.md) | Plugin supervisor and plugin instance identities are distinct | proposed | 2026-12-20 |
+| [0102](adr/0102-experience-hosts-ui-plugin-components-with-scoped-platform-authority.md) | Experience hosts UI plugin components with scoped Platform authority | accepted | 2026-12-20 |
+| [0103](adr/0103-plugin-supervisor-and-plugin-instance-identities-are-distinct.md) | Plugin supervisor and plugin instance identities are distinct | accepted | 2026-12-20 |
 | [0104](adr/0104-rust-is-the-target-language-for-amaru-backend-services.md) | Rust is the target implementation language for Amaru backend services | proposed | 2026-12-20 |
-| [0105](adr/0105-openapi-is-the-canonical-contract-for-http-apis.md) | OpenAPI is the canonical contract for Amaru HTTP APIs | proposed | 2026-12-20 |
-| [0106](adr/0106-event-integration-is-broker-neutral-and-outbox-backed.md) | Ecosystem event integration is broker-neutral and backed by durable producer state | proposed | 2026-12-20 |
+| [0105](adr/0105-openapi-is-the-canonical-contract-for-http-apis.md) | OpenAPI is the canonical contract for Amaru HTTP APIs | accepted | 2026-12-20 |
+| [0106](adr/0106-event-integration-is-broker-neutral-and-outbox-backed.md) | Ecosystem event integration is broker-neutral and backed by durable producer state | accepted | 2026-12-20 |
 | [0107](adr/0107-desktop-and-general-purpose-cli-surfaces-are-deferred.md) | Desktop and general-purpose CLI clients are deferred product surfaces | proposed | 2026-12-20 |
 | [0108](adr/0108-runtime-supports-first-class-sqlite-and-optional-postgresql.md) | Runtime keeps SQLite first-class and supports PostgreSQL as an option | accepted | 2026-12-20 |
 | [0109](adr/0109-runtime-standalone-and-podman-first-environment-workers.md) | Runtime remains standalone; Podman-first execution and optional remote Workers do not require Platform. Partially amends ADR-0095 for standalone Worker trust authority. | accepted | 2026-12-20 |
