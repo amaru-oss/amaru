@@ -2,5 +2,7 @@
   "keyId": "runtime-key-2026-01",
   "fingerprint": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "status": "active",
-  "activatedAt": "2026-12-19T10:00:00Z"
+  "activatedAt": "2026-12-19T10:00:00Z",
+  "algorithm": "Ed25519",
+  "publicKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
 }
