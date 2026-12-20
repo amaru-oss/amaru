@@ -11,7 +11,7 @@
   "attemptId": "01ARZ3NDEKTSV4RRFFQ69G5FB5",
   "assignmentId": "01ARZ3NDEKTSV4RRFFQ69G5FB6",
   "leaseId": "01ARZ3NDEKTSV4RRFFQ69G5FB7",
-  "fencingToken": 3,
+  "fencingToken": "3",
   "capability": "repo.checkout",
   "resource": {
     "type": "repository",
