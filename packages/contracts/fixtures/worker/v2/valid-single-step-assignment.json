@@ -1,0 +1,45 @@
+{
+  "messageId": "2",
+  "ackId": "1",
+  "assignment": {
+    "executionId": "execution-02",
+    "stepId": "read",
+    "attemptId": "attempt-02",
+    "capability": "repo.read",
+    "inputsJson": "eyJwYXRoIjoiLiJ9",
+    "revision": {
+      "repository": "https://example.test/org/repo.git",
+      "commitSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "deadline": "2026-12-18T12:05:00Z",
+    "lease": {
+      "leaseId": "lease-01",
+      "fencingToken": "1",
+      "expiresAt": "2026-12-18T12:05:00Z"
+    },
+    "idempotencyKey": "exec-02-step-read",
+    "capabilityIdempotent": true,
+    "grantIds": [],
+    "assignmentId": "01ARZ3NDEKTSV4RRFFQ69G5FF2",
+    "projectId": "project-01",
+    "dispatchId": "01ARZ3NDEKTSV4RRFFQ69G5FB6",
+    "configurationSnapshotDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+    "inputsDigest": "sha256:4ae486c3a48f8dc732af672b138b438a1d96960304cc334d46bbc2687d169cbb",
+    "authorization": {
+      "authorizationContextId": "01ARZ3NDEKTSV4RRFFQ69G5FB0",
+      "authorizationContextDigest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "policyRevision": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+      "operation": "execution.dispatch",
+      "resources": [
+        {
+          "type": "repository",
+          "id": "repo-01"
+        }
+      ],
+      "expiresAt": "2026-12-18T12:05:00Z",
+      "revocationEpoch": "0",
+      "audienceWorkerId": "worker-01"
+    },
+    "inputSnapshotDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  }
+}
