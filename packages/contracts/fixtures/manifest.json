@@ -2883,6 +2883,53 @@
       "kind": "invalid",
       "expect": "invalid"
     },
-
+    {
+      "file": "api/v1/WorkflowSnapshot/valid-local-commit.json",
+      "schema": "WorkflowSnapshot.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/WorkflowSnapshot/invalid-dirty-without-base-commit.json",
+      "schema": "WorkflowSnapshot.json",
+      "kind": "invalid",
+      "expect": "invalid"
+    },
+    {
+      "file": "api/v1/WorkDispatch/valid-dispatch.json",
+      "schema": "WorkDispatch.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/WorkDispatch/invalid-blocked-work-item.json",
+      "schema": "WorkDispatch.json",
+      "kind": "invalid",
+      "expect": "invalid"
+    },
+    {
+      "file": "api/v1/WorkDispatchReceipt/valid-accepted.json",
+      "schema": "WorkDispatchReceipt.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/WorkDispatchReceipt/invalid-accepted-without-execution.json",
+      "schema": "WorkDispatchReceipt.json",
+      "kind": "invalid",
+      "expect": "invalid"
+    },
+    {
+      "file": "api/v1/Workflow/valid-graph-author-chosen-step-ids.json",
+      "schema": "Workflow.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/Workflow/invalid-active-empty.json",
+      "schema": "Workflow.json",
+      "kind": "invalid",
+      "expect": "invalid"
+    }
   ]
 }
