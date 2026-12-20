@@ -78,7 +78,7 @@ Each revocation carries:
 
 Revocation subjects include Authorization Context, Grant, Approval, Principal, Project, Policy version and Organization. Runtime invalidates only contexts whose issuer, scope, Principal, Grant/Approval references or Policy version match the revocation.
 
-Runtime applies revocations idempotently and persists the highest contiguous sequence. A duplicate revocation identity with different content is rejected and audited. A sequence gap, stream mismatch or unverifiable update makes revocation state incomplete; Runtime must fail closed for consequential actions until it restores a contiguous stream or obtains fresh Platform authority. It must not infer that an unavailable revocation stream means no revocations occurred.
+Runtime applies revocations idempotently and persists the highest contiguous sequence. A duplicate revocation identity with different content is rejected and audited. A sequence gap, stream mismatch or unverifiable update makes revocation state incomplete; Runtime must fail closed for consequential actions until it restores a contiguous stream or completes an explicit online authorization check for the exact request and receives fresh, authenticated Platform authority. It must not infer that an unavailable revocation stream means no revocations occurred.
 
 An Authorization Context carries the stream identity and sequence current at issuance. Runtime must have applied all revocations through that sequence before using the context, then apply later matching revocations before consequential use. An unrelated revocation does not automatically invalidate every context.
 
@@ -112,7 +112,7 @@ The logical AssignmentAuthorization schema is canonical even before its field ma
 
 ### 7. Relationship to existing ADRs
 
-- ADR-0006/0036/0037/0038/0048: preserve human-only Approval, standing Grant, Policy and separation-of-duties semantics. A context carries references; it does not replace those records.
+- ADR-0036/0037/0038/0048: preserve human-only Approval, standing Grant, Policy and separation-of-duties semantics. A context carries references; it does not replace those records.
 - ADR-0028: preserve revocable machine identity and reject long-lived, unrevocable bearer credentials.
 - ADR-0078: this ADR specifies the logical context, revocation and attenuation payloads while preserving Platform authority, Runtime-local enforcement and bounded offline behavior. It does not select cryptographic representation or numeric limits.
 - ADR-0080: Platform still owns Approval decisions; Runtime owns the durable execution gate.
