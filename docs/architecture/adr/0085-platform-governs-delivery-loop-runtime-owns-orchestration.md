@@ -81,7 +81,7 @@ The Platform ledger is not the live Runtime phase machine. Runtime does not writ
 - An uncovered Capability parks only the affected Work Item as `needs_grant`, spends no implementation attempt and does not stall unrelated eligible items. An explicit deny refuses the action.
 - A pending human Approval parks only the affected Work Item. Approval is bound to the exact occurrence and Evidence digest under ADR-0036/0048/0080. A changed head or Evidence digest requires current validation and a new applicable Approval; old Approval is not transferred.
 - The loop's sponsor cannot approve their own consequential action where separation of duties applies. Runtime, Agents and Execution Hosts are never human approvers.
-- The MVP never merges. Runtime may create a draft pull request and observe CI/check/forge state, but must not invoke a merge operation, merge automatically, force-push or bypass a human decision. A human performs the merge. Runtime observes and reports the resulting external state; Platform records the accepted fact.
+- The MVP never merges. Runtime may create a draft pull request and observe CI/check/forge state, but must not promote it to ready, invoke a merge operation, merge automatically, force-push or bypass a human decision. A human may promote the draft when ready and performs the merge. Runtime observes and reports the resulting external state; Platform records the accepted fact.
 - Human approval, PR creation and human merge remain distinct events. A successful Execution, passing CI or an open/merged PR does not by itself mark a Work Item accepted.
 
 ### 6. Attempt, budget and resume semantics
