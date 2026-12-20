@@ -168,6 +168,74 @@ func errorIDs(e *jsonschema.ValidationError, out map[string]bool) {
 	}
 }
 
+// workerV2AssignmentErrors enforces required proto3 fields that define the
+// v2 security boundary. Proto3 itself cannot express required scalar fields.
+func workerV2AssignmentErrors(envelope protoreflect.Message) map[string]bool {
+	ids := map[string]bool{}
+	body := envelope.Descriptor().Oneofs().ByName("body")
+	if body == nil {
+		return ids
+	}
+	selected := envelope.WhichOneof(body)
+	if selected == nil || selected.Name() != "assignment" {
+		return ids
+	}
+	assignment := envelope.Get(selected).Message()
+	addString := func(message protoreflect.Message, fieldName string, prefix string) {
+		fd := message.Descriptor().Fields().ByName(protoreflect.Name(fieldName))
+		if fd == nil || message.Get(fd).String() == "" {
+			ids["required@/"+prefix+"/"+string(fd.JSONName())] = true
+		}
+	}
+	addMessage := func(message protoreflect.Message, fieldName string, prefix string) protoreflect.Message {
+		fd := message.Descriptor().Fields().ByName(protoreflect.Name(fieldName))
+		if fd == nil || !message.Has(fd) {
+			if fd != nil {
+				ids["required@/"+prefix+"/"+string(fd.JSONName())] = true
+			}
+			return nil
+		}
+		return message.Get(fd).Message()
+	}
+	for _, name := range []string{"execution_id", "step_id", "attempt_id", "capability", "idempotency_key", "assignment_id", "project_id", "dispatch_id", "configuration_snapshot_digest", "inputs_digest"} {
+		addString(assignment, name, "assignment")
+	}
+	inputs := assignment.Descriptor().Fields().ByName("inputs_json")
+	if inputs == nil || len(assignment.Get(inputs).Bytes()) == 0 {
+		ids["required@/assignment/inputsJson"] = true
+	}
+	plan := assignment.Descriptor().Oneofs().ByName("plan_snapshot")
+	if plan == nil || assignment.WhichOneof(plan) == nil {
+		ids["required@/assignment/planSnapshot"] = true
+	}
+	if deadline := assignment.Descriptor().Fields().ByName("deadline"); deadline == nil || !assignment.Has(deadline) {
+		ids["required@/assignment/deadline"] = true
+	}
+	lease := addMessage(assignment, "lease", "assignment")
+	if lease != nil {
+		addString(lease, "lease_id", "assignment/lease")
+		if fencing := lease.Descriptor().Fields().ByName("fencing_token"); fencing == nil || lease.Get(fencing).Uint() == 0 {
+			ids["required@/assignment/lease/fencingToken"] = true
+		}
+		if expiry := lease.Descriptor().Fields().ByName("expires_at"); expiry == nil || !lease.Has(expiry) {
+			ids["required@/assignment/lease/expiresAt"] = true
+		}
+	}
+	authorization := addMessage(assignment, "authorization", "assignment")
+	if authorization != nil {
+		for _, name := range []string{"authorization_context_id", "authorization_context_digest", "policy_revision", "operation", "audience_worker_id"} {
+			addString(authorization, name, "assignment/authorization")
+		}
+		if expiry := authorization.Descriptor().Fields().ByName("expires_at"); expiry == nil || !authorization.Has(expiry) {
+			ids["required@/assignment/authorization/expiresAt"] = true
+		}
+		if epoch := authorization.Descriptor().Fields().ByName("revocation_epoch"); epoch == nil || !authorization.Has(epoch) {
+			ids["required@/assignment/authorization/revocationEpoch"] = true
+		}
+	}
+	return ids
+}
+
 // outcome validates one fixture. For an invalid one it also returns the error ids.
 func outcome(c *jsonschema.Compiler, workers map[string]protoreflect.MessageDescriptor, e entry) (string, map[string]bool, error) {
 	b, err := os.ReadFile(filepath.Join("fixtures", filepath.FromSlash(e.File)))
@@ -186,8 +254,15 @@ func outcome(c *jsonschema.Compiler, workers map[string]protoreflect.MessageDesc
 		if !ok {
 			return "", nil, fmt.Errorf("no descriptor loaded for %s", name)
 		}
-		if err := protojson.Unmarshal(b, dynamicpb.NewMessage(w)); err != nil {
+		message := dynamicpb.NewMessage(w)
+		if err := protojson.Unmarshal(b, message); err != nil {
 			return "invalid", map[string]bool{"decode@/": true}, nil
+		}
+		if name == "amaru.worker.v2.Envelope" {
+			ids := workerV2AssignmentErrors(message)
+			if len(ids) > 0 {
+				return "invalid", ids, nil
+			}
 		}
 		return "valid", nil, nil
 	}
