@@ -41,14 +41,15 @@ A Runtime awaiting_approval state is not a second Approval record. It is an exec
 For each action that uses a Capability or resource, the following authority flow applies:
 
 1. Runtime identifies the requested action, principal/sponsor, Project/resource scope, Capability and exact Execution occurrence. The request and Agent/Brain output are not authority.
-2. Platform evaluates Policy under ADR-0037 and ADR-0048 using the authoritative principal, Grant, rule and resource scope.
-3. If the result is deny, Platform returns a denial and Runtime does not dispatch the action.
-4. If a standing Grant authorizes the action, Platform issues or confirms bounded authority under ADR-0078. No per-occurrence Approval is created unless Policy independently requires one.
-5. If the result is require_approval, Runtime persists the gate/wait state and requests a Platform Approval for that exact occurrence. The request is bound to the evidence snapshot and digest that the human must review.
-6. Platform validates the Project scope, occurrence reference, Evidence capture and digest, requester/sponsor attribution, approver eligibility and separation-of-duties requirements before exposing the request as actionable.
-7. Only a human principal authorized by Platform may decide. Agents, Brain, Triggers, hooks, service accounts and Runtime cannot approve.
-8. Platform records the immutable decision and returns an authenticated decision reference to Runtime.
-9. Runtime validates that the decision applies to the same Project, occurrence, Capability/resource and Evidence digest before resuming the gate or dispatching the consequential action.
+2. Runtime validates its current Platform-issued bounded authorization context under ADR-0078. If the context already covers the action under a standing Grant and remains valid for the audience, scope, expiry and known revocation/version state, Runtime enforces it locally; no per-operation Platform call is required.
+3. If no valid context covers the action, the context requires fresh Policy evaluation, or a per-occurrence Approval is required, Runtime requests the relevant authorization decision from Platform with the exact occurrence and Evidence reference.
+4. Platform evaluates Policy under ADR-0037/0048 using the authoritative principal, Grant, rule and resource scope. If the result is deny, Platform returns a denial and Runtime does not dispatch the action.
+5. If a standing Grant authorizes the action, Platform issues or confirms bounded authority under ADR-0078. No per-occurrence Approval is created unless Policy independently requires one.
+6. If the result is require_approval, Runtime persists the gate/wait state and requests a Platform Approval for that exact occurrence. The request is bound to the Evidence snapshot and digest that the human must review.
+7. Platform validates the Project scope, occurrence reference, Evidence capture and digest, requester/sponsor attribution, approver eligibility and separation-of-duties requirements before exposing the request as actionable.
+8. Only a human principal authorized by Platform may decide. Agents, Brain, Triggers, hooks, service accounts and Runtime cannot approve.
+9. Platform records the immutable decision and returns an authenticated decision reference to Runtime.
+10. Runtime validates that the decision applies to the same Project, occurrence, Capability/resource and Evidence digest before resuming the gate or dispatching the consequential action.
 
 Platform owns the authoritative Policy outcome. Runtime may reject an invalid, stale or over-broad decision reference, but cannot turn a denial into an allow or create a substitute Approval.
 
