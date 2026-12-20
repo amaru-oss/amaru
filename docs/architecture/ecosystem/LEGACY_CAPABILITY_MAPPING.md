@@ -27,7 +27,7 @@ Where responsibility is shared, the matrix distinguishes authority from operatio
 | Approval occurrence/Evidence digest | Shared contract | Platform, Runtime | Runtime supplies occurrence-specific Evidence inputs; Platform assembles/captures authoritative Evidence and binds the decision to its immutable digest; Runtime validates at use time |
 | Project registration and organizational ownership | Platform | Runtime, Experience | Separate identity/ownership from operational attachment |
 | Project trust and content authorization | Platform | Runtime | Platform records trust; Runtime refuses untrusted content before execution |
-| Project definitions in Git (.amaru) | Runtime-facing definition model | Platform, Experience | Preserve Git as definition source where accepted; Platform controls trust and org-level constraints |
+| Project definitions in Git (.amaru) | Git-backed Project definitions | Platform, Runtime, Experience | Preserve ADR-0043; Platform controls trust and organizational constraints, Runtime consumes pinned revisions |
 | Project configuration and Policy tightening | Platform authority | Runtime | Platform owns Policy ceilings; Runtime validates/applies execution configuration |
 | Work Packages and Work Items | Platform | Runtime, Experience, Brain | Preserve accepted Project-scoped Work ownership under ADR-0043/0070; any move to Runtime requires a superseding ADR and migration plan |
 | Workflow definitions and Project configuration | Git-backed Project definitions | Platform, Runtime, Experience | Preserve ADR-0043; Platform governs Project trust/configuration, Runtime consumes pinned authorized revisions |
@@ -79,7 +79,6 @@ Existing issue states and branch dependencies must be rechecked before replaceme
 ### 3.2 Runtime-oriented work
 
 Keep execution concerns with Runtime, even where the legacy implementation currently places them in services/platform:
-- Workflow and Execution lifecycle, coordinator, timers, retries and recovery.
 - Workflow and Execution lifecycle, coordinator, timers, retries and recovery.
 - Assignment, Lease, Worker coordination and Provider resolution.
 - Context assembly and execution-time Evidence production; Platform owns durable Artifact/Evidence records and reads under ADR-0017/0069/0071.
