@@ -10,7 +10,7 @@ The current amaru repository is the source of product requirements, accepted ADR
 
 ## 2. Phases and gates
 
-### Phase 0 — Architecture foundation (this PR)
+### Phase 0 — Architecture foundation stack
 
 **Goal:** make the target model reviewable against the legacy architecture.
 
