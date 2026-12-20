@@ -34,7 +34,7 @@ Platform does **not** own the Workflow engine, Assignment scheduler, Lease lifec
 ### 2.2 Amaru Runtime — execution control plane
 
 Runtime owns operational coordination and execution:
-- Workflow definitions as consumed by the engine, versions and execution snapshots.
+- Pinned Workflow revisions and execution snapshots; definitions remain Git-backed under ADR-0043.
 - No independent Work Package/Work Item or delivery-ledger authority; these remain Platform-owned under ADR-0043 and ADR-0070.
 - Executions, Step Executions, dependency evaluation and state transitions.
 - Scheduling, concurrency, retries, timeouts, cancellation, recovery and durable timers.
