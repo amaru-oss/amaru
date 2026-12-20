@@ -74,6 +74,8 @@ Exit gate:
 
 **Goal:** define minimum stable Platform↔Runtime and Runtime↔Host interfaces. Use the [Cross-Product Contract Boundary Catalog](CONTRACT_BOUNDARY_CATALOG.md) as the inventory and [Cross-Product Contract Envelope Design](CROSS_PRODUCT_CONTRACT_DESIGN.md) for logical members and failure semantics. Avoid creating parallel schemas for existing families.
 
+Initial security schema batch now exists in packages/contracts: PlatformSignature, PlatformSigningKey, PlatformTrustKeySet, RuntimeTrustProjection, AuthorizationContext and RevocationEvent. These schemas validate structure only; signature verification, trust bootstrap, revocation freshness and offline enforcement require Runtime/Platform conformance tests.
+
 Initial contract families, in dependency order:
 - Principal and Organization scope.
 - Platform-issued Authorization Context, Policy/Grant/Approval references and Runtime trust projection, signed with JCS/Ed25519 and backed by revocable issuance records (ADR-0092).
