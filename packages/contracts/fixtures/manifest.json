@@ -2930,6 +2930,18 @@
       "schema": "Workflow.json",
       "kind": "valid",
       "expect": "valid"
+    },
+    {
+      "file": "api/v1/WorkflowEdge/valid-author-chosen-step-ids.json",
+      "schema": "WorkflowEdge.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/WorkflowEdge/invalid-uppercase-step-id.json",
+      "schema": "WorkflowEdge.json",
+      "kind": "invalid",
+      "expect": "invalid"
     }
   ]
 }
