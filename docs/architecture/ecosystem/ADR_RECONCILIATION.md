@@ -121,6 +121,10 @@ The following decisions in this reconciliation set have been accepted under dele
 - **ADR-0106:** event integration is broker-neutral and outbox/inbox-backed; NATS remains Platform infrastructure, not a Runtime prerequisite (Q84 closed; Q76 transport remains open).
 
 
+### Proposed follow-up ADRs — not accepted
+
+- **ADR-0110 — Standalone Runtime-local Assignment authority:** proposes a mode-discriminated Runtime-issued bounded authority for standalone remote Workers while preserving Platform Dispatch/Authorization Context in managed mode. Q76 remains open for the exact wire shape, transport, peer authentication, credential lifecycle and conformance.
+
 ## 5. Technology and interface-contract reconciliation
 
 The following technology and contract decisions refine the accepted architecture without changing product/service ownership:
