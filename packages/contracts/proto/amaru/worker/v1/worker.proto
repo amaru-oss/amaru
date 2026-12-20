@@ -4,6 +4,7 @@ package amaru.worker.v1;
 
 import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
+import "google/protobuf/struct.proto";
 
 // Envelope wraps every frame (ADR-0029). Transport: WebSocket for remote
 // Workers, an in-process channel for the embedded Worker; same messages.
@@ -108,11 +109,43 @@ message Assignment {
   string idempotency_key = 9;
   // Declared by the Capability catalog (ADR-0042).
   bool capability_idempotent = 10;
-  // Grant references scoped by the Platform-issued context; identifiers are not standalone authority. Never include secret values.
-  repeated string grant_ids = 11;
+  // Deprecated: Grant references are not sent to the Host. Authority is carried only by authorization.
+  repeated string grant_ids = 11 [deprecated = true];
   // Set when the Step already has a remote job recorded (FEAT-CAP-004): the Worker
   // re-attaches to it and must not submit the work again.
   RemoteJob remote_job = 12;
+  // Canonical Platform Project identity. Must match authorization.project_id.
+  string project_id = 13;
+  // Stable identity for this Assignment; must match authorization.assignment_id.
+  string assignment_id = 14;
+  // Required by Runtime/Host semantics even though proto3 permits absence.
+  AssignmentAuthorization authorization = 15;
+}
+
+// Runtime-issued, attenuated authority for exactly one Host/Assignment/Lease.
+// The Host checks all duplicated bindings against the containing Assignment,
+// the authenticated Runtime session and its own enrolled identity.
+message AssignmentAuthorization {
+  string authorization_id = 1;
+  // Correlation only; this is not the Platform Authorization Context.
+  string source_context_id = 2;
+  string runtime_audience = 3;
+  string host_audience = 4;
+  string organization_id = 5;
+  string project_id = 6;
+  string execution_id = 7;
+  string step_execution_id = 8;
+  string attempt_id = 9;
+  string assignment_id = 10;
+  string lease_id = 11;
+  // Must equal Assignment.lease.fencing_token.
+  uint64 fencing_token = 12;
+  // Exactly one authorized Capability/resource pair.
+  string capability = 13;
+  google.protobuf.Struct resource = 14;
+  google.protobuf.Timestamp issued_at = 15;
+  // Must not exceed source-context or Lease expiry.
+  google.protobuf.Timestamp expires_at = 16;
 }
 
 // RemoteJob identifies a job that runs outside Runtime and the Execution Host, for
