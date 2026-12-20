@@ -1,0 +1,18 @@
+{
+  "kind": "runtime",
+  "runtimeId": "01ARZ3NDEKTSV4RRFFQ69G5FAW",
+  "status": "trusted",
+  "organizationIds": [
+    "01ARZ3NDEKTSV4RRFFQ69G5FAY"
+  ],
+  "keys": [
+    {
+      "keyId": "runtime-key-2026-01",
+      "fingerprint": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "active",
+      "activatedAt": "2026-12-19T10:00:00Z"
+    }
+  ],
+  "registrationRevision": 1,
+  "updatedAt": "2026-12-19T10:00:00Z"
+}
