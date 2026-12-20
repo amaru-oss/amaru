@@ -20,7 +20,7 @@ The current Worker v2 Assignment schema binds Assignment authority to Platform D
 6. Runtime source sequence, Host-local ordinal and Platform Project cursor are distinct ordering domains.
 7. No Host writes Platform Evidence, Artifact metadata, Usage or Project journal directly.
 8. No product reads another product's private database or treats an unversioned in-process struct as a cross-product API.
-9. Transport is not selected here. HTTP/JSON, gRPC/Protobuf, WebSocket or a message transport require a separate evidence-based decision for Platform↔Runtime and Runtime↔Host links (Q76).
+9. Transport decisions are link-specific: Runtime↔Host uses the accepted WebSocket + Protobuf family under ADR-0029; Platform↔Runtime transport remains unselected and requires an evidence-based decision under Q76. Peer identity/bootstrap, session authentication, delivery semantics and artifact transfer still require conformance for each link.
 10. Contracts owns shape and compatibility; Platform/Runtime remain semantic owners of their domains.
 
 ## 2. Logical envelope inventory
