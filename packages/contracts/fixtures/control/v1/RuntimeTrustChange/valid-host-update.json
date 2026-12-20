@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "envelopeType": "runtime_trust_change",
+  "payload": {
+    "changeId": "01ARZ3NDEKTSV4RRFFQ69G5FB1",
+    "streamId": "01ARZ3NDEKTSV4RRFFQ69G5FAZ",
+    "sequence": 13,
+    "platformInstanceId": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+    "runtimeAudience": "01ARZ3NDEKTSV4RRFFQ69G5FAW",
+    "occurredAt": "2026-12-19T10:03:00Z",
+    "trustPolicyVersion": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "record": {
+      "kind": "host",
+      "hostId": "01ARZ3NDEKTSV4RRFFQ69G5FAX",
+      "organizationId": "01ARZ3NDEKTSV4RRFFQ69G5FAY",
+      "status": "active",
+      "keys": [
+        {
+          "keyId": "host-key-2026-01",
+          "fingerprint": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "status": "active",
+          "activatedAt": "2026-12-19T10:00:00Z"
+        }
+      ],
+      "projectAccess": {
+        "mode": "allowlist",
+        "projectIds": [
+          "project-alpha"
+        ]
+      },
+      "labels": {
+        "pool": "linux"
+      },
+      "registrationRevision": 1,
+      "updatedAt": "2026-12-19T10:00:00Z"
+    },
+    "revocations": []
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "canonicalization": "RFC8785",
+    "keyId": "platform-2026-01",
+    "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  }
+}
