@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "envelopeType": "approval_request",
+  "payload": {
+    "requestId": "01ARZ3NDEKTSV4RRFFQ69G5FE1",
+    "runtimeId": "runtime-01",
+    "organizationId": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+    "instanceId": "instance-01",
+    "projectId": "project-01",
+    "dispatchId": "01ARZ3NDEKTSV4RRFFQ69G5FB1",
+    "executionId": "execution-01",
+    "gateKind": "step_approval",
+    "occurrence": {
+      "stepExecutionId": "step-execution-01",
+      "capability": "repo.write",
+      "resource": {
+        "type": "repository",
+        "id": "repo-01"
+      }
+    },
+    "evidenceCaptureId": "01ARZ3NDEKTSV4RRFFQ69G5FC5",
+    "authorizationContext": {
+      "contextId": "01ARZ3NDEKTSV4RRFFQ69G5FB0",
+      "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "requester": {
+      "kind": "human",
+      "id": "user-01",
+      "displayName": "Requester"
+    },
+    "idempotencyKey": "approval-request-01",
+    "requestedAt": "2026-12-18T12:03:00Z",
+    "reason": "Approve repository write."
+  }
+}
