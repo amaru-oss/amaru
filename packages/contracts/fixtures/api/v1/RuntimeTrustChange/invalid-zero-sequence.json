@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "changeId": "01ARZ3NDEKTSV4RRFFQ69G5FB1",
+  "streamId": "01ARZ3NDEKTSV4RRFFQ69G5FAZ",
+  "sequence": 0,
+  "platformInstanceId": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "runtimeAudience": "01ARZ3NDEKTSV4RRFFQ69G5FAW",
+  "occurredAt": "2026-12-19T10:01:00Z",
+  "trustPolicyVersion": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "record": {
+    "kind": "host",
+    "hostId": "01ARZ3NDEKTSV4RRFFQ69G5FAX",
+    "organizationId": "01ARZ3NDEKTSV4RRFFQ69G5FAY",
+    "status": "active",
+    "keys": [
+      {
+        "keyId": "host-key-2026-01",
+        "fingerprint": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "status": "active",
+        "activatedAt": "2026-12-19T10:00:00Z"
+      }
+    ],
+    "projectAccess": {
+      "mode": "all"
+    },
+    "labels": {
+      "pool": "linux"
+    },
+    "registrationRevision": 2,
+    "updatedAt": "2026-12-19T10:00:00Z"
+  },
+  "revocations": []
+}
