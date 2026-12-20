@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/ApprovalDecisionReference.json",
+  "title": "ApprovalDecisionReference",
+  "description": "Platform-signed immutable reference to a human Approval decision for one exact Runtime execution occurrence and Evidence digest. It is not a replacement for the bounded authorization context.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "envelopeType",
+    "payload",
+    "signature"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "envelopeType": {
+      "const": "approval_decision_reference"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "referenceId",
+        "issuer",
+        "audience",
+        "organizationId",
+        "instanceId",
+        "projectId",
+        "requestId",
+        "approvalId",
+        "dispatchId",
+        "executionId",
+        "gateKind",
+        "occurrence",
+        "evidenceCaptureId",
+        "evidenceDigest",
+        "authorizationContext",
+        "policyRevision",
+        "decisionRecord",
+        "decisionRecordDigest",
+        "issuedAt",
+        "expiresAt",
+        "revocationEpoch"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "referenceId": {
+          "$ref": "Ulid.json"
+        },
+        "issuer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^*]+$"
+        },
+        "organizationId": {
+          "$ref": "Ulid.json"
+        },
+        "instanceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "requestId": {
+          "$ref": "Ulid.json"
+        },
+        "approvalId": {
+          "$ref": "Ulid.json"
+        },
+        "dispatchId": {
+          "$ref": "Ulid.json"
+        },
+        "executionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "gateKind": {
+          "enum": [
+            "step_approval",
+            "policy_required"
+          ]
+        },
+        "occurrence": {
+          "$ref": "ApprovalOccurrence.json"
+        },
+        "evidenceCaptureId": {
+          "$ref": "Ulid.json"
+        },
+        "evidenceDigest": {
+          "$ref": "Digest.json"
+        },
+        "authorizationContext": {
+          "type": "object",
+          "required": [
+            "contextId",
+            "digest"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "contextId": {
+              "$ref": "Ulid.json"
+            },
+            "digest": {
+              "$ref": "Digest.json"
+            }
+          }
+        },
+        "policyRevision": {
+          "$ref": "Digest.json"
+        },
+        "decisionRecord": {
+          "allOf": [
+            {
+              "$ref": "ApprovalDecisionRecord.json"
+            },
+            {
+              "type": "object",
+              "required": [
+                "approver"
+              ],
+              "properties": {
+                "approver": {
+                  "type": "object",
+                  "required": [
+                    "kind"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "human"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "decisionRecordDigest": {
+          "$ref": "Digest.json",
+          "description": "SHA-256 digest of the JCS-canonicalized ApprovalDecisionRecord object."
+        },
+        "issuedAt": {
+          "$ref": "Timestamp.json"
+        },
+        "expiresAt": {
+          "$ref": "Timestamp.json"
+        },
+        "revocationEpoch": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "signature": {
+      "$ref": "PlatformSignature.json"
+    }
+  }
+}

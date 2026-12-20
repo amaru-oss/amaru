@@ -1,0 +1,94 @@
+---
+title: Runtime remains standalone and Environment Workers extend Podman-first container execution
+status: proposed
+date: 2026-12-20
+---
+
+# 0109. Runtime remains standalone and Environment Workers extend Podman-first container execution
+
+## Context
+
+Accepted ADR-0077 establishes Platform, Runtime, Brain, Experience and Contracts as distinct product responsibilities. Accepted ADR-0082 assigns live Execution Host coordination, Assignments and Leases to Runtime while Platform retains administrative enrollment and trust.
+
+The Amaru Light product baseline must remain intact as Runtime evolves. The existing product is a standalone daemon with its own API, Console/WebUI and local execution capability. Its normal execution model runs work in containers through Podman, with Docker support. The distributed-execution work in Amaru Light #270 adds remote execution capacity; it is not a replacement for local container execution and must not make a remote Worker a prerequisite for ordinary Runtime operation.
+
+The topology also needs to distinguish two independent scaling dimensions:
+- Platform may govern a fleet of multiple independent Runtime instances.
+- One Runtime may coordinate a workload across its local execution host and zero or more remote Environment Workers.
+
+These are different use cases and must not be conflated.
+
+## Decision
+
+Proposed:
+
+### 1. Runtime is independently operable
+
+- Initial repository ownership remains explicit: Platform continues in the Amaru repository, Runtime continues in amaru-light, and Brain remains its own product/repository. Runtime Console/WebUI stays in amaru-light; it is not moved into Platform or Brain.
+- Runtime remains a first-class, independently deployable service with its own API and optional Runtime Console/WebUI.
+- Runtime can start, execute work, persist state and be operated without Platform, Brain, Contracts service, or Environment Workers.
+- Standalone, headless and Runtime Console are deployment/operation forms of the same Runtime product, not separate products.
+- The Runtime Console remains owned and shipped with Runtime. Platform has its own separate API and frontend for cross-Runtime governance and fleet management; it does not replace or proxy every Runtime-local operation.
+- Multiple Runtime instances may run without Platform. They remain independent, isolated and separately administered; no federation, shared scheduler or common execution state is implied.
+- In standalone mode, local human/API/Trigger requests enter through the Runtime API; Runtime uses its local authentication, operator permissions, Project/Workflow/configuration inputs and existing standalone lifecycle to construct immutable execution snapshots. Platform-issued Execution Dispatch, Authorization Context, organizational Policy and Platform Evidence receipt are not prerequisites in this mode.
+- In Platform-managed mode, Platform supplies signed, scoped Execution Dispatch and Authorization Context; Runtime validates and enforces them without resolving mutable Platform Work/Workflow state. Platform's organizational governance applies only to the connected managed scope.
+- Standalone mode preserves the existing single-installation authority model. It does not imply new multi-tenancy, organization-wide RBAC, fleet governance or shared identity across independent Runtime instances.
+- Platform is optional. When explicitly adopted, it may provide centralized organizational governance, registration, visibility and fleet management across multiple independent Runtime instances. Registration does not merge their execution state or transfer their scheduler to Platform.
+
+### 2. Containerized execution remains the default
+
+- Runtime executes tasks in containers by default on its local execution host. This is the normal path, not a special remote-only capability.
+- Podman is the preferred container provider. Docker and other compatible providers may be supported through one Runtime-owned provider/strategy abstraction.
+- The same container strategy contract and lifecycle semantics apply to local execution and remote Environment Workers.
+- Runtime owns container creation, image selection, workspace mounts, environment, resource limits, cancellation, cleanup and provider health/capability reporting.
+- Workloads and agents never receive the host's Podman/Docker socket or unrestricted container-runtime API access. Workspace mounts and host filesystem access remain explicitly bounded.
+- Native-process execution, if retained for a narrow compatibility or debugging case, is explicit opt-in. It is never the default and never an automatic fallback when a container provider is unavailable.
+- Preserve and reconcile the existing Amaru Light bot/ container runner rather than introducing a second independent container lifecycle implementation.
+
+### 3. Environment Workers are optional extensions
+
+- A Runtime may use zero, one or many Environment Workers.
+- A Worker is added only when a workload needs a capability unavailable on the Runtime's local machine, such as a different operating system, GUI session, hardware/device, local toolchain, MCP server or other environment-specific capability.
+- A Worker is a bounded execution endpoint attached to a specific Runtime. It does not own Workflow scheduling, Execution lifecycle, Assignment/Lease authority, Runtime persistence or a separate control plane.
+- Runtime owns live Worker connectivity, capability availability, placement, Assignment/Lease dispatch, result acceptance and operational health.
+- For a Platform-managed Runtime, Platform may govern Worker enrollment, administrative identity, trust and revocation, but it is not in the live Runtime-to-Worker dispatch path. For a standalone Runtime, the enrollment/trust bootstrap and Assignment authorization source for remote Workers remain an explicit open contract decision (Q89); standalone local execution is fully supported, but Platform-free remote Worker operation must not be assumed until that contract is resolved.
+- The local execution host and remote Workers use the same Assignment and container strategy contracts; remote execution must not become a different semantic mode.
+
+### 4. Keep fleet management separate from distributed execution
+
+- Platform fleet management answers: "How do I govern and observe multiple independent Runtime instances?"
+- Runtime distributed execution answers: "How does one Runtime execute a workload using its local environment and optional remote Workers?"
+- Platform does not become the scheduler for a Runtime's Workers.
+- A Runtime may be connected to Platform while continuing to expose and operate its own API and Console under Runtime's authentication/authorization rules.
+
+## Consequences
+
+- Runtime remains useful in a low-friction standalone installation and does not require operators to deploy Platform or remote Workers.
+- Podman remains the preferred local and remote container provider; Docker compatibility does not change workflow or Assignment semantics.
+- Environment Worker deployment is driven by explicit capability requirements rather than by a default assumption that every machine needs a full Runtime or a Worker agent.
+- Runtime needs a provider abstraction and conformance tests covering Podman and Docker behavior, container isolation, mount boundaries, resource limits, cancellation, crash cleanup and orphan detection.
+- The distributed execution architecture must preserve host affinity and workspace identity, including uncommitted and untracked state where the existing Light behavior requires it.
+- Platform fleet APIs and Runtime Worker APIs remain distinct contract families.
+- Runtime standalone must be tested with SQLite and no external broker, consistent with ADR-0108 and ADR-0106.
+
+## Alternatives considered
+
+- **Make Platform mandatory for every Runtime:** rejected because it breaks standalone operation and makes governance infrastructure a prerequisite for local execution.
+- **Run a full independent Runtime on every remote machine for one distributed workload:** rejected as the default distributed-execution model; one Runtime should coordinate optional bounded Workers. Multiple standalone Runtimes remain valid for independent workloads.
+- **Make Workers mandatory and move all execution off the Runtime host:** rejected because it discards the existing local execution model and adds deployment/operational complexity to every installation.
+- **Make native processes the default and containers optional:** rejected because it reverses the current Amaru Light container-first execution baseline.
+- **Require Podman exclusively:** rejected because Docker and compatible providers are useful alternatives; provider abstraction must preserve one execution contract.
+- **Give workload containers access to the host container socket:** rejected because it lets workloads control the host runtime and escape the intended isolation boundary.
+
+## Relationship to prior decisions
+
+- **ADR-0077:** clarifies deployment and product-topology consequences without changing its accepted authority ownership matrix.
+- **ADR-0082:** clarifies local/remote Execution Host parity and container-provider ownership; Runtime remains authoritative for live Assignment/Lease dispatch.
+- **ADR-0084:** unchanged; Platform remains a modular monolith and does not absorb Runtime.
+- **ADR-0087 and ADR-0108:** Runtime retains durable execution/recovery semantics and supports SQLite-first plus optional PostgreSQL persistence.
+- **ADR-0106:** standalone Runtime remains broker-independent.
+- **Amaru Light #270, #331 and #432:** implementation and documentation work must preserve these invariants.
+
+## Status and approval
+
+Proposed for product-owner review. It records the confirmed Amaru Light product baseline and the intended extension boundary for distributed execution; it does not authorize a code migration or a separate Worker product/repository extraction by itself.

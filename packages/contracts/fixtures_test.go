@@ -35,7 +35,7 @@ import (
 // `buf build`, so they follow the sources and not the committed baseline.
 const protoPrefix = "proto:"
 
-func workerMessage(t *testing.T, name string) protoreflect.MessageDescriptor {
+func workerMessages(t *testing.T, names ...string) map[string]protoreflect.MessageDescriptor {
 	t.Helper()
 	out := filepath.Join(t.TempDir(), "worker.binpb")
 	if b, err := exec.Command("buf", "build", "-o", out).CombinedOutput(); err != nil {
@@ -53,11 +53,15 @@ func workerMessage(t *testing.T, name string) protoreflect.MessageDescriptor {
 	if err != nil {
 		t.Fatal(err)
 	}
-	d, err := files.FindDescriptorByName(protoreflect.FullName(name))
-	if err != nil {
-		t.Fatal(err)
+	outDescriptors := make(map[string]protoreflect.MessageDescriptor, len(names))
+	for _, name := range names {
+		d, err := files.FindDescriptorByName(protoreflect.FullName(name))
+		if err != nil {
+			t.Fatalf("find protobuf message %s: %v", name, err)
+		}
+		outDescriptors[name] = d.(protoreflect.MessageDescriptor)
 	}
-	return d.(protoreflect.MessageDescriptor)
+	return outDescriptors
 }
 
 type manifest struct {
@@ -66,13 +70,14 @@ type manifest struct {
 }
 
 type entry struct {
-	File   string `json:"file"`
-	Schema string `json:"schema"`
-	Kind   string `json:"kind"`
-	Expect string `json:"expect"`
-	Error  string `json:"error"`
-	Note   string `json:"note"`
-	Source string `json:"source"`
+	File                string `json:"file"`
+	Schema              string `json:"schema"`
+	Kind                string `json:"kind"`
+	Expect              string `json:"expect"`
+	Error               string `json:"error"`
+	Note                string `json:"note"`
+	Source              string `json:"source"`
+	AuthenticatedHostID string `json:"authenticatedHostId"`
 }
 
 var kindOutcome = map[string]string{
@@ -164,8 +169,151 @@ func errorIDs(e *jsonschema.ValidationError, out map[string]bool) {
 	}
 }
 
+// workerV2AssignmentErrors enforces required proto3 fields that define the
+// v2 security boundary. Proto3 itself cannot express required scalar fields.
+func timestampParts(message protoreflect.Message, fieldName string) (int64, int32, bool) {
+	fd := message.Descriptor().Fields().ByName(protoreflect.Name(fieldName))
+	if fd == nil || !message.Has(fd) {
+		return 0, 0, false
+	}
+	value := message.Get(fd).Message()
+	seconds := value.Descriptor().Fields().ByName("seconds")
+	nanos := value.Descriptor().Fields().ByName("nanos")
+	if seconds == nil || nanos == nil {
+		return 0, 0, false
+	}
+	return value.Get(seconds).Int(), int32(value.Get(nanos).Int()), true
+}
+
+func timestampAfter(aSeconds int64, aNanos int32, bSeconds int64, bNanos int32) bool {
+	return aSeconds > bSeconds || (aSeconds == bSeconds && aNanos > bNanos)
+}
+
+func workerV2AssignmentErrors(envelope protoreflect.Message, authenticatedHostID string) map[string]bool {
+	ids := map[string]bool{}
+	body := envelope.Descriptor().Oneofs().ByName("body")
+	if body == nil {
+		return ids
+	}
+	selected := envelope.WhichOneof(body)
+	if selected == nil || selected.Name() != "assignment" {
+		return ids
+	}
+	assignment := envelope.Get(selected).Message()
+	addString := func(message protoreflect.Message, fieldName string, prefix string) {
+		fd := message.Descriptor().Fields().ByName(protoreflect.Name(fieldName))
+		if fd == nil {
+			ids["required@/"+prefix+"/"+fieldName] = true
+			return
+		}
+		if message.Get(fd).String() == "" {
+			ids["required@/"+prefix+"/"+string(fd.JSONName())] = true
+		}
+	}
+	addMessage := func(message protoreflect.Message, fieldName string, prefix string) protoreflect.Message {
+		fd := message.Descriptor().Fields().ByName(protoreflect.Name(fieldName))
+		if fd == nil || !message.Has(fd) {
+			if fd != nil {
+				ids["required@/"+prefix+"/"+string(fd.JSONName())] = true
+			}
+			return nil
+		}
+		return message.Get(fd).Message()
+	}
+	for _, name := range []string{"execution_id", "step_id", "attempt_id", "capability", "idempotency_key", "assignment_id", "project_id", "dispatch_id", "configuration_snapshot_digest", "inputs_digest"} {
+		addString(assignment, name, "assignment")
+	}
+	inputs := assignment.Descriptor().Fields().ByName("inputs_json")
+	if inputs == nil || len(assignment.Get(inputs).Bytes()) == 0 {
+		ids["required@/assignment/inputsJson"] = true
+	}
+	plan := assignment.Descriptor().Oneofs().ByName("plan_snapshot")
+	if plan == nil || assignment.WhichOneof(plan) == nil {
+		ids["required@/assignment/planSnapshot"] = true
+	} else if assignment.Get(assignment.WhichOneof(plan)).String() == "" {
+		ids["required@/assignment/planSnapshot"] = true
+	}
+	if deadline := assignment.Descriptor().Fields().ByName("deadline"); deadline == nil || !assignment.Has(deadline) {
+		ids["required@/assignment/deadline"] = true
+	}
+	lease := addMessage(assignment, "lease", "assignment")
+	if lease != nil {
+		addString(lease, "lease_id", "assignment/lease")
+		if fencing := lease.Descriptor().Fields().ByName("fencing_token"); fencing == nil || lease.Get(fencing).Uint() == 0 {
+			ids["required@/assignment/lease/fencingToken"] = true
+		}
+		if expiry := lease.Descriptor().Fields().ByName("expires_at"); expiry == nil || !lease.Has(expiry) {
+			ids["required@/assignment/lease/expiresAt"] = true
+		}
+	}
+	authorization := addMessage(assignment, "authorization", "assignment")
+	if authorization != nil {
+		for _, name := range []string{"assignment_id", "project_id", "dispatch_id", "execution_id", "step_id", "attempt_id", "lease_id", "capability", "authorization_context_id", "authorization_context_digest", "policy_revision", "operation", "audience_worker_id"} {
+			addString(authorization, name, "assignment/authorization")
+		}
+		if expiry := authorization.Descriptor().Fields().ByName("expires_at"); expiry == nil || !authorization.Has(expiry) {
+			ids["required@/assignment/authorization/expiresAt"] = true
+		}
+		if epoch := authorization.Descriptor().Fields().ByName("revocation_epoch"); epoch == nil || !authorization.Has(epoch) {
+			ids["required@/assignment/authorization/revocationEpoch"] = true
+		}
+		if authenticatedHostID != "" {
+			if audience := authorization.Descriptor().Fields().ByName("audience_worker_id"); audience != nil && authorization.Get(audience).String() != authenticatedHostID {
+				ids["binding@/assignment/authorization/audienceWorkerId"] = true
+			}
+		}
+		resourcesField := authorization.Descriptor().Fields().ByName("resources")
+		if resourcesField == nil {
+			ids["required@/assignment/authorization/resources"] = true
+		} else {
+			resources := authorization.Get(resourcesField).List()
+			if resources.Len() != 1 {
+				ids["cardinality@/assignment/authorization/resources"] = true
+			} else {
+				resource := resources.Get(0).Message()
+				addString(resource, "type", "assignment/authorization/resources/0")
+				addString(resource, "id", "assignment/authorization/resources/0")
+			}
+		}
+		for _, name := range []string{"assignment_id", "project_id", "dispatch_id", "execution_id", "step_id", "attempt_id", "capability"} {
+			outer := assignment.Descriptor().Fields().ByName(protoreflect.Name(name))
+			inner := authorization.Descriptor().Fields().ByName(protoreflect.Name(name))
+			if outer != nil && inner != nil {
+				outerValue, innerValue := assignment.Get(outer).String(), authorization.Get(inner).String()
+				if outerValue != "" && innerValue != "" && outerValue != innerValue {
+					ids["binding@/assignment/authorization/"+string(inner.JSONName())] = true
+				}
+			}
+		}
+		if lease != nil {
+			authSeconds, authNanos, authOK := timestampParts(authorization, "expires_at")
+			leaseSeconds, leaseNanos, leaseOK := timestampParts(lease, "expires_at")
+			if authOK && leaseOK && timestampAfter(authSeconds, authNanos, leaseSeconds, leaseNanos) {
+				ids["bound@/assignment/authorization/expiresAt"] = true
+			}
+			outerID := lease.Descriptor().Fields().ByName("lease_id")
+			innerID := authorization.Descriptor().Fields().ByName("lease_id")
+			outerFence := lease.Descriptor().Fields().ByName("fencing_token")
+			innerFence := authorization.Descriptor().Fields().ByName("fencing_token")
+			if outerID != nil && innerID != nil {
+				outerValue, innerValue := lease.Get(outerID).String(), authorization.Get(innerID).String()
+				if outerValue != "" && innerValue != "" && outerValue != innerValue {
+					ids["binding@/assignment/authorization/leaseId"] = true
+				}
+			}
+			if outerFence != nil && innerFence != nil {
+				outerValue, innerValue := lease.Get(outerFence).Uint(), authorization.Get(innerFence).Uint()
+				if outerValue != 0 && innerValue != 0 && outerValue != innerValue {
+					ids["binding@/assignment/authorization/fencingToken"] = true
+				}
+			}
+		}
+	}
+	return ids
+}
+
 // outcome validates one fixture. For an invalid one it also returns the error ids.
-func outcome(c *jsonschema.Compiler, w protoreflect.MessageDescriptor, e entry) (string, map[string]bool, error) {
+func outcome(c *jsonschema.Compiler, workers map[string]protoreflect.MessageDescriptor, e entry) (string, map[string]bool, error) {
 	b, err := os.ReadFile(filepath.Join("fixtures", filepath.FromSlash(e.File)))
 	if err != nil {
 		return "", nil, err
@@ -177,8 +325,27 @@ func outcome(c *jsonschema.Compiler, w protoreflect.MessageDescriptor, e entry) 
 	if strings.HasPrefix(e.Schema, protoPrefix) {
 		// The error id of a decode failure is "decode@/": the two protobuf
 		// libraries do not share error vocabulary.
-		if err := protojson.Unmarshal(b, dynamicpb.NewMessage(w)); err != nil {
+		name := strings.TrimPrefix(e.Schema, protoPrefix)
+		w, ok := workers[name]
+		if !ok {
+			return "", nil, fmt.Errorf("no descriptor loaded for %s", name)
+		}
+		message := dynamicpb.NewMessage(w)
+		if err := protojson.Unmarshal(b, message); err != nil {
 			return "invalid", map[string]bool{"decode@/": true}, nil
+		}
+		if name == "amaru.worker.v2.Envelope" {
+			ids := workerV2AssignmentErrors(message, e.AuthenticatedHostID)
+			if envelope, ok := v.(map[string]any); ok {
+				if assignment, ok := envelope["assignment"].(map[string]any); ok {
+					if _, present := assignment["grantIds"]; present {
+						ids["deprecated@/assignment/grantIds"] = true
+					}
+				}
+			}
+			if len(ids) > 0 {
+				return "invalid", ids, nil
+			}
 		}
 		return "valid", nil, nil
 	}
@@ -201,11 +368,11 @@ func outcome(c *jsonschema.Compiler, w protoreflect.MessageDescriptor, e entry) 
 
 func TestFixturesMatchTheirDeclaredOutcome(t *testing.T) {
 	c := compiler(t)
-	w := workerMessage(t, "amaru.worker.v1.Envelope")
+	workers := workerMessages(t, "amaru.worker.v1.Envelope", "amaru.worker.v2.Envelope")
 	got := map[string]string{}
 	for _, e := range loadManifest(t).Entries {
 		t.Run(e.File, func(t *testing.T) {
-			out, ids, err := outcome(c, w, e)
+			out, ids, err := outcome(c, workers, e)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -264,7 +431,7 @@ func TestManifestIsCompleteAndConsistent(t *testing.T) {
 		if want, ok := kindOutcome[e.Kind]; !ok || e.Expect != want {
 			t.Errorf("%s: kind %q with expect %q", e.File, e.Kind, e.Expect)
 		}
-		if _, ok := schemas["schemas/"+e.Schema]; !ok && e.Schema != protoPrefix+"amaru.worker.v1.Envelope" {
+		if _, ok := schemas["schemas/"+e.Schema]; !ok && !strings.HasPrefix(e.Schema, protoPrefix) {
 			t.Errorf("%s: schema %q does not exist", e.File, e.Schema)
 		}
 		if (e.Expect == "invalid") != (e.Error != "") {
@@ -321,10 +488,12 @@ func TestEveryAreaIsCovered(t *testing.T) {
 	}
 	for _, s := range []string{
 		"LaunchCode.json", "BrowserSession.json", "Approval.json", "DecideApproval.json", "Principal.json", "PolicyRequest.json", "PolicyDecision.json", "Grant.json",
+		"PlatformSignature.json", "PlatformSigningKey.json", "PlatformTrustKeySet.json", "RuntimeTrustProjection.json", "RuntimeTrustChange.json", "RuntimeTrustRecord.json", "HostTrustRecord.json", "MachineKeyIdentity.json", "TrustRevocation.json", "AuthorizationContext.json", "RevocationEvent.json",
+		"ProjectRevisionProvenance.json", "SecretReference.json", "ExecutionConfigValue.json", "WorkflowSnapshot.json", "ExecutionConfigurationSnapshot.json", "ExecutionDispatch.json", "ExecutionInputSnapshot.json", "ArtifactReadGrant.json", "ExecutionResultReport.json", "PlatformIngestionReceipt.json", "ArtifactUploadGrant.json", "ApprovalRequest.json", "ApprovalDecisionReference.json",
 		"UsageReport.json", "UsageRecord.json", "StepExecution.json",
 		"events/Event.json", "events/EventList.json", "events/Frame.json", "events/ResyncRequired.json",
 		"events/ApprovalEvent.json", "events/PolicyEvaluated.json", "events/GrantChanged.json", "events/UsageRecorded.json", "events/ResultRejectedStale.json",
-		"provider/Message.json", "provider/Request.json", protoPrefix + "amaru.worker.v1.Envelope",
+		"provider/Message.json", "provider/Request.json", protoPrefix + "amaru.worker.v1.Envelope", protoPrefix + "amaru.worker.v2.Envelope",
 	} {
 		if !have[s]["valid"] || !have[s]["invalid"] {
 			t.Errorf("%s needs at least one valid and one invalid fixture (has %v)", s, have[s])

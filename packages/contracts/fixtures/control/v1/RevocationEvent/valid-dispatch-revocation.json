@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "envelopeType": "revocation_event",
+  "payload": {
+    "revocationId": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+    "issuer": "platform://deployment/primary",
+    "organizationId": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+    "instanceId": "instance-01",
+    "revocationEpoch": 2,
+    "issuedAt": "2026-12-18T12:01:00Z",
+    "effectiveAt": "2026-12-18T12:01:00Z",
+    "revokedDispatchIds": [
+      "01ARZ3NDEKTSV4RRFFQ69G5FB1"
+    ]
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "canonicalization": "RFC8785",
+    "keyId": "platform-2026-01",
+    "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  }
+}

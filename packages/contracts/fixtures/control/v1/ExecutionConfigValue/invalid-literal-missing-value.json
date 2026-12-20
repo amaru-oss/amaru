@@ -1,0 +1,7 @@
+{
+  "key": "checks.timeoutSeconds",
+  "kind": "literal",
+  "sourceScope": "organization",
+  "sourceRef": "organization/config/v4",
+  "locked": false
+}

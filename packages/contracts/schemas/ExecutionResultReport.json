@@ -1,0 +1,390 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/ExecutionResultReport.json",
+  "title": "ExecutionResultReport",
+  "description": "Authenticated Runtime-to-Platform report emitted only after Runtime commits the accepted attempt, Execution transition and durable outbox entry. The payload fingerprint is SHA-256 over the JCS-canonicalized payload excluding payloadFingerprint.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "envelopeType",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "envelopeType": {
+      "const": "execution_result_report"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "reportId",
+        "runtimeId",
+        "sourceStreamId",
+        "sourceSequence",
+        "dispatchId",
+        "executionId",
+        "stepExecutionId",
+        "attemptId",
+        "attemptNumber",
+        "planKind",
+        "acceptedDisposition",
+        "stepState",
+        "executionSnapshot",
+        "configurationSnapshot",
+        "authorizationContext",
+        "payloadFingerprint",
+        "sourceCommittedAt",
+        "usageReports",
+        "artifactUploads",
+        "evidenceInputs",
+        "sourceEvents"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "reportId": {
+          "$ref": "Ulid.json"
+        },
+        "runtimeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "sourceStreamId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Stable Runtime-owned report stream identity."
+        },
+        "sourceSequence": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Monotonic report sequence within sourceStreamId. It is not the per-Execution Event sequence or the Platform Project cursor."
+        },
+        "dispatchId": {
+          "$ref": "Ulid.json"
+        },
+        "executionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "stepExecutionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "attemptId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "attemptNumber": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "planKind": {
+          "enum": [
+            "workflow",
+            "single_step"
+          ]
+        },
+        "acceptedDisposition": {
+          "const": "accepted"
+        },
+        "stepState": {
+          "enum": [
+            "succeeded",
+            "failed",
+            "timed_out",
+            "cancelled",
+            "refused"
+          ]
+        },
+        "work": {
+          "type": "object",
+          "required": [
+            "workPackageId",
+            "workItemId",
+            "workItemVersion"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "workPackageId": {
+              "$ref": "WorkPackageId.json"
+            },
+            "workItemId": {
+              "$ref": "WorkItemId.json"
+            },
+            "workItemVersion": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "workflowSnapshot": {
+          "type": "object",
+          "required": [
+            "snapshotId",
+            "workflowId",
+            "revision",
+            "digest"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "snapshotId": {
+              "$ref": "Ulid.json"
+            },
+            "workflowId": {
+              "$ref": "WorkflowId.json"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "digest": {
+              "$ref": "Digest.json"
+            }
+          }
+        },
+        "inputSnapshot": {
+          "type": "object",
+          "required": [
+            "snapshotId",
+            "digest"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "snapshotId": {
+              "$ref": "Ulid.json"
+            },
+            "digest": {
+              "$ref": "Digest.json"
+            }
+          }
+        },
+        "configurationSnapshot": {
+          "type": "object",
+          "required": [
+            "snapshotId",
+            "digest"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "snapshotId": {
+              "$ref": "Ulid.json"
+            },
+            "digest": {
+              "$ref": "Digest.json"
+            }
+          }
+        },
+        "authorizationContext": {
+          "type": "object",
+          "required": [
+            "contextId",
+            "digest"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "contextId": {
+              "$ref": "Ulid.json"
+            },
+            "digest": {
+              "$ref": "Digest.json"
+            }
+          }
+        },
+        "executionSnapshot": {
+          "$ref": "Execution.json"
+        },
+        "payloadFingerprint": {
+          "$ref": "Digest.json"
+        },
+        "sourceCommittedAt": {
+          "$ref": "Timestamp.json"
+        },
+        "usageReports": {
+          "type": "array",
+          "items": {
+            "$ref": "UsageReport.json"
+          }
+        },
+        "artifactUploads": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "uploadId",
+              "grantId",
+              "digest",
+              "size",
+              "mediaType"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "uploadId": {
+                "$ref": "Ulid.json"
+              },
+              "grantId": {
+                "$ref": "Ulid.json"
+              },
+              "digest": {
+                "$ref": "Digest.json"
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "mediaType": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "displayName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            }
+          }
+        },
+        "evidenceInputs": {
+          "type": "array",
+          "items": {
+            "$ref": "EvidenceItem.json"
+          }
+        },
+        "sourceEvents": {
+          "type": "array",
+          "description": "Runtime-produced Event facts for this Execution, ordered by executionSequence. Across reports, executionSequence is contiguous from 1 for the Execution; gaps or conflicting identities are ingestion failures, not values to renumber.",
+          "items": {
+            "type": "object",
+            "required": [
+              "eventId",
+              "executionSequence",
+              "type",
+              "occurredAt",
+              "resource",
+              "data"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "eventId": {
+                "$ref": "Ulid.json"
+              },
+              "executionSequence": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Runtime-assigned source sequence for this Event within the enclosing Execution; never a Host-local ordinal or report batch position."
+              },
+              "type": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 128,
+                "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+              },
+              "occurredAt": {
+                "$ref": "Timestamp.json"
+              },
+              "stepExecutionId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "resource": {
+                "type": "object",
+                "required": [
+                  "type",
+                  "id"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[a-z][a-z0-9_]*$"
+                  },
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                }
+              },
+              "correlationId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "causationId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "data": {
+                "type": "object",
+                "description": "Redacted, bounded operational facts only. Never include secrets, credentials, raw authorization contexts or unredacted sensitive content.",
+                "maxProperties": 64
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "planKind": {
+                "const": "workflow"
+              }
+            },
+            "required": [
+              "planKind"
+            ]
+          },
+          "then": {
+            "required": [
+              "workflowSnapshot"
+            ],
+            "not": {
+              "required": [
+                "inputSnapshot"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "planKind": {
+                "const": "single_step"
+              }
+            },
+            "required": [
+              "planKind"
+            ]
+          },
+          "then": {
+            "required": [
+              "inputSnapshot"
+            ],
+            "not": {
+              "required": [
+                "workflowSnapshot"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

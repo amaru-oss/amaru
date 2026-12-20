@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "envelopeType": "execution_configuration_snapshot",
+  "payload": {
+    "snapshotId": "01ARZ3NDEKTSV4RRFFQ69G5FB9",
+    "audience": "runtime-01",
+    "organizationId": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+    "instanceId": "instance-01",
+    "projectId": "project-01",
+    "workflowSnapshot": {
+      "snapshotId": "01ARZ3NDEKTSV4RRFFQ69G5FAY",
+      "workflowId": "build",
+      "revision": 1,
+      "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    },
+    "authorizationContextId": "01ARZ3NDEKTSV4RRFFQ69G5FB0",
+    "authorizationContextDigest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "projectDefinition": {
+      "sourceKind": "git_commit",
+      "resolutionMethod": "local_checkout",
+      "gitCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "contentDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "path": ".amaru"
+    },
+    "configurationSources": [
+      {
+        "scope": "organization",
+        "revision": "org-config-v4",
+        "contentDigest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      }
+    ],
+    "effectiveValues": [],
+    "policyRevision": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+    "resolvedAt": "2026-12-18T12:00:00Z",
+    "resolverVersion": "platform-config-resolver/1"
+  },
+  "snapshotDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+}

@@ -1,0 +1,8 @@
+{
+  "keyId": "runtime-key-2026-01",
+  "algorithm": "Ed25519",
+  "publicKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "fingerprint": "sha256:fd08be957bda07dc529ad8100df732f9ce12ae3e42bcda6acabe12c02dfd6989",
+  "status": "active",
+  "activatedAt": "2026-12-19T10:00:00Z"
+}

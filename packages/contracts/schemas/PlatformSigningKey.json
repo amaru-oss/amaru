@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/PlatformSigningKey.json",
+  "title": "PlatformSigningKey",
+  "description": "Public Platform signing key. Private key material is never part of Contracts payloads.",
+  "type": "object",
+  "required": [
+    "keyId",
+    "algorithm",
+    "publicKey",
+    "status",
+    "notBefore",
+    "notAfter"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "keyId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+    },
+    "algorithm": {
+      "const": "Ed25519"
+    },
+    "publicKey": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$",
+      "description": "32-byte Ed25519 public key encoded as unpadded base64url."
+    },
+    "status": {
+      "enum": [
+        "active",
+        "retired",
+        "revoked"
+      ]
+    },
+    "notBefore": {
+      "$ref": "Timestamp.json"
+    },
+    "notAfter": {
+      "$ref": "Timestamp.json"
+    }
+  }
+}

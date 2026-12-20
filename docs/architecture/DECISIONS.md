@@ -109,12 +109,42 @@ Amaru records significant decisions as Architecture Decision Records (ADRs) in [
 | [0074](adr/0074-project-change-events-for-work-workflows-and-agents.md) | Record Work, Workflow and Agent changes as typed Events in the Project journal | accepted | 2026-11-30 |
 | [0075](adr/0075-serve-the-project-event-stream-over-websocket.md) | Serve the Project event stream over WebSocket from the committed journal | accepted | 2026-11-30 |
 | [0076](adr/0076-map-work-workflow-links-delivery-loop-and-dependency-regression.md) | Map Work Workflow links, the delivery-loop policy and dependency regression for the first Work API | accepted | 2026-12-01 |
-| [0077](adr/0077-multi-product-ecosystem-and-authority-boundaries.md) | Amaru is a multi-product ecosystem with explicit authority boundaries | proposed | 2026-12-19 |
-| [0078](adr/0078-platform-issued-bounded-authorization-context.md) | Runtime enforces bounded authorization context issued by Platform | proposed | 2026-12-19 |
-| [0079](adr/0079-runtime-result-handoff-to-platform-evidence-and-project-journal.md) | Runtime hands execution results to Platform through an idempotent outbox | proposed | 2026-12-19 |
 
 | [0069](adr/0069-durable-evidence-capture-and-authorized-bundle-reads.md) | Durable Evidence capture and authorized bundle reads | accepted | 2026-11-13 |
 | [0071](adr/0071-project-scoped-evidence-read-contract.md) | Project-scoped Evidence reads use a bounded metadata envelope | accepted | 2026-12-01 |
+| [0077](adr/0077-multi-product-ecosystem-and-authority-boundaries.md) | Amaru is a multi-product ecosystem with explicit authority boundaries | accepted | 2026-12-19 |
+| [0078](adr/0078-platform-issued-bounded-authorization-context.md) | Runtime enforces bounded authorization context issued by Platform | accepted | 2026-12-19 |
+| [0079](adr/0079-runtime-result-handoff-to-platform-evidence-and-project-journal.md) | Runtime hands execution results to Platform through an idempotent outbox | accepted | 2026-12-19 |
+| [0080](adr/0080-platform-owns-approval-decisions-runtime-owns-execution-gates.md) | Platform owns Approval decisions; Runtime owns execution gates | accepted | 2026-12-19 |
+| [0081](adr/0081-platform-project-work-ownership-and-runtime-workflow-snapshots.md) | Platform owns Project/Work authority; Runtime pins Workflow revisions | accepted | 2026-12-19 |
+| [0082](adr/0082-runtime-owns-execution-host-assignment-and-lease.md) | Runtime owns Execution Host coordination, Assignments and Leases | accepted | 2026-12-19 |
+| [0083](adr/0083-contracts-owns-cross-product-schemas-and-governance.md) | Contracts owns cross-product schemas, compatibility and release governance | accepted | 2026-12-19 |
+| [0084](adr/0084-rust-platform-modular-monolith-and-dependency-boundaries.md) | Rust Platform is a modular monolith with explicit domain and adapter boundaries | accepted | 2026-12-19 |
+| [0085](adr/0085-platform-governs-delivery-loop-runtime-owns-orchestration.md) | Platform governs the supervised Delivery Loop; Runtime owns orchestration | accepted | 2026-12-19 |
+| [0086](adr/0086-platform-governs-audit-runtime-owns-operational-events.md) | Platform owns governance audit; Runtime owns operational event facts | accepted | 2026-12-19 |
+| [0087](adr/0087-runtime-owns-durable-execution-and-restart-recovery.md) | Runtime owns durable Execution state and restart recovery | accepted | 2026-12-19 |
+| [0088](adr/0088-nats-remains-platform-infrastructure-runtime-owns-host-delivery.md) | NATS remains Platform infrastructure; Runtime owns Host delivery | accepted | 2026-12-19 |
+| [0089](adr/0089-platform-governs-plugins-runtime-executes-non-ui-components.md) | Platform governs plugin packages; Runtime executes non-UI components | accepted | 2026-12-19 |
+| [0090](adr/0090-platform-resolves-configuration-runtime-pins-execution-snapshots.md) | Platform resolves configuration; Runtime pins immutable execution snapshots | accepted | 2026-12-19 |
+| [0091](adr/0091-cross-product-contracts-use-explicit-versioned-envelopes.md) | Cross-product contracts use explicit trust, dispatch, report and receipt envelopes | accepted | 2026-12-19 |
+| [0092](adr/0092-platform-authorization-contexts-use-ed25519-and-revocable-records.md) | Platform authorization contexts use short-lived Ed25519 signatures and revocable records | accepted | 2026-12-19 |
+| [0093](adr/0093-platform-work-dispatch-binds-immutable-execution-inputs.md) | Platform Execution Dispatch binds immutable inputs and is signed, scoped and revocable | accepted | 2026-12-19 |
+| [0094](adr/0094-worker-v2-carries-scoped-assignment-authority.md) | Worker v2 carries canonical Project scope and attenuated Assignment authority | accepted | 2026-12-20 |
+| [0095](adr/0095-platform-owns-runtime-registration-and-versioned-trust-projections.md) | Platform owns Runtime registration and distributes versioned trust projections | accepted | 2026-12-19 |
+| [0096](adr/0096-machine-identity-enrollment-and-proof-of-possession.md) | Machine identities enroll with one-time proof of possession and separate key lifecycles | proposed | 2026-12-20 |
+| [0097](adr/0097-execution-dispatch-is-the-sole-platform-runtime-authority.md) | Execution Dispatch is the sole Platform-to-Runtime execution authority envelope | proposed | 2026-12-20 |
+| [0098](adr/0098-platform-project-journal-ingests-runtime-facts.md) | Platform Project journal ingests Runtime facts without sharing Execution transactions | proposed | 2026-12-20 |
+| [0099](adr/0099-evidence-reads-use-platform-captured-runtime-snapshots.md) | Evidence reads use Platform-captured Runtime snapshots, not live cross-product joins | proposed | 2026-12-20 |
+| [0100](adr/0100-runtime-result-report-streams-are-partitioned-per-execution.md) | Runtime result-report streams are partitioned per Execution | proposed | 2026-12-20 |
+| [0101](adr/0101-platform-selects-a-stable-runtime-audience-before-dispatch.md) | Platform selects a stable Runtime audience before issuing Execution Dispatch | proposed | 2026-12-20 |
+| [0102](adr/0102-experience-hosts-ui-plugin-components-with-scoped-platform-authority.md) | Experience hosts UI plugin components with scoped Platform authority | proposed | 2026-12-20 |
+| [0103](adr/0103-plugin-supervisor-and-plugin-instance-identities-are-distinct.md) | Plugin supervisor and plugin instance identities are distinct | proposed | 2026-12-20 |
+| [0104](adr/0104-rust-is-the-target-language-for-amaru-backend-services.md) | Rust is the target implementation language for Amaru backend services | proposed | 2026-12-20 |
+| [0105](adr/0105-openapi-is-the-canonical-contract-for-http-apis.md) | OpenAPI is the canonical contract for Amaru HTTP APIs | proposed | 2026-12-20 |
+| [0106](adr/0106-event-integration-is-broker-neutral-and-outbox-backed.md) | Ecosystem event integration is broker-neutral and backed by durable producer state | proposed | 2026-12-20 |
+| [0107](adr/0107-desktop-and-general-purpose-cli-surfaces-are-deferred.md) | Desktop and general-purpose CLI clients are deferred product surfaces | proposed | 2026-12-20 |
+| [0108](adr/0108-runtime-supports-first-class-sqlite-and-optional-postgresql.md) | Runtime keeps SQLite first-class and supports PostgreSQL as an option | proposed | 2026-12-20 |
+| [0109](adr/0109-runtime-standalone-and-podman-first-environment-workers.md) | Runtime remains standalone and Environment Workers extend Podman-first container execution | proposed | 2026-12-20 |
 
 ADRs 0002–0005 and 0008–0039 were accepted by the product owner on 2026-10-25 in the planning session that closed every question in [OPEN_QUESTIONS](OPEN_QUESTIONS.md). Where the owner delegated a question ("you can decide"), the ADR's Approval section says so. ADRs 0040–0043 were accepted the same day under the owner's delegation in a second planning pass that closed the residual questions Q23–Q54; they supersede 0020, 0019, 0014 and 0027 respectively, which stay in the log as `superseded`. ADRs 0044 and 0045 were drafted by an agent from the WP-M1-02 spike and accepted by the product owner on 2026-10-26.
 

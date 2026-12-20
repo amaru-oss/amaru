@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/PlatformIngestionReceipt.json",
+  "title": "PlatformIngestionReceipt",
+  "description": "Platform-authenticated durable receipt for the Platform-owned records committed from one Runtime Result Report. A successful receipt never claims a cross-product transaction or ownership of live Runtime Execution state.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "envelopeType",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "envelopeType": {
+      "const": "platform_ingestion_receipt"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "receiptId",
+        "issuer",
+        "audience",
+        "runtimeId",
+        "organizationId",
+        "instanceId",
+        "projectId",
+        "reportId",
+        "reportFingerprint",
+        "evidenceCapture",
+        "usageRecordIds",
+        "artifactVersions",
+        "projectEvents",
+        "evidenceCompleteness",
+        "committedAt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "receiptId": {
+          "$ref": "Ulid.json"
+        },
+        "issuer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^*]+$"
+        },
+        "runtimeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "organizationId": {
+          "$ref": "Ulid.json"
+        },
+        "instanceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "reportId": {
+          "$ref": "Ulid.json"
+        },
+        "reportFingerprint": {
+          "$ref": "Digest.json"
+        },
+        "evidenceCapture": {
+          "type": "object",
+          "required": [
+            "captureId",
+            "metadataDigest"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "captureId": {
+              "$ref": "Ulid.json"
+            },
+            "metadataDigest": {
+              "$ref": "Digest.json",
+              "description": "Same digest semantics as ExecutionEvidence.metadataDigest: identity of the deterministic public Evidence metadata projection, not the Approval Evidence digest."
+            }
+          }
+        },
+        "usageRecordIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "uniqueItems": true
+        },
+        "artifactVersions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "uploadId",
+              "grantId",
+              "artifactId",
+              "version",
+              "digest",
+              "size",
+              "mediaType",
+              "createdAt"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "uploadId": {
+                "$ref": "Ulid.json"
+              },
+              "grantId": {
+                "$ref": "Ulid.json"
+              },
+              "artifactId": {
+                "$ref": "ArtifactId.json"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "digest": {
+                "$ref": "Digest.json"
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "mediaType": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "createdAt": {
+                "$ref": "Timestamp.json"
+              }
+            }
+          }
+        },
+        "projectEvents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "sourceEventId",
+              "projectEventId",
+              "projectCursor"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "sourceEventId": {
+                "$ref": "Ulid.json"
+              },
+              "projectEventId": {
+                "$ref": "Ulid.json"
+              },
+              "projectCursor": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "evidenceCompleteness": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "status"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "context",
+                  "diff",
+                  "log",
+                  "check",
+                  "usage",
+                  "workspace_snapshot"
+                ]
+              },
+              "attemptId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "status": {
+                "enum": [
+                  "captured",
+                  "pending",
+                  "unavailable",
+                  "expired",
+                  "not_applicable"
+                ]
+              },
+              "reason": {
+                "description": "Required when Evidence is not captured; use the same reason vocabulary as ExecutionEvidence.",
+                "enum": [
+                  "recorder_not_implemented",
+                  "producer_failed",
+                  "not_yet_produced",
+                  "not_recorded"
+                ]
+              },
+              "stepId": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "captured"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                },
+                "then": {
+                  "not": {
+                    "required": [
+                      "reason"
+                    ]
+                  }
+                },
+                "else": {
+                  "required": [
+                    "reason"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "committedAt": {
+          "$ref": "Timestamp.json"
+        }
+      }
+    }
+  }
+}

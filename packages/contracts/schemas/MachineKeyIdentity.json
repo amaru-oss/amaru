@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/MachineKeyIdentity.json",
+  "title": "MachineKeyIdentity",
+  "type": "object",
+  "required": [
+    "keyId",
+    "algorithm",
+    "publicKey",
+    "fingerprint",
+    "status",
+    "activatedAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "keyId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "algorithm": {
+      "const": "Ed25519"
+    },
+    "publicKey": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{43}$",
+      "description": "Raw 32-byte Ed25519 public key encoded as canonical unpadded base64url; consumers must strictly decode and re-encode to reject non-canonical encodings."
+    },
+    "fingerprint": {
+      "$ref": "Digest.json",
+      "description": "SHA-256 fingerprint of the decoded publicKey bytes; consumers must verify this binding."
+    },
+    "status": {
+      "enum": [
+        "active",
+        "revoked"
+      ]
+    },
+    "activatedAt": {
+      "$ref": "Timestamp.json"
+    },
+    "revokedAt": {
+      "$ref": "Timestamp.json"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "revoked"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "revokedAt"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "active"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "revokedAt"
+          ]
+        }
+      }
+    }
+  ]
+}

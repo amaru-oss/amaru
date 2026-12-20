@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/ArtifactReadGrant.json",
+  "title": "ArtifactReadGrant",
+  "description": "Platform-signed, audience-bound permission to retrieve one immutable Artifact version for one Execution Input Snapshot. It is not a general storage credential. A grant reference digest is SHA-256 over the JCS-canonicalized payload, excluding the detached signature.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "envelopeType",
+    "payload",
+    "signature"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "envelopeType": {
+      "const": "artifact_read_grant"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "grantId",
+        "issuer",
+        "audience",
+        "organizationId",
+        "instanceId",
+        "projectId",
+        "artifactId",
+        "artifactVersion",
+        "digest",
+        "mediaType",
+        "size",
+        "inputSnapshotId",
+        "issuedAt",
+        "expiresAt",
+        "revocationEpoch"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "grantId": {
+          "$ref": "Ulid.json"
+        },
+        "issuer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^*]+$"
+        },
+        "organizationId": {
+          "$ref": "Ulid.json"
+        },
+        "instanceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "artifactId": {
+          "$ref": "ArtifactId.json"
+        },
+        "artifactVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "digest": {
+          "$ref": "Digest.json"
+        },
+        "mediaType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "inputSnapshotId": {
+          "$ref": "Ulid.json"
+        },
+        "issuedAt": {
+          "$ref": "Timestamp.json"
+        },
+        "expiresAt": {
+          "$ref": "Timestamp.json"
+        },
+        "revocationEpoch": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "signature": {
+      "$ref": "PlatformSignature.json"
+    }
+  }
+}

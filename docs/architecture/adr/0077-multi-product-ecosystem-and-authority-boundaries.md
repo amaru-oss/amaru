@@ -1,7 +1,8 @@
 ---
 title: Amaru is a multi-product ecosystem with explicit authority boundaries
-status: proposed
+status: accepted
 date: 2026-12-19
+deciders: Ricardo Lüders
 ---
 
 # 0077. Amaru is a multi-product ecosystem with explicit authority boundaries
@@ -12,7 +13,7 @@ The accepted architecture defines one Platform product with a modular-monolith i
 
 The ecosystem proposal separates governance/project authority from operational execution while retaining optional advisory and client products. The proposal is documented in the [ecosystem target architecture](../ecosystem/ECOSYSTEM_TARGET_ARCHITECTURE.md) and the [legacy architecture assessment](../ecosystem/LEGACY_ARCHITECTURE_ASSESSMENT.md). Those documents are proposals, not accepted decisions.
 
-The boundary must not silently reassign domains already governed by accepted ADRs. In particular, accepted decisions place Project-scoped Work state and the Project journal in Platform ([ADR-0043](0043-project-definitions-in-git-teams-and-operational-state-in-platform.md), [ADR-0070](0070-project-scoped-work-command-contract.md), [ADR-0074](0074-project-change-events-for-work-workflows-and-agents.md), [ADR-0075](0075-serve-the-project-event-stream-over-websocket-from-the-committed-journal.md)); Artifact storage and version metadata in Platform ([ADR-0017](0017-content-addressed-artifact-store-filesystem-or-s3.md)); and durable Evidence capture and authorized bundle reads in Platform ([ADR-0069](0069-durable-evidence-capture-and-authorized-bundle-reads.md), [ADR-0071](0071-project-scoped-evidence-read-contract.md)). This ADR preserves those decisions rather than transferring their authority by implication.
+The boundary must not silently reassign domains already governed by accepted ADRs. In particular, accepted decisions place Project-scoped Work state and the Project journal in Platform ([ADR-0043](0043-project-definitions-in-git-teams-and-operational-state-in-platform.md), [ADR-0070](0070-project-scoped-work-command-contract.md), [ADR-0074](0074-project-change-events-for-work-workflows-and-agents.md), [ADR-0075](0075-serve-the-project-event-stream-over-websocket.md)); Artifact storage and version metadata in Platform ([ADR-0017](0017-content-addressed-artifact-store-filesystem-or-s3.md)); and durable Evidence capture and authorized bundle reads in Platform ([ADR-0069](0069-durable-evidence-capture-and-authorized-bundle-reads.md), [ADR-0071](0071-project-scoped-evidence-read-contract.md)). This ADR preserves those decisions rather than transferring their authority by implication.
 
 ## Decision
 
@@ -29,7 +30,7 @@ Amaru is organized as a multi-product ecosystem with five logical product respon
 Until a later ADR explicitly supersedes or amends the relevant accepted decisions, Platform remains authoritative for:
 
 - Project-scoped Work Packages and Work Items, their ownership, versions, command outcomes and delivery-loop ledgers ([ADR-0043](0043-project-definitions-in-git-teams-and-operational-state-in-platform.md), [ADR-0070](0070-project-scoped-work-command-contract.md)).
-- The authoritative per-Project journal and its committed Event cursor/replay surface. Runtime may produce execution facts, but Project journal persistence and the accepted client stream remain Platform responsibilities ([ADR-0074](0074-project-change-events-for-work-workflows-and-agents.md), [ADR-0075](0075-serve-the-project-event-stream-over-websocket-from-the-committed-journal.md)).
+- The authoritative per-Project journal and its committed Event cursor/replay surface. Runtime may produce execution facts, but Project journal persistence and the accepted client stream remain Platform responsibilities ([ADR-0074](0074-project-change-events-for-work-workflows-and-agents.md), [ADR-0075](0075-serve-the-project-event-stream-over-websocket.md)).
 - Artifact identity, immutable blob storage boundary, version metadata and provenance. Runtime produces output bytes and reports them through the Platform boundary ([ADR-0017](0017-content-addressed-artifact-store-filesystem-or-s3.md)).
 - Durable Evidence capture, authoritative metadata composition, Evidence bundle reads and their Project authorization boundary. Runtime and Execution Hosts are evidence producers; Platform validates attribution and persists the authoritative records ([ADR-0069](0069-durable-evidence-capture-and-authorized-bundle-reads.md), [ADR-0071](0071-project-scoped-evidence-read-contract.md)).
 - Project definitions remain Git-backed, and Teams/membership remain Platform-owned as already decided in ADR-0043.
@@ -42,19 +43,13 @@ These are deliberate authority boundaries, not a claim that Platform executes th
 - Products interoperate through explicit, versioned APIs and event contracts. They do not share private databases or rely on another product's internal source structure.
 - Brain recommendations and Experience commands are inputs, never authority. Platform remains the authority for organizational/Project permissions and human decisions; Runtime remains the authority for execution lifecycle and Assignment/Lease state.
 - Runtime emits execution facts and results; Platform owns the durable Project journal, Artifact records and Evidence capture where accepted ADRs assign that authority.
-- Environment Workers are optional remote execution endpoints connected to a specific Runtime. They are not Runtimes, do not own workflow scheduling or execution lifecycle, and need not be deployed when the Runtime's local execution environment is sufficient. A Runtime may use zero, one or many Environment Workers according to task capability requirements.
-
-Platform is optional for Runtime operation. A single Runtime can run independently on a developer workstation, server or VPS, with its own API and optional Runtime Console. Multiple independent Runtimes may also exist without Platform; they remain separately configured and operated, not implicitly clustered or centrally managed. Connecting multiple Runtimes to Platform enables centralized organizational governance, registration, visibility and fleet management, but does not merge their execution state or make Platform a prerequisite for execution.
-
-The Runtime API and optional Runtime Console remain Runtime-owned and can be accessed directly even when the Runtime is registered with Platform. Platform has its own API and frontend for cross-Runtime and enterprise workflows; it does not replace the Runtime Console or become the mandatory UI for local operations.
-
-Product boundaries are logical responsibility and lifecycle boundaries. They do not require separate processes, machines, deployment units or repositories. Platform and Runtime are independently deployable services with distinct APIs; Platform also ships its own frontend, while Runtime may ship an optional Console UI. Environment Worker is a separately deployable execution endpoint, not a control plane.
-
-A deployment may co-locate Platform and one or more Runtime services, but co-location does not collapse their authority or lifecycle boundaries. Runtime remains operational without Platform; Platform provides centralized management only when explicitly adopted.s and inter-product contracts used by separated deployments. Self-hosted and managed deployments may separate them when security, scaling or operational ownership justify it.
+- The Execution Host remains an execution role within the Runtime product initially. It is not a separate product or repository by this decision.
+- Product boundaries are logical responsibility and lifecycle boundaries. They do not require separate processes, machines, deployment units or repositories.
+- Local deployments may co-locate Platform and Runtime while preserving the same authority rules and inter-product contracts used by separated deployments. Self-hosted and managed deployments may separate them when security, scaling or operational ownership justify it.
 - The ecosystem must preserve supported local, self-hosted and managed deployment models without forking domain logic or contract semantics.
 - Existing repositories remain the initial homes for their current responsibilities. This decision does not create repositories, mandate an extraction date or authorize a code migration.
 
-If accepted, this decision supersedes the Platform-owned execution-coordinator/state-machine placement in ADR-0009, ADR-0042 and ADR-0052, and adapts ADR-0002's deployment model to a composition of logical products. It partially amends ADR-0043 by moving authoritative Execution and Step Execution state to Runtime; ADR-0043's Git-backed definitions, Platform-owned Teams, Work Packages/Work Items, Project journal, Approvals, Grants, trust decisions, delivery-loop ledgers, Usage, Artifact metadata and secrets remain Platform-owned. It also requires amendments to the cross-product integration assumptions in ADR-0069, ADR-0071 and ADR-0074: their Platform-owned Evidence capture/read and Project journal authority remain, but their current single-Platform transaction/snapshot coupling to Execution state cannot be carried across the new Runtime boundary unchanged. ADR-0075's public Project Event stream remains Platform-served; its source journal ingestion semantics must follow the ADR-0074 amendment. ADR-0017 and ADR-0070 remain unchanged. The follow-up ADR must define these handoffs before implementation. Existing ADR records and statuses must be updated only after the relevant decisions are accepted.
+This accepted decision supersedes the Platform-owned execution-coordinator/state-machine placement in ADR-0009, ADR-0042 and ADR-0052, and adapts ADR-0002's deployment model to a composition of logical products. It partially amends ADR-0043 by moving authoritative Execution and Step Execution state to Runtime; ADR-0043's Git-backed definitions, Platform-owned Teams, Work Packages/Work Items, Project journal, Approvals, Grants, trust decisions, delivery-loop ledgers, Usage, Artifact metadata and secrets remain Platform-owned. It also requires amendments to the cross-product integration assumptions in ADR-0069, ADR-0071 and ADR-0074: their Platform-owned Evidence capture/read and Project journal authority remain, but their current single-Platform transaction/snapshot coupling to Execution state cannot be carried across the new Runtime boundary unchanged. ADR-0075's public Project Event stream remains Platform-served; its source journal ingestion semantics must follow the ADR-0074 amendment. ADR-0017 and ADR-0070 remain unchanged. The follow-up ADR must define these handoffs before implementation. Existing ADR records and statuses must be updated only after the relevant decisions are accepted.
 
 ## Consequences
 
@@ -77,4 +72,4 @@ If accepted, this decision supersedes the Platform-owned execution-coordinator/s
 
 ## Approval
 
-Proposed by: ChatGPT · Approval pending. This ADR remains proposed until explicitly accepted by the product owner.
+Proposed by: ChatGPT. Accepted by: Ricardo Lüders on 2026-12-19, under the product owner's explicit delegation in the architecture continuation: "revise as proposed ADRs, accept them, or make changes and continue". Acceptance covers the authority boundaries and semantics in this ADR; implementation, public schemas and deployment changes remain subject to subsequent reviewed work.

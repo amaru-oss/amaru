@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "envelopeType": "execution_dispatch",
+  "payload": {
+    "dispatchId": "01ARZ3NDEKTSV4RRFFQ69G5FB1",
+    "issuer": "platform://deployment/primary",
+    "audience": "runtime-01",
+    "organizationId": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+    "instanceId": "instance-01",
+    "projectId": "project-01",
+    "configurationSnapshot": {
+      "snapshotId": "01ARZ3NDEKTSV4RRFFQ69G5FAZ",
+      "digest": "sha256:8888888888888888888888888888888888888888888888888888888888888888"
+    },
+    "authorizationContext": {
+      "contextId": "01ARZ3NDEKTSV4RRFFQ69G5FB0",
+      "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "policyRevision": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+    "operation": "execution.dispatch",
+    "initiatingPrincipal": {
+      "kind": "human",
+      "id": "human-01"
+    },
+    "idempotencyKey": "dispatch-command-01",
+    "issuedAt": "2026-12-18T12:00:00Z",
+    "expiresAt": "2026-12-18T12:05:00Z",
+    "revocationEpoch": 0,
+    "plan": {
+      "kind": "workflow",
+      "workflowSnapshot": {
+        "snapshotId": "01ARZ3NDEKTSV4RRFFQ69G5FAY",
+        "workflowId": "build",
+        "revision": 1,
+        "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      "capability": "repo.read",
+      "resources": [],
+      "inputSnapshot": {
+        "snapshotId": "01ARZ3NDEKTSV4RRFFQ69G5FB2",
+        "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    }
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "canonicalization": "RFC8785",
+    "keyId": "platform-2026-01",
+    "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  }
+}

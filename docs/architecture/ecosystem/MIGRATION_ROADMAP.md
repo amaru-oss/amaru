@@ -8,16 +8,6 @@ Do not start by creating every repository or porting the Go Platform to Rust. Fi
 
 The current amaru repository is the source of product requirements, accepted ADRs, contract assets, migration provenance and partial Go implementation. It should remain the architecture and migration source until product/repository strategy is explicitly accepted.
 
-## 1.1 Deployment topology constraints
-
-The migration must preserve three independent deployment choices:
-
-1. Standalone Runtime: daemon/API and optional Runtime Console, without Platform or Environment Workers.
-2. Platform-managed Runtime fleet: an optional Platform API/frontend manages multiple independently operating Runtime instances; each Runtime retains its own API, optional Console, execution state and lifecycle.
-3. Optional Environment Workers: separately deployed remote execution endpoints attached to a Runtime only when workload capabilities require them. Platform may govern enrollment/trust, but Runtime owns assignment and live execution coordination.
-
-Do not make Platform a prerequisite for starting or operating Runtime. Do not make an Environment Worker mandatory for local execution. Do not make Platform frontend a replacement for the Runtime Console.
-
 ## 2. Phases and gates
 
 ### Phase 0 — Architecture foundation (this PR)
@@ -38,17 +28,28 @@ Exit gate:
 
 ### Phase 1 — Architecture decisions
 
-**Goal:** convert the reviewed target into accepted, testable decisions.
+**Goal:** establish accepted authority boundaries and testable architecture constraints. This decision gate is complete; detailed wire contracts and implementation verification remain later gates.
 
-Create or update ADRs for:
-1. Product topology and deployment/co-location.
-2. Platform–Runtime identity, trust and authorization context.
-3. Approval and consequential-action ownership.
-4. Project/Work/Workflow/Execution data ownership.
-5. Operational events and governance audit.
-6. Assignment, Lease and Execution Host boundary.
-7. Contracts governance and versioning.
-8. Rust implementation architecture.
+The authority decisions for this phase are accepted and indexed:
+1. Product topology and deployment/co-location (ADR-0077).
+2. Platform–Runtime identity, trust and authorization context (ADR-0078).
+3. Approval and consequential-action ownership (ADR-0080).
+4. Project/Work/Workflow/Execution data ownership (ADR-0081).
+5. Operational events and governance audit (ADR-0086).
+6. Cross-product result/Evidence/Event handoff (ADR-0079).
+7. Assignment, Lease and Execution Host boundary (ADR-0082).
+8. Contracts governance and versioning (ADR-0083).
+9. Rust Platform modular-monolith architecture (ADR-0084).
+10. Supervised Delivery Loop governance and Runtime orchestration (ADR-0085).
+11. Durable Execution state and restart recovery (ADR-0087), with Runtime persistence-engine reconciliation under proposed ADR-0108 (SQLite first-class; PostgreSQL optional).
+12. NATS and Host delivery boundary (ADR-0088).
+13. Plugin package governance and target-specific execution ownership (ADR-0089).
+14. Configuration scope ownership and immutable Execution snapshots (ADR-0090).
+15. Cross-product trust/dispatch/report/receipt envelope semantics (ADR-0091).
+16. Authorization-context signing, Platform key trust and revocation epochs (ADR-0092).
+17. Runtime registration, Host trust projection and ordered trust revocation (ADR-0095).
+18. Unified signed Execution Dispatch, optional Work association, immutable inputs and one-time Runtime consumption (ADR-0093).
+19. Worker v2 major with canonical Project scope and attenuated Assignment authority; v1 remains unchanged (ADR-0094).
 
 Exit gate:
 - Each critical authority boundary has one owner.
@@ -74,24 +75,31 @@ Exit gate:
 
 ### Phase 3 — Contracts-first boundary
 
-**Goal:** define minimum stable Platform↔Runtime and Runtime↔Host interfaces.
+**Goal:** define minimum stable Platform↔Runtime and Runtime↔Host interfaces. Use the [Cross-Product Contract Boundary Catalog](CONTRACT_BOUNDARY_CATALOG.md) as the inventory and [Cross-Product Contract Envelope Design](CROSS_PRODUCT_CONTRACT_DESIGN.md) for logical members and failure semantics. Avoid creating parallel schemas for existing families.
 
-Initial contract families:
+Initial security schema batch now exists in packages/contracts: PlatformSignature, PlatformSigningKey, PlatformTrustKeySet, RuntimeTrustProjection, RuntimeTrustChange, RuntimeTrustRecord, HostTrustRecord, MachineKeyIdentity, TrustRevocation, AuthorizationContext and RevocationEvent. These schemas validate structure only; signature verification, trust bootstrap, revocation freshness and offline enforcement require Runtime/Platform conformance tests. Accepted ADR-0093 now defines one signed Execution Dispatch with Workflow/single-Step plan variants, optional Work association, immutable input/configuration snapshots, one-time Runtime consumption and pre-consumption revocation. The current Contracts batches define unified Execution Dispatch, immutable input/configuration snapshots, Artifact Read Grant, Runtime Result Report, Platform Ingestion Receipt, Artifact Upload Grant, ApprovalRequest, ApprovalDecisionReference and Worker v2 Assignment authority. The result-report schema now distinguishes Runtime report-stream ordering from per-Execution Event ordering; Project journal ingestion must preserve both and assign a separate Platform cursor. Runtime Event source-envelope and Project journal ingestion semantic conformance remain required, including the explicit source-to-public-Event projection (Q78). Per-Execution report-stream partitioning is proposed under ADR-0100 (Q75); cross-product transport and peer authentication remain open under Q76; static Platform-owned Runtime placement is proposed under ADR-0101 (Q77).
+
+Initial contract families, in dependency order:
 - Principal and Organization scope.
-- Authorization Context / Policy Decision reference.
-- Runtime registration and identity.
-- Project reference and authorized configuration snapshot.
-- Execution Request and Execution Result.
-- A single Platform-signed `ExecutionDispatch` for Workflow-backed Work, standalone Workflow and direct single-Step execution; Work is an optional association, never a separate dispatch protocol.
-- Assignment, Lease, heartbeat, cancellation and fencing, with Runtime attenuating dispatch authority to each exact Assignment/Host attempt.
-- Approval request/decision reference and Evidence digest.
-- Artifact Reference and Evidence descriptor.
-- Operational Event and governance Audit Event envelopes.
+- Platform-issued Authorization Context, Policy/Grant/Approval references and Runtime trust projection, signed with JCS/Ed25519 and backed by revocable issuance records (ADR-0092).
+- Runtime registration identity, Host trust projection and ordered trust revocation under ADR-0095. Signed snapshot/change envelopes and Runtime/Host/key/revocation record schemas now exist; machine key records include the Ed25519 public key and its fingerprint. Machine-identity enrollment challenge/proof envelopes, authenticated delivery and numeric freshness/offline policy remain required Contracts/operational decisions (Q74).
+- Plugin package manifest/trust, desired-state activation, per-component authority, per-plugin-instance workload identity distinct from the per-Organization supervisor process identity, and authorized event subscription.
+- Immutable Execution Configuration Snapshot, scope provenance, digest, secret references and Execution Dispatch binding (ADR-0090/0093).
+- Unified Execution Dispatch for Workflow and direct single-Step plans, optional Work version/dependency eligibility, immutable Workflow/Input snapshots and Artifact Read Grants (ADR-0093).
+- Execution Dispatch, accepted Runtime Result Report, Runtime outbox identity, Platform Ingestion Receipt and Artifact Upload Grant are now schema-defined; conformance must prove durable Artifact/Evidence capture acknowledgement.
+- Execution Host handshake, Assignment, Lease, heartbeat, cancellation, fencing and Result acknowledgement.
+- Approval gate/decision reference bound to exact occurrence and Evidence digest.
+- Delivery Loop enable/control commands, policy snapshot, phase/report, side-effect identity and governance ledger references.
+- Governance audit references, Runtime operational events, Project journal ingestion, correlation, source ordering and Project cursor/watermark.
+- Provider invocation/negotiation, Usage measurement and Artifact reference contracts.
 
 Exit gate:
-- Schemas have positive, negative and compatibility fixtures.
-- Unknown-field and version behavior is explicit.
-- Go and Rust consumers validate the same fixtures.
+- Every cross-product flow has a versioned envelope with explicit issuer, audience, subject/scope, expiry/revocation, idempotency identity, replay behavior and stable failure semantics.
+- Schemas have positive, negative and compatibility fixtures. Fixtures isolate the intended invalid condition rather than relying on validator error ordering.
+- Semantic conformance tests cover JCS/Ed25519 verification, key/fingerprint binding, challenge-purpose separation, trust freshness/revocation, dispatch audience and one-time consumption, Worker v2 Assignment Host/audience equality, repeated identity/digest binding, Authorization expiry ≤ Lease expiry, Project restrictions, Capability/resource attenuation and no-v1-downgrade, report/receipt replay, per-Execution Event ordering, Project cursor mapping, Artifact durability, Evidence capture, plugin-host identity/host-function/event-subscription semantics, Delivery Loop command/ack/report replay and Governance Audit read/retention.
+- Unknown-field, unknown-version and compatibility behavior is explicit; Go and Rust consumers validate the same shared fixtures.
+- Engine-specific workflows that require authored binary asset hydration/write-back are gated by Q70; code-only workflows may proceed with explicit Git source revisions and immutable declared inputs, but must not invent an Asset Library, edit-lock or write-back policy.
+- Q72–Q82 are closed or explicitly deferred with a bounded MVP policy before the corresponding integration is implemented: Project journal migration (Q72), Evidence snapshot DTO/read selection (Q73), machine identity proof/freshness (Q74), report-stream ordering/gaps (Q75), cross-product transport and peer authentication (Q76), Runtime audience selection (Q77), source-to-public Event projection (Q78), plugin-host identity/contracts (Q79; proposed ADR-0103), Delivery Loop control/report (Q80) and Governance Audit read/retention (Q81), and Experience UI plugin activation/API authority (Q82).
 - No contract requires shared database access.
 
 ### Phase 4 — Amaru Platform in Rust
@@ -100,12 +108,13 @@ Exit gate:
 
 Recommended first vertical slice:
 1. Organization/Instance and principal identity.
-2. Membership and fixed roles.
-3. Runtime registration and trust.
-4. Policy and Grant evaluation as a pure deterministic domain function.
-5. Bounded authorization context issuance/validation.
-6. Approval authority and immutable decision records.
-7. Governance audit events.
+2. Membership, fixed roles and separation of duties.
+3. Plugin package/publisher trust, manifest validation and component enablement.
+4. Project/Trust registration and deterministic Project configuration resolution.
+5. Policy and Grant evaluation as a pure deterministic domain function.
+6. Bounded authorization context and immutable Execution Configuration Snapshot issuance.
+7. Approval authority and immutable decision records.
+8. Governance audit records and authorized read model.
 
 Implementation guidance:
 - Start with a small Rust workspace; create crates only for real dependency boundaries.
@@ -114,11 +123,13 @@ Implementation guidance:
 - Avoid making Platform a synchronous authorization proxy for every Runtime operation.
 - Keep machine identity, human identity and Runtime identity distinct.
 - Build contract-conformance tests before expanding the API surface.
+- Platform issues desired-state and config snapshots; it does not start/supervise non-UI plugin code.
 
 Exit gate:
 - Platform can register/trust a Runtime, govern a principal/action/scope and issue bounded authorization context.
-- Revocation and expiry behavior is tested.
+- Revocation and expiry behavior is tested against the accepted freshness policy; production Runtime trust/dispatch integration remains gated by the Phase 3 contract and conformance exit criteria.
 - Governance mutations and audit records are atomic.
+- Platform resolves and issues exact immutable Execution inputs/configuration and signed dispatch; it does not delegate mutable Project/Workflow resolution to Runtime.
 - No Workflow engine, Assignment scheduler or Worker process execution has been added to Platform.
 
 ### Phase 5 — Amaru Runtime boundary and implementation
@@ -126,21 +137,37 @@ Exit gate:
 **Goal:** make Runtime the sole owner of operational execution.
 
 Actions:
+- Close or explicitly defer Q72–Q82 under the Phase 3 gate before implementing the affected cross-product integration; do not fill these gaps with implicit Runtime defaults. Phase 4 may implement Platform-owned governance records and policy/audit writes, but must not expose the unresolved external read/retention contract as stable API.
 - Inventory services/platform coordinator, execution state, event, Artifact, Worker and Provider code.
 - Decide what can be reused as behavior/reference versus what must be redesigned.
-- Define Runtime-owned Execution/Assignment/Lease persistence and operational outbox; preserve Platform ownership of Project Work state, the authoritative Project journal, Artifact metadata/storage and durable Evidence capture.
-- Implement durable Workflow/Execution lifecycle, Assignment and Lease semantics.
-- Implement local Execution Host using the same contract as remote Hosts.
-- Preserve the current container-first execution path when introducing the local/remote Host abstraction: Podman preferred, Docker and compatible providers supported through one strategy contract; no silent native-process fallback.
-- Reuse or explicitly reconcile the existing `bot/` container runner rather than introducing a second independent container lifecycle implementation.
-- Integrate Platform authorization context and secret delivery.
-- Preserve crash, idempotency, fencing, Evidence and no-unsafe-replay invariants.
+- Define Runtime-owned execution persistence and event production. Preserve Platform-owned Work state, Project journal, Artifact metadata/storage and durable Evidence capture under accepted ADRs unless separately superseded.
+- Implement durable Workflow/Execution lifecycle, Assignment and Lease semantics under ADR-0087. Preserve SQLite as a first-class Runtime backend and PostgreSQL as an optional configured backend under proposed ADR-0108; do not require an engine migration.
+- Implement the supervised Delivery Loop controller and idempotent side-effect reconciliation under ADR-0085.
+- Implement local Execution Host using the same Assignment and container strategy contracts as remote Hosts.
+- Preserve container-first execution locally and remotely: Podman preferred, Docker/compatible providers supported through one Runtime-owned abstraction; no silent native-process fallback.
+- Reuse or explicitly reconcile the existing Amaru Light bot/ container runner rather than introducing a second independent container lifecycle implementation.
+- Require bounded workspace mounts/resources, cancellation and crash cleanup, and no workload access to the host container-runtime socket/API.
+- Integrate Platform-issued trust projections, machine identity, signed Authorization Context, exact Runtime-audience Execution Dispatch and immutable Execution snapshots. Runtime Host delivery must not depend on Platform NATS (ADR-0088).
+- Implement Runtime outbox/report delivery and Platform receipt handling with independent report-stream and per-Execution Event ordering, explicit source-to-public Event projection, durable Artifact transfer and Platform cursor assignment.
+- Implement the Platform-captured Evidence snapshot/read contract with immutable report/attempt identity, field allowlisting/redaction, explicit completeness and blob availability; Evidence reads must not query live Runtime state.
+- Implement plugin desired-state, per-plugin-instance identity separate from the per-Organization supervisor process, bounded host-function requests, Project Event subscription/replay and lifecycle reports under ADR-0089.
+- Implement Delivery Loop command/ack/report contracts under ADR-0085 and the separately authorized Governance Audit read/retention contract under ADR-0086.
+- Supervise non-UI plugin components and plugin-host processes under ADR-0089; Platform retains package trust and desired-state authority.
+- Preserve crash, idempotency, fencing and no-unsafe-replay invariants across Runtime and Platform boundaries.
 
 Exit gate:
-- Local and remote Host paths pass the same contract suite.
-- Runtime cannot execute beyond its bounded authorization context.
-- Platform unavailability, Policy revocation and Runtime restart have explicit tested behavior.
-- Runtime reports accepted attempt facts as Evidence inputs; Platform owns durable Evidence capture. Execution success is not Work acceptance or organizational authority.
+- Platform selects an explicitly authorized Runtime audience; Runtime validates and consumes each signed dispatch exactly once, with replay, wrong-audience, expiry, revocation and digest-mismatch tests.
+- Runtime and Host enrollment/session proofs, key rotation/recovery, revocation and reconnect pass conformance tests; stale trust fails closed.
+- Local and remote Host paths pass the same contract suite and cannot bypass Assignment/Lease fencing or scoped authorization.
+- Runtime commits accepted Execution transitions and outbox reports atomically; Platform ingestion is idempotent, source-ordered and commits journal/Evidence/Usage/Artifact metadata with a matching durable receipt.
+- Report-stream and per-Execution Event sequences are independently validated; Project cursors are Platform-assigned; unknown/unmapped Runtime Events cannot be blindly published.
+- Artifact bytes are verified and durable before Platform acknowledges their metadata capture.
+- Evidence reads use versioned Platform-captured snapshots only, preserve per-Execution `seq`, redact unapproved raw inputs, distinguish pending/incomplete capture from terminal Execution state and report blob availability separately.
+- Plugin-instance identities are distinct from both the per-Organization plugin-host supervisor process and Runtime/Execution Host identities; plugin host functions and Project Event subscriptions are bounded, versioned, replay-safe and cannot mutate Platform authority directly.
+- Delivery Loop commands distinguish requested from applied state and replay idempotently; Platform's ledger remains the governance authority while Runtime owns operational phases.
+- Governance Audit reads are separately authorized, retention-bounded and integrity-preserving; they are not substituted by Project Events or Runtime telemetry.
+- Platform unavailability, Policy revocation and Runtime restart have explicit tested behavior within bounded freshness/offline rules.
+- Runtime result acceptance, Platform Evidence capture and Platform Work acceptance remain distinct; Evidence is not itself authority or human acceptance.
 
 ### Phase 6 — Brain and Experience integration
 
@@ -151,19 +178,21 @@ Actions:
 - Runtime and Platform remain responsible for validating and acting on recommendations.
 - Experience combines Platform governance views and Runtime operational views through public APIs.
 - Keep Runtime Console in Runtime until standalone Experience has a real release/ownership case.
+- Experience hosts UI plugin components in its sandbox; it never hosts non-UI plugin code or owns plugin grants. Resolve the immutable UI activation and scoped API authority contract (Q82) before enabling third-party UI plugins.
 
 Exit gate:
 - Disabling Brain does not break authorization or execution.
 - Replacing Experience does not move authoritative state.
 - Human Approval and audit remain available through supported APIs.
+- UI plugins load only from Platform-authorized immutable package digests, receive component-scoped API authority and are isolated consistently in Web and Desktop; revocation/disablement prevents stale sessions from consequential API access (Q82).
 
 ### Phase 7 — Repository and release separation
 
 **Goal:** extract products only when ownership and lifecycle are proven.
 
 Suggested order:
-1. Keep amaru as Platform's initial home, after its scope is narrowed.
-2. Keep amaru-light as Runtime's initial home, preserving Runtime Console.
+1. Keep `amaru` as Platform's initial home, after its scope is narrowed.
+2. Keep the Runtime's initial repository/home as an explicit product and repository decision. Do not infer that `amaru-light` is the Runtime product or use its repository as Runtime's home by default; Amaru Light remains a separate product with its own product/architecture boundaries.
 3. Extract Contracts when multiple products need independently versioned releases.
 4. Extract Brain and Experience when contracts and release cadence are stable.
 5. Extract Execution Host only when protocol, security model and operations justify independent ownership.
@@ -196,9 +225,9 @@ Repository extraction and independent releases
 
 Platform and Runtime can be developed in parallel after their authority contracts are stable, but neither should invent the shared protocol independently.
 
-## 4. Rust Platform starter architecture — intentionally provisional
+## 4. Rust Platform starter workspace — illustrative only; constraints are accepted in ADR-0084
 
-A reasonable starting workspace is:
+One possible starting shape is:
 
 ~~~text
 amaru-platform/
@@ -215,9 +244,9 @@ amaru-platform/
   docs/
 ~~~
 
-This is a starting shape, not a mandate to create all crates immediately. Begin with a modular application and split crates when compile-time dependency boundaries, independent testing or reuse justify them.
+This tree is illustrative, not an approved directory or crate plan. ADR-0084 requires a small modular monolith and says to begin with bounded-context modules; create crates only when a real compile-time, testing or reuse boundary justifies them.
 
-Do not copy the old Go package tree mechanically. Re-derive bounded contexts and ports from accepted Platform responsibilities. In particular, do not include the Workflow engine, Execution coordinator, Assignment scheduler, Worker OS layer or operational Artifact lifecycle in Rust Platform.
+Do not copy the old Go package tree mechanically. Re-derive bounded contexts and ports from accepted Platform responsibilities. In particular, do not include the Workflow engine, Execution coordinator, Assignment scheduler or Worker OS layer in Rust Platform. Preserve Platform ownership of Project Work state, the Project journal, Artifact metadata/storage and durable Evidence capture unless separately superseded.
 
 ## 5. Risks and mitigations
 
@@ -232,10 +261,53 @@ Do not copy the old Go package tree mechanically. Re-derive bounded contexts and
 | Existing issue/PR evidence is lost during migration | Decompose and link; never bulk-close or replace historical issues |
 | Approval and secret semantics weaken across boundaries | Dedicated security ADRs and adversarial contract tests |
 
-## 6. Immediate next steps after this PR
+## 6. Immediate next steps
 
-1. Review and correct the proposed product responsibility matrix.
-2. Resolve open questions in ECOSYSTEM_TARGET_ARCHITECTURE.md.
-3. Approve ADR reconciliation dispositions or request changes.
-4. Draft the first two ADRs: product topology and Platform–Runtime trust/authorization context.
-5. Only then create the next batch of implementation and migration issues.
+1. Treat ADR-0077 (product topology) and ADR-0078 (Platform–Runtime authorization context) as accepted; resolve only their explicitly deferred protocol and operational parameters in Contracts.
+2. Treat ADR-0079 (cross-product result/Evidence/Event handoff) as accepted; define its versioned report, receipt and Event envelopes in Contracts.
+3. Treat ADR-0080 (Approval authority and Runtime execution gates) as accepted; define its versioned request and signed decision references in Contracts.
+4. Treat Project/Work ownership and immutable Workflow snapshot semantics as accepted in ADR-0081, and unified Execution Dispatch as accepted in ADR-0093. The dispatch and snapshot schemas now exist; continue with Delivery Loop contracts and semantic conformance.
+5. Treat Host/Assignment/Lease ownership as accepted in ADR-0082 and Contracts governance as accepted in ADR-0083. ADR-0094 accepts Worker v2 as the scope-complete major; its Assignment/Lease and attenuated authorization schemas, plus Approval request/decision references, now exist. Runtime must not downgrade Platform-dispatched work to v1.
+6. Treat Rust Platform architecture constraints as accepted in ADR-0084. Select frameworks, database adapter and migration tooling only through focused evidence-based decisions.
+7. Treat supervised Delivery Loop ownership and behavior as accepted in ADR-0085; define its contracts and Amaru-owned verification before implementation.
+8. Treat event/audit ownership as accepted in ADR-0086; define event envelopes, retention and tamper-evidence decisions where required.
+9. Proceed to Phase 2 capability/backlog decomposition and Phase 3 Contracts-first interface design. Do not begin implementation merely because the architecture ADRs are accepted.
+
+
+## 7. Target implementation and interface-contract baseline
+
+Before Runtime persistence implementation is finalized, resolve proposed ADR-0108 and validate SQLite and PostgreSQL against the same durability/recovery conformance suite. Do not force migration of existing SQLite-backed Amaru Light installations.
+
+
+This section records the proposed technology direction from ADR-0104–0107. It does not collapse product ownership or authorize an un-gated rewrite.
+
+### Backend rewrite
+
+- Reimplement Amaru-owned Platform, Runtime, Brain and Environment Host backend components in Rust.
+- Keep Platform, Runtime and Brain independently owned products/services with separate authority and private persistence. ADR-0084's modular-monolith architecture is Platform-specific.
+- Treat Go code as behavioral/domain reference and migration evidence. Re-derive Rust module boundaries from target product responsibilities; do not mechanically port Go packages.
+- Migrate incrementally by capability. Each replacement must pass shared contract fixtures, semantic behavior tests, persistence/recovery tests and API/event compatibility checks before the old implementation is retired.
+- Keep language-neutral contract sources and fixtures. Rust is an implementation language, not the contract format.
+
+### Web and client surfaces
+
+- Keep the existing TypeScript/React web application with shadcn/ui and Tailwind CSS.
+- Runtime Console remains part of Runtime/Amaru Light and continues to work independently of Platform.
+- Defer a Tauri desktop shell and general-purpose CLI client until concrete workflows and delivery requirements are approved. Do not remove lifecycle/administrative commands needed by current deployment forms.
+
+### API and event contracts
+
+- Inventory all supported HTTP routes for Platform, Runtime, Brain and Environment Hosts and map each to a canonical OpenAPI operation.
+- Extend the current OpenAPI 3.1 corpus to cover missing APIs. Add CI validation, breaking-change checks, Rust handler conformance and TypeScript client conformance.
+- Retain JSON Schema, Protobuf and other native specifications for non-HTTP protocols.
+- Define event envelopes, producer ownership, idempotency, ordering scope, replay, retention, redaction and failure handling independently of broker selection.
+- Implement transactional outbox/inbox and consumer idempotency for durable cross-product flows. Keep Runtime standalone broker-independent; evaluate NATS or other transports per product boundary and deployment mode.
+
+### Exit gate
+
+- Product/service boundaries remain unchanged by the Rust migration.
+- All supported HTTP integration routes have OpenAPI coverage or an explicit documented exclusion.
+- Rust and TypeScript implementations validate against the same language-neutral contract fixtures.
+- Event delivery/replay semantics are tested independently of a specific broker.
+- Runtime standalone starts and executes work without Platform, Brain or an external message broker.
+- Desktop and general-purpose CLI remain deferred unless separately approved.

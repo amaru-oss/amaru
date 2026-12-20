@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "envelopeType": "artifact_upload_grant",
+  "payload": {
+    "grantId": "01ARZ3NDEKTSV4RRFFQ69G5FC7",
+    "uploadId": "01ARZ3NDEKTSV4RRFFQ69G5FC8",
+    "issuer": "platform://deployment/primary",
+    "audience": "runtime-01",
+    "organizationId": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+    "instanceId": "instance-01",
+    "projectId": "project-01",
+    "dispatchId": "01ARZ3NDEKTSV4RRFFQ69G5FB1",
+    "executionId": "execution-01",
+    "stepExecutionId": "step-execution-01",
+    "attemptId": "attempt-01",
+    "assignmentId": "assignment-01",
+    "expectedDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "expectedSize": 1024,
+    "mediaType": "application/octet-stream",
+    "targetArtifactId": "Assets/output.bin",
+    "issuedAt": "2026-12-18T12:00:30Z",
+    "expiresAt": "2026-12-18T12:05:30Z",
+    "revocationEpoch": 0
+  }
+}

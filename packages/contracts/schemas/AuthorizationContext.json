@@ -1,0 +1,396 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/AuthorizationContext.json",
+  "title": "AuthorizationContext",
+  "description": "Short-lived Platform-signed, audience-bound authorization decision envelope. It is not a general-purpose user session or API token (ADR-0078/0091/0092).",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "envelopeType",
+    "payload",
+    "signature"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "envelopeType": {
+      "const": "authorization_context"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "contextId",
+        "issuer",
+        "audience",
+        "organizationId",
+        "instanceId",
+        "subject",
+        "scope",
+        "capabilities",
+        "resources",
+        "grantIds",
+        "approvalRefs",
+        "policyRevision",
+        "issuedAt",
+        "notBefore",
+        "expiresAt",
+        "revocationEpoch",
+        "operations"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "contextId": {
+          "$ref": "Ulid.json"
+        },
+        "issuer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Exact Runtime identity; wildcard audiences are forbidden.",
+          "pattern": "^[^*]+$"
+        },
+        "organizationId": {
+          "$ref": "Ulid.json"
+        },
+        "instanceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "subject": {
+          "$ref": "Principal.json"
+        },
+        "scope": {
+          "type": "object",
+          "required": [
+            "level"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "level": {
+              "enum": [
+                "organization",
+                "project",
+                "work",
+                "step"
+              ]
+            },
+            "projectId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "workPackageId": {
+              "$ref": "WorkPackageId.json"
+            },
+            "workItemId": {
+              "$ref": "WorkItemId.json"
+            },
+            "workItemVersion": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "workflow": {
+              "type": "object",
+              "required": [
+                "id",
+                "revision",
+                "digest"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "WorkflowId.json"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "digest": {
+                  "$ref": "Digest.json"
+                }
+              }
+            },
+            "executionId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "stepExecutionId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "attemptId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "level": {
+                    "const": "organization"
+                  }
+                },
+                "required": [
+                  "level"
+                ]
+              },
+              "then": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "projectId"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "workPackageId"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "workItemId"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "workItemVersion"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "workflow"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "executionId"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "stepExecutionId"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "attemptId"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "level": {
+                    "const": "project"
+                  }
+                },
+                "required": [
+                  "level"
+                ]
+              },
+              "then": {
+                "required": [
+                  "projectId"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "workPackageId"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "workItemId"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "workItemVersion"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "workflow"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "executionId"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "stepExecutionId"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "attemptId"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "level": {
+                    "const": "work"
+                  }
+                },
+                "required": [
+                  "level"
+                ]
+              },
+              "then": {
+                "required": [
+                  "projectId",
+                  "workPackageId",
+                  "workItemId",
+                  "workItemVersion",
+                  "workflow"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "executionId"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "stepExecutionId"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "attemptId"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "level": {
+                    "const": "step"
+                  }
+                },
+                "required": [
+                  "level"
+                ]
+              },
+              "then": {
+                "required": [
+                  "projectId",
+                  "workPackageId",
+                  "workItemId",
+                  "workItemVersion",
+                  "workflow",
+                  "executionId",
+                  "stepExecutionId",
+                  "attemptId"
+                ]
+              }
+            }
+          ]
+        },
+        "capabilities": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "CapabilityId.json"
+          }
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "$ref": "PolicyResource.json"
+          }
+        },
+        "grantIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "Ulid.json"
+          }
+        },
+        "approvalRefs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "approvalId",
+              "occurrence",
+              "evidenceDigest"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "approvalId": {
+                "$ref": "Ulid.json"
+              },
+              "occurrence": {
+                "$ref": "ApprovalOccurrence.json"
+              },
+              "evidenceDigest": {
+                "$ref": "Digest.json"
+              }
+            }
+          }
+        },
+        "policyRevision": {
+          "$ref": "Digest.json"
+        },
+        "issuedAt": {
+          "$ref": "Timestamp.json"
+        },
+        "notBefore": {
+          "$ref": "Timestamp.json"
+        },
+        "expiresAt": {
+          "$ref": "Timestamp.json"
+        },
+        "revocationEpoch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+          },
+          "description": "Explicit permitted operation identifiers; distinct from the Capability/resource checks."
+        }
+      }
+    },
+    "signature": {
+      "$ref": "PlatformSignature.json"
+    }
+  }
+}

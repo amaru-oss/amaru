@@ -4,6 +4,133 @@ Questions that block or shape decisions. Each is closed by an ADR ([DECISIONS](D
 
 ## Questions
 
+### Q89. Standalone Runtime remote Worker trust and Assignment authority
+
+- **Question:** can a remote Environment Worker be enrolled and authorized by a standalone Runtime without Platform, and if so, what local trust bootstrap, machine identity, revocation, Assignment authorization and recovery contracts apply?
+- **Existing decisions:** ADR-0082 assigns live Host sessions, Assignments and Leases to Runtime and administrative enrollment/trust to Platform. ADR-0095/0096 define Platform-owned Runtime/Host registration and machine identity for the managed ecosystem. Worker v2 Assignment currently binds authority to Platform Dispatch and Authorization Context.
+- **Gap:** Platform is optional for Runtime operation, but the current Worker v2 contract does not establish a Platform-free remote Worker trust/authorization path. Local standalone execution is supported; standalone remote Worker operation must not be assumed until this gap is decided.
+- **Proposal:** evaluate a Runtime-local, operator-approved enrollment/trust mode for standalone deployments versus explicitly limiting remote Workers to Platform-managed Runtime. Any solution must preserve bounded Assignment authority, host identity, revocation/recovery and the same Runtime-owned Lease/fencing lifecycle without turning the Worker into a Runtime.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN; decide whether Platform-free remote Workers are a supported requirement before freezing the standalone Worker protocol and schemas.
+
+### Q88. Runtime deployment and container execution baseline
+
+- **Question:** how do standalone Runtime operation, Platform fleet governance, local container execution and optional remote Environment Workers compose without making Platform or a Worker mandatory?
+- **Existing decisions:** accepted ADR-0077 defines product authority; accepted ADR-0082 assigns live Host coordination and Assignment/Lease ownership to Runtime. Amaru Light already executes work in containers using Podman/Docker, and #270 adds remote Host capacity.
+- **Proposal:** ADR-0109 proposes that Runtime remains independently operable, Podman remains the preferred local/remote container provider, Docker/compatible providers remain alternatives, and Environment Workers extend the local execution model only when capabilities are missing. Platform fleet management remains distinct from one Runtime coordinating optional Workers.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending review/acceptance of ADR-0109 and implementation-level provider/isolation conformance.
+
+### Q87. Runtime persistence engine compatibility
+
+- **Question:** how can Runtime preserve durable Execution, outbox, idempotency, Lease/fencing and restart semantics while retaining SQLite as a first-class standalone backend and supporting PostgreSQL as an operator-selected alternative?
+- **Existing decisions:** ADR-0042/0044 define durability and restart guarantees; accepted ADR-0087 moves the state machine to Runtime but carries forward PostgreSQL as its only engine. Amaru Light's current standalone persistence path is SQLite.
+- **Proposal:** ADR-0108 proposes SQLite-first compatibility plus optional PostgreSQL, with one semantic conformance suite and no forced migration. Engine-specific locking, timers, backup/restore and recovery behavior must be tested.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending review/acceptance of ADR-0108 and evidence that both adapters satisfy the same Runtime semantics.
+
+### Q86. Cross-ecosystem backend implementation language
+
+- **Question:** what implementation language should be used for Amaru-owned backend services and daemon/agent components, and how does that relate to independent Platform, Runtime and Brain architectures?
+- **Existing decisions:** ADR-0084 accepts Rust for the Platform modular monolith only. The current Go implementation remains in the historical repository; no accepted ADR defines the target language across Runtime and Brain.
+- **Proposal:** ADR-0104 proposes Rust for Amaru-owned Platform, Runtime, Brain and Environment Host backend components while preserving product/service boundaries and the TypeScript web stack.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending review/acceptance of ADR-0104 and confirmation of any narrowly justified exceptions.
+
+### Q85. OpenAPI coverage and source of truth
+
+- **Question:** which HTTP APIs are covered by canonical OpenAPI specifications, and how are specifications kept conformant with Rust handlers and TypeScript clients?
+- **Existing decisions:** ADR-0004/0025 require versioned contracts; ADR-0083 assigns schema governance to Contracts. The current OpenAPI 3.1 corpus is not a complete inventory of Platform, Runtime, Brain and Host HTTP surfaces.
+- **Proposal:** ADR-0105 proposes contract-first OpenAPI 3.1 specifications for every supported HTTP integration boundary, with route inventory, compatibility validation and Rust/TypeScript conformance.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending acceptance and completion of the per-product route inventory.
+
+### Q84. Broker-neutral ecosystem event integration
+
+- **Question:** how should durable asynchronous events be integrated across products without making an external broker a prerequisite for standalone Runtime?
+- **Existing decisions:** ADR-0016 assigns NATS JetStream to Platform messaging; ADR-0088 separates Runtime Host delivery; ADR-0079 defines durable Runtime outbox and Platform receipts.
+- **Proposal:** ADR-0106 proposes language- and broker-neutral event contracts, transactional outbox/inbox and scoped ordering/replay semantics. Platform may continue using NATS; standalone Runtime remains broker-independent.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending acceptance and a separate transport/deployment decision for each integration boundary.
+
+### Q83. Desktop and general-purpose CLI delivery scope
+
+- **Question:** are desktop/Tauri and a general-purpose CLI current product deliverables or future options?
+- **Existing decisions:** ADR-0003 establishes desktop as a client; ADR-0010 selects Web UI; ADR-0018 records Tauri v2 and an M8 schedule. Existing operational commands may be needed independently of a general-purpose CLI client.
+- **Proposal:** ADR-0107 proposes keeping the TypeScript/React/shadcn/ui/Tailwind Web UI as the current client, deferring desktop and general-purpose CLI product surfaces, and retaining Tauri as a future candidate.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending acceptance and reconciliation of ADR-0018's delivery timing.
+
+
+### Q82. Experience UI plugin loading and scoped API authority
+
+- **Question:** how does Experience load an immutable, authorized UI plugin component in Web and Desktop, isolate it from application/native authority, and mediate scoped Platform API access and revocation?
+- **Existing decisions:** ADR-0005 requires an isolated client-side host and public API access; ADR-0012 defines target-specific signed plugin packages; ADR-0021 assigns package trust and Grants to Platform; ADR-0089 assigns UI hosting to Experience. No versioned UI activation descriptor or component-scoped API session contract exists in `packages/contracts`.
+- **Proposal:** [ADR-0102](adr/0102-experience-hosts-ui-plugin-components-with-scoped-platform-authority.md) proposes immutable digest-bound activation, a client-side sandbox in Web/Desktop, Experience-mediated short-lived API authority, Platform-owned grants/revocation and Project Event access through the public API. It is **proposed**, not accepted; sandbox/CSP/message/token details remain security and implementation work.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending human review of ADR-0102 and definition of the UI activation/session contracts before third-party UI plugin execution.
+
+
+### Q81. Governance Audit read contract and retention
+
+- **Question:** what is the authorized read/export contract for Platform governance audit, and what are its retention, correction, integrity and access-audit guarantees?
+- **Existing decisions:** ADR-0086 makes Platform the sole authority for governance audit and keeps it distinct from the public Project journal and Runtime operational event stream. The cross-product contract design lists a separate Governance Audit read surface, but no versioned read schema/API or retention contract is present in `packages/contracts`.
+- **Proposal:** define a separately authorized audit read model with explicit Organization/Project/Work/Approval scope, actor/sponsor and Policy references, stable audit cursor/pagination distinct from Project cursors and Runtime source sequences, retention/export rules, tamper-evidence/correction semantics and audit-of-audit access records. Do not expose Runtime operational telemetry as governance audit or reuse the Project journal as an audit substitute.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN; decide MVP read/export needs, retention and integrity guarantees before exposing governance audit outside Platform.
+
+### Q80. Delivery Loop control and Runtime report contracts
+
+- **Question:** how do Platform and Runtime exchange enable/pause/resume/cancel commands, application acknowledgements and operational phase reports without sharing persistence or conflating governance state with the Runtime controller?
+- **Existing decisions:** ADR-0085 assigns opt-in, sponsor, Policy, Approval and the durable governance ledger to Platform; Runtime owns the controller, per-item phases, scheduling, recovery and side-effect coordination. The cross-product design describes command/report fields, and `DeliveryLoopLedger` has a read-model schema, but versioned control/ack/report envelopes are not yet defined. The current WorkPackage/UpdateWorkPackage contracts also reject the `deliveryLoop` opt-in property, and no enable/control write operation is declared.
+- **Proposal:** define how Platform-owned opt-in is represented and versioned on WorkPackage, then define idempotent Platform→Runtime commands bound to Work Package/version, sponsor, Policy revision, Authorization Context and command identity; define Runtime acknowledgements that distinguish requested from applied state; define ordered Runtime reports with source identity/sequence and stable replay semantics. Define a versioned immutable Delivery Loop Policy snapshot/reference and bind effective attempt/restart ceilings to its revision/digest; expose sponsor, policy provenance, command identity, requested/applied control state and Runtime acknowledgement/report lineage in the Platform ledger. Platform stores a governance projection, not the authoritative Runtime phase machine.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN; reconcile the existing DeliveryLoopLedger GET/Event contract with the command/report family and specify WorkPackage opt-in, version conflicts, replay, cancellation, Runtime restart-recovery counters, effective Policy snapshot/ceilings, ledger provenance and source-to-Project projection before Runtime Delivery Loop integration.
+
+### Q79. Plugin-host identity and non-UI plugin contracts
+
+- **Question:** what are the exact versioned contracts and issuer/verifier rules for Platform plugin desired state, per-plugin-instance workload identity, authorized host-function requests, Project Event subscription/replay and plugin lifecycle reports?
+- **Existing decisions:** ADR-0089 assigns package/publisher trust, installation, enablement and permissions to Platform; Runtime owns non-UI plugin execution and plugin-host lifecycle. ADR-0040 preserves one plugin-host process per Organization and one isolated plugin instance per plugin/Organization. ADR-0089 preserves one per-Organization supervisor and per-plugin/Organization instance isolation but its `process/instance` identity wording is ambiguous. Proposed ADR-0103 clarifies separate supervisor lifecycle identity and per-`logic`-plugin-instance workload identity; it explicitly leaves service/adapter identities to their Runtime/Host execution boundaries. This amendment is not accepted yet. Plugin-host identity must not reuse Runtime or Execution Host machine keys. The cross-product design sketches desired state, but no plugin schemas/fixtures exist in `packages/contracts`.
+- **Proposal:** review proposed ADR-0103's separation of supervisor and plugin-instance identities; decide the issuer/verifier and key/token lifecycle for each plugin-instance workload identity; bind desired-state revisions and host-function calls to exact package/component/version, Organization/Project and permitted functions; define Project Event subscription with explicit cursor/replay and Runtime-mediated delivery; report lifecycle facts through the Runtime→Platform boundary. Plugins remain request producers, never Platform authority or direct Event writers.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN; decide per-instance identity issuance/verification and key lifecycle, event-subscription authority and host-function error/idempotency semantics before moving plugin-host execution.
+
+### Q78. Runtime source Event projection into Project journal and Evidence
+
+- **Question:** which Runtime source Event types and payloads may Platform ingest, and how are they mapped into the versioned public Project Event contract and Evidence's payload-free `kind` projection?
+- **Existing decisions:** ADR-0074 defines typed public Project Events and a single Platform cursor. ADR-0079 requires Runtime to report stable, ordered, redacted source Events through its outbox. Proposed ADR-0098 defines Platform ingestion and cursor assignment. However, `ExecutionResultReport.sourceEvents` currently permits a generic Event type/data object, while the public `events/Event.json` is a closed union of typed Event schemas; no normative mapping/allowlist is recorded.
+- **Proposal:** define an explicit, versioned mapping from allowed Runtime source facts to public Project Event types/data and Evidence Event `kind`. Platform must validate and redact/project the payload before journal commit or Evidence projection; it must not blindly pass through arbitrary Runtime Event data. Unknown or unmapped source types need a defined reject/quarantine policy and must not silently become public Events.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN; review the Runtime Event catalog and public client needs, then record the allowlist, mapping, redaction and unknown-type behavior before Project journal ingestion implementation.
+
+### Q77. Runtime audience selection and dispatch routing
+
+- **Question:** when one Platform governs multiple registered Runtime instances, how is the target Runtime selected for a Project/Execution Dispatch, and which inputs are authoritative for that selection?
+- **Existing decisions:** ADR-0093 requires every signed Execution Dispatch to bind one exact Runtime audience; ADR-0095 defines Platform-owned Runtime registrations and Organization scope. Runtime owns Host selection, Assignment and Lease scheduling, not Platform-side Runtime placement.
+- **Proposal:** [ADR-0101](adr/0101-platform-selects-a-stable-runtime-audience-before-dispatch.md) proposes static Platform-owned placement (Organization default with optional Project binding), exact audience signing, no implicit dynamic routing and explicit revoke/reissue or new-Execution behavior for reassignment. It is **proposed**, not accepted.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending human review of ADR-0101 and confirmation of the MVP placement model.
+### Q76. Cross-product transport and peer authentication
+
+- **Question:** which transport and delivery model carries Runtime Trust Projection/Change, Authorization Context, Execution Dispatch, Result Report, Ingestion Receipt and scoped Artifact transfer, while mutually authenticating Platform↔Runtime and Runtime↔Host peers and binding each server identity to the expected audience?
+- **Existing decisions:** ADR-0091 deliberately leaves transport neutral; ADR-0088 keeps NATS as Platform infrastructure and assigns Host delivery to Runtime, so Platform NATS must not be assumed to be the cross-product transport. ADR-0092 requires authenticated signed envelopes and bounded revocation freshness; ADR-0079 requires durable at-least-once report delivery and receipt replay.
+- **Proposal:** compare transport choices separately for Platform↔Runtime control/results and Runtime↔Host sessions: authenticated peer identity/bootstrap, request/response and streaming needs, ordering/acknowledgement, retry/replay, backpressure, artifact size/resume, local co-location and remote deployment. Decide whether the links share a transport or use different mechanisms. Keep envelope semantics independent from transport and avoid adding a broker unless the requirements justify it.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN; select the minimum viable transport/authentication model for each cross-product link and define peer identity binding, bootstrap, retry and observability rules before endpoint implementation.
+
+### Q75. Runtime report-stream identity and gap scope
+
+- **Question:** what is the scope of `ExecutionResultReport.payload.sourceStreamId` and its `sourceSequence`, and what should Platform do when a report-stream sequence is missing?
+- **Existing decisions:** ADR-0079 requires stable report identity, source ordering and idempotent outbox delivery. ADR-0098/0099 separate report-level ordering from per-Execution Event ordering and Evidence `seq`.
+- **Proposal:** [ADR-0100](adr/0100-runtime-result-report-streams-are-partitioned-per-execution.md) proposes one durable report stream per Execution, with stable stream ID, contiguous report-level sequence, per-Execution gap isolation and independent Event sequence. It is **proposed**, not accepted. Transport, retention and numeric retry policy remain separate.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending human review of ADR-0100 and reconciliation with ADR-0098/0099 before implementing report ingestion.
+### Q74. Runtime and Host machine-identity enrollment and proof of possession
+
+- **Question:** how do Runtime and Execution Hosts mutually authenticate operational sessions using locally generated machine keys bound to Platform-owned registrations, prove possession to their peer, rotate keys and recover from compromise without making Platform a synchronous Host-session broker? In particular, how does a Host authenticate the Runtime endpoint before sending proof or receiving an Assignment/secret?
+- **Existing decisions:** ADR-0024 defines one-time Host enrollment and Ed25519 challenge identity for the former Worker-to-Platform topology. ADR-0082 moves Host operational sessions to Runtime while preserving Platform enrollment authority. ADR-0095 requires separate Runtime and Host identities but defers the exact enrollment/proof protocol. ADR-0092 keeps Platform envelope-signing keys separate from machine-identity keys.
+- **Proposal:** [ADR-0096](adr/0096-machine-identity-enrollment-and-proof-of-possession.md) proposes one-time registration-bound enrollment tokens, locally generated Ed25519 keys, domain-separated challenge proofs, Platform-mediated Host enrollment, Runtime-verified Host sessions and explicit rotation/recovery semantics. It is **proposed**, not accepted; it does not select transport framing or numeric TTL/overlap values.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending human review of ADR-0096. If accepted, Contracts must define challenge envelopes and fixtures; Runtime/Platform integration must implement and fault-test enrollment, replay rejection, rotation, revocation, freshness and reconnect before production use.
+
+### Q73. Evidence bundle source after Runtime owns live Execution state
+
+- **Question:** how should the accepted Project-scoped Evidence read compose historical Execution/Step/Event metadata after Runtime becomes the live authority for those records, without querying Runtime during a Platform Evidence read or claiming a distributed snapshot—and which fields may be captured/exposed without leaking raw Step inputs or losing Step identity?
+- **Existing decisions:** ADR-0069/0071 define a bounded Platform-authorized Evidence read and metadata snapshot. ADR-0079 requires Platform to capture an immutable Execution summary and accepted result facts through the Runtime outbox/Platform receipt, and explicitly says ADR-0071 needs a reviewed amendment.
+- **Proposal:** [ADR-0099](adr/0099-evidence-reads-use-platform-captured-runtime-snapshots.md) proposes that Evidence reads use only Platform-captured immutable Runtime snapshots, retain Runtime per-Execution Event sequence separately from the Project cursor, and expose pending/incomplete capture honestly. The follow-up must define a versioned allowlisted snapshot projection, field-level redaction (especially optional raw prompt/Step input/answer fields) the mapping from source `stepExecutionId` to public `stepId`, and which captured report/snapshot version is authoritative for a read across retries and later Execution transitions. It is **proposed**, not accepted.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending human review of ADR-0099 and reconciliation of ADR-0071's response projection against the captured snapshot.
+
+### Q72. Project journal storage and cursor ownership across Platform/Runtime boundary
+
+- **Question:** how can the Platform retain one authoritative per-Project journal and WebSocket replay cursor when Runtime owns live Execution state and operational Event source sequences, without a foreign key or transaction crossing product databases?
+- **Existing decisions:** ADR-0074 defines one Project journal cursor and originally commits Execution Events in the same transaction as Execution state. ADR-0077/0087 move durable Execution to Runtime. ADR-0079 requires Runtime outbox reporting and Platform-owned journal ingestion with a Platform receipt; it explicitly requires decoupling the Project journal from Runtime-private Execution Event storage.
+- **Proposal:** [ADR-0098](adr/0098-platform-project-journal-ingests-runtime-facts.md) preserves atomic Platform-native mutations, but ingests Runtime facts through ADR-0079 and assigns Project cursors only in the Platform commit. It is **proposed**, not accepted.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending human review of ADR-0098 and schema/migration design for source identity, report-to-cursor mapping and replay.
+
 ### Q70. Authored project assets and engine workspace materialization
 
 - **Question:** how should Amaru manage artist-authored Unreal/Unity models, textures, audio sources and other binary project inputs, and any engine code Ricardo includes in RustFS scope? The owner clarified this material workflow in the 2026-11-14 M3 orchestration conversation. Authored assets are not necessarily generated outputs or Git-managed files; ownership or storage must not be inferred from the file extension or its location in an engine workspace.

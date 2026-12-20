@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "envelopeType": "workflow_snapshot",
+  "payload": {
+    "snapshotId": "01ARZ3NDEKTSV4RRFFQ69G5FAY",
+    "projectId": "project-01",
+    "workflow": {
+      "id": "build",
+      "name": "Build",
+      "description": "Build the project",
+      "status": "active",
+      "type": "pipeline",
+      "steps": [
+        {
+          "id": "step-1",
+          "name": "Read repository",
+          "type": "tool",
+          "capability": "repo.read"
+        }
+      ],
+      "variables": [],
+      "createdAt": "2026-12-18T12:00:00Z",
+      "updatedAt": "2026-12-18T12:00:00Z",
+      "revision": 1,
+      "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    "source": {
+      "sourceKind": "dirty_worktree",
+      "resolutionMethod": "local_checkout",
+      "contentDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "path": ".amaru/workflows/build.yaml"
+    },
+    "resolvedAt": "2026-12-18T12:00:00Z",
+    "resolverVersion": "platform-workflow-resolver/1"
+  },
+  "snapshotDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+}

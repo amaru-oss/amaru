@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/TrustRevocation.json",
+  "title": "TrustRevocation",
+  "type": "object",
+  "required": [
+    "revocationId",
+    "subjectKind",
+    "subjectId",
+    "reason",
+    "revokedAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "revocationId": {
+      "$ref": "Ulid.json"
+    },
+    "subjectKind": {
+      "enum": [
+        "runtime",
+        "host",
+        "runtime_key",
+        "host_key"
+      ]
+    },
+    "subjectId": {
+      "$ref": "Ulid.json"
+    },
+    "organizationId": {
+      "$ref": "Ulid.json"
+    },
+    "keyId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "reason": {
+      "enum": [
+        "administrative",
+        "suspected_compromise",
+        "scope_changed",
+        "credential_rotated",
+        "policy_changed",
+        "unknown"
+      ]
+    },
+    "revokedAt": {
+      "$ref": "Timestamp.json"
+    }
+  },
+  "description": "A durable revocation tombstone. host and host_key entries require organizationId; runtime_key and host_key entries require keyId; non-key entries must not carry keyId.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "subjectKind": {
+            "enum": [
+              "runtime_key",
+              "host_key"
+            ]
+          }
+        },
+        "required": [
+          "subjectKind"
+        ]
+      },
+      "then": {
+        "required": [
+          "keyId"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "subjectKind": {
+            "enum": [
+              "runtime",
+              "host"
+            ]
+          }
+        },
+        "required": [
+          "subjectKind"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "keyId"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "subjectKind": {
+            "enum": [
+              "host",
+              "host_key"
+            ]
+          }
+        },
+        "required": [
+          "subjectKind"
+        ]
+      },
+      "then": {
+        "required": [
+          "organizationId"
+        ]
+      }
+    }
+  ]
+}
