@@ -19,7 +19,6 @@
     },
     "idempotencyKey": "exec-01-step-build",
     "capabilityIdempotent": true,
-    "grantIds": [],
     "assignmentId": "01ARZ3NDEKTSV4RRFFQ69G5FF1",
     "projectId": "project-01",
     "dispatchId": "01ARZ3NDEKTSV4RRFFQ69G5FB1",
