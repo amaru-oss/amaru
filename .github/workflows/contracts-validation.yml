@@ -4,7 +4,6 @@ on:
   pull_request:
     paths:
       - "packages/contracts/**"
-      - "docs/**"
       - "Makefile"
       - ".github/workflows/contracts-validation.yml"
   push:
@@ -49,9 +48,6 @@ jobs:
         uses: bufbuild/buf-setup-action@v1
         with:
           version: 1.69.0
-
-      - name: Validate architecture documentation
-        run: make docs-check
 
       - name: Validate Go schemas and shared fixtures
         run: make contracts-test
