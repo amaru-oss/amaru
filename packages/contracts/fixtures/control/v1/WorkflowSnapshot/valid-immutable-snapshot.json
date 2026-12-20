@@ -28,7 +28,8 @@
       "sourceKind": "git_commit",
       "resolutionMethod": "local_checkout",
       "gitCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "contentDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      "contentDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "path": ".amaru/workflows/build.yaml"
     },
     "resolvedAt": "2026-12-18T12:00:00Z",
     "resolverVersion": "platform-workflow-resolver/1"
