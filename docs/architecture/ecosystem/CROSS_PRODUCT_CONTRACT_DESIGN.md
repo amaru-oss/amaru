@@ -99,7 +99,7 @@ The existing Worker Protobuf Assignment does not yet carry explicit canonical Pr
 |---|---|
 | Producer / consumer | Runtime → Platform |
 | Authority | Runtime attests accepted Host result, Execution state and attempt disposition. Platform captures durable Evidence, Usage, Artifact metadata and Project Events. |
-| Required semantics | Report identity, payload fingerprint, Runtime identity, source stream/sequence, Execution/Step/attempt, Work/dispatch references, accepted disposition, immutable Workflow/configuration snapshot references, result/error, Artifact refs, Usage measurements, Evidence inputs, ordered Runtime facts and source commit time. |
+| Required semantics | Report identity, payload fingerprint, Runtime identity, source stream/sequence, Execution/Step/attempt, Work/dispatch references, accepted disposition, immutable Execution summary/state snapshot, Workflow/configuration snapshot references, result/error, Artifact refs, Usage measurements, Evidence inputs, ordered Runtime facts and source commit time. |
 | Validation | Platform authenticates Runtime, verifies scope/provenance/order/fingerprint and never infers Lease fencing from Host-supplied fields. |
 | Idempotency | Same report identity/fingerprint returns the original durable receipt; conflicting fingerprint is rejected. |
 | Must not contain | Unredacted secrets, raw credentials, broad authorization context or Host claims treated as authority. |
