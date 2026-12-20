@@ -66,7 +66,7 @@ These workstreams do not depend on resolving Platform↔Runtime transport or rem
 ### Phase A — Architecture and contract freeze
 
 - Treat ADR-0097–0103, ADR-0105–0106 and ADR-0108–0109 as accepted architecture decisions, alongside the accepted ADR-0077–0095 baseline. ADR-0109 partially amends ADR-0095 for standalone Worker trust authority; managed-mode Platform trust remains unchanged.
-- ADR-0096, ADR-0104 and ADR-0107 remain proposed. Amend accepted decisions only through explicit successor ADRs.
+- ADR-0104 and ADR-0107 remain proposed. Amend accepted decisions only through explicit successor ADRs.
 - Finalize the standalone versus Platform-managed mode distinction in APIs and contract docs.
 - Implement accepted ADR-0109's Q89 decision: standalone Runtime is the local trust authority for operator-approved remote Worker enrollment, bounded Worker identity, authorization and revocation.
 - Keep Q73 and Q78 open for Evidence projection/redaction and public Event mapping; Q79–Q82 remain gated optional plugin/Delivery Loop/audit/UI work. Q76 remains the transport and peer-authentication gate for cross-product and remote Worker integration. Q83 and Q86 remain product-scope and cross-ecosystem language decisions; Q85 remains open for route inventory and conformance. None blocks the standalone local Runtime baseline.
