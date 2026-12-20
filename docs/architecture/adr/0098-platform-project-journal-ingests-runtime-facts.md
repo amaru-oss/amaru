@@ -1,7 +1,8 @@
 ---
 title: Platform Project journal ingests Runtime facts without sharing Execution transactions
-status: proposed
+status: accepted
 date: 2026-12-20
+deciders: Ricardo Lüders
 deciders:
 ---
 
@@ -71,4 +72,4 @@ Platform remains the sole authority for the Project journal, its per-Project cur
 
 ## Approval
 
-Proposed by: ChatGPT. Awaiting explicit human approval; this proposal does not authorize implementation.
+Accepted by: Ricardo Lüders on 2026-12-20 under the product owner's explicit delegation recorded in ADR-0095. Acceptance establishes the stated architecture boundary and invariants; the implementation, conformance and separately identified open contract details remain required work.
