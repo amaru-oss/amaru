@@ -29,7 +29,7 @@ Exit gate:
 
 ### Phase 1 — Architecture decisions
 
-**Goal:** establish accepted authority boundaries and testable architecture constraints. The core Platform/Runtime authority decisions are accepted; ADR-0108/0109 are proposed product-baseline amendments/clarifications and must receive explicit disposition before the corresponding persistence and deployment work is treated as frozen. Detailed wire contracts and implementation verification remain later gates.
+**Goal:** establish accepted authority boundaries and testable architecture constraints. The core Platform/Runtime authority decisions and ADRs 0096–0103, 0105–0106 and 0108–0109 are accepted. ADR-0104 (cross-ecosystem Rust), ADR-0107 (desktop/CLI scope) and ADR-0110 (standalone Worker Assignment authority) remain proposals. Detailed wire contracts and implementation verification remain later gates.
 
 The authority decisions for this phase are accepted and indexed:
 1. Product topology and deployment/co-location (ADR-0077).
@@ -50,7 +50,22 @@ The authority decisions for this phase are accepted and indexed:
 16. Authorization-context signing, Platform key trust and revocation epochs (ADR-0092).
 17. Runtime registration, Host trust projection and ordered trust revocation (ADR-0095).
 18. Unified signed Execution Dispatch, optional Work association, immutable inputs and one-time Runtime consumption (ADR-0093).
-19. Worker v2 major with canonical Project scope and attenuated Assignment authority; v1 remains unchanged (ADR-0094).
+19. Worker v2 major with canonical Project scope and attenuated Assignment authority for Platform-managed mode; v1 remains unchanged (ADR-0094).
+20. Platform-managed Runtime/Host registration and versioned trust projections (ADR-0095).
+21. Mode-specific machine identity, enrollment and proof-of-possession (ADR-0096).
+22. Execution Dispatch as the sole Platform-to-Runtime authority envelope (ADR-0097).
+23. Platform Project journal ingestion of Runtime facts without shared Execution transactions (ADR-0098).
+24. Platform-captured immutable Evidence snapshots and reads (ADR-0099).
+25. Durable report streams partitioned per Execution (ADR-0100).
+26. Static Platform-selected Runtime audience before dispatch (ADR-0101).
+27. Experience-hosted UI plugin components with scoped Platform authority (ADR-0102).
+28. Distinct plugin supervisor and plugin-instance identities (ADR-0103).
+29. OpenAPI 3.1 as canonical HTTP contract (ADR-0105).
+30. Broker-neutral outbox/inbox event integration (ADR-0106).
+31. SQLite-first Runtime persistence with optional PostgreSQL (ADR-0108).
+32. Standalone Runtime, Podman-first execution and optional remote Workers without mandatory Platform (ADR-0109).
+
+Proposed, not accepted: cross-ecosystem Rust target (ADR-0104), desktop/general-purpose CLI deferral (ADR-0107), and standalone Runtime-local remote Worker Assignment authority variant (ADR-0110).
 
 Exit gate:
 - Each critical authority boundary has one owner.
@@ -88,7 +103,7 @@ Initial contract families, in dependency order:
 - Immutable Execution Configuration Snapshot, scope provenance, digest, secret references and Execution Dispatch binding (ADR-0090/0093).
 - Unified Execution Dispatch for Workflow and direct single-Step plans, optional Work version/dependency eligibility, immutable Workflow/Input snapshots and Artifact Read Grants (ADR-0093).
 - Execution Dispatch, accepted Runtime Result Report, Runtime outbox identity, Platform Ingestion Receipt and Artifact Upload Grant are now schema-defined; conformance must prove durable Artifact/Evidence capture acknowledgement.
-- Platform-managed Execution Host enrollment/handshake and trust projection; Assignment, Lease, heartbeat, cancellation, fencing and Result acknowledgement. Q89 decides whether a standalone Runtime can authorize remote Workers without Platform.
+- Platform-managed Host enrollment/handshake and trust projection; Assignment, Lease, heartbeat, cancellation, fencing and Result acknowledgement. Standalone Worker enrollment/trust is accepted under ADR-0096/0109; the current v2 Assignment remains managed-mode-only, with a Runtime-local authority variant proposed in ADR-0110 and transport/peer-authentication gated by Q76.
 - Approval gate/decision reference bound to exact occurrence and Evidence digest.
 - Delivery Loop enable/control commands, policy snapshot, phase/report, side-effect identity and governance ledger references.
 - Governance audit references, Runtime operational events, Project journal ingestion, correlation, source ordering and Project cursor/watermark.
@@ -98,7 +113,7 @@ Exit gate:
 - Every cross-product flow has a versioned envelope with explicit issuer, audience, subject/scope, expiry/revocation, idempotency identity, replay behavior and stable failure semantics.
 - Schemas have positive, negative and compatibility fixtures. Fixtures isolate the intended invalid condition rather than relying on validator error ordering.
 - Semantic conformance tests cover JCS/Ed25519 verification, key/fingerprint binding, challenge-purpose separation, trust freshness/revocation, dispatch audience and one-time consumption, Worker v2 Assignment Host/audience equality, repeated identity/digest binding, Authorization expiry ≤ Lease expiry, Project restrictions, Capability/resource attenuation and no-v1-downgrade, report/receipt replay, per-Execution Event ordering, Project cursor mapping, Artifact durability, Evidence capture, plugin-host identity/host-function/event-subscription semantics, Delivery Loop command/ack/report replay and Governance Audit read/retention.
-- Unknown-field, unknown-version and compatibility behavior is explicit; Go and Rust consumers validate the same shared fixtures.
+- Unknown-field, unknown-version and compatibility behavior is explicit; the migration validator and selected implementation-language consumers validate the same shared fixtures.
 - Engine-specific workflows that require authored binary asset hydration/write-back are gated by Q70; code-only workflows may proceed with explicit Git source revisions and immutable declared inputs, but must not invent an Asset Library, edit-lock or write-back policy.
 - Q72–Q82 are closed or explicitly deferred with a bounded MVP policy before the corresponding integration is implemented: Project journal migration (Q72), Evidence snapshot DTO/read selection (Q73), machine identity proof/freshness (Q74), report-stream ordering/gaps (Q75), cross-product transport and peer authentication (Q76), Runtime audience selection (Q77), source-to-public Event projection (Q78), plugin-host identity/contracts (Q79; proposed ADR-0103), Delivery Loop control/report (Q80) and Governance Audit read/retention (Q81), and Experience UI plugin activation/API authority (Q82).
 - Q89 must be resolved before claiming that remote Environment Workers can attach to a standalone Runtime without Platform. Local standalone execution and Platform-managed remote Worker execution are separate validation targets.
@@ -139,11 +154,11 @@ Exit gate:
 **Goal:** make Runtime the sole owner of operational execution.
 
 Actions:
-- Close or explicitly defer Q72–Q82 and resolve Q89 before implementing the affected Platform-managed/remote-Worker integrations; do not fill these gaps with implicit Runtime defaults. The standalone local Runtime baseline can proceed independently. Phase 4 may implement Platform-owned governance records and policy/audit writes, but must not expose the unresolved external read/retention contract as stable API.
+- Implement the accepted ownership/authority decisions and resolve or explicitly defer the remaining relevant contracts before affected integrations: Q73, Q76, Q78–Q82, plus Q83/Q85/Q86 where applicable. Q89 is closed; standalone remote Worker protocol implementation remains gated by Q76 and proposed ADR-0110. Do not fill these gaps with implicit Runtime defaults. The standalone local Runtime baseline can proceed independently. Phase 4 may implement Platform-owned governance records and policy/audit writes, but must not expose unresolved external read/retention contracts as stable APIs.
 - Inventory services/platform coordinator, execution state, event, Artifact, Worker and Provider code.
 - Decide what can be reused as behavior/reference versus what must be redesigned.
 - Define Runtime-owned execution persistence and event production. In Platform-managed mode, preserve Platform-owned Work state, Project journal, Artifact metadata/storage and durable Evidence capture under accepted ADRs unless separately superseded. In standalone mode, preserve the existing Runtime-local ticket/project/workspace and result lifecycle without requiring Platform records.
-- Implement durable Workflow/Execution lifecycle, Assignment and Lease semantics under ADR-0087. Preserve SQLite as a first-class Runtime backend and PostgreSQL as an optional configured backend under proposed ADR-0108; do not require an engine migration.
+- Implement durable Workflow/Execution lifecycle, Assignment and Lease semantics under ADR-0087. Preserve SQLite as the first-class Runtime backend and PostgreSQL as an optional configured backend under accepted ADR-0108; do not require an engine migration.
 - Implement the supervised Delivery Loop controller and idempotent side-effect reconciliation under ADR-0085.
 - Implement local Execution Host using the same Assignment and container strategy contracts as remote Hosts.
 - Migrate local agent/command execution from direct child processes to per-Assignment containers; Podman preferred, Docker/compatible providers supported through one Runtime-owned provider abstraction. No silent native-process fallback.
@@ -161,7 +176,7 @@ Exit gate:
 - Standalone Runtime starts and executes local containerized work with SQLite and its local authentication/configuration model, without Platform, Brain, Environment Workers or an external broker.
 - In Platform-managed mode, Platform selects an explicitly authorized Runtime audience; Runtime validates and consumes each signed dispatch exactly once, with replay, wrong-audience, expiry, revocation and digest-mismatch tests.
 - In Platform-managed mode, Runtime and Host enrollment/session proofs, key rotation/recovery, revocation and reconnect pass conformance tests; stale trust fails closed.
-- Local and Platform-managed remote Host paths pass the same Assignment/Lease and container-strategy contract suite and cannot bypass fencing or scoped authorization. Platform-free remote Worker enrollment/Assignment authority is not claimed until Q89 is resolved.
+- Local and Platform-managed remote Host paths pass the same Assignment/Lease and container-strategy contract suite and cannot bypass fencing or scoped authorization. Platform-free remote Worker enrollment/trust is accepted under ADR-0096/0109, but the standalone Assignment authority variant remains proposed under ADR-0110; do not claim protocol/contract completion until Q76 is resolved and conformance passes.
 - In Platform-managed mode, Runtime commits accepted Execution transitions and outbox reports atomically; Platform ingestion is idempotent, source-ordered and commits journal/Evidence/Usage/Artifact metadata with a matching durable receipt.
 - Report-stream and per-Execution Event sequences are independently validated; Project cursors are Platform-assigned; unknown/unmapped Runtime Events cannot be blindly published.
 - In Platform-managed mode, Artifact bytes are verified and durable before Platform acknowledges their metadata capture.
