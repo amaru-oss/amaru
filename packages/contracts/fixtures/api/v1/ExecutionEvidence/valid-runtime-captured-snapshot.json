@@ -53,7 +53,28 @@
         "stepExecutionId": "step-execution-1",
         "attemptId": "attempt-1",
         "skills": [],
-        "artifacts": [],
+        "artifacts": [
+          {
+            "artifactId": "artifact-1",
+            "version": 1,
+            "hash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "size": 4096,
+            "mediaType": "application/zip",
+            "attemptId": "attempt-1",
+            "createdAt": "2026-12-19T11:00:00Z",
+            "path": "dist/app.zip"
+          },
+          {
+            "artifactId": "artifact-2",
+            "version": 1,
+            "hash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "size": 1024,
+            "mediaType": "text/x-diff",
+            "attemptId": "attempt-1",
+            "createdAt": "2026-12-19T11:00:00Z",
+            "path": ".amaru/evidence/diff.patch"
+          }
+        ],
         "usage": [
           {
             "attemptId": "attempt-1",
@@ -90,6 +111,12 @@
       },
       {
         "kind": "diff",
+        "stepId": "build",
+        "attemptId": "attempt-1",
+        "status": "captured"
+      },
+      {
+        "kind": "log",
         "stepId": "build",
         "attemptId": "attempt-1",
         "status": "expired",
