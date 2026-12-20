@@ -7,7 +7,8 @@
   "required": [
     "schemaVersion",
     "envelopeType",
-    "payload"
+    "payload",
+    "signature"
   ],
   "additionalProperties": false,
   "properties": {
@@ -120,6 +121,9 @@
           "minimum": 0
         }
       }
+    },
+    "signature": {
+      "$ref": "PlatformSignature.json"
     }
   }
 }
