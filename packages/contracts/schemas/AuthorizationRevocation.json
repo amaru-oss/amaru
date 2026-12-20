@@ -88,7 +88,10 @@
       "if": {
         "properties": {
           "subjectKind": {
-            "const": "project"
+            "enum": [
+              "project",
+              "approval"
+            ]
           }
         },
         "required": [
