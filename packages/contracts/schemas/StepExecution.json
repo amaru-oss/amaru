@@ -96,10 +96,20 @@
       "items": {
         "$ref": "UsageRecord.json"
       },
-      "description": "Usage records of this Step Execution (ADR-0033); empty or absent when the provider reported nothing."
+      "description": "Platform-owned UsageRecord objects. RuntimeExecutionReport carries UsageReport measurements separately; Platform populates UsageRecords after ingestion."
     },
     "external": {
       "$ref": "ExternalRef.json"
+    },
+    "stepExecutionId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable identity of this Step Execution, distinct from the Workflow Step's stepId."
+    },
+    "attemptId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Current or last accepted attempt identity when one exists."
     }
   },
   "allOf": [
