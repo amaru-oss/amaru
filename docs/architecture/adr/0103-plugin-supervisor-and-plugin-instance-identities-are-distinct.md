@@ -15,7 +15,7 @@ This is a security boundary, not merely naming. A compromise of one plugin insta
 
 ## Decision
 
-Propose two distinct identity/authority layers:
+The accepted design defines two distinct identity/authority layers:
 
 1. **Per-Organization supervisor identity**
    - Authenticates the Runtime-managed plugin-host process to Runtime lifecycle/control APIs.
