@@ -71,7 +71,7 @@ The package is currently versioned `0.x`. The package version is a maturity/rele
 5. **Delivery Loop:** the ledger GET and schemas exist, but WorkPackage/UpdateWorkPackage reject the `deliveryLoop` property and no enable/control write operations are declared. The existing ledger's `restartRecoveries` description refers to a Platform restart, which is stale after Runtime ownership. See ADR-0085.
 6. **Ownership metadata:** corrected in this PR: `packages/contracts/README.md` names Contracts as logical owner, with Platform/Runtime retaining semantic approval for their domains.
 7. **Versioning guide:** corrected in this PR: `CONTRACT_VERSIONING.md` now follows ADR-0025/0083, rejects a pre-1.0 wire-breaking exception and documents the existing Buf configuration/baseline.
-8. **Worker protocol guide:** corrected in this PR: `WORKER_PROTOCOL.md` points to the canonical `.proto` and fixture corpus and no longer duplicates the stale schema excerpt.
+8. **Worker protocol guide:** corrected in PR #544: `WORKER_PROTOCOL.md` points to the canonical `.proto` and fixture corpus and no longer duplicates the stale schema excerpt.\n9. **NATS Worker gateway placement:** ADR-0016's Worker-pool queue/gateway placement is partially amended by accepted ADR-0088. Platform NATS remains internal/client-event infrastructure; Runtime owns Host delivery.
 
 ## 6. Contract change workflow
 
