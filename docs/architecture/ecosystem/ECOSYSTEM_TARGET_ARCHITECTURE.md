@@ -1,6 +1,6 @@
 # Amaru Ecosystem Target Architecture
 
-Status: **proposed**. This is a target to review, not an accepted ADR.
+Status: **maintained architecture synthesis; non-normative**. Accepted ADRs are authoritative when this summary differs from a decision record. This document describes the target model and must be updated as open questions are resolved.
 
 ## 1. Design objective
 
@@ -34,11 +34,11 @@ Platform does **not** own the Workflow engine, Assignment scheduler, Lease lifec
 ### 2.2 Amaru Runtime — execution control plane
 
 Runtime owns operational coordination and execution:
-- Pinned Workflow revisions and execution snapshots; definitions remain Git-backed under ADR-0043.
+- Execution of the exact immutable Workflow, input and configuration snapshots issued by Platform; Runtime validates and pins them per Execution. Workflow definitions remain Git-backed under ADR-0043 and Platform owns trust/resolution under ADR-0090/0093.
 - No independent Work Package/Work Item or delivery-ledger authority; these remain Platform-owned under ADR-0043 and ADR-0070.
 - Executions, Step Executions, dependency evaluation and state transitions.
 - Scheduling, concurrency, retries, timeouts, cancellation, recovery and durable timers.
-- Assignment creation, dispatch, acceptance, Lease renewal, expiry and fencing.
+- Runtime-side dispatch consumption, Assignment creation/acceptance, Lease renewal/expiry and fencing. Platform-to-Runtime authorization uses the signed Execution Dispatch; Runtime-to-Host Assignment is a separate protocol.
 - Worker/Execution Host coordination and Provider resolution.
 - Context assembly for a specific execution, using explicit and versioned inputs.
 - Production of output bytes and execution Evidence facts for submission to Platform's accepted Artifact and Evidence capture boundaries.
@@ -94,11 +94,11 @@ Contracts needs compatibility policy, fixtures, validation tooling and ownership
 | Approval authority and decision record | Platform | Runtime pauses/resumes execution and binds the decision to occurrence/Evidence |
 | Project organizational ownership and trust | Platform | Runtime loads authorized Project snapshots and enforces trust constraints |
 | Workflow definitions and Project configuration | Git-backed Project definitions; Platform governs trust | Runtime consumes pinned, authorized revisions; Experience edits through supported APIs |
-| Workflow execution snapshots | Runtime | Platform supplies authorized Project reference/configuration |
+| Workflow/input/configuration snapshots | Platform resolves and authorizes exact immutable snapshots | Runtime validates and pins the exact snapshots per Execution |
 | Work Packages, Work Items and delivery-loop ledgers | Platform | Runtime executes Work selected/authorized by Platform; Experience presents |
 | Execution/Step lifecycle | Runtime | Experience observes and issues commands |
 | Assignment and Lease lifecycle | Runtime | Execution Host accepts and performs bounded work |
-| Worker administrative identity and enrollment | Platform | Runtime owns connection health, availability and active assignments |
+| Runtime/Host registration and machine trust | Platform | Runtime validates fresh trust projections and owns operational Host sessions, health and active assignments |
 | Provider/Capability execution availability | Runtime | Contracts define shape; Platform governs grants |
 | Secret ownership, scopes and grants | Platform | Runtime resolves and delivers only authorized secrets to intended Host |
 | Artifact identity, versions and durable blob storage | Platform | Runtime produces bytes and reports output; Contracts defines references |
@@ -113,61 +113,58 @@ A cross-product record may reference another product's resource, but must not cr
 
 ### 4.1 Start an execution
 
-1. A human or approved Trigger submits a command to Runtime.
-2. Runtime resolves the Project, Workflow revision and requested Capabilities.
-3. Runtime obtains or validates bounded authorization context from Platform.
-4. Runtime evaluates deterministic execution gates and creates durable execution state.
-5. Runtime creates Assignments only for Capabilities covered by effective authorization context.
-6. Execution Host accepts an Assignment and receives only the scoped context and resources required.
+1. A human, approved Trigger or authorized product workflow submits an execution request to Platform with explicit Project and optional Work scope.
+2. Platform authenticates the initiating principal/sponsor, validates Project trust, Policy, Grants and any Work version/dependency eligibility.
+3. Platform resolves the exact immutable Workflow Snapshot or direct single-Step Capability/resource and Execution Input Snapshot, plus the Execution Configuration Snapshot and required secret references.
+4. Platform issues one signed, audience-bound Execution Dispatch to the selected registered Runtime. The dispatch binds the exact snapshots, Authorization Context and optional Work association; it is the sole Platform-to-Runtime execution authority envelope (ADR-0093).
+5. Runtime authenticates Platform trust, verifies the dispatch signature, audience, scope, expiry/revocation and cross-envelope digests, consumes the dispatch idempotently and creates durable Execution state pinned to those exact inputs.
+6. Runtime evaluates its operational gates, schedules the Execution and creates Host Assignments/Leases only within the attenuated authority.
+7. The selected Execution Host authenticates to Runtime, accepts its scoped Assignment and receives only the inputs, secrets and Capability resources required for that attempt.
 
-A command is a request, not a fact. Runtime records the accepted command and resulting state transition. Events describe facts that have occurred.
+A command is a request, not a fact. Platform owns authorization and immutable input resolution; Runtime records dispatch consumption, accepted operational commands and resulting Execution transitions. Project journal cursors are assigned later by Platform when accepted Runtime facts are ingested.
 
 ### 4.2 Consequential action and Approval
 
-1. Runtime identifies the action, principal, resource scope and Evidence digest.
-2. Platform determines whether the actor has standing authority or a human Approval is required.
-3. If approval is required, Platform records the authorized human decision and its Evidence binding.
-4. Runtime persists the wait state and does not dispatch the gated action before a valid decision is available.
-5. Before use, Runtime verifies that the decision still applies to the same occurrence and Evidence digest.
-6. A changed digest requires a new decision; the old decision remains immutable history.
+1. Runtime identifies the consequential action, initiating principal/sponsor, resource scope, exact Approval occurrence and required durable Evidence capture/digest.
+2. Runtime sends an authenticated, idempotent ApprovalRequest to Platform; it does not create or modify the Approval record.
+3. Platform validates request scope and authority, evaluates Policy/standing Grants, and obtains a human decision when required. Platform owns the Approval request/decision records and governance audit.
+4. Platform returns an immutable, signed ApprovalDecisionReference bound to the exact Project/Dispatch/Execution occurrence, Evidence digest, Policy revision and Runtime audience.
+5. Runtime validates the reference and persists its own wait/resume gate state. It releases the gated action only when the decision is applicable and approved.
+6. A changed occurrence, authority or Evidence digest requires a new applicable decision; prior decisions remain immutable history. Work Item acceptance remains a Platform-owned Work decision, not a Runtime execution gate.
 
-The exact API choreography, ownership of pending Approval requests, and behavior during Platform unavailability remain open for a dedicated ADR. The ownership principle is proposed here.
+Platform unavailability never turns a pending Approval into approval. Runtime may act only under an already valid decision and the bounded offline rules; it must fail closed when required authority is absent, expired or stale.
 
 ### 4.3 Secret delivery
 
-1. Platform owns the secret reference, scope, Policy and authorization.
-2. Runtime requests resolution for a specific Assignment and verifies authorization context.
-3. Runtime delivers the secret through a protected channel to the intended Host/Provider.
+1. Platform owns the secret reference, scope, Policy and authorization, and resolves the exact secret for the authorized operation.
+2. The execution snapshot contains only the explicit secret reference and provenance, never the secret value.
+3. Runtime validates the bounded authorization and receives/delivers only the short-lived secret material required by the specific Assignment/Lease through the protected secret-delivery boundary.
 4. Host keeps the value only for the required execution lifetime and prevents it from entering Events, logs, Artifacts or ordinary context.
 5. Runtime records safe metadata and outcome, never the secret value.
 
 ### 4.4 Result and acceptance
 
-1. Host returns an Execution Result and Artifact references.
-2. Runtime validates the response against the Assignment/Lease and commits the execution transition within its own durable state boundary.
-3. Runtime reports the result, Evidence inputs and Artifact content to Platform using an idempotent, versioned cross-product contract.
-4. Platform validates attribution and durably captures Evidence and Artifact metadata under ADR-0017/0069. The handoff, acknowledgement, replay and partial-failure semantics are not defined by this overview; a dedicated ADR must preserve the accepted Evidence guarantees without assuming a distributed database transaction.
-4. Brain may assess completeness or quality and return a recommendation.
-5. A human or deterministic Policy gate decides acceptance where required.
+1. Host returns the result and output references to Runtime; it never writes Platform Evidence, Usage, Artifact metadata or Project journal records directly.
+2. Runtime validates the result against the authenticated Host, Assignment, attempt and Lease fencing, then atomically commits the accepted Execution transition and durable outbox report.
+3. Runtime transfers output bytes through a scoped Platform Artifact Upload Grant or equivalent delegated capability. Platform verifies content and makes the blob durable before committing Artifact metadata.
+4. Platform authenticates the Runtime report, validates source identity/order and fingerprint, then atomically captures its own Evidence, Usage, Artifact metadata, Project journal rows and Ingestion Receipt. This is a Platform transaction only, not a distributed transaction with Runtime.
+5. Runtime validates the matching durable receipt before marking the outbox entry delivered. Identical replay returns the original receipt; conflicting replay is rejected.
+6. Brain may assess captured completeness or quality and return a recommendation. Platform/humans retain Work acceptance and consequential decision authority.
 
-An Execution Result is evidence. It is not a Grant, Approval or acceptance decision.
+Runtime result acceptance, Platform Evidence capture and Work acceptance are three distinct facts. An Execution Result is evidence; it is not a Grant, Approval or acceptance decision.
 
 ## 5. Platform ↔ Runtime trust model
 
-**Proposed direction:** Platform issues bounded, short-lived, audience-restricted authorization context to a registered Runtime. The context should identify organization/instance, Runtime identity, principal, Project/resource scope, permitted Capabilities, relevant Policy/Grant versions, expiry and correlation/provenance metadata.
+The authority and cryptographic model is defined by accepted ADR-0078/0092/0095, with machine-identity enrollment/proof details still proposed in ADR-0096.
 
-Runtime validates the context locally and enforces it at command, Assignment and capability-use boundaries. An agent request or Brain recommendation is never authority.
-
-The design must address:
-- Signature/key rotation and Runtime identity.
-- Expiry, revocation latency and Policy-version changes.
-- Offline operation and Platform unavailability.
-- Replay protection, audience binding and scope narrowing.
-- Runtime compromise and the maximum authority of a compromised Runtime.
-- Whether high-risk actions require an online re-check.
-- Audit correlation between Platform decisions and Runtime enforcement.
-
-A long-lived bearer token without bounded scope or revocation semantics is inadequate. A synchronous Platform call for every internal Runtime operation is also not the target.
+- Platform is the sole authority for Runtime and Host registration, Organization/Project restrictions, enabled/suspended/revoked status and trust history.
+- Platform distributes a signed, versioned Runtime Trust Projection and ordered changes. Runtime validates the Platform trust anchor, signature, audience, sequence and freshness locally; a gap or expired projection fails closed for new Host sessions and new Assignments.
+- Runtime and Host are distinct machine identities with distinct Ed25519 key pairs. Platform envelope-signing keys are separate from machine-identity keys. Proposed ADR-0096 requires locally generated keys, proof of possession, separate enrollment/session purposes and explicit rotation/recovery; its challenge/proof wire contracts remain open under Q74.
+- Platform issues short-lived, scope-bound Authorization Contexts signed with JCS/Ed25519 and backed by revocable issuance records. Runtime verifies issuer, Runtime audience, Project/Work/Capability/resource scope, expiry, Policy revision and known revocation state before use.
+- Trust establishes whether a Runtime/Host identity is enrolled; Authorization Context establishes which action is authorized. Neither substitutes for the other. Runtime attenuates authority to one Assignment/Lease and authenticated Host.
+- Runtime does not call Platform for every internal transition. It may continue only within valid context, fresh trust/revocation state and explicit offline policy; numeric freshness, TTL, clock-skew and offline grace remain deployment/security decisions.
+- A trusted Runtime does not gain unrestricted Project authority. Runtime compromise is bounded by the scopes of its registration, issued contexts, dispatches and active Leases; revocation and incident response remain Platform governance operations.
+- The exact Platform–Runtime control/report transport and Artifact transfer binding are not selected. ADR-0091 is transport-neutral; ADR-0088 rules out assuming Platform NATS for Runtime Host delivery. Q76 tracks the transport decision.
 
 ## 6. Product and deployment topology
 
@@ -190,17 +187,18 @@ Start with explicit modules and ports. Separate services and repositories only w
 - No assumption that all existing Platform Go code belongs in Rust.
 - No independent Experience repository before cross-product UX has stable contracts and release need.
 
-## 8. Open architecture decisions
+## 8. Remaining architecture decisions and implementation gates
 
-1. Must Platform be available for every new Runtime execution, or can Runtime operate with cached bounded authority?
-2. Which actions require online authorization at use time?
-3. Is Approval a Platform-owned resource with Runtime-owned pending-gate state, or is the request/decision split into explicit resources?
-4. How are Policy/Grant revocations propagated to multiple Runtimes?
-5. Is Project identity globally Platform-owned while operational state is Runtime-owned per Runtime/Instance?
-6. What is event ownership and replay across Platform and Runtime?
-7. Can one Platform govern multiple Runtime instances, and what is the tenancy/failure-isolation model?
-8. Which contracts belong in shared Contracts versus product-specific APIs?
-9. What is the minimum independently deployable Runtime boundary, and when does Execution Host become a separate product?
-10. What is the Rust module/workspace strategy for Platform and Runtime?
+The core product authority boundaries are accepted in ADR-0077–0095. The following items remain open and must be resolved before the affected integration is considered implementation-ready:
 
-Resolve these questions in ADRs before turning them into implementation assumptions.
+1. **Machine identity enrollment and proof:** challenge/proof envelopes, four purpose-specific flows, rotation/recovery and numeric TTL/overlap/freshness parameters (Q74; proposed ADR-0096).
+2. **Runtime report ordering:** define the scope of `sourceStreamId/sourceSequence`, its gap/replay policy and whether a missing report can block unrelated Executions (Q75).
+3. **Platform–Runtime transport:** choose the control, trust, dispatch, report/receipt and Artifact-transfer transport and define authentication, retries, backpressure and observability (Q76).
+4. **Runtime target selection:** define how Platform selects the exact registered Runtime audience for a Project/Execution Dispatch when multiple Runtimes are available; keep this separate from Runtime's Host scheduling (Q77).
+5. **Project journal ingestion:** finalize source identity/report-to-cursor mapping, migration/backfill and replay semantics for Runtime-produced facts (Q72; proposed ADR-0098).
+6. **Historical Evidence reads:** finalize the captured Execution snapshot DTO, completeness/pending states and compatibility with ADR-0071's public projection (Q73; proposed ADR-0099).
+7. **Authored binary assets and engine workspaces:** decide ownership/history, reproducible hydration, collaboration and promotion of generated outputs without conflating authored inputs with Artifacts (Q70).
+8. **Deferred product contracts:** plugin desired-state/event subscription/host functions, Delivery Loop control/report, Governance Audit reads and retention/tamper-evidence. Their ownership boundaries are decided; exact contracts and conformance remain.
+
+Other numeric operational defaults (Lease/heartbeat, report retry/backoff, payload limits and retention) must be selected with deployment evidence and recorded in the relevant product/operations contract. Do not reopen accepted ownership decisions as implementation convenience.
+
