@@ -44,7 +44,7 @@ This projection establishes whether the Runtime identity is trusted. It does not
 
 A valid Runtime Trust Projection is necessary but not sufficient for an action. An Authorization Context is necessary but does not itself prove that an Execution result has been captured by Platform.
 
-### 2.3 Work Dispatch
+### 2.3 Execution Dispatch
 
 Work Dispatch is signed, immutable, idempotent and revocable before consumption under ADR-0093. Its signature binds the Work version, dependency eligibility, exact Workflow and configuration snapshot digests, Authorization Context digest, operation, audience and expiry. Runtime consumes one dispatch ID at most once.
 
@@ -52,14 +52,14 @@ Work Dispatch is signed, immutable, idempotent and revocable before consumption 
 |---|---|
 | Producer / consumer | Platform → Runtime |
 | Authority | Platform validates Work eligibility, dependency state, Project trust, Policy and expected Work version. Runtime coordinates the authorized execution. |
-| Required semantics | Dispatch identity, Project, Work Package/Item identity, expected Work version, dependency/eligibility snapshot, Workflow identity/revision/digest, Execution Configuration Snapshot reference/digest, sponsor/initiating principal, Authorization Context reference, permitted operation and validity. |
+| Required semantics | Dispatch identity, Project, execution-plan variant, optional Work Package/Item/version and dependency snapshot, Workflow Snapshot or single-Step Capability/resource/Input Snapshot, Execution Configuration Snapshot reference/digest, initiating principal/sponsor, Authorization Context reference, permitted operation and validity. |
 | Validation | Runtime rejects stale, expired, wrong-Project or mismatched Workflow/configuration bindings. Platform returns a Work version conflict before dispatch when the expected version is stale. |
 | Idempotency | Same dispatch identity and payload returns the same dispatch outcome. A conflicting payload for that identity is rejected. |
 | Must not contain | Ambient repository paths as authority, mutable latest-Workflow pointers, secret values or a permission to mutate Work outside Platform commands. |
 
 Work Dispatch is distinct from Runtime Assignment. Platform authorizes the Work/Workflow occurrence; Runtime chooses a Host and creates the Assignment/Lease.
 
-### 2.4 Execution Configuration Snapshot
+### 2.4 Execution Input Snapshot and Artifact Read Grant\n\nA direct single-Step plan binds an immutable prompt or Artifact version/content digest. Artifact inputs carry a separate signed, audience-bound Artifact Read Grant for one Runtime, Project and exact Artifact version. The grant is not a storage credential; the transfer protocol is a separate Contracts decision.\n\n### 2.5 Execution Configuration Snapshot
 
 | Property | Definition |
 |---|---|
@@ -71,7 +71,7 @@ Work Dispatch is distinct from Runtime Assignment. Platform authorizes the Work/
 | Must not contain | User presentation preferences, Runtime infrastructure settings, secret values, private credentials or values that weaken higher-scope Policy. |
 | Idempotency | Snapshot identity/digest is immutable; the same digest refers to the same effective values and provenance. |
 
-### 2.5 Approval Decision Reference
+### 2.6 Approval Decision Reference
 
 | Property | Definition |
 |---|---|
@@ -82,7 +82,7 @@ Work Dispatch is distinct from Runtime Assignment. Platform authorizes the Work/
 | Must not contain | A machine-generated substitute for human approval or an instruction for Runtime to create/modify the Platform Approval record. |
 | Idempotency | A retry reuses the same decision only for the same occurrence, Evidence digest and authority. A changed head/digest requires a new applicable Approval. |
 
-### 2.6 Runtime Assignment and Lease
+### 2.7 Runtime Assignment and Lease
 
 | Property | Definition |
 |---|---|
