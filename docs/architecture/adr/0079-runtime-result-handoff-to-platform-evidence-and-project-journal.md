@@ -171,3 +171,11 @@ No shared database, cross-product transaction, direct cross-product table access
 ## Approval
 
 Proposed by: ChatGPT. Accepted by: Ricardo Lüders on 2026-12-19, under the product owner's explicit delegation in the architecture continuation: "revise as proposed ADRs, accept them, or make changes and continue". Acceptance covers the authority boundaries and semantics in this ADR; implementation, public schemas and deployment changes remain subject to subsequent reviewed work.
+
+
+
+## Amendment 2026-12-19: report and receipt contract
+
+[ADR-0090](0090-runtime-execution-report-and-platform-ingestion-receipt-contract.md) resolves the deferred report unit and sequence semantics: one RuntimeExecutionReport per committed Runtime transaction for one Execution, monotonic reportSequence per Execution, stable sourceEventId and per-Execution sourceSequence for each Event, and a payload fingerprint for idempotent replay. PlatformIngestionReceipt now has a canonical captured/rejected shape and identifies the report fingerprint, Project cursor watermark, source-Event cursor mappings and captured Evidence/Usage/Artifact references.
+
+The same amendment defines the provenance fields added to the ADR-0071 Evidence read bundle. It does not change ADR-0079's ownership, outbox, verification, transaction or retry boundaries.
