@@ -59,7 +59,11 @@ Work Dispatch is signed, immutable, idempotent and revocable before consumption 
 
 Work Dispatch is distinct from Runtime Assignment. Platform authorizes the Work/Workflow occurrence; Runtime chooses a Host and creates the Assignment/Lease.
 
-### 2.4 Execution Input Snapshot and Artifact Read Grant\n\nA direct single-Step plan binds an immutable prompt or Artifact version/content digest. Artifact inputs carry a separate signed, audience-bound Artifact Read Grant for one Runtime, Project and exact Artifact version. The grant is not a storage credential; the transfer protocol is a separate Contracts decision.\n\n### 2.5 Execution Configuration Snapshot
+### 2.4 Execution Input Snapshot and Artifact Read Grant
+
+A direct single-Step plan binds an immutable prompt or Artifact version/content digest. Artifact inputs carry a separate signed, audience-bound Artifact Read Grant for one Runtime, Project and exact Artifact version. The grant is not a storage credential; the transfer protocol is a separate Contracts decision.
+
+### 2.5 Execution Configuration Snapshot
 
 | Property | Definition |
 |---|---|
@@ -95,7 +99,7 @@ Work Dispatch is distinct from Runtime Assignment. Platform authorizes the Work/
 
 The existing Worker Protobuf Assignment does not yet carry explicit canonical Project scope or the full bounded authorization envelope. Those gaps must be addressed in the canonical schema; this document does not add wire fields.
 
-### 2.7 Execution Result Report
+### 2.8 Execution Result Report
 
 | Property | Definition |
 |---|---|
@@ -108,7 +112,7 @@ The existing Worker Protobuf Assignment does not yet carry explicit canonical Pr
 
 The report is emitted only after Runtime has committed the accepted result, Execution transition and outbox entry in one Runtime transaction.
 
-### 2.8 Platform Ingestion Receipt
+### 2.9 Platform Ingestion Receipt
 
 | Property | Definition |
 |---|---|
@@ -121,7 +125,7 @@ The report is emitted only after Runtime has committed the accepted result, Exec
 
 A permanent rejection is a structured ingestion result, not a successful durable receipt. Runtime retains the report and exposes the rejection for operator resolution.
 
-### 2.9 Artifact Upload Grant
+### 2.10 Artifact Upload Grant
 
 | Property | Definition |
 |---|---|
@@ -134,7 +138,7 @@ A permanent rejection is a structured ingestion result, not a successful durable
 
 An orphan blob after failed metadata commit is reconcilable; a committed dangling reference is not acceptable.
 
-### 2.10 Project Event Envelope and Governance Audit Reference
+### 2.11 Project Event Envelope and Governance Audit Reference
 
 | Property | Definition |
 |---|---|
@@ -144,7 +148,7 @@ An orphan blob after failed metadata commit is reconcilable; a committed danglin
 | Ordering | Runtime source sequence, Host ordinal and Platform Project cursor are separate. Wall-clock timestamps do not establish cross-source causality. |
 | Access | Project Event stream is Project-authorized; Governance Audit is a separate authorized read surface. Neither exposes secret values or private authorization context. |
 
-### 2.11 Plugin Desired-State Snapshot
+### 2.12 Plugin Desired-State Snapshot
 
 | Property | Definition |
 |---|---|
@@ -155,7 +159,7 @@ An orphan blob after failed metadata commit is reconcilable; a committed danglin
 | Must not allow | Plugin code to create Grants/Approvals, change its own trust, write Work directly or emit authoritative Project Events. |
 | Idempotency | Desired-state revision is monotonic; stale snapshots cannot re-enable revoked components. |
 
-### 2.12 Delivery Loop Control and Report
+### 2.13 Delivery Loop Control and Report
 
 Platform owns Work Package opt-in, policy, sponsor, Approval and governance ledger. Runtime owns the controller, item phases, scheduling, recovery and action intents.
 
