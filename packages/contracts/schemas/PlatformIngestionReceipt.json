@@ -88,7 +88,8 @@
               "$ref": "Ulid.json"
             },
             "metadataDigest": {
-              "$ref": "Digest.json"
+              "$ref": "Digest.json",
+              "description": "Same digest semantics as ExecutionEvidence.metadataDigest: identity of the deterministic public Evidence metadata projection, not the Approval Evidence digest."
             }
           }
         },
