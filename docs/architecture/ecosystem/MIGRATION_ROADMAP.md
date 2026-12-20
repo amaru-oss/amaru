@@ -36,9 +36,10 @@ Create or update ADRs for:
 3. Approval and consequential-action ownership.
 4. Project/Work/Workflow/Execution data ownership.
 5. Operational events and governance audit.
-6. Assignment, Lease and Execution Host boundary.
-7. Contracts governance and versioning.
-8. Rust implementation architecture.
+6. Cross-product result/Evidence/Event handoff (proposed ADR-0079).
+7. Assignment, Lease and Execution Host boundary.
+8. Contracts governance and versioning.
+9. Rust implementation architecture.
 
 Exit gate:
 - Each critical authority boundary has one owner.
@@ -74,8 +75,9 @@ Initial contract families:
 - Execution Request and Execution Result.
 - Assignment, Lease, heartbeat, cancellation and fencing.
 - Approval request/decision reference and Evidence digest.
-- Artifact Reference and Evidence descriptor.
-- Operational Event and governance Audit Event envelopes.
+- Runtime result report, outbox identity and Platform ingestion receipt.
+- Artifact Reference and Evidence descriptor, including durable-upload acknowledgement.
+- Operational Event source identity/ordering and Platform Project cursor/watermark.
 
 Exit gate:
 - Schemas have positive, negative and compatibility fixtures.
@@ -222,7 +224,7 @@ Do not copy the old Go package tree mechanically. Re-derive bounded contexts and
 ## 6. Immediate next steps after this PR
 
 1. Review and accept or amend ADR-0077 (product topology) and ADR-0078 (Platform–Runtime authorization context).
-2. Draft the cross-product result/Evidence/Event handoff ADR, preserving the accepted Platform capture and Project journal guarantees while defining Runtime outbox, idempotent ingestion, acknowledgement, replay and read consistency.
+2. Review and accept or amend proposed ADR-0079 for the cross-product result/Evidence/Event handoff, including Runtime outbox, idempotent Platform ingestion, acknowledgement, replay and read consistency.
 3. Complete the Approval and Project/Work data-ownership ADRs, explicitly reconciling all affected accepted decisions.
 4. Define Contracts governance/versioning and Assignment/Lease/Execution Host boundaries.
 5. Only after these decisions are accepted, decompose the next batch of implementation and migration issues.
