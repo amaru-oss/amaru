@@ -1,6 +1,6 @@
 # packages/contracts
 
-The canonical, versioned, UI-agnostic contract source for Amaru. It currently contains Platform HTTP/Project-event contracts and Runtime-owned Provider and Worker/Execution Host protocols. Platform serves its public API and Project journal; Runtime is the operational peer for Provider and Worker protocols. Clients, Hosts and Providers consume the contract versions owned here.
+The canonical, versioned, UI-agnostic contract source for Amaru. It currently contains Platform HTTP/Project-event contracts and Runtime-owned Provider and Worker/Execution Host protocols. Platform owns its public API and Project journal contracts; Runtime is the operational peer for Provider and Worker protocols. Clients, Hosts and Providers consume the contract versions owned here.
 
 **Status: 0.x contract package.** The contract source, route-drift guard, Protobuf compatibility configuration and shared Go/TypeScript fixture corpus exist. There is not yet a complete composed Platform public API or a validated Runtime Worker/Provider endpoint. Versioning rules: [CONTRACT_VERSIONING](../../docs/architecture/CONTRACT_VERSIONING.md), [ADR-0025](../../docs/architecture/adr/0025-api-and-protocol-versioning-policy.md) and [ADR-0083](../../docs/architecture/adr/0083-contracts-owns-cross-product-schemas-and-governance.md). Origin of migrated files: [PROVENANCE](PROVENANCE.md) ([ADR-0047](../../docs/architecture/adr/0047-migrate-the-prototype-protocol-into-packages-contracts.md)). Logical owner: Contracts; semantic approval remains with Platform and Runtime for their respective domains. Work: WP-M2-01 ([#9](https://github.com/rluders/amaru/issues/9)), API-001 ([#68](https://github.com/rluders/amaru/issues/68)), fixtures API-002 ([#117](https://github.com/rluders/amaru/issues/117)).
 
@@ -51,7 +51,7 @@ These shapes are decided and have fixtures (an Approval and its decision, a repl
 | Plugin manifest schema | M6 |
 | Identity endpoints | M7 |
 | Routes for Grants, Policy evaluation, usage roll-ups, Skills, templates, hooks, intake | later features; shapes for Grant, Policy and usage exist, routes do not |
-| Receiver behavior for unknown Worker `oneof` bodies across minor versions; `bytes` vs `Struct` for `inputs_json` | open points of [WORKER_PROTOCOL §8](../../docs/architecture/WORKER_PROTOCOL.md#8-open-points-for-the-m2-contract-work) |
+| Receiver behavior for unknown Worker `oneof` bodies across minor versions; `bytes` vs `Struct` for `inputs_json` | open points of [WORKER_PROTOCOL §8](../../docs/architecture/WORKER_PROTOCOL.md#8-open-points-for-the-runtimehost-contract-reconciliation) |
 
 ## Commands
 
