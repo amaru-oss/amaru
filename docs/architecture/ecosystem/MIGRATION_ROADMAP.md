@@ -72,7 +72,8 @@ Initial contract families:
 - Runtime registration and identity.
 - Project reference and authorized configuration snapshot.
 - Execution Request and Execution Result.
-- Assignment, Lease, heartbeat, cancellation and fencing.
+- A single Platform-signed `ExecutionDispatch` for Workflow-backed Work, standalone Workflow and direct single-Step execution; Work is an optional association, never a separate dispatch protocol.
+- Assignment, Lease, heartbeat, cancellation and fencing, with Runtime attenuating dispatch authority to each exact Assignment/Host attempt.
 - Approval request/decision reference and Evidence digest.
 - Artifact Reference and Evidence descriptor.
 - Operational Event and governance Audit Event envelopes.
