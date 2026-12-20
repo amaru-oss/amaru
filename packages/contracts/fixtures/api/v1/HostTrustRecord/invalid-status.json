@@ -6,11 +6,11 @@
   "keys": [
     {
       "keyId": "host-key-2026-01",
-      "fingerprint": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "fingerprint": "sha256:39f713d0a644253f04529421b9f51b9b08979d08295959c4f3990ee617f5139f",
       "status": "active",
       "activatedAt": "2026-12-19T10:00:00Z",
       "algorithm": "Ed25519",
-      "publicKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      "publicKey": "PUAXw-hDiVqStwqnTRt-vJyYLM8uxJaMwM1V8Sr0Zgw"
     }
   ],
   "projectAccess": {

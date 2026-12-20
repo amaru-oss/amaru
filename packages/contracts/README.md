@@ -47,7 +47,7 @@ The initial control-plane schemas are canonical JSON Schema 2020-12 contracts:
 - `PlatformSignature` and `PlatformSigningKey` define detached JCS/Ed25519 signature metadata and public-key shape.
 - `PlatformTrustKeySet` defines the versioned public signing-key set.
 - `RuntimeTrustProjection` is a signed complete snapshot containing the Runtime registration, per-Host trust records, key identities, Project restrictions, trust-stream watermark and revocation tombstones.
-- `RuntimeTrustChange` is a signed, ordered, idempotent replacement-record update. `RuntimeTrustRecord`, `HostTrustRecord`, `MachineKeyIdentity` and `TrustRevocation` define the scoped identity and revocation payloads. `MachineKeyIdentity` carries the Ed25519 algorithm, raw 32-byte public key (unpadded base64url) and SHA-256 fingerprint; consumers must verify the fingerprint against the decoded public key.
+- `RuntimeTrustChange` is a signed, ordered, idempotent replacement-record update. `RuntimeTrustRecord`, `HostTrustRecord`, `MachineKeyIdentity` and `TrustRevocation` define the scoped identity and revocation payloads. `MachineKeyIdentity` carries the Ed25519 algorithm, raw 32-byte public key (canonical unpadded base64url) and SHA-256 fingerprint; consumers must strictly decode/re-encode the key, verify it is exactly 32 bytes and verify that the fingerprint matches those bytes. Valid trust fixtures use matching public-key/fingerprint pairs; schema fixtures test shape, while cryptographic binding remains a semantic consumer check.
 - `AuthorizationContext` defines a short-lived, audience-bound scope with Capabilities, resources, Grant/Approval references and revocation epoch.
 - `RevocationEvent` defines monotonic Platform revocation facts, including unconsumed Execution Dispatch and Artifact Read Grant revocation.
 - `ProjectRevisionProvenance` preserves committed-Git versus dirty-worktree provenance.
@@ -59,6 +59,24 @@ The initial control-plane schemas are canonical JSON Schema 2020-12 contracts:
 - `ExecutionResultReport` separates report-stream `sourceStreamId/sourceSequence` from each nested Event's per-Execution `executionSequence`; Platform Project cursors remain a third, independent ordering domain. Evidence preserves `executionSequence` as its public `seq` without renumbering.
 
 The associated fixtures use synthetic key/signature bytes and validate shape only. JSON Schema cannot verify cryptographic signatures, audience binding, time ordering or revocation freshness; Runtime conformance must perform those checks. No trust-key endpoint, machine-identity enrollment challenge/proof envelopes, revocation transport, Artifact transfer transport, Runtime verifier or dispatch-consumption implementation is implemented by these schema additions. The proposed machine-identity proof purposes are `runtime_enrollment`, `host_enrollment`, `runtime_platform_session` and `host_runtime_session`; their wire schemas remain follow-up work. Schema shape does not prove signature verification, audience equality, contiguous sequence application, freshness or fail-closed behavior.
+
+### Implementation readiness boundary
+
+Passing `make contracts-test`, `make contracts-proto` and `make contracts-ts` proves schema/fixture/tooling consistency only; it does not prove that Platform or Runtime implements the authority and failure semantics. Use the Cross-Product Contract Boundary Catalog and Contract Design as the canonical inventory for deferred families; do not add a parallel schema without reconciling the existing family. The catalog also records the Platform/Runtime Delivery Loop ownership and Policy-bound restart-recovery semantics; its reconciliation section distinguishes resolved drift from open contract work. These contracts govern the Amaru ecosystem boundaries in ADR-0077; they do not merge Amaru Light's separate product charter or architecture into this scope.
+
+Before enabling cross-product Runtime integration, close or explicitly defer the architecture gates Q72–Q81 and add semantic conformance tests for:
+- machine-identity enrollment/session proof, purpose separation, key binding, rotation, revocation and trust freshness;
+- mutual peer authentication and exact Runtime audience binding for Platform↔Runtime and Runtime↔Host transports;
+- Platform Runtime-audience selection before signing (static Organization/Project placement proposed under ADR-0101, Q77) and signed Execution Dispatch one-time consumption;
+- report-stream ordering/replay separately from per-Execution Event sequence, with per-Execution gap isolation proposed under ADR-0100 (Q75);
+- Runtime outbox, Platform receipt idempotency, Project cursor assignment and source-to-public Event projection;
+- scoped Artifact transfer and durable capture acknowledgement;
+- immutable Platform-captured Evidence snapshots, field-level redaction, completeness and retry/attempt selection; Evidence reads must not query live Runtime state (Q73);
+- per-plugin-instance identity (distinct from the per-Organization plugin-host process and Runtime/Execution Host keys), desired-state activation, key lifecycle/revocation, bounded host-function calls and Project Event subscription/replay;
+- Delivery Loop WorkPackage opt-in (the current WorkPackage/UpdateWorkPackage contracts still lack this field/write path), command/ack/report idempotency and governance-ledger projection, with Runtime recovery counters and effective attempt/restart ceilings bound to an auditable Platform Policy revision rather than hard-coded schema limits;
+- separately authorized Governance Audit reads, retention and integrity, with an audit cursor independent from Project and Runtime source ordering.
+
+A passing JSON Schema validator cannot establish cryptographic validity, cross-envelope identity equality, contiguous source history, revocation freshness, transaction atomicity or correct redaction. These remain consumer-level acceptance criteria.
 
 ## Not in this package yet
 
