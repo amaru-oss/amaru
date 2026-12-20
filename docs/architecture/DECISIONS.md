@@ -139,6 +139,10 @@ Amaru records significant decisions as Architecture Decision Records (ADRs) in [
 | [0101](adr/0101-platform-selects-a-stable-runtime-audience-before-dispatch.md) | Platform selects a stable Runtime audience before issuing Execution Dispatch | proposed | 2026-12-20 |
 | [0102](adr/0102-experience-hosts-ui-plugin-components-with-scoped-platform-authority.md) | Experience hosts UI plugin components with scoped Platform authority | proposed | 2026-12-20 |
 | [0103](adr/0103-plugin-supervisor-and-plugin-instance-identities-are-distinct.md) | Plugin supervisor and plugin instance identities are distinct | proposed | 2026-12-20 |
+| [0104](adr/0104-rust-is-the-target-language-for-amaru-backend-services.md) | Rust is the target implementation language for Amaru backend services | proposed | 2026-12-20 |
+| [0105](adr/0105-openapi-is-the-canonical-contract-for-http-apis.md) | OpenAPI is the canonical contract for Amaru HTTP APIs | proposed | 2026-12-20 |
+| [0106](adr/0106-event-integration-is-broker-neutral-and-outbox-backed.md) | Ecosystem event integration is broker-neutral and backed by durable producer state | proposed | 2026-12-20 |
+| [0107](adr/0107-desktop-and-general-purpose-cli-surfaces-are-deferred.md) | Desktop and general-purpose CLI clients are deferred product surfaces | proposed | 2026-12-20 |
 
 ADRs 0002–0005 and 0008–0039 were accepted by the product owner on 2026-10-25 in the planning session that closed every question in [OPEN_QUESTIONS](OPEN_QUESTIONS.md). Where the owner delegated a question ("you can decide"), the ADR's Approval section says so. ADRs 0040–0043 were accepted the same day under the owner's delegation in a second planning pass that closed the residual questions Q23–Q54; they supersede 0020, 0019, 0014 and 0027 respectively, which stay in the log as `superseded`. ADRs 0044 and 0045 were drafted by an agent from the WP-M1-02 spike and accepted by the product owner on 2026-10-26.
 
