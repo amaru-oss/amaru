@@ -5,7 +5,7 @@ Status: **proposed ownership mapping**. This maps the legacy domain and roadmap 
 ## 1. Ownership rules
 
 - **Platform owns authority**: identity, organizational scope, Policy, Grants, Approval decisions, trust and administrative registration.
-- **Runtime owns operations**: work/execution state, Workflow transitions, scheduling, Assignments, Leases, recovery, artifacts and operational Evidence.
+- **Runtime owns execution**: Workflow execution, Step/Execution state, scheduling, Assignments, Leases, recovery and execution coordination. Platform retains Project Work state, the Project journal, Artifact metadata/storage and durable Evidence capture under accepted ADRs.
 - **Brain advises**: semantic recommendations and assessments only.
 - **Experience presents**: user interaction and cross-product views, without authoritative state.
 - **Contracts defines interoperability**: schemas and protocols without domain behavior.
@@ -29,7 +29,7 @@ Where responsibility is shared, the matrix distinguishes authority from operatio
 | Project trust and content authorization | Platform | Runtime | Platform records trust; Runtime refuses untrusted content before execution |
 | Project definitions in Git (.amaru) | Runtime-facing definition model | Platform, Experience | Preserve Git as definition source where accepted; Platform controls trust and org-level constraints |
 | Project configuration and Policy tightening | Platform authority | Runtime | Platform owns Policy ceilings; Runtime validates/applies execution configuration |
-| Work Packages and Work Items | Runtime | Platform, Experience, Brain | Move operational lifecycle/delivery state to Runtime; Platform owns org/project authorization |
+| Work Packages and Work Items | Platform | Runtime, Experience, Brain | Preserve accepted Project-scoped Work ownership under ADR-0043/0070; any move to Runtime requires a superseding ADR and migration plan |
 | Workflow definitions, versions and snapshots | Runtime | Contracts, Experience | Runtime interprets and pins exact definition snapshots |
 | Execution and Step Execution state machines | Runtime | Contracts, Experience | Move from Platform; preserve explicit state and restart semantics |
 | Durable timers, retries, cancellation, recovery | Runtime | Contracts | Move from Platform; preserve ADR-0042 safety invariants |
@@ -43,13 +43,13 @@ Where responsibility is shared, the matrix distinguishes authority from operatio
 | Plugin manifest and package metadata | Contracts | Runtime, Platform | Contracts defines manifest; Runtime lifecycle/host; Platform trust/grants |
 | Plugin execution host and sandbox | Runtime | Platform, Contracts | Runtime owns isolation/lifecycle; Platform owns installation permission/trust |
 | Secrets, credentials and ownership | Platform | Runtime, Execution Host | Platform governs references, scope and grants; Runtime performs per-Assignment delivery |
-| Artifact storage and lifecycle | Runtime | Contracts, Experience | Runtime owns object lifecycle and retention enforcement; Platform may reference digests |
-| Evidence assembly and execution history | Runtime | Platform, Experience, Brain | Runtime owns operational Evidence; Platform owns governance decision history |
+| Artifact identity, versions and durable storage | Platform | Runtime, Contracts, Experience | Preserve ADR-0017; Runtime produces bytes and submits output through the Platform ArtifactStore boundary |
+| Durable Evidence capture and authorized bundle reads | Platform | Runtime, Experience, Brain | Preserve ADR-0069/0071; Runtime/Host produce execution facts and Evidence inputs, Platform owns authoritative capture and query composition |
 | Governance audit trail | Platform | Runtime, Contracts | Platform records authority mutations/decisions; correlate Runtime events |
-| Operational event log and replay | Runtime | Platform, Contracts | Runtime owns execution facts; Platform owns governance facts; Contracts defines envelopes |
-| Usage and cost telemetry | Runtime | Platform, Experience, Brain | Runtime records execution usage; Platform applies budgets/quotas; Brain may analyze |
+| Project journal and Event replay | Platform | Runtime, Contracts | Preserve ADR-0074/0075; Runtime emits execution facts, Platform persists the authoritative Project journal and serves its accepted stream |
+| Usage capture and Evidence attribution | Platform | Runtime, Experience, Brain | Runtime reports measurements; Platform persists attributable records under ADR-0069; Platform applies budgets/quotas |
 | Quotas, budgets and organizational limits | Platform | Runtime | Platform sets limits; Runtime meters/enforces at operational boundaries |
-| Delivery loop / reconciliation | Runtime | Platform, Brain, Experience | Operational loop belongs to Runtime; Brain may recommend; Platform authorizes |
+| Delivery-loop ledger and Work state | Platform | Runtime, Brain, Experience | Preserve ADR-0043; Runtime owns execution scheduling/coordination, not the authoritative Work ledger |
 | Context assembly | Runtime | Brain, Platform, Contracts | Runtime assembles explicit authorized context; Brain may score relevance; Platform constrains access |
 | Semantic effort estimation | Brain | Runtime, Experience | Recommendation only; Runtime may consume as advisory input |
 | Context relevance scoring | Brain | Runtime | Recommendation only; Runtime decides whether/how to use it |
@@ -80,9 +80,9 @@ Existing issue states and branch dependencies must be rechecked before replaceme
 
 Keep execution concerns with Runtime, even where the legacy implementation currently places them in services/platform:
 - Workflow and Execution lifecycle, coordinator, timers, retries and recovery.
-- Work Packages, Work Items and delivery-loop operational state.
+- Workflow and Execution lifecycle, coordinator, timers, retries and recovery.
 - Assignment, Lease, Worker coordination and Provider resolution.
-- Context assembly, Artifact lifecycle and operational Evidence.
+- Context assembly and execution-time Evidence production; Platform owns durable Artifact/Evidence records and reads under ADR-0017/0069/0071.
 - Plugin execution lifecycle and Runtime Console.
 - Existing amaru-light Runtime issues, including plugin-system epic #303, remain Runtime unless a narrower contract or Platform-authority subtask is identified.
 
