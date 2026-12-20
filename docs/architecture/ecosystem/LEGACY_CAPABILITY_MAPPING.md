@@ -45,7 +45,7 @@ Where responsibility is shared, the matrix distinguishes authority from operatio
 | Execution coordinator / workflow engine | Runtime | Platform, Contracts | Move from services/platform; redesign around target contracts |
 | Assignment creation and dispatch | Runtime | Contracts | Runtime authoritative |
 | Lease lifecycle, expiry and fencing | Runtime | Contracts, Execution Host | Runtime authoritative; Host validates bounded Lease |
-| Containerized task execution and provider lifecycle | Runtime | local/remote Execution Host | Preserve current container-first behavior; Podman preferred, Docker/compatible providers supported; native process only by explicit exception |
+| Containerized task execution and provider lifecycle | Runtime | local/remote Execution Host | Target: container per Assignment, Podman preferred, Docker/compatible providers supported; migrate current agent CLI child-process path. Reconcile existing bot/src/runtime.rs provider code; native process only by explicit exception |
 | Runtime durable persistence and restart | Runtime | SQLite first-class; PostgreSQL optional | Preserve the existing SQLite standalone path; validate both engines against ADR-0042/0044/0087 durability, outbox, idempotency, fencing and recovery semantics; no forced migration |
 | Worker/Execution Host enrollment and identity | Platform | Runtime, Contracts | Platform registers/trusts identity; Runtime owns live connection and assignment |
 | Worker health, availability and scheduling | Runtime | Platform, Experience | Operational health/scheduling belong to Runtime |
