@@ -58,5 +58,6 @@
     "commitSha": "0123456789abcdef0123456789abcdef01234567",
     "contentDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
     "capturedAt": "2026-12-19T10:00:00Z"
-  }
+  },
+  "schemaVersion": 1
 }
