@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/WorkflowSnapshot.json",
+  "title": "WorkflowSnapshot",
+  "description": "Immutable Platform-resolved Workflow definition. The outer snapshot digest is over the JCS-canonicalized payload, not the Workflow's own canonical-definition hash.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "envelopeType",
+    "payload",
+    "snapshotDigest"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "envelopeType": {
+      "const": "workflow_snapshot"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "snapshotId",
+        "projectId",
+        "workflow",
+        "source",
+        "resolvedAt",
+        "resolverVersion"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "snapshotId": {
+          "$ref": "Ulid.json"
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "workflow": {
+          "$ref": "Workflow.json"
+        },
+        "source": {
+          "$ref": "ProjectRevisionProvenance.json"
+        },
+        "resolvedAt": {
+          "$ref": "Timestamp.json"
+        },
+        "resolverVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
+    "snapshotDigest": {
+      "$ref": "Digest.json"
+    }
+  }
+}
