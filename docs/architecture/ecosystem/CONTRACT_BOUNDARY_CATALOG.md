@@ -97,7 +97,7 @@ No schema changes are made by this catalog. Trust/authorization and initial Work
 ## 7. Explicitly deferred
 
 - Independent Contracts repository or deployment service.
-- Exact field names and serialization for Execution Dispatch, Execution Input Snapshot, Artifact Read Grant, Result Report, Ingestion Receipt, Artifact Upload Grant, Approval Decision Reference and Governance Audit. Trust/authorization and dispatch schemas exist, but cryptographic, cross-envelope digest and replay/revocation behavior still need semantic conformance tests.
+- Exact field names and serialization for Runtime Result Report, Platform Ingestion Receipt, Artifact Upload Grant, Approval Decision Reference and Governance Audit. Trust/authorization and Execution Dispatch/input schemas exist, but cryptographic, cross-envelope digest, Artifact retrieval and replay/revocation behavior still need semantic conformance tests.
 - Trust/revocation freshness values, offline windows, retry intervals, heartbeat thresholds and concurrency limits.
 - Retention durations, tamper-evident audit storage and telemetry vendor.
 - Provider sandbox/runtime implementation and new Provider capabilities.
