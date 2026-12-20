@@ -2882,6 +2882,7 @@
       "schema": "PrincipalReference.json",
       "kind": "invalid",
       "expect": "invalid"
-    }
+    },
+
   ]
 }
