@@ -36,20 +36,7 @@ Applies only to contracts that are Protobuf ([ADR-0025](adr/0025-api-and-protoco
 
 Applied: `packages/contracts/buf.yaml` uses `STANDARD` lint and `FILE` breaking rules. The canonical Worker source is under `packages/contracts/proto/`, and `packages/contracts/baseline/worker-v1.binpb` is committed. The baseline is a draft snapshot until the first stable release; the package README documents how it is frozen at release. Any baseline replacement must be reviewed with the contract change and must not be used to hide a breaking change within the same wire major.
 
-```yaml
-# DRAFT, not in the repository. Key names unverified; check the buf configuration reference at M2.
-version: v2
-breaking:
-  use:
-    - FILE
-```
-
-```text
-# DRAFT CI step (unverified syntax of the --against reference; confirm at M2)
-buf breaking --against '<last released contracts>'
-```
-
-The comparison baseline is the last released contracts, as ADR-0025 states. The current repository stores the Worker baseline as a committed Buf image. The release process for future independent contract packages is deferred; no separate Contracts repository or registry is required by this guide.
+The repository configuration is the source of truth: `packages/contracts/buf.yaml` selects Buf v2, STANDARD lint and FILE breaking checks; `make contracts-proto` runs the configured checks. The committed `baseline/worker-v1.binpb` is the current draft compatibility snapshot because no stable contract release has occurred. At first stable release it becomes the frozen release baseline. Any later baseline change must be tied to a reviewed contract-major release; it cannot be updated simply to make a breaking edit pass.
 
 ## 3. Deprecation headers
 Proposal, aligned with ADR-0025:
@@ -90,7 +77,7 @@ Evidence levels per [validation](../engineering/validation.md#evidence-levels).
 | Protobuf lint/breaking configuration exists | **Present** | `packages/contracts/buf.yaml` and `baseline/worker-v1.binpb`; `make contracts-proto` is documented. Execution was not repeated in this architecture review. |
 | Generated TypeScript SDK pipeline | **Not complete** | Contract package fixture validation exists; generated SDK and staleness gate remain tracked separately. |
 | Stable release and released-fixture replay | **Not complete** | Package remains `0.x`; no stable Contracts release is claimed. |
-| Docs build and links | Local check only | `make docs-check` and `make check` results are recorded in the PR; they do not validate the design. |
+| Docs build and links | **Not run in this review** | `make docs-check` and `make check` were not executed for this documentation change. |
 
 ## Open decisions
 - Exact deprecation/Sunset header values and the changelog/release automation.
