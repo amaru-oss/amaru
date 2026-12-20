@@ -1,6 +1,6 @@
 ---
 title: Plugin supervisor and plugin instance identities are distinct
-status: proposed
+status: accepted
 date: 2026-12-20
 deciders: Ricardo Lüders
 ---
@@ -57,4 +57,4 @@ The exact credential issuer/verifier and wire representation remain open under Q
 
 ## Approval
 
-Proposed by: ChatGPT. **Pending explicit product-owner review.** This proposal clarifies ADR-0040/0089 without changing their accepted status; issuer and wire contracts remain Q79.
+Accepted by: Ricardo Lüders on 2026-12-20 under the product owner's explicit delegation recorded in ADR-0095. Acceptance establishes the product boundary and security/contract invariants described above; exact schemas, implementation details and conformance evidence remain follow-up work where identified in OPEN_QUESTIONS.
