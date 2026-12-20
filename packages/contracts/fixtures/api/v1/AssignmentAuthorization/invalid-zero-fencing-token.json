@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "authorizationId": "01ARZ3NDEKTSV4RRFFQ69G5FB9",
+  "sourceContextId": "01ARZ3NDEKTSV4RRFFQ69G5FB0",
+  "runtimeAudience": "01ARZ3NDEKTSV4RRFFQ69G5FAW",
+  "hostAudience": "01ARZ3NDEKTSV4RRFFQ69G5FAX",
+  "organizationId": "01ARZ3NDEKTSV4RRFFQ69G5FAY",
+  "projectId": "project-alpha",
+  "executionId": "01ARZ3NDEKTSV4RRFFQ69G5FB3",
+  "stepExecutionId": "01ARZ3NDEKTSV4RRFFQ69G5FB4",
+  "attemptId": "01ARZ3NDEKTSV4RRFFQ69G5FB5",
+  "assignmentId": "01ARZ3NDEKTSV4RRFFQ69G5FB6",
+  "leaseId": "01ARZ3NDEKTSV4RRFFQ69G5FB7",
+  "fencingToken": 0,
+  "capability": "repo.checkout",
+  "resource": {
+    "type": "repository",
+    "name": "repo-alpha"
+  },
+  "issuedAt": "2026-12-19T10:01:00Z",
+  "expiresAt": "2026-12-19T10:02:00Z"
+}
