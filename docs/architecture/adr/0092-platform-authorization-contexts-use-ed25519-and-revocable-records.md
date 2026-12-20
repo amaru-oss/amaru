@@ -30,10 +30,10 @@ Platform issues a short-lived, scope-bound signed authorization decision envelop
 
 ### 2. Platform signing keys and rotation
 
-- Each Platform deployment has a signing-key set with unique key IDs. Private signing keys remain in the Platform's protected key store/KMS/HSM boundary and are never delivered to Runtime or Host.
-- Platform publishes a versioned public trust-key set containing key ID, algorithm, public key, key status and validity interval. Runtime pins the trust set and refreshes it through an authenticated Platform trust endpoint or an equivalent versioned trust-distribution contract.
+- Each Platform deployment has a signing-key set with unique key IDs. Private signing keys remain in the Platform's protected key store/KMS/HSM boundary and are never delivered to Runtime or Host. These signing keys are distinct from Runtime and Execution Host machine-identity keys; key material is not reused across identity purposes.
+- Platform publishes a versioned public trust-key set containing key ID, algorithm, public key, key status and validity interval. Initial trust is established during explicit Runtime enrollment/installation bootstrap using an operator-provisioned Platform key fingerprint or an authenticated channel whose Platform identity is already pinned. Runtime pins the trust set and refreshes it through an authenticated Platform trust endpoint or an equivalent versioned trust-distribution contract. Trust-set updates are authenticated by an already trusted key; an untrusted response cannot replace the trust anchor.
 - Runtime accepts only known keys that are active for the signed payload's issue time and audience. Unknown, retired, expired or revoked key IDs fail closed.
-- Key rotation allows a bounded overlap during which old and new public keys are both available for verification. New contexts use the new signing key after activation. Emergency compromise revokes the key and invalidates contexts signed by it according to the revocation policy.
+- Key rotation allows a bounded overlap during which old and new public keys are both available for verification. New contexts use the new signing key after activation. The trust-set update is signed by the currently trusted key and names the next key's activation/retirement interval. Emergency compromise revokes the key and invalidates contexts signed by it according to the revocation policy; recovery from loss of the current trust anchor requires explicit operator re-enrollment.
 - Signing-key rotation and Runtime trust-key refresh are auditable Platform governance operations. A Runtime cannot add or replace a Platform trust key on its own.
 
 ### 3. Revocable issuance records
