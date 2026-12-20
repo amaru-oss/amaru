@@ -106,12 +106,7 @@ The priority matrix above is not the complete historical inventory. The followin
 17. **Execution Dispatch and immutable inputs** — accepted ADR-0093 makes Platform-issued Execution Dispatch a signed, idempotent, revocable envelope with Workflow/single-Step plan variants, optional Work association, exact input/configuration snapshots and Authorization Context. Platform selection of the exact registered Runtime audience remains open under Q77.
 18. **Worker protocol compatibility and Assignment scope** — accepted ADR-0094 keeps v1 unchanged and introduces v2 Assignment with Platform Dispatch/Authorization Context for managed mode; accepted ADR-0109 partially amends it for standalone remote Workers, which require Runtime-local bounded Assignment authority under Q76. Runtime cannot downgrade new Platform-dispatched work to v1.
 
-### Proposed follow-up ADRs — not accepted
-
-The following proposals remain under review and do not change accepted decisions until explicitly approved:
-
-
-
+### Accepted follow-up ADRs
 
 The following decisions in this reconciliation set have been accepted under delegated review:
 - **ADR-0097:** one Platform-to-Runtime Execution Dispatch authority; supersedes only the earlier Work-Dispatch-specific wording in ADR-0091.
