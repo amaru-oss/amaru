@@ -24,7 +24,7 @@ Where responsibility is shared, the matrix distinguishes authority from operatio
 | Grants and revocations | Platform | Runtime | Platform is source of authority; Runtime applies versioned/revocable grants |
 | Approval eligibility and approver authority | Platform | Experience, Runtime | Platform determines who may decide |
 | Approval decision and audit record | Platform | Runtime, Experience | Platform stores authoritative human decision; Runtime stores gate/occurrence linkage and wait/resume state |
-| Approval occurrence/Evidence digest | Shared contract | Platform, Runtime | Runtime assembles Evidence; Platform binds decision to immutable digest; Runtime validates at use time |
+| Approval occurrence/Evidence digest | Shared contract | Platform, Runtime | Runtime supplies occurrence-specific Evidence inputs; Platform captures authoritative Evidence and binds the decision to its immutable digest; Runtime validates at use time |
 | Project registration and organizational ownership | Platform | Runtime, Experience | Separate identity/ownership from operational attachment |
 | Project trust and content authorization | Platform | Runtime | Platform records trust; Runtime refuses untrusted content before execution |
 | Project definitions in Git (.amaru) | Runtime-facing definition model | Platform, Experience | Preserve Git as definition source where accepted; Platform controls trust and org-level constraints |
@@ -44,8 +44,8 @@ Where responsibility is shared, the matrix distinguishes authority from operatio
 | Plugin manifest and package metadata | Contracts | Runtime, Platform | Contracts defines manifest; Runtime lifecycle/host; Platform trust/grants |
 | Plugin execution host and sandbox | Runtime | Platform, Contracts | Runtime owns isolation/lifecycle; Platform owns installation permission/trust |
 | Secrets, credentials and ownership | Platform | Runtime, Execution Host | Platform governs references, scope and grants; Runtime performs per-Assignment delivery |
-| Artifact storage and lifecycle | Runtime | Contracts, Experience | Runtime owns object lifecycle and retention enforcement; Platform may reference digests |
-| Evidence assembly and execution history | Runtime | Platform, Experience, Brain | Runtime owns operational Evidence; Platform owns governance decision history |
+| Artifact identity, versions and durable storage | Platform | Runtime, Contracts, Experience | Preserve ADR-0017; Runtime produces bytes and submits output through the Platform ArtifactStore boundary |
+| Durable Evidence capture and authorized reads | Platform | Runtime, Experience, Brain | Preserve ADR-0069/0071; Runtime/Host produce execution facts and Evidence inputs; Platform owns authoritative capture, metadata and authorized reads |
 | Governance audit trail | Platform | Runtime, Contracts | Platform records authority mutations/decisions; correlate Runtime events |
 | Operational event log and replay | Runtime | Platform, Contracts | Runtime owns execution facts; Platform owns governance facts; Contracts defines envelopes |
 | Usage and cost telemetry | Runtime | Platform, Experience, Brain | Runtime records execution usage; Platform applies budgets/quotas; Brain may analyze |
