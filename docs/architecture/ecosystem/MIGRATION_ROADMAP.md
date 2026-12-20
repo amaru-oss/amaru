@@ -39,7 +39,7 @@ Create or update ADRs for:
 6. Cross-product result/Evidence/Event handoff (accepted ADR-0079).
 7. Assignment, Lease and Execution Host boundary (accepted ADR-0082).
 8. Contracts governance and versioning (accepted ADR-0083).
-9. Rust implementation architecture.
+9. Rust implementation architecture (accepted ADR-0084).
 
 Exit gate:
 - Each critical authority boundary has one owner.
@@ -185,9 +185,9 @@ Repository extraction and independent releases
 
 Platform and Runtime can be developed in parallel after their authority contracts are stable, but neither should invent the shared protocol independently.
 
-## 4. Rust Platform starter architecture — intentionally provisional
+## 4. Rust Platform starter workspace — illustrative only; constraints are accepted in ADR-0084
 
-A reasonable starting workspace is:
+One possible starting shape is:
 
 ~~~text
 amaru-platform/
@@ -204,7 +204,7 @@ amaru-platform/
   docs/
 ~~~
 
-This is a starting shape, not a mandate to create all crates immediately. Begin with a modular application and split crates when compile-time dependency boundaries, independent testing or reuse justify them.
+This tree is illustrative, not an approved directory or crate plan. ADR-0084 requires a small modular monolith and says to begin with bounded-context modules; create crates only when a real compile-time, testing or reuse boundary justifies them.
 
 Do not copy the old Go package tree mechanically. Re-derive bounded contexts and ports from accepted Platform responsibilities. In particular, do not include the Workflow engine, Execution coordinator, Assignment scheduler or Worker OS layer in Rust Platform. Preserve Platform ownership of Project Work state, the Project journal, Artifact metadata/storage and durable Evidence capture unless separately superseded.
 
@@ -228,4 +228,4 @@ Do not copy the old Go package tree mechanically. Re-derive bounded contexts and
 3. Treat ADR-0080 (Approval authority and Runtime execution gates) as accepted; define its versioned request and decision references in Contracts.
 4. Treat Project/Work ownership and immutable Workflow snapshot semantics as accepted in ADR-0081. Define any remaining Project dispatch envelope and delivery-loop behavior in Contracts/follow-up ADRs.
 5. Treat Host/Assignment/Lease ownership as accepted in ADR-0082 and Contracts governance as accepted in ADR-0083. Define the versioned trust, Host session, Assignment/Lease, Work dispatch, Workflow snapshot, result, receipt and Approval contracts.
-6. Complete the Rust Platform architecture decision and any remaining delivery-loop decision before decomposing implementation and migration issues.
+6. Treat Rust Platform architecture constraints as accepted in ADR-0084. Select frameworks, database adapter and migration tooling only through focused evidence-based decisions; resolve delivery-loop policy/orchestration separately before decomposing the related implementation.
