@@ -50,7 +50,7 @@
       }
     },
     "principal": {
-      "$ref": "Principal.json"
+      "$ref": "PrincipalReference.json"
     },
     "binding": {
       "type": "object",
