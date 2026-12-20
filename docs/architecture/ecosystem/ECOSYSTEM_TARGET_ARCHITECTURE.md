@@ -39,7 +39,7 @@ Runtime is an independently deployable daemon/service with its own API and an op
 - Scheduling, concurrency, retries, timeouts, cancellation, recovery and durable timers.
 - Assignment creation, dispatch, acceptance, Lease renewal, expiry and fencing.
 - Worker/Execution Host coordination and Provider resolution.
-- Containerized execution is the default for every Runtime Assignment on the local Host and on any authorized remote Environment Worker. Podman is the preferred container provider; Docker and other compatible providers may be supported through the same provider/strategy abstraction. Remote Workers are currently scoped to Platform-managed trust; Platform-free remote Worker authority remains open under Q89. Native-process execution, if retained, is an explicit opt-in/exception and never an automatic fallback.
+- Containerized execution is the default for every Runtime Assignment on the local Host and on any authorized remote Environment Worker. Podman is the preferred container provider; Docker and other compatible providers may be supported through the same provider/strategy abstraction. Remote Workers may be used in either mode. Platform governs enrollment/trust in managed mode; standalone Runtime uses operator-approved local Worker trust under accepted ADR-0096/0109. The current v2 Assignment schema remains managed-mode-only; Q76 gates standalone Runtime-local Assignment authority, transport and peer authentication. Native-process execution, if retained, is an explicit opt-in/exception and never an automatic fallback.
 - Runtime persistence preserves the existing SQLite-backed standalone path as a first-class option; PostgreSQL is an optional operator-selected backend. Both must satisfy the same execution durability, outbox, idempotency, Lease/fencing and recovery semantics; no forced database migration is part of Runtime adoption.
 - Runtime owns the execution strategy/provider lifecycle, container creation, workspace mounts, resource limits, cancellation and cleanup. Workloads/agents never receive the host's container runtime socket/API or unrestricted host filesystem access.
 - Implementation baseline note: current Amaru Light agent turns are spawned as child processes through src/process.rs; the existing Podman/Docker provider code in bot/src/runtime.rs is used by the bot/container runner. Moving each Runtime Assignment into a container is a deliberate target migration, not a claim that the current agent-turn path is already isolated.
@@ -47,7 +47,7 @@ Runtime is an independently deployable daemon/service with its own API and an op
 - Context assembly for a specific execution, using explicit and versioned inputs.
 - Production of output bytes and execution Evidence facts for submission to Platform's Artifact and Evidence capture boundaries.
 - Runtime-local execution events and durable result outbox; the authoritative Project journal and replay surface remain Platform-owned.
-- Enforcement of Platform-issued authorization context at execution and capability-use boundaries.
+- Enforcement of Platform-issued Authorization Context at execution and Capability-use boundaries in managed mode; Runtime-local operator/configuration authority in standalone mode.
 - Runtime Console, which remains a Runtime-owned UI and can be accessed directly whether or not the Runtime is registered with Platform.
 
 Runtime is authoritative for whether an execution is queued, running, waiting, interrupted, succeeded or failed. A successful result is evidence; it does not itself grant permission or constitute human acceptance.
@@ -96,9 +96,9 @@ The products are not mandatory tiers in one installation:
 - **Standalone Runtime:** one Runtime daemon/API, with its optional Console. No Platform or Environment Worker is required.
 - **Multiple independent Runtimes:** operators may run several isolated Runtime instances without Platform. Each has its own state, API, lifecycle and administration; there is no implied federation or shared control plane.
 - **Platform-managed fleet:** one Platform service/API/frontend can register and manage multiple independent Runtime instances. Platform provides organizational, administrative and fleet-wide visibility; each Runtime continues to own its own execution lifecycle, API and optional Console.
-- **Remote execution capacity:** a Platform-managed Runtime may connect to zero, one or many Environment Workers. Workers are added only when a workload requires a remote OS, GUI, device, tool, MCP server or other capability unavailable in the Runtime's local environment. Standalone Runtime local execution is supported; Platform-free remote Worker enrollment/Assignment authority remains open under Q89.
+- **Remote execution capacity:** a Platform-managed Runtime may connect to zero, one or many Environment Workers. Workers are added only when a workload requires a remote OS, GUI, device, tool, MCP server or other capability unavailable in the Runtime's local environment. Standalone Runtime local execution and optional remote Worker operation are accepted under ADR-0109. Remote Worker enrollment uses the local operator/Runtime trust authority; the standalone Assignment authority variant and transport remain open under Q76.
 
-Environment Workers connect to Runtime, not directly to Platform for assignment coordination. In Platform-managed mode, Platform may govern their enrollment/trust and administrative identity, but Runtime owns live connectivity, capability availability, Assignment/Lease dispatch and execution coordination. Standalone Runtime's local Worker enrollment/trust path remains open under Q89. Platform registration does not make Platform the Runtime's scheduler.
+Environment Workers connect to Runtime, not directly to Platform for assignment coordination. In Platform-managed mode, Platform may govern their enrollment/trust and administrative identity, but Runtime owns live connectivity, capability availability, Assignment/Lease dispatch and execution coordination. Standalone Runtime's local Worker enrollment/trust path is accepted under ADR-0096/0109; the mode-specific Assignment wire contract and peer-authentication bootstrap remain open under Q76. Platform registration does not make Platform the Runtime's scheduler.
 
 The Runtime API and Console remain directly accessible under the Runtime's own authentication and authorization rules. Platform UI is a separate, broader administrative interface; it does not proxy or replace every Runtime-local operation.
 
@@ -118,7 +118,7 @@ The matrix below describes the **Platform-managed integration mode**. Standalone
 | Work Packages, Work Items and delivery-loop ledger | Platform | Runtime executes Work selected/authorized by Platform; Experience presents |
 | Execution/Step lifecycle | Runtime | Experience observes and issues commands |
 | Assignment and Lease lifecycle | Runtime | Execution Host accepts and performs bounded work |
-| Worker administrative identity and enrollment | Platform in managed mode; standalone enrollment is unresolved (Q89) | Runtime owns connection health, availability and active assignments |
+| Worker administrative identity and enrollment | Platform in managed mode; local operator/Runtime in standalone mode (ADR-0096/0109) | Runtime owns connection health, availability and active Assignments; Q76 gates standalone Assignment authority and peer authentication |
 | Provider/Capability execution availability | Runtime | Contracts define shape; Platform governs grants |
 | Secret ownership, scopes and grants | Platform | Runtime resolves and delivers only authorized secrets to intended Host |
 | Artifact identity, versions and durable blob storage | Platform | Runtime produces bytes and submits output through the Platform ArtifactStore boundary |
@@ -219,17 +219,16 @@ Start with explicit modules and ports. Separate services and repositories only w
 - No assumption that all existing Platform Go code belongs in Rust.
 - No independent Experience repository before cross-product UX has stable contracts and release need.
 
-## 8. Open architecture decisions
+## 8. Remaining architecture and contract decisions
 
-1. Must Platform be available for every new Runtime execution, or can Runtime operate with cached bounded authority?
-2. Which actions require online authorization at use time?
-3. Is Approval a Platform-owned resource with Runtime-owned pending-gate state, or is the request/decision split into explicit resources?
-4. How are Policy/Grant revocations propagated to multiple Runtimes?
-5. Is Project identity globally Platform-owned while operational state is Runtime-owned per Runtime/Instance?
-6. What is event ownership and replay across Platform and Runtime?
-7. Can one Platform govern multiple Runtime instances, and what is the tenancy/failure-isolation model?
-8. Which contracts belong in shared Contracts versus product-specific APIs?
-9. What is the minimum independently deployable Runtime boundary, and when does Execution Host become a separate product?
-10. What is the Rust module/workspace strategy for Platform and Runtime?
+The earlier product-boundary questions are resolved by accepted ADR-0077–0109. The remaining work is narrower and tracked in [OPEN_QUESTIONS](../OPEN_QUESTIONS.md):
 
-Resolve these questions in ADRs before turning them into implementation assumptions.
+1. **Q73 — Evidence projection:** field allowlist, redaction, Step identity mapping and immutable snapshot selection.
+2. **Q76 — Transport and peer authentication:** Platform↔Runtime transport, Runtime server identity/bootstrap, standalone Worker authority wire shape and credential freshness. ADR-0110 is a proposal, not an accepted contract.
+3. **Q78 — Public Event projection:** mapping allowlisted Runtime source facts into Platform Project Events without leaking raw execution inputs.
+4. **Q79–Q82 — Optional plugin and governance integrations:** non-UI plugin identity/contracts, Delivery Loop control/report, Governance Audit reads/retention, and UI plugin activation/sandbox/API sessions.
+5. **Q83 — Client delivery scope:** whether Tauri desktop and a general-purpose CLI are current deliverables or future options (proposed ADR-0107).
+6. **Q85 — HTTP contract coverage:** complete per-product OpenAPI route inventory and implementation conformance (canonical OpenAPI 3.1 accepted under ADR-0105).
+7. **Q86 — Cross-ecosystem backend language:** whether Runtime, Brain and Environment Host also target Rust (proposed ADR-0104; ADR-0084 remains Platform-specific).
+
+These questions do not block the standalone local Runtime baseline. Q76 blocks claiming standalone remote Worker protocol completion; Q73/Q78 gate Platform-managed Evidence/Event integration; Q79–Q82 gate the corresponding optional integrations.
