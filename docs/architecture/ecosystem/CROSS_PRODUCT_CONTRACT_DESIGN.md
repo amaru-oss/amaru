@@ -36,7 +36,7 @@ This projection establishes whether the Runtime identity is trusted. It does not
 |---|---|
 | Producer / consumer | Platform → Runtime |
 | Authority | Platform owns Policy, Grants, Approval decisions and revocation. Runtime validates/enforces locally. |
-| Required semantics | Context identity, issuer/audience, subject principal, human sponsor where applicable, Organization/Project scope, Work/Workflow/operation scope, permitted Capabilities/resources, Policy revision, Grant/Approval references, validity window, revocation epoch and JCS-canonicalized detached Ed25519 signature and key ID under ADR-0092. |
+| Required semantics | Context identity, issuer/audience, subject principal, human sponsor where applicable, Organization/Project scope, Work/Workflow/operation scope, permitted operations and Capabilities/resources, Policy revision, Grant/Approval references, validity window, revocation epoch and JCS-canonicalized detached Ed25519 signature and key ID under ADR-0092. |
 | Validation | Runtime verifies the JCS/Ed25519 signature, trusted key ID, issuer, audience, scope, expiry, Policy revision and operation coverage before use. |
 | Attenuation | Runtime narrows authority to one Assignment/Lease or plugin component. Host/plugin-host never receives the full Platform context. |
 | Must not contain | Secret values, broad reusable user session, permissions not required by the scoped operation. |
