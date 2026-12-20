@@ -53,7 +53,7 @@ The package is currently versioned `0.x`. The package version is a maturity/rele
 
 | Flow | Producer → consumer | Existing basis | Missing or unresolved contract |
 |---|---|---|---|
-| Bounded authorization | Platform → Runtime | Policy, Grant, Principal and Approval shapes; ADR-0078 | Authorization Context identity, audience, scope, expiry, revocation epoch, offline rules, policy revision and attenuation. |
+| Bounded authorization | Platform → Runtime | Policy, Grant, Principal and Approval shapes; ADR-0078 | Authorization Context identity, audience, explicit operation/Capability/resource scope, expiry, revocation epoch, offline rules, policy revision and attenuation. |
 | Runtime trust | Platform → Runtime | `RuntimeTrustProjection`, `PlatformTrustKeySet`, `PlatformSignature`, `RevocationEvent` plus Organization/Worker enrollment concepts | Runtime registration/enrollment endpoints, Host trust projection, key-set distribution, revocation transport/freshness and cryptographic/semantic conformance remain open. |
 | Work dispatch | Platform → Runtime | WorkItem, WorkPackage, WorkflowId, RunWorkflow/CreateExecution | Platform-issued dispatch reference, Work version, exact Workflow snapshot, sponsor, permitted operation and idempotency. |
 | Execution result handoff | Runtime → Platform | Worker Result, Execution/Step schemas, ADR-0079 | Runtime report envelope, source ordering, accepted-attempt attestation, outbox identity/fingerprint, ingestion receipt and replay/conflict behavior. |
