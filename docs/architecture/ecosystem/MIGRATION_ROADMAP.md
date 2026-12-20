@@ -117,17 +117,17 @@ Exit gate:
 Actions:
 - Inventory services/platform coordinator, execution state, event, Artifact, Worker and Provider code.
 - Decide what can be reused as behavior/reference versus what must be redesigned.
-- Define Runtime-owned persistence and operational event history.
+- Define Runtime-owned execution persistence and event production. Preserve Platform-owned Work state, Project journal, Artifact metadata/storage and durable Evidence capture under accepted ADRs unless separately superseded.
 - Implement durable Workflow/Execution lifecycle, Assignment and Lease semantics.
 - Implement local Execution Host using the same contract as remote Hosts.
 - Integrate Platform authorization context and secret delivery.
-- Preserve crash, idempotency, fencing, Evidence and no-unsafe-replay invariants.
+- Preserve crash, idempotency, fencing and no-unsafe-replay invariants; integrate Runtime-produced facts with Platform-owned Evidence and Artifact capture.
 
 Exit gate:
 - Local and remote Host paths pass the same contract suite.
 - Runtime cannot execute beyond its bounded authorization context.
 - Platform unavailability, Policy revocation and Runtime restart have explicit tested behavior.
-- Results are recorded as Evidence, not accepted as authority.
+- Results are submitted by Runtime as Evidence inputs; Platform owns durable Evidence capture under ADR-0069/0071. Evidence is not itself authority or human acceptance.
 
 ### Phase 6 — Brain and Experience integration
 
@@ -204,7 +204,7 @@ amaru-platform/
 
 This is a starting shape, not a mandate to create all crates immediately. Begin with a modular application and split crates when compile-time dependency boundaries, independent testing or reuse justify them.
 
-Do not copy the old Go package tree mechanically. Re-derive bounded contexts and ports from accepted Platform responsibilities. In particular, do not include the Workflow engine, Execution coordinator, Assignment scheduler, Worker OS layer or operational Artifact lifecycle in Rust Platform.
+Do not copy the old Go package tree mechanically. Re-derive bounded contexts and ports from accepted Platform responsibilities. In particular, do not include the Workflow engine, Execution coordinator, Assignment scheduler or Worker OS layer in Rust Platform. Preserve Platform ownership of Project Work state, the Project journal, Artifact metadata/storage and durable Evidence capture unless separately superseded.
 
 ## 5. Risks and mitigations
 
