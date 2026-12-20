@@ -8,7 +8,7 @@
   "keys": [
     {
       "keyId": "runtime-key-2026-01",
-      "fingerprint": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "fingerprint": "sha256:66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
       "status": "active",
       "activatedAt": "2026-12-19T10:00:00Z",
       "algorithm": "Ed25519",

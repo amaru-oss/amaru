@@ -159,12 +159,12 @@ The authority and cryptographic model is defined by accepted ADR-0078/0092/0095,
 
 - Platform is the sole authority for Runtime and Host registration, Organization/Project restrictions, enabled/suspended/revoked status and trust history.
 - Platform distributes a signed, versioned Runtime Trust Projection and ordered changes. Runtime validates the Platform trust anchor, signature, audience, sequence and freshness locally; a gap or expired projection fails closed for new Host sessions and new Assignments.
-- Runtime and Host are distinct machine identities with distinct Ed25519 key pairs. Platform envelope-signing keys are separate from machine-identity keys. Proposed ADR-0096 requires locally generated keys, proof of possession, separate enrollment/session purposes and explicit rotation/recovery; its challenge/proof wire contracts remain open under Q74.
+- Runtime and Host are distinct machine identities with distinct Ed25519 key pairs. Platform envelope-signing keys are separate from machine-identity keys. Proposed ADR-0096 requires locally generated keys, proof of possession, separate enrollment/session purposes and explicit rotation/recovery; its challenge/proof wire contracts remain open under Q74. Host must also authenticate the Runtime server endpoint before sending proof or accepting Assignments/SecretDelivery; the selected transport must bind that peer to the exact registered Runtime audience (Q76).
 - Platform issues short-lived, scope-bound Authorization Contexts signed with JCS/Ed25519 and backed by revocable issuance records. Runtime verifies issuer, Runtime audience, Project/Work/Capability/resource scope, expiry, Policy revision and known revocation state before use.
 - Trust establishes whether a Runtime/Host identity is enrolled; Authorization Context establishes which action is authorized. Neither substitutes for the other. Runtime attenuates authority to one Assignment/Lease and authenticated Host.
 - Runtime does not call Platform for every internal transition. It may continue only within valid context, fresh trust/revocation state and explicit offline policy; numeric freshness, TTL, clock-skew and offline grace remain deployment/security decisions.
 - A trusted Runtime does not gain unrestricted Project authority. Runtime compromise is bounded by the scopes of its registration, issued contexts, dispatches and active Leases; revocation and incident response remain Platform governance operations.
-- The exact Platform–Runtime control/report transport and Artifact transfer binding are not selected. ADR-0091 is transport-neutral; ADR-0088 rules out assuming Platform NATS for Runtime Host delivery. Q76 tracks the transport decision.
+- The exact Platform–Runtime control/report transport and Artifact transfer binding are not selected. ADR-0091 is transport-neutral; ADR-0088 rules out assuming Platform NATS for Runtime Host delivery. Q76 tracks cross-product transport and peer authentication.
 
 ## 6. Product and deployment topology
 
@@ -198,7 +198,7 @@ The core product authority boundaries are accepted in ADR-0077–0095. The follo
 5. **Project journal ingestion:** finalize source identity/report-to-cursor mapping, migration/backfill and replay semantics for Runtime-produced facts (Q72; proposed ADR-0098), plus the allowlist/projection from Runtime source Events to public Project Events (Q78).
 6. **Historical Evidence reads:** finalize the captured Execution snapshot DTO, completeness/pending states and compatibility with ADR-0071's public projection (Q73; proposed ADR-0099).
 7. **Authored binary assets and engine workspaces:** decide ownership/history, reproducible hydration, collaboration and promotion of generated outputs without conflating authored inputs with Artifacts (Q70).
-8. **Deferred product contracts:** plugin desired-state/event subscription/host functions, Delivery Loop control/report, Governance Audit reads and retention/tamper-evidence. Their ownership boundaries are decided; exact contracts and conformance remain.
+8. **Deferred product contracts:** plugin desired-state, per-plugin-instance identity, host functions and event subscription/replay (Q79); Delivery Loop control/ack/report (Q80); Governance Audit reads, integrity and retention (Q81). Their ownership boundaries are decided; exact contracts and conformance remain.
 
 Other numeric operational defaults (Lease/heartbeat, report retry/backoff, payload limits and retention) must be selected with deployment evidence and recorded in the relevant product/operations contract. Do not reopen accepted ownership decisions as implementation convenience.
 

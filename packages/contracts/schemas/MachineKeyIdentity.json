@@ -24,7 +24,7 @@
     "publicKey": {
       "type": "string",
       "pattern": "^[A-Za-z0-9_-]{43}$",
-      "description": "Raw 32-byte Ed25519 public key encoded as unpadded base64url."
+      "description": "Raw 32-byte Ed25519 public key encoded as canonical unpadded base64url; consumers must strictly decode and re-encode to reject non-canonical encodings."
     },
     "fingerprint": {
       "$ref": "Digest.json",

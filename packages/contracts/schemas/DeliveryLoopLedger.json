@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://amaru.invalid/contracts/v1/schemas/DeliveryLoopLedger.json",
   "title": "DeliveryLoopLedger",
-  "description": "GET /v1/projects/{projectId}/work-packages/{id}/delivery-loop. Platform state; Work Items and Executions stay authoritative.",
+  "description": "GET /v1/projects/{projectId}/work-packages/{id}/delivery-loop. Platform-owned governance projection; Work Items are Platform-authoritative and Execution records remain Runtime-authoritative.",
   "type": "object",
   "required": [
     "packageId",
