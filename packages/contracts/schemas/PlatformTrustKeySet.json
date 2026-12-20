@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/PlatformTrustKeySet.json",
+  "title": "PlatformTrustKeySet",
+  "description": "Versioned Platform public signing-key set, authenticated by a key already trusted by the Runtime (ADR-0092).",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "envelopeType",
+    "payload",
+    "signature"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "envelopeType": {
+      "const": "platform_trust_key_set"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "issuer",
+        "keySetVersion",
+        "issuedAt",
+        "expiresAt",
+        "keys"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "issuer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "keySetVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "issuedAt": {
+          "$ref": "Timestamp.json"
+        },
+        "expiresAt": {
+          "$ref": "Timestamp.json"
+        },
+        "keys": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "PlatformSigningKey.json"
+          }
+        }
+      }
+    },
+    "signature": {
+      "$ref": "PlatformSignature.json"
+    }
+  }
+}
