@@ -77,5 +77,26 @@
       "description": "SHA-256 of the canonical definition without Platform-recorded fields. Equal hashes mean equal definitions."
     }
   },
-  "description": "A reviewable graph of Steps, stored at `.amaru/workflows/<id>.yaml`. `revision`, `hash`, `createdAt` and `updatedAt` are recorded by the Platform. A draft may have no steps; an active Workflow has at least one."
+  "description": "A reviewable graph of Steps, stored at `.amaru/workflows/<id>.yaml`. `revision`, `hash`, `createdAt` and `updatedAt` are recorded by the Platform. A draft may have no steps; an active Workflow has at least one. An active Workflow must contain at least one Step. Every edge endpoint must reference an existing Step ID, and the graph must satisfy the DAG validation rules.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "active"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "steps": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
 }
