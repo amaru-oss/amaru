@@ -1,6 +1,6 @@
 ---
 title: Runtime persistence keeps SQLite first-class and supports PostgreSQL as an option
-status: proposed
+status: accepted
 date: 2026-12-20
 ---
 
@@ -66,4 +66,4 @@ Proposed:
 
 ## Status and approval
 
-Proposed for product-owner review. This ADR does not weaken accepted durability or recovery requirements. It changes only the persistence-engine selection boundary for Runtime.
+Accepted by: Ricardo Lüders on 2026-12-20. SQLite is the first-class Runtime persistence backend; PostgreSQL is an optional operator-selected substitute. This ADR partially amends ADR-0087's PostgreSQL-only persistence-engine choice while preserving all accepted durability, transaction, outbox, idempotency, Lease/fencing, timer, recovery and no-unsafe-replay requirements. Acceptance records the architecture decision; implementation and cross-engine conformance validation remain outstanding.
