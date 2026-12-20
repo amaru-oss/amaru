@@ -69,12 +69,6 @@ Questions that block or shape decisions. Each is closed by an ADR ([DECISIONS](D
 - **Proposal:** define an explicit, versioned mapping from allowed Runtime source facts to public Project Event types/data and Evidence Event `kind`. Platform must validate and redact/project the payload before journal commit or Evidence projection; it must not blindly pass through arbitrary Runtime Event data. Unknown or unmapped source types need a defined reject/quarantine policy and must not silently become public Events.
 - **Owner / next action:** Ricardo Lüders. **Status:** OPEN; review the Runtime Event catalog and public client needs, then record the allowlist, mapping, redaction and unknown-type behavior before Project journal ingestion implementation.
 
-### Q77. Runtime audience selection and dispatch routing
-
-- **Question:** when one Platform governs multiple registered Runtime instances, how is the target Runtime selected for a Project/Execution Dispatch, and which inputs are authoritative for that selection?
-- **Existing decisions:** ADR-0093 requires every signed Execution Dispatch to bind one exact Runtime audience; ADR-0095 defines Platform-owned Runtime registrations and Organization scope. Runtime owns Host selection, Assignment and Lease scheduling, not Platform-side Runtime placement.
-- **Proposal:** [ADR-0101](adr/0101-platform-selects-a-stable-runtime-audience-before-dispatch.md) proposes static Platform-owned placement (Organization default with optional Project binding), exact audience signing, no implicit dynamic routing and explicit revoke/reissue or new-Execution behavior for reassignment. It is **proposed**, not accepted.
-- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending human review of ADR-0101 and confirmation of the MVP placement model.
 ### Q76. Cross-product transport and peer authentication
 
 - **Question:** which transport and delivery model carries Runtime Trust Projection/Change, Authorization Context, Execution Dispatch, Result Report, Ingestion Receipt and scoped Artifact transfer, while mutually authenticating Platform↔Runtime and Runtime↔Host peers and binding each server identity to the expected audience?
@@ -82,12 +76,6 @@ Questions that block or shape decisions. Each is closed by an ADR ([DECISIONS](D
 - **Proposal:** compare transport choices separately for Platform↔Runtime control/results and Runtime↔Host sessions: authenticated peer identity/bootstrap, request/response and streaming needs, ordering/acknowledgement, retry/replay, backpressure, artifact size/resume, local co-location and remote deployment. Decide whether the links share a transport or use different mechanisms. Keep envelope semantics independent from transport and avoid adding a broker unless the requirements justify it.
 - **Owner / next action:** Ricardo Lüders. **Status:** OPEN; select the minimum viable transport/authentication model for each cross-product link and define peer identity binding, bootstrap, retry and observability rules before endpoint implementation.
 
-### Q75. Runtime report-stream identity and gap scope
-
-- **Question:** what is the scope of `ExecutionResultReport.payload.sourceStreamId` and its `sourceSequence`, and what should Platform do when a report-stream sequence is missing?
-- **Existing decisions:** ADR-0079 requires stable report identity, source ordering and idempotent outbox delivery. ADR-0098/0099 separate report-level ordering from per-Execution Event ordering and Evidence `seq`.
-- **Proposal:** [ADR-0100](adr/0100-runtime-result-report-streams-are-partitioned-per-execution.md) proposes one durable report stream per Execution, with stable stream ID, contiguous report-level sequence, per-Execution gap isolation and independent Event sequence. It is **proposed**, not accepted. Transport, retention and numeric retry policy remain separate.
-- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending human review of ADR-0100 and reconciliation with ADR-0098/0099 before implementing report ingestion.
 ### Q74. Runtime and Host machine-identity enrollment and proof of possession
 
 - **Question:** how do Runtime and Execution Hosts mutually authenticate operational sessions using locally generated machine keys bound to the correct mode-specific authority (Platform-managed registration or standalone Runtime-local registration), prove possession to their peer, rotate keys and recover from compromise without making Platform a synchronous Host-session broker? In particular, how does a Host authenticate the Runtime endpoint before sending proof or receiving an Assignment/secret?
@@ -101,13 +89,6 @@ Questions that block or shape decisions. Each is closed by an ADR ([DECISIONS](D
 - **Existing decisions:** ADR-0069/0071 define a bounded Platform-authorized Evidence read and metadata snapshot. ADR-0079 requires Platform to capture an immutable Execution summary and accepted result facts through the Runtime outbox/Platform receipt, and explicitly says ADR-0071 needs a reviewed amendment.
 - **Proposal:** [ADR-0099](adr/0099-evidence-reads-use-platform-captured-runtime-snapshots.md) proposes that Evidence reads use only Platform-captured immutable Runtime snapshots, retain Runtime per-Execution Event sequence separately from the Project cursor, and expose pending/incomplete capture honestly. The follow-up must define a versioned allowlisted snapshot projection, field-level redaction (especially optional raw prompt/Step input/answer fields) the mapping from source `stepExecutionId` to public `stepId`, and which captured report/snapshot version is authoritative for a read across retries and later Execution transitions. It is **proposed**, not accepted.
 - **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending human review of ADR-0099 and reconciliation of ADR-0071's response projection against the captured snapshot.
-
-### Q72. Project journal storage and cursor ownership across Platform/Runtime boundary
-
-- **Question:** how can the Platform retain one authoritative per-Project journal and WebSocket replay cursor when Runtime owns live Execution state and operational Event source sequences, without a foreign key or transaction crossing product databases?
-- **Existing decisions:** ADR-0074 defines one Project journal cursor and originally commits Execution Events in the same transaction as Execution state. ADR-0077/0087 move durable Execution to Runtime. ADR-0079 requires Runtime outbox reporting and Platform-owned journal ingestion with a Platform receipt; it explicitly requires decoupling the Project journal from Runtime-private Execution Event storage.
-- **Proposal:** [ADR-0098](adr/0098-platform-project-journal-ingests-runtime-facts.md) preserves atomic Platform-native mutations, but ingests Runtime facts through ADR-0079 and assigns Project cursors only in the Platform commit. It is **proposed**, not accepted.
-- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending human review of ADR-0098 and schema/migration design for source identity, report-to-cursor mapping and replay.
 
 ### Q70. Authored project assets and engine workspace materialization
 
@@ -271,6 +252,30 @@ Spikes no longer choose technologies; they validate accepted decisions. Each end
 7. **M9 — cross-tenant isolation test** ([ADR-0022](adr/0022-cloud-tenancy-row-level-isolation-by-organization.md)).
 
 ## Closed
+### Q72. Project journal storage and cursor ownership across Platform/Runtime boundary
+
+- **Question:** how can the Platform retain one authoritative per-Project journal and WebSocket replay cursor when Runtime owns live Execution state and operational Event source sequences, without a foreign key or transaction crossing product databases?
+- **Existing decisions:** ADR-0074 defines one Project journal cursor and originally commits Execution Events in the same transaction as Execution state. ADR-0077/0087 move durable Execution to Runtime. ADR-0079 requires Runtime outbox reporting and Platform-owned journal ingestion with a Platform receipt; it explicitly requires decoupling the Project journal from Runtime-private Execution Event storage.
+- **Decision:** accept ADR-0098. Platform-native Project mutations retain same-transaction journal writes. Runtime facts enter only through the authenticated, idempotent ADR-0079 report/receipt handoff; Platform assigns Project cursor values in its own ingestion transaction. No cross-product foreign key or shared transaction is permitted.
+- **Remaining work:** source identity, report-to-cursor mapping, replay schema and migration/conformance tests remain implementation work; public Event projection/allowlist remains tracked by Q78.
+- **Status:** closed by delegated ADR acceptance on 2026-12-20.
+
+### Q75. Runtime report-stream identity and gap scope
+
+- **Question:** what is the scope of `ExecutionResultReport.payload.sourceStreamId` and its `sourceSequence`, and what should Platform do when a report-stream sequence is missing?
+- **Existing decisions:** ADR-0079 requires stable report identity, source ordering and idempotent outbox delivery. ADR-0098/0099 separate report-level ordering from per-Execution Event ordering and Evidence `seq`.
+- **Decision:** accept ADR-0100. Each Execution owns one durable report stream with a stable ID and contiguous report-level sequence; gaps block only later reports for that Execution. Event-level sequence remains independent. Exact duplicates replay the original receipt; conflicting fingerprints fail permanently.
+- **Remaining work:** transport, retention, retry/backoff numbers and conformance tests remain implementation/contract work.
+- **Status:** closed by delegated ADR acceptance on 2026-12-20.
+
+### Q77. Runtime audience selection and dispatch routing
+
+- **Question:** when one Platform governs multiple registered Runtime instances, how is the target Runtime selected for a Project/Execution Dispatch, and which inputs are authoritative for that selection?
+- **Existing decisions:** ADR-0093 requires every signed Execution Dispatch to bind one exact Runtime audience; ADR-0095 defines Platform-owned Runtime registrations and Organization scope. Runtime owns Host selection, Assignment and Lease scheduling, not Platform-side Runtime placement.
+- **Decision:** accept ADR-0101. Platform uses explicit Project-to-Runtime placement when configured, otherwise the Organization default; it validates eligibility and signs the exact Runtime audience into Execution Dispatch. No dynamic capacity scheduler or silent rerouting is introduced. Pre-consumption reassignment revokes and reissues; post-consumption recovery creates a new Execution with explicit lineage.
+- **Remaining work:** placement schema, operator UX, delivery retry and conformance tests remain implementation work.
+- **Status:** closed by delegated ADR acceptance on 2026-12-20.
+
 ### Q88. Runtime deployment and container execution baseline
 
 - **Question:** how do standalone Runtime operation, Platform fleet governance, local container execution and optional remote Environment Workers compose without making Platform or a Worker mandatory?
