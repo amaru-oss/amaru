@@ -52,7 +52,7 @@ Runtime reports UsageReport measurements without Platform identity. Platform cre
 
 Artifact uploads are referenced by opaque uploadRef values scoped to the report/attempt. They are not reusable credentials. The report carries the Host/Runtime claimed digest, role, path and Step/attempt attribution. Platform verifies the uploaded bytes and computes authoritative hash, size and media type before committing Artifact metadata. Runtime/Host claims never substitute for Platform verification.
 
-Evidence capture references identify kind, Step Execution, attempt, upload reference/content digest, format, item count and capture time. Runtime may report captured, pending, unavailable or not-applicable producer status. Platform owns the final Evidence completeness record; retention expiry is Platform-derived and is not asserted by Runtime.
+Evidence capture references identify kind, Step Execution, attempt, content digest, format, item count and capture time. Context may be hash-only (matching ContextRef); diff, log, check and workspace snapshot content uses a scoped uploadRef. Runtime may report captured, pending, unavailable or not-applicable producer status. Platform owns the final Evidence completeness record; retention expiry is Platform-derived and is not asserted by Runtime.
 
 Events and Evidence payloads are redacted before leaving Runtime. Reports contain secret references only, never secret values. Artifact/Evidence upload references are not authorization to read unrelated Project data.
 
