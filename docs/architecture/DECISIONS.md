@@ -145,6 +145,7 @@ Amaru records significant decisions as Architecture Decision Records (ADRs) in [
 | [0107](adr/0107-desktop-and-general-purpose-cli-surfaces-are-deferred.md) | Desktop and general-purpose CLI clients are deferred product surfaces | proposed | 2026-12-20 |
 | [0108](adr/0108-runtime-supports-first-class-sqlite-and-optional-postgresql.md) | Runtime keeps SQLite first-class and supports PostgreSQL as an option | accepted | 2026-12-20 |
 | [0109](adr/0109-runtime-standalone-and-podman-first-environment-workers.md) | Runtime remains standalone; Podman-first execution and optional remote Workers do not require Platform. Partially amends ADR-0095 and ADR-0094 for standalone Worker trust/Assignment authority. | accepted | 2026-12-20 |
+| [0110](adr/0110-standalone-runtime-issues-bounded-assignment-authority-to-remote-workers.md) | Standalone Runtime issues bounded Assignment authority to remote Workers | proposed | 2026-12-20 |
 
 ADRs 0002–0005 and 0008–0039 were accepted by the product owner on 2026-10-25 in the planning session that closed every question in [OPEN_QUESTIONS](OPEN_QUESTIONS.md). Where the owner delegated a question ("you can decide"), the ADR's Approval section says so. ADRs 0040–0043 were accepted the same day under the owner's delegation in a second planning pass that closed the residual questions Q23–Q54; they supersede 0020, 0019, 0014 and 0027 respectively, which stay in the log as `superseded`. ADRs 0044 and 0045 were drafted by an agent from the WP-M1-02 spike and accepted by the product owner on 2026-10-26.
 
