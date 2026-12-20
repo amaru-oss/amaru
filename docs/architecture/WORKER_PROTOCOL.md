@@ -10,7 +10,7 @@ Applies [ADR-0029](adr/0029-worker-protocol-over-websocket-and-protobuf.md) (Web
 |---|---|---|---|
 | Handshake and enrollment | `Hello`, `Welcome`, `ChallengeResponse`, `Authenticated` | W→R, R→W, W→R, R→W | Host proves its enrolled identity to Runtime. Platform remains authoritative for Host registration/public key/revocation and supplies a versioned trust projection; Runtime validates it and negotiates the protocol major. |
 | Offer | `Offer` | W→R | Pull-based dispatch: the Host announces free slots to Runtime. |
-| Assignment | `Assignment`, `AcceptAttempt`, `RejectAttempt` | R→W, W→R | Runtime offers the Assignment and owns accept/reject disposition. Carries `attempt_id`, `Revision`, `idempotency_key`, `capability_idempotent` and a bounded Assignment authority. |
+| Assignment | `Assignment`, `AcceptAttempt`, `RejectAttempt` | R→W, W→R | Runtime offers the Assignment and owns accept/reject disposition. Current fields include `attempt_id`, `Revision`, `idempotency_key` and `capability_idempotent`; ADR-0078/0082 require explicit Project scope and bounded Assignment authority, which are not yet represented in this message. |
 | Lease | `LeaseRenew`, `LeaseRelease`, `LeaseRevoked` | W→R, W→R, R→W | Runtime owns Lease issue/renewal/expiry/revocation and fencing. Heartbeat/Lease periods remain negotiated values; exact operational defaults must be reconciled with Runtime configuration. |
 | Events and result | `StepEvents`, `Result`, `ResultAck` | W→R, W→R, R→W | Runtime validates/fences results and assigns source ordering per Execution. Platform assigns the Project journal cursor only after authenticated ingestion. Host ordinals deduplicate messages only. |
 | Cancel and drain | `Cancel`, `Drain` | R→W, W→R | Runtime asks the Host to end the attempt's process tree within a grace period; the attempt and Lease end through Runtime's accepted result disposition. |
@@ -57,7 +57,7 @@ The canonical shared corpus is `packages/contracts/fixtures/worker/v1`, indexed 
 | Criterion (issue #7) | Level | Evidence |
 |---|---|---|
 | Message families cover handshake, enrollment challenge, offer, assignment, lease, events, result, cancel and secret delivery | Documented; **not validated** against a running Runtime Host endpoint | Canonical Protobuf source and shared Worker fixtures exist. |
-| In-process transport for the embedded Host | **Integration-tested on Linux for an implemented Go subset** | ENV-001 covers an embedded Worker, fake Runner, assignment/result/cancel, duplicate results and immediate restart reconciliation. This is not full Protobuf or Runtime conformance. |
+| In-process transport for the embedded Host | **Integration-tested on Linux for a legacy Go implementation subset only** | ENV-001 covers an embedded Worker, fake Runner, assignment/result/cancel, duplicate results and immediate restart reconciliation in the legacy Go implementation. This is not full Protobuf or target Runtime conformance. |
 | Idempotency and Lease fields | Documented; **not validated end to end** | ADR-0042/0044 and protocol schema describe the semantics; the complete Runtime/Host message path remains unvalidated. |
 | Protobuf lint/breaking checks | **Configured; not run in this review** | `packages/contracts/buf.yaml`, `baseline/worker-v1.binpb` and `make contracts-proto`. |
 | Schemas and fixtures | **Present; not revalidated in this review** | Canonical `.proto`, manifest-driven Worker fixtures and Go/TypeScript fixture consumers exist. |
