@@ -83,16 +83,18 @@ Execution Dispatch is distinct from Runtime Assignment. Platform authorizes the 
 | Must not contain | User presentation preferences, Runtime infrastructure settings, secret values, private credentials or values that weaken higher-scope Policy. |
 | Idempotency | Snapshot identity/digest is immutable; the same digest refers to the same effective values and provenance. |
 
-### 2.6 Approval Decision Reference
+### 2.6 Approval Request and Decision Reference
 
 | Property | Definition |
 |---|---|
-| Producer / consumer | Platform → Runtime |
-| Authority | Platform owns Approval request, approver eligibility, human decision and audit. Runtime owns the durable execution gate. |
-| Required semantics | Approval identity/version, decision, approver principal, Work/Project scope, exact Execution/Step occurrence, Capability/resource, Evidence digest, Policy/authority revision, decision time and validity/revocation reference. |
-| Validation | Runtime matches the reference to the exact occurrence and Evidence digest. |
-| Must not contain | A machine-generated substitute for human approval or an instruction for Runtime to create/modify the Platform Approval record. |
-| Idempotency | A retry reuses the same decision only for the same occurrence, Evidence digest and authority. A changed head/digest requires a new applicable Approval. |
+| Producer / consumer | Runtime → Platform (`ApprovalRequest`); Platform → Runtime (`ApprovalDecisionReference`) |
+| Authority | Platform owns Approval request/decision records, Policy evaluation, approver eligibility and audit. Runtime owns the durable execution gate and wait/resume state. |
+| Required semantics | Request ID/idempotency, Runtime/Project/Dispatch/Execution scope, gate kind, exact ApprovalOccurrence, durable Evidence capture ID/digest, bounded Authorization Context reference and requester principal. The signed decision reference binds the Approval/request IDs, Project/Dispatch/Execution, gate/occurrence, Evidence capture/digest, Policy revision, Authorization Context, immutable human decision record/digest, Runtime audience, validity and revocation epoch. |
+| Validation | Platform validates request scope, requester/sponsor and durable Evidence before exposing it to a human. Runtime validates the Platform signature and exact Project/Dispatch/Execution/occurrence/Evidence/context binding; only an approved decision can open the gate. |
+| Must not contain | Secret values, full Evidence payloads, machine-generated approval, a Work Item acceptance decision delegated to Runtime, or instructions for Runtime to create/modify Platform Approval records. |
+| Idempotency | Repeating the same request ID/idempotency key and payload returns the same Approval. A decision reference is immutable; changed occurrence, Evidence digest or authority requires a new applicable Approval. |
+
+`ApprovalRequest.json` is authenticated by the Runtime product channel and carries only Evidence capture references, not Evidence content. Platform returns the existing `Approval` record for the pending request; after a human decides, it issues `ApprovalDecisionReference.json`, signed under ADR-0092. The reference's approver must be a human principal. `work_item_acceptance` remains a Platform-owned Work decision and is not sent to Runtime as an execution-gate reference.
 
 ### 2.7 Runtime Assignment and Lease
 
@@ -100,12 +102,12 @@ Execution Dispatch is distinct from Runtime Assignment. Platform authorizes the 
 |---|---|
 | Producer / consumer | Runtime → Execution Host |
 | Authority | Runtime owns Host session, Assignment, Lease, fencing, cancellation and accepted attempt disposition. Platform owns Host enrollment/trust and Policy. |
-| Required semantics | Assignment identity, Project/Work/Execution/Step/attempt references, Workflow/configuration snapshot digests, Host identity, Capability, minimal inputs, Lease identity, fencing token, expiry, idempotency key and attenuated authorization. |
-| Validation | Host authenticates Runtime and its own enrolled identity; Runtime validates Host trust, scope, capacity and the current Assignment/Lease. |
-| Must not contain | Full Platform Authorization Context, general Project session or a Grant ID that the Host may treat as standalone authority. |
+| Required semantics | Worker v2 Assignment identity, canonical Project, Platform Dispatch, Execution/Step/attempt, exactly one Workflow or direct-input snapshot digest, configuration and resolved-input digests, Host audience, Capability/resources, Lease/fencing, idempotency, bounded Authorization Context reference/digest, Policy revision, operation, expiry and revocation epoch. |
+| Validation | Host authenticates Runtime and its enrolled identity; validates Project restrictions, audience, plan/configuration/input digests, Lease and attenuated scope. Authorization expiry cannot exceed Lease expiry. Runtime remains authoritative for Host trust, scheduling, fencing and result acceptance. |
+| Must not contain | Full Platform Authorization Context, general Project session, secret values or a Grant ID treated as standalone authority. |
 | Idempotency | Assignment delivery/acceptance and Lease transitions have stable identities. Stale Lease/fencing tokens cannot commit results. |
 
-The existing Worker Protobuf Assignment does not yet carry explicit canonical Project scope or the full bounded authorization envelope. Those gaps must be addressed in the canonical schema; this document does not add wire fields.
+ADR-0094 introduces `amaru.worker.v2` because the existing v1 Assignment lacks canonical Project scope and bounded authority. The v1 schema remains unchanged; v2 has its own Envelope and Assignment, reusing unchanged v1 handshake/Lease/event/result/control messages. Runtime must not downgrade a new Platform-dispatched Assignment to v1. The embedded/local Host follows the same v2 Assignment semantics.
 
 ### 2.8 Execution Result Report
 
