@@ -15,7 +15,7 @@
       "$ref": "#/$defs/EvidenceMetadata"
     },
     "metadataDigest": {
-      "description": "Server-issued SHA-256 identity of the deterministic public `metadata` projection. Opaque to clients; not an Approval Evidence digest.",
+      "description": "Server-issued SHA-256 identity of the deterministic public `metadata` projection. Opaque to clients; not an Approval Evidence digest. Includes Runtime report provenance and the Project journal cursor watermark; availability remains outside the digest.",
       "$ref": "Digest.json"
     },
     "availability": {
@@ -41,7 +41,8 @@
       "additionalProperties": false,
       "properties": {
         "execution": {
-          "$ref": "Execution.json"
+          "$ref": "Execution.json",
+          "description": "Immutable historical Execution snapshot captured by Platform from Runtime reports, not a live Runtime read. Raw Step capability inputs and StepExecution.usage are omitted; UsageCapture records live under Step Evidence."
         },
         "terminal": {
           "description": "The Execution was in a terminal state at the snapshot. Terminal does not mean complete.",
@@ -51,14 +52,14 @@
           "const": "snapshot"
         },
         "steps": {
-          "description": "Per-Step Evidence, in the Execution's Step order.",
+          "description": "Per-Step Evidence in Execution Step order. stepExecutionId links the Step to Runtime reports and UsageRecord attribution.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/StepEvidence"
           }
         },
         "events": {
-          "description": "Every Execution Event in its per-Execution sequence, contiguous from 1: what happened and when, without payload. A Step's outcome and error are in `execution.steps`.",
+          "description": "Every captured Execution Event in its per-Execution source sequence, contiguous from 1. This sequence is distinct from the Platform Project journal cursor; a Step's outcome and error are in execution.steps.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/EvidenceEvent"
@@ -82,6 +83,18 @@
           "items": {
             "$ref": "#/$defs/Completeness"
           }
+        },
+        "projectJournalCursor": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Platform-owned Project journal cursor watermark for this metadata snapshot. Distinct from per-Execution Event seq."
+        },
+        "runtimeReports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RuntimeReportRef"
+          },
+          "description": "Runtime report provenance represented by this immutable Evidence snapshot."
         }
       }
     },
@@ -133,6 +146,11 @@
           "items": {
             "$ref": "#/$defs/UsageCapture"
           }
+        },
+        "stepExecutionId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable Runtime Step Execution identity used to join Usage and Artifact capture records."
         }
       }
     },
@@ -161,6 +179,10 @@
           "description": "The public Step id, for a Step's Event.",
           "type": "string",
           "minLength": 1
+        },
+        "sourceEventId": {
+          "$ref": "Ulid.json",
+          "description": "Stable source identity supplied by Runtime; seq remains the per-Execution source sequence."
         }
       }
     },
@@ -350,12 +372,14 @@
           ]
         },
         "reason": {
-          "description": "Why the Evidence is not captured. `not_recorded`: the Step ended and the Platform holds no record of this kind, without knowing why. Clients show an unknown future value as unknown.",
+          "description": "Why the Evidence is not captured. `not_recorded`: the Step ended and the Platform holds no record of this kind, without knowing why. Clients show an unknown future value as unknown. `not_applicable`: this evidence kind does not apply; `retention_expired`: Platform retention elapsed.",
           "enum": [
             "recorder_not_implemented",
             "producer_failed",
             "not_yet_produced",
-            "not_recorded"
+            "not_recorded",
+            "not_applicable",
+            "retention_expired"
           ]
         }
       },
@@ -435,6 +459,35 @@
           }
         }
       ]
+    },
+    "RuntimeReportRef": {
+      "type": "object",
+      "required": [
+        "reportId",
+        "runtimeId",
+        "reportSequence",
+        "payloadFingerprint",
+        "capturedAt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "reportId": {
+          "$ref": "Ulid.json"
+        },
+        "runtimeId": {
+          "$ref": "Ulid.json"
+        },
+        "reportSequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "payloadFingerprint": {
+          "$ref": "Digest.json"
+        },
+        "capturedAt": {
+          "$ref": "Timestamp.json"
+        }
+      }
     }
   }
 }
