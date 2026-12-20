@@ -4,6 +4,14 @@ Questions that block or shape decisions. Each is closed by an ADR ([DECISIONS](D
 
 ## Questions
 
+### Q82. Experience UI plugin loading and scoped API authority
+
+- **Question:** how does Experience load an immutable, authorized UI plugin component in Web and Desktop, isolate it from application/native authority, and mediate scoped Platform API access and revocation?
+- **Existing decisions:** ADR-0005 requires an isolated client-side host and public API access; ADR-0012 defines target-specific signed plugin packages; ADR-0021 assigns package trust and Grants to Platform; ADR-0089 assigns UI hosting to Experience. No versioned UI activation descriptor or component-scoped API session contract exists in `packages/contracts`.
+- **Proposal:** [ADR-0102](adr/0102-experience-hosts-ui-plugin-components-with-scoped-platform-authority.md) proposes immutable digest-bound activation, a client-side sandbox in Web/Desktop, Experience-mediated short-lived API authority, Platform-owned grants/revocation and Project Event access through the public API. It is **proposed**, not accepted; sandbox/CSP/message/token details remain security and implementation work.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending human review of ADR-0102 and definition of the UI activation/session contracts before third-party UI plugin execution.
+
+
 ### Q81. Governance Audit read contract and retention
 
 - **Question:** what is the authorized read/export contract for Platform governance audit, and what are its retention, correction, integrity and access-audit guarantees?
