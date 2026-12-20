@@ -64,7 +64,7 @@ The associated fixtures use synthetic key/signature bytes and validate shape onl
 
 Passing `make contracts-test`, `make contracts-proto` and `make contracts-ts` proves schema/fixture/tooling consistency only; it does not prove that Platform or Runtime implements the authority and failure semantics. Use the Cross-Product Contract Boundary Catalog and Contract Design as the canonical inventory for deferred families; do not add a parallel schema without reconciling the existing family. The catalog also records the Platform/Runtime Delivery Loop ownership and Policy-bound restart-recovery semantics; its reconciliation section distinguishes resolved drift from open contract work. These contracts govern the Amaru ecosystem boundaries in ADR-0077; they do not merge Amaru Light's separate product charter or architecture into this scope.
 
-Before enabling each corresponding cross-product integration, close or explicitly defer the relevant architecture gates Q72–Q82 and add semantic conformance tests for. Engine-specific workflows additionally require Q70 to be closed or explicitly deferred; code-only workflows must pin Git source revisions and declared immutable inputs without assuming authored-asset ownership:
+Before enabling each corresponding cross-product integration, close or explicitly defer the relevant architecture gates Q72–Q82 and add semantic conformance tests for:
 - machine-identity enrollment/session proof, purpose separation, key binding, rotation, revocation and trust freshness;
 - mutual peer authentication and exact Runtime audience binding for Platform↔Runtime and Runtime↔Host transports;
 - Platform Runtime-audience selection before signing (static Organization/Project placement proposed under ADR-0101, Q77) and signed Execution Dispatch one-time consumption;
@@ -77,6 +77,8 @@ Before enabling each corresponding cross-product integration, close or explicitl
 - Delivery Loop WorkPackage opt-in (the current WorkPackage/UpdateWorkPackage contracts still lack this field/write path), command/ack/report idempotency and governance-ledger projection, with Runtime recovery counters and effective attempt/restart ceilings bound to an auditable Platform Policy revision rather than hard-coded schema limits;
 - separately authorized Governance Audit reads, retention and integrity, with an audit cursor independent from Project and Runtime source ordering;
 - immutable UI plugin activation and Experience-mediated, component-scoped Platform API authority across Web/Desktop (Q82).
+
+Engine-specific workflows additionally require Q70 to be closed or explicitly deferred; code-only workflows must pin Git source revisions and declared immutable inputs without assuming authored-asset ownership.
 
 A passing JSON Schema validator cannot establish cryptographic validity, cross-envelope identity equality, contiguous source history, revocation freshness, transaction atomicity or correct redaction. These remain consumer-level acceptance criteria.
 
