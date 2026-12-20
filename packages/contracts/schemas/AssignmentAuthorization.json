@@ -67,8 +67,8 @@
       "minLength": 1
     },
     "fencingToken": {
-      "type": "integer",
-      "minimum": 1
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
     },
     "capability": {
       "type": "string",
