@@ -41,6 +41,8 @@ The authority decisions for this phase are accepted and indexed:
 8. Contracts governance and versioning (ADR-0083).
 9. Rust Platform modular-monolith architecture (ADR-0084).
 10. Supervised Delivery Loop governance and Runtime orchestration (ADR-0085).
+11. Runtime registration and audience-bound trust projection (ADR-0087).
+12. Authorization Context, ordered revocation and per-Assignment attenuation (ADR-0088).
 
 Exit gate:
 - Each critical authority boundary has one owner.
@@ -70,7 +72,7 @@ Exit gate:
 
 Initial contract families, in dependency order:
 - Principal and Organization scope.
-- Authorization Context / Policy Decision reference and Runtime trust projection.
+- Authorization Context / Policy Decision reference and Runtime trust projection (logical schemas and fixtures exist under ADR-0087/0088).
 - Runtime registration and identity.
 - Project reference, authorized Work dispatch and immutable Workflow snapshot.
 - Execution Request, accepted Result report, outbox identity and Platform receipt.
@@ -97,7 +99,7 @@ Recommended first vertical slice:
 2. Membership and fixed roles.
 3. Runtime registration and trust.
 4. Policy and Grant evaluation as a pure deterministic domain function.
-5. Bounded authorization context issuance/validation.
+5. Bounded Authorization Context issuance/validation and ordered authorization revocation publication.
 6. Approval authority and immutable decision records.
 7. Governance audit events.
 
@@ -126,7 +128,7 @@ Actions:
 - Implement durable Workflow/Execution lifecycle, Assignment and Lease semantics.
 - Implement the supervised Delivery Loop controller and idempotent side-effect reconciliation under ADR-0085.
 - Implement local Execution Host using the same contract as remote Hosts.
-- Integrate Platform authorization context and secret delivery.
+- Integrate Platform Authorization Context, revocation stream and secret delivery; enforce AssignmentAuthorization on every Host path.
 - Preserve crash, idempotency, fencing and no-unsafe-replay invariants; integrate Runtime-produced facts with Platform-owned Evidence and Artifact capture.
 
 Exit gate:
@@ -227,12 +229,12 @@ Do not copy the old Go package tree mechanically. Re-derive bounded contexts and
 
 ## 6. Immediate next steps
 
-1. Treat ADR-0077 (product topology), ADR-0078 (Platform–Runtime authorization context) and ADR-0088 (context, revocation and Assignment attenuation) as accepted; resolve only their explicitly deferred protocol and operational parameters in Contracts.
+1. Treat ADR-0077 (product topology), ADR-0078 (Platform–Runtime authorization context), ADR-0087 (Runtime/Host trust distribution) and ADR-0088 (context, revocation and Assignment attenuation) as accepted; resolve only their explicitly deferred protocol and operational parameters in Contracts.
 2. Treat ADR-0079 (cross-product result/Evidence/Event handoff) as accepted; define its versioned report, receipt and Event envelopes in Contracts.
 3. Treat ADR-0080 (Approval authority and Runtime execution gates) as accepted; define its versioned request and decision references in Contracts.
 4. Treat Project/Work ownership and immutable Workflow snapshot semantics as accepted in ADR-0081. Define the remaining Project dispatch envelope and Delivery Loop contracts in Contracts.
-5. Treat Host/Assignment/Lease ownership as accepted in ADR-0082, Contracts governance in ADR-0083 and Runtime/Host trust distribution in ADR-0087. Continue the trust contract with enrollment proof-of-possession and authenticated delivery; then define Host session, Assignment/Lease, Work dispatch, Workflow snapshot, result, receipt and Approval contracts.
+5. Treat Host/Assignment/Lease ownership as accepted in ADR-0082, Contracts governance in ADR-0083, Runtime/Host trust distribution in ADR-0087 and Authorization Context/attenuation in ADR-0088. Runtime trust and authorization schemas exist, and AssignmentAuthorization is mapped into Worker Protobuf. Complete enrollment/proof-of-possession, authenticated context/revocation delivery and Runtime/Host enforcement; then define Work dispatch, immutable Workflow snapshot, result/receipt and Delivery Loop contracts.
 6. Treat Rust Platform architecture constraints as accepted in ADR-0084. Select frameworks, database adapter and migration tooling only through focused evidence-based decisions.
 7. Treat supervised Delivery Loop ownership and behavior as accepted in ADR-0085; define its contracts and Amaru-owned verification before implementation.
 8. Treat event/audit ownership as accepted in ADR-0086; define event envelopes, retention and tamper-evidence decisions where required.
-9. Proceed to Phase 2 capability/backlog decomposition and Phase 3 Contracts-first interface design. Do not begin implementation merely because the architecture ADRs are accepted.
+9. Continue Phase 3 Contracts-first interface design with Work dispatch, immutable Workflow snapshot, Runtime result/report and Platform receipt, Delivery Loop control, Approval/Evidence references and governance audit. Do not begin product implementation merely because the architecture ADRs and initial schemas are accepted.
