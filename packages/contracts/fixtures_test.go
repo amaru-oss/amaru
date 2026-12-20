@@ -324,7 +324,7 @@ func TestEveryAreaIsCovered(t *testing.T) {
 		"LaunchCode.json", "BrowserSession.json", "Approval.json", "DecideApproval.json", "Principal.json", "PolicyRequest.json", "PolicyDecision.json", "Grant.json",
 		"UsageReport.json", "UsageRecord.json", "StepExecution.json",
 		"MachineKeyIdentity.json", "RuntimeTrustRecord.json", "HostTrustRecord.json", "TrustRevocation.json", "RuntimeTrustProjection.json", "RuntimeTrustChange.json",
-		"AuthorizationContext.json", "AuthorizationRevocation.json", "AssignmentAuthorization.json", "PrincipalReference.json", "WorkflowSnapshot.json", "WorkDispatch.json", "WorkDispatchReceipt.json", "WorkflowEdge.json",
+		"AuthorizationContext.json", "AuthorizationRevocation.json", "AssignmentAuthorization.json", "PrincipalReference.json", "WorkflowSnapshot.json", "WorkDispatch.json", "WorkDispatchReceipt.json", "WorkflowEdge.json", "RuntimeExecutionReport.json", "PlatformIngestionReceipt.json", "ExecutionEvidence.json",
 		"events/Event.json", "events/EventList.json", "events/Frame.json", "events/ResyncRequired.json",
 		"events/ApprovalEvent.json", "events/PolicyEvaluated.json", "events/GrantChanged.json", "events/UsageRecorded.json", "events/ResultRejectedStale.json",
 		"provider/Message.json", "provider/Request.json", protoPrefix + "amaru.worker.v1.Envelope",
