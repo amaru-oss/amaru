@@ -92,5 +92,37 @@
       "$ref": "Timestamp.json"
     }
   },
-  "description": "A complete Platform-owned Host trust record. An active Host must have at least one active key. projectAccess=all means all Projects in its Organization; allowlist means only the listed Project identifiers."
+  "description": "A complete Platform-owned Host trust record. An active Host must have at least one active key. projectAccess=all means all Projects in its Organization; allowlist means only the listed Project identifiers. An active registration must include at least one active key.",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "active"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "keys": {
+            "contains": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "const": "active"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "minContains": 1
+          }
+        }
+      }
+    }
+  ]
 }
