@@ -36,8 +36,8 @@ This projection establishes whether the Runtime identity is trusted. It does not
 |---|---|
 | Producer / consumer | Platform → Runtime |
 | Authority | Platform owns Policy, Grants, Approval decisions and revocation. Runtime validates/enforces locally. |
-| Required semantics | Context identity, issuer/audience, subject principal, human sponsor where applicable, Organization/Project scope, Work/Workflow/operation scope, permitted Capabilities/resources, Policy revision, Grant/Approval references, validity window, revocation epoch and cryptographic proof. |
-| Validation | Runtime verifies signature/proof, issuer, audience, scope, expiry, policy revision and operation coverage before use. |
+| Required semantics | Context identity, issuer/audience, subject principal, human sponsor where applicable, Organization/Project scope, Work/Workflow/operation scope, permitted Capabilities/resources, Policy revision, Grant/Approval references, validity window, revocation epoch and JCS-canonicalized detached Ed25519 signature and key ID under ADR-0092. |
+| Validation | Runtime verifies the JCS/Ed25519 signature, trusted key ID, issuer, audience, scope, expiry, Policy revision and operation coverage before use. |
 | Attenuation | Runtime narrows authority to one Assignment/Lease or plugin component. Host/plugin-host never receives the full Platform context. |
 | Must not contain | Secret values, broad reusable user session, permissions not required by the scoped operation. |
 | Idempotency | Context identity and revision are immutable. Renewal/revocation creates a new revision/identity; it does not mutate a previously issued context. |
@@ -215,7 +215,7 @@ Idempotency is scoped to the operation. A Work command key is not an Execution r
 - Unknown-field and enum handling is direction-specific and documented; Protobuf parser behavior alone is not the compatibility policy.
 - Major-version and additive-change rules from ADR-0025/0083 apply. Package 0.x does not permit a breaking change within wire v1.
 - Shared positive/negative/compatibility fixtures are consumed by every producer/consumer language. Stateful behavior also requires integration/fault tests.
-- Exact transport, cryptographic proof format, expiry values, retry intervals and payload size limits remain separate decisions.
+- Exact transport, expiry/refresh values, retry intervals and payload size limits remain separate decisions. Signature/key lifecycle is specified in ADR-0092.
 
 ## 6. Contract authoring order
 
