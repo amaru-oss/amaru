@@ -66,7 +66,7 @@ It contains, at minimum:
 
 The projection does not include private keys, secret values, general user credentials, Policy rules, Grant contents or reusable authorization contexts. Host manifests and health/capacity observations are not copied into the administrative trust projection; Runtime obtains those from authenticated Host sessions.
 
-The projection is scoped to its intended Runtime audience. Runtime must reject a projection whose Platform issuer, audience, Platform instance or Organization scope does not match its registered identity.
+The projection is scoped to its intended Runtime audience. Runtime must reject a projection whose Platform issuer, audience, Platform instance or Organization scope does not match its registered identity. The Platform issuer trust anchor is provisioned independently through the trusted installation/enrollment process; a projection cannot bootstrap or replace the key used to authenticate itself.
 
 ### 4. Snapshot, change ordering and recovery
 
