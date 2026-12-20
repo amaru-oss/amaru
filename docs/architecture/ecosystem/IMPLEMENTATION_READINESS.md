@@ -92,7 +92,7 @@ These workstreams do not depend on resolving Platform↔Runtime transport or rem
 
 ### Phase E — Remote Environment Workers
 
-- Implement the Runtime↔Worker protocol and Host trust/Assignment semantics after Q74/Q76 are resolved.
+- Implement the Runtime↔Worker protocol and Host trust/Assignment semantics after Q76 is resolved.
 - Preserve the same Assignment, Lease/fencing and container strategy semantics as local execution.
 - Implement standalone Worker enrollment using the accepted ADR-0109 ownership model: operator approval, Worker-specific bounded identity, Runtime authorization and revocation. Define the handshake, credential lifecycle and schemas; preserve the same Assignment/Lease/container semantics.
 
@@ -110,6 +110,6 @@ The architecture is ready to begin the **standalone Runtime baseline** when:
 - Runtime-local standalone execution is specified independently of Platform dispatch;
 - OpenAPI and shared contract ownership/conformance rules are in place.
 
-The architecture is ready for **Platform-managed integration** only when the remaining Q73/Q74/Q76/Q78 Evidence, machine-identity, transport/peer-authentication and public Event projection contracts have explicit decisions and conformance fixtures. Q72 (journal/cursor ownership), Q75 (report-stream partitioning) and Q77 (Runtime audience placement) are already decided by accepted ADRs 0098, 0100 and 0101. Remote Worker operation without Platform is architecturally accepted by ADR-0109; implementation still requires the enrollment/credential protocol and conformance tests.
+The architecture is ready for **Platform-managed integration** only when the remaining Q73/Q76/Q78 Evidence, machine-identity, transport/peer-authentication and public Event projection contracts have explicit decisions and conformance fixtures. Q72 (journal/cursor ownership), Q75 (report-stream partitioning) and Q77 (Runtime audience placement) are already decided by accepted ADRs 0098, 0100 and 0101. Remote Worker operation without Platform is architecturally accepted by ADR-0109; implementation still requires the enrollment/credential protocol and conformance tests.
 
 No phase authorizes a forced database migration, a mandatory Platform deployment, a mandatory Environment Worker, a mandatory external broker, a move of Runtime Console into Platform, or a rewrite of the Web UI in Rust.
