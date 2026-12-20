@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "receiptId": "01ARZ3NDEKTSV4RRFFQ69G5FCB",
-  "dispatchId": "01ARZ3NDEKTSV4RRFFQ69G5FC3",
-  "authorizationContextId": "01ARZ3NDEKTSV4RRFFQ69G5FC7",
+  "receiptId": "01ARZ3NDEKTSV4RRFFQ69G5FCC",
+  "dispatchId": "01ARZ3NDEKTSV4RRFFQ69G5FCD",
+  "authorizationContextId": "01ARZ3NDEKTSV4RRFFQ69G5FCE",
   "platformInstanceId": "01ARZ3NDEKTSV4RRFFQ69G5FC0",
   "runtimeAudience": "01ARZ3NDEKTSV4RRFFQ69G5FC1",
   "organizationId": "01ARZ3NDEKTSV4RRFFQ69G5FC2",
@@ -14,6 +14,6 @@
   "workflowSnapshotId": "01ARZ3NDEKTSV4RRFFQ69G5FC6",
   "workflowDefinitionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "outcome": "rejected",
-  "occurredAt": "2026-12-19T10:01:00Z",
+  "occurredAt": "2026-12-19T10:06:00Z",
   "rejectionCode": "dispatch_expired"
 }
