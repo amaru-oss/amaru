@@ -1,6 +1,6 @@
 # Cross-Product Contract Envelope Design
 
-Status: **accepted semantic design under ADR-0091**. This document defines the logical members and validation obligations of the first Platform/Runtime contract families. It is not JSON Schema, OpenAPI or Protobuf source; field names below are descriptive placeholders until the canonical schema review.
+Status: **accepted semantic design under ADR-0091**. The initial security envelopes (PlatformSignature, PlatformSigningKey, PlatformTrustKeySet, RuntimeTrustProjection, AuthorizationContext and RevocationEvent) now have JSON Schema v1 definitions in packages/contracts. This document defines logical members and validation obligations for those and the remaining Platform/Runtime contract families; it is not itself schema source. Field names for families without canonical schemas remain descriptive placeholders.
 
 ## 1. Design rules
 
