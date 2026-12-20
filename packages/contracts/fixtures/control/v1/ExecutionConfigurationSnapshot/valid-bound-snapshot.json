@@ -59,7 +59,9 @@
     ],
     "policyRevision": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
     "resolvedAt": "2026-12-18T12:00:00Z",
-    "resolverVersion": "platform-config-resolver/1"
+    "resolverVersion": "platform-config-resolver/1",
+    "workflowId": "build",
+    "workflowRevision": 1
   },
   "snapshotDigest": "sha256:8888888888888888888888888888888888888888888888888888888888888888"
 }
