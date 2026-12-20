@@ -183,14 +183,14 @@
             "additionalProperties": false,
             "properties": {
               "kind": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 128
-              },
-              "stepExecutionId": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 200
+                "enum": [
+                  "context",
+                  "diff",
+                  "log",
+                  "check",
+                  "usage",
+                  "workspace_snapshot"
+                ]
               },
               "attemptId": {
                 "type": "string",
@@ -207,11 +207,45 @@
                 ]
               },
               "reason": {
+                "description": "Required when Evidence is not captured; use the same reason vocabulary as ExecutionEvidence.",
+                "enum": [
+                  "recorder_not_implemented",
+                  "producer_failed",
+                  "not_yet_produced",
+                  "not_recorded"
+                ]
+              },
+              "stepId": {
                 "type": "string",
-                "minLength": 1,
-                "maxLength": 512
+                "minLength": 1
               }
-            }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "captured"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                },
+                "then": {
+                  "not": {
+                    "required": [
+                      "reason"
+                    ]
+                  }
+                },
+                "else": {
+                  "required": [
+                    "reason"
+                  ]
+                }
+              }
+            ]
           }
         },
         "committedAt": {
