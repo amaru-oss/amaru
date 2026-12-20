@@ -23,7 +23,9 @@ Platform owns organizational authority and administrative governance:
 - Secret and credential metadata, ownership, scopes, grants and backend governance.
 - Runtime registration, identity, trust and administrative fleet policy.
 - Quotas, budgets, organization-level limits and governance reporting.
-- Issuance or signing of bounded authorization context for trusted Runtime instances.
+- Project-scoped Work Packages, Work Items, dependency eligibility and authoritative delivery-loop state.
+- Artifact identity, versions and durable storage, plus authoritative Evidence capture and authorized reads.
+- Issuance or signing of bounded authorization context and immutable Execution Dispatch for trusted Runtime instances.
 
 Platform does **not** own the workflow engine, Assignment scheduler, Lease lifecycle, Worker health loop, retry/recovery engine or operational execution history.
 
@@ -31,14 +33,14 @@ Platform does **not** own the workflow engine, Assignment scheduler, Lease lifec
 
 Runtime owns operational coordination and execution:
 - Workflow definitions as consumed by the engine, versions and execution snapshots.
-- Work Packages, Work Items and operational delivery state.
+- Consumption of Platform-issued, signed Execution Dispatches and persistence of their exact immutable plan/configuration/input snapshots.
 - Executions, Step Executions, dependency evaluation and state transitions.
 - Scheduling, concurrency, retries, timeouts, cancellation, recovery and durable timers.
 - Assignment creation, dispatch, acceptance, Lease renewal, expiry and fencing.
 - Worker/Execution Host coordination and Provider resolution.
 - Context assembly for a specific execution, using explicit and versioned inputs.
-- Artifact lifecycle, output collection and operational Evidence assembly.
-- Execution event history, replay and operational observability.
+- Production of output bytes and execution Evidence facts for submission to Platform's Artifact and Evidence capture boundaries.
+- Runtime-local execution events and durable result outbox; the authoritative Project journal and replay surface remain Platform-owned.
 - Enforcement of Platform-issued authorization context at execution and capability-use boundaries.
 - Runtime Console during the initial transition.
 
@@ -89,14 +91,17 @@ Contracts needs compatibility policy, fixtures, validation tooling and ownership
 | Policy rules and Grants | Platform | Runtime enforces applicable bounded decisions |
 | Approval authority and decision record | Platform | Runtime pauses/resumes execution and binds the decision to occurrence/Evidence |
 | Project organizational ownership and trust | Platform | Runtime loads authorized Project snapshots and enforces trust constraints |
-| Workflow definitions and execution snapshots | Runtime | Experience edits through Runtime APIs; Git may remain definition source |
-| Work Items and delivery state | Runtime | Platform supplies organizational scope and Policy |
+| Workflow definitions and Project configuration | Git-backed Project definitions; Platform governs trust and authorization | Runtime consumes exact Platform-authorized revisions; Experience edits through supported APIs |
+| Workflow execution snapshots | Runtime | Platform resolves and authorizes the revision; Runtime persists the exact immutable snapshot per Execution |
+| Work Packages, Work Items and delivery-loop ledger | Platform | Runtime executes Work selected/authorized by Platform; Experience presents |
 | Execution/Step lifecycle | Runtime | Experience observes and issues commands |
 | Assignment and Lease lifecycle | Runtime | Execution Host accepts and performs bounded work |
 | Worker administrative identity and enrollment | Platform | Runtime owns connection health, availability and active assignments |
 | Provider/Capability execution availability | Runtime | Contracts define shape; Platform governs grants |
 | Secret ownership, scopes and grants | Platform | Runtime resolves and delivers only authorized secrets to intended Host |
-| Artifact and execution Evidence lifecycle | Runtime | Platform may reference Evidence digests for approval/audit |
+| Artifact identity, versions and durable blob storage | Platform | Runtime produces bytes and submits output through the Platform ArtifactStore boundary |
+| Durable Evidence capture and authorized reads | Platform | Runtime/Host produce execution facts and Evidence inputs; Experience presents |
+| Project journal and Event replay | Platform | Runtime emits execution facts; Contracts defines envelopes |
 | Governance audit of authority changes | Platform | Runtime emits correlated operational events |
 | Semantic recommendation | Brain | Platform/Runtime independently validate and decide whether to act |
 
