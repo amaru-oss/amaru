@@ -4,7 +4,7 @@ Questions that block or shape decisions. Each is closed by an ADR ([DECISIONS](D
 
 ## Questions
 
-### Q74. Runtime report-stream identity and gap scope
+### Q75. Runtime report-stream identity and gap scope
 
 - **Question:** what is the scope of `ExecutionResultReport.payload.sourceStreamId` and its `sourceSequence`—one stream per Runtime, per Execution, or another partition—and what should Platform do when a report-stream sequence is missing while reports for other Executions remain available?
 - **Existing decisions:** ADR-0079 requires stable report identity, source ordering, idempotent outbox delivery and ordered Runtime facts. ADR-0098 separates report-stream ordering from per-Execution Event ordering, and ADR-0099 requires Evidence `seq` to preserve the per-Execution source sequence. The contract now carries report-level `sourceStreamId/sourceSequence` separately from each Event's `executionSequence`, but the report-stream partition and gap/recovery policy are not yet decided.
@@ -26,7 +26,7 @@ Questions that block or shape decisions. Each is closed by an ADR ([DECISIONS](D
 - **Proposal:** [ADR-0098](adr/0098-platform-project-journal-ingests-runtime-facts.md) preserves atomic Platform-native mutations, but ingests Runtime facts through ADR-0079 and assigns Project cursors only in the Platform commit. It is **proposed**, not accepted.
 - **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending human review of ADR-0098 and schema/migration design for source identity, report-to-cursor mapping and replay.
 
-### Q71. Runtime and Host machine-identity enrollment and proof of possession
+### Q74. Runtime and Host machine-identity enrollment and proof of possession
 
 - **Question:** how do Runtime and Execution Hosts securely bind locally generated machine keys to Platform-owned registrations, prove possession to their operational peer, rotate keys and recover from compromise without making Platform a synchronous Host-session broker?
 - **Existing decisions:** ADR-0024 defines one-time Host enrollment and Ed25519 challenge identity for the former Worker-to-Platform topology. ADR-0082 moves Host operational sessions to Runtime while preserving Platform enrollment authority. ADR-0095 requires separate Runtime and Host identities but defers the exact enrollment/proof protocol. ADR-0092 keeps Platform envelope-signing keys separate from machine-identity keys.
