@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/RuntimeTrustChange.json",
+  "title": "RuntimeTrustChange",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "changeId",
+    "streamId",
+    "sequence",
+    "platformInstanceId",
+    "runtimeAudience",
+    "occurredAt",
+    "trustPolicyVersion",
+    "record",
+    "revocations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "changeId": {
+      "$ref": "Ulid.json"
+    },
+    "streamId": {
+      "$ref": "Ulid.json"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "platformInstanceId": {
+      "$ref": "Ulid.json"
+    },
+    "runtimeAudience": {
+      "$ref": "Ulid.json"
+    },
+    "occurredAt": {
+      "$ref": "Timestamp.json"
+    },
+    "trustPolicyVersion": {
+      "$ref": "Digest.json"
+    },
+    "record": {
+      "oneOf": [
+        {
+          "$ref": "RuntimeTrustRecord.json"
+        },
+        {
+          "$ref": "HostTrustRecord.json"
+        }
+      ]
+    },
+    "revocations": {
+      "type": "array",
+      "items": {
+        "$ref": "TrustRevocation.json"
+      },
+      "uniqueItems": true
+    }
+  },
+  "description": "One ordered trust-stream change containing a complete replacement Runtime or Host record, never a partial patch. Semantic checks: changeId is idempotent; sequence is contiguous; registrationRevision advances for the subject; stream, Platform instance and Runtime audience match the active projection."
+}
