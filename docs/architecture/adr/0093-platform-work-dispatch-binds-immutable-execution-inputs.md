@@ -15,7 +15,7 @@ Those decisions establish ownership and required inputs, but leave open how a di
 
 ## Decision
 
-Platform issues an immutable, signed Work Dispatch only after validating Project access, Work eligibility, dependency state, expected Work Item version, Workflow resolution, effective configuration, Policy and bounded authorization. Runtime consumes that dispatch as the sole authority to create the corresponding Execution; it does not independently resolve or mutate Platform Work state.
+Platform issues an immutable, signed Work Dispatch only after validating Project access, Work eligibility, dependency state, expected Work Item version, Workflow resolution, effective configuration, Policy and bounded authorization. This Work Dispatch contract applies to Workflow-backed Work execution; direct single-Step Execution requests remain a separate explicit Platform command/authorization contract and must not be represented as a Work Dispatch without a Workflow Snapshot. Runtime consumes a Work Dispatch as the sole authority to create its corresponding Workflow-backed Execution; it does not independently resolve or mutate Platform Work state.
 
 ### 1. Dispatch identity and signed binding
 
