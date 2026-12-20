@@ -66,14 +66,14 @@ Exit gate:
 
 ### Phase 3 — Contracts-first boundary
 
-**Goal:** define minimum stable Platform↔Runtime and Runtime↔Host interfaces.
+**Goal:** define minimum stable Platform↔Runtime and Runtime↔Host interfaces. Use the [Cross-Product Contract Boundary Catalog](CONTRACT_BOUNDARY_CATALOG.md) as the inventory and avoid creating parallel schemas for existing families.
 
-Initial contract families:
+Initial contract families, in dependency order:
 - Principal and Organization scope.
-- Authorization Context / Policy Decision reference.
+- Authorization Context / Policy Decision reference and Runtime trust projection.
 - Runtime registration and identity.
-- Project reference and authorized configuration snapshot.
-- Execution Request and Execution Result.
+- Project reference, authorized Work dispatch and immutable Workflow snapshot.
+- Execution Request, accepted Result report, outbox identity and Platform receipt.
 - Delivery Loop enablement/control, policy snapshot, phase/report, side-effect identity and governance ledger references.
 - Governance audit references, Runtime operational events, Project journal ingestion, correlation, ordering and receipts.
 - Assignment, Lease, heartbeat, cancellation and fencing.
