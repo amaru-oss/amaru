@@ -38,7 +38,16 @@
       ],
       "expiresAt": "2026-12-18T12:05:00Z",
       "revocationEpoch": "0",
-      "audienceWorkerId": "worker-01"
+      "audienceWorkerId": "worker-01",
+      "assignmentId": "01ARZ3NDEKTSV4RRFFQ69G5FF2",
+      "projectId": "project-01",
+      "dispatchId": "01ARZ3NDEKTSV4RRFFQ69G5FB6",
+      "executionId": "execution-02",
+      "stepId": "read",
+      "attemptId": "attempt-02",
+      "leaseId": "lease-01",
+      "fencingToken": "1",
+      "capability": "repo.read"
     },
     "inputSnapshotDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
   }
