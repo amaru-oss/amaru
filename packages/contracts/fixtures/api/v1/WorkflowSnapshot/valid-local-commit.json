@@ -1,0 +1,62 @@
+{
+  "snapshotId": "01ARZ3NDEKTSV4RRFFQ69G5FC6",
+  "projectId": "project-alpha",
+  "workflowId": "release-check",
+  "workflowRevision": 3,
+  "definitionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "definition": {
+    "id": "release-check",
+    "name": "Release check",
+    "description": "Build and test a release.",
+    "status": "active",
+    "type": "pipeline",
+    "steps": [
+      {
+        "id": "build",
+        "name": "Build",
+        "type": "tool",
+        "capability": "repo.checkout",
+        "input": {
+          "repository": "app"
+        }
+      },
+      {
+        "id": "test",
+        "name": "Test",
+        "type": "tool",
+        "capability": "test.run"
+      }
+    ],
+    "variables": [],
+    "edges": [
+      {
+        "from": "build",
+        "to": "test"
+      }
+    ],
+    "layout": {
+      "nodes": {
+        "build": {
+          "x": 0,
+          "y": 0
+        },
+        "test": {
+          "x": 220,
+          "y": 0
+        }
+      }
+    },
+    "createdAt": "2026-12-19T10:00:00Z",
+    "updatedAt": "2026-12-19T10:00:00Z",
+    "revision": 3,
+    "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "source": {
+    "kind": "local_commit",
+    "repositoryPath": ".",
+    "workflowPath": ".amaru/workflows/release-check.yaml",
+    "commitSha": "0123456789abcdef0123456789abcdef01234567",
+    "contentDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "capturedAt": "2026-12-19T10:00:00Z"
+  }
+}
