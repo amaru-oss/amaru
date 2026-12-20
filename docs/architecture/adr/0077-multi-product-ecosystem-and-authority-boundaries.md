@@ -42,9 +42,15 @@ These are deliberate authority boundaries, not a claim that Platform executes th
 - Products interoperate through explicit, versioned APIs and event contracts. They do not share private databases or rely on another product's internal source structure.
 - Brain recommendations and Experience commands are inputs, never authority. Platform remains the authority for organizational/Project permissions and human decisions; Runtime remains the authority for execution lifecycle and Assignment/Lease state.
 - Runtime emits execution facts and results; Platform owns the durable Project journal, Artifact records and Evidence capture where accepted ADRs assign that authority.
-- The Execution Host remains an execution role within the Runtime product initially. It is not a separate product or repository by this decision.
-- Product boundaries are logical responsibility and lifecycle boundaries. They do not require separate processes, machines, deployment units or repositories.
-- Local deployments may co-locate Platform and Runtime while preserving the same authority rules and inter-product contracts used by separated deployments. Self-hosted and managed deployments may separate them when security, scaling or operational ownership justify it.
+- Environment Workers are optional remote execution endpoints connected to a specific Runtime. They are not Runtimes, do not own workflow scheduling or execution lifecycle, and need not be deployed when the Runtime's local execution environment is sufficient. A Runtime may use zero, one or many Environment Workers according to task capability requirements.
+
+Platform is optional for Runtime operation. A single Runtime can run independently on a developer workstation, server or VPS, with its own API and optional Runtime Console. Multiple independent Runtimes may also exist without Platform; they remain separately configured and operated, not implicitly clustered or centrally managed. Connecting multiple Runtimes to Platform enables centralized organizational governance, registration, visibility and fleet management, but does not merge their execution state or make Platform a prerequisite for execution.
+
+The Runtime API and optional Runtime Console remain Runtime-owned and can be accessed directly even when the Runtime is registered with Platform. Platform has its own API and frontend for cross-Runtime and enterprise workflows; it does not replace the Runtime Console or become the mandatory UI for local operations.
+
+Product boundaries are logical responsibility and lifecycle boundaries. They do not require separate processes, machines, deployment units or repositories. Platform and Runtime are independently deployable services with distinct APIs; Platform also ships its own frontend, while Runtime may ship an optional Console UI. Environment Worker is a separately deployable execution endpoint, not a control plane.
+
+A deployment may co-locate Platform and one or more Runtime services, but co-location does not collapse their authority or lifecycle boundaries. Runtime remains operational without Platform; Platform provides centralized management only when explicitly adopted.s and inter-product contracts used by separated deployments. Self-hosted and managed deployments may separate them when security, scaling or operational ownership justify it.
 - The ecosystem must preserve supported local, self-hosted and managed deployment models without forking domain logic or contract semantics.
 - Existing repositories remain the initial homes for their current responsibilities. This decision does not create repositories, mandate an extraction date or authorize a code migration.
 
