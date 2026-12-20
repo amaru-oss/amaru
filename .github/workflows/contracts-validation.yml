@@ -9,6 +9,7 @@ on:
   push:
     branches:
       - main
+      - 'contracts/**'
     paths:
       - "packages/contracts/**"
       - "Makefile"
