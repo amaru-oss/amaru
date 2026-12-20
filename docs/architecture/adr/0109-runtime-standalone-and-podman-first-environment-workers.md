@@ -21,7 +21,7 @@ These are different use cases and must not be conflated.
 
 ## Decision
 
-Proposed:
+The accepted design is:
 
 ### 1. Runtime is independently operable
 
