@@ -24,13 +24,13 @@ Where responsibility is shared, the matrix distinguishes authority from operatio
 | Grants and revocations | Platform | Runtime | Platform is source of authority; Runtime applies versioned/revocable grants |
 | Approval eligibility and approver authority | Platform | Experience, Runtime | Platform determines who may decide |
 | Approval decision and audit record | Platform | Runtime, Experience | Platform stores authoritative human decision; Runtime stores gate/occurrence linkage and wait/resume state |
-| Approval occurrence/Evidence digest | Shared contract | Platform, Runtime | Runtime assembles Evidence; Platform binds decision to immutable digest; Runtime validates at use time |
+| Approval occurrence/Evidence digest | Shared contract | Platform, Runtime | Runtime supplies occurrence-specific Evidence inputs; Platform assembles/captures authoritative Evidence and binds the decision to its immutable digest; Runtime validates at use time |
 | Project registration and organizational ownership | Platform | Runtime, Experience | Separate identity/ownership from operational attachment |
 | Project trust and content authorization | Platform | Runtime | Platform records trust; Runtime refuses untrusted content before execution |
 | Project definitions in Git (.amaru) | Runtime-facing definition model | Platform, Experience | Preserve Git as definition source where accepted; Platform controls trust and org-level constraints |
 | Project configuration and Policy tightening | Platform authority | Runtime | Platform owns Policy ceilings; Runtime validates/applies execution configuration |
 | Work Packages and Work Items | Platform | Runtime, Experience, Brain | Preserve accepted Project-scoped Work ownership under ADR-0043/0070; any move to Runtime requires a superseding ADR and migration plan |
-| Workflow definitions, versions and snapshots | Runtime | Contracts, Experience | Runtime interprets and pins exact definition snapshots |
+| Workflow definitions and Project configuration | Git-backed Project definitions | Platform, Runtime, Experience | Preserve ADR-0043; Platform governs Project trust/configuration, Runtime consumes pinned authorized revisions |
 | Execution and Step Execution state machines | Runtime | Contracts, Experience | Move from Platform; preserve explicit state and restart semantics |
 | Durable timers, retries, cancellation, recovery | Runtime | Contracts | Move from Platform; preserve ADR-0042 safety invariants |
 | Execution coordinator / workflow engine | Runtime | Platform, Contracts | Move from services/platform; redesign around target contracts |
