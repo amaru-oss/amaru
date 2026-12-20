@@ -112,7 +112,7 @@ No prior ADR is superseded. This ADR makes the trust-distribution semantics expl
 
 - Platform needs explicit Runtime registration, key lifecycle, Organization scope and an auditable trust-change history.
 - Runtime needs a durable trust projection cache, contiguous sequence tracking, snapshot recovery, expiry enforcement and revocation handling.
-- Signed trust-projection and revocation envelope schemas exist under Contracts governance. Complete Runtime/Host identity records and the ordered trust-change schema remain to be reconciled into the active contract package. Runtime/Host enrollment endpoints, machine-identity proof, transport and semantic conformance must be defined and tested before integration is production-ready.
+- Signed trust-projection and trust-change envelopes, complete Runtime/Host/key/revocation record schemas and fixtures exist under Contracts governance. Runtime/Host enrollment endpoints, machine-identity proof, authenticated delivery, numeric freshness/offline limits and semantic conformance must be defined and tested before integration is production-ready.
 - Runtime cannot accept Host sessions or create Assignments based solely on a Host-supplied manifest or an indefinitely cached registration.
 - Operations must choose numeric freshness and offline limits, and test delayed, duplicated, reordered and missing trust updates, key rotation, Runtime revocation, Host revocation and Platform outage.
 - No new wire schema, Runtime/Host machine-identity credential format, enrollment transport, code, migration or deployment topology is selected by this ADR. Platform trust-envelope cryptography is governed by ADR-0092.
