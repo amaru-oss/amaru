@@ -50,7 +50,7 @@ The canonical Protobuf schemas are `packages/contracts/proto/amaru/worker/v1/wor
 
 ## 6. Fixtures
 
-The canonical shared corpus is `packages/contracts/fixtures/worker/v1`, indexed by `packages/contracts/fixtures/manifest.json` and consumed by the Go and TypeScript fixture suites. It contains positive and negative protocol examples; do not maintain a second list of executable fixture payloads in this guide. The corpus validates message shape, not Runtime session behavior, Lease fencing, secret isolation or end-to-end result acknowledgement. Those require Runtime/Host conformance and fault tests.
+The canonical shared corpus is `packages/contracts/fixtures/worker/v1` and `packages/contracts/fixtures/worker/v2`, indexed by `packages/contracts/fixtures/manifest.json` and consumed by the Go and TypeScript fixture suites. It contains positive and negative protocol examples; do not maintain a second list of executable fixture payloads in this guide. The corpus validates message shape, not Runtime session behavior, Lease fencing, secret isolation or end-to-end result acknowledgement. Those require Runtime/Host conformance and fault tests.
 
 ## 7. Evidence levels
 
