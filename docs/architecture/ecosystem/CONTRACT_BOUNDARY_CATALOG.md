@@ -93,7 +93,7 @@ For each family or cross-product flow:
 6. Add producer/consumer integration tests for stateful semantics such as Lease fencing, outbox receipts, Approval binding, Work replay and Project cursor ordering. Schema validation alone is insufficient.
 7. Record deprecation/release notes and do not release or adopt the contract until the relevant conformance gates pass.
 
-No schema changes are made by this catalog. Trust/authorization and Work Dispatch/immutable snapshot schema batches now exist in packages/contracts. The next contract batch should prioritize Runtime Result Report, Platform Ingestion Receipt and Artifact Upload Grant.
+No schema changes are made by this catalog. Trust/authorization and Work Dispatch/immutable snapshot schema batches now exist in packages/contracts. The next contract batch should prioritize direct single-Step Execution dispatch, then Runtime Result Report, Platform Ingestion Receipt and Artifact Upload Grant.
 
 ## 7. Explicitly deferred
 
