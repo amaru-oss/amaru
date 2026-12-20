@@ -54,6 +54,7 @@ The Assignment's Project and Dispatch references are explicit. A Host must not i
 
 `AssignmentAuthorization` contains only:
 
+- repeated Assignment, Project, Dispatch, Execution, Step, attempt, Lease, fencing-token and Capability identity;
 - Platform Authorization Context ID and digest;
 - Policy revision;
 - permitted operation and exact resource scope;
