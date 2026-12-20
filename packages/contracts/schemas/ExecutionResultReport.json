@@ -324,7 +324,9 @@
                 "maxLength": 200
               },
               "data": {
-                "type": "object"
+                "type": "object",
+                "description": "Redacted, bounded operational facts only. Never include secrets, credentials, raw authorization contexts or unredacted sensitive content.",
+                "maxProperties": 64
               }
             }
           }
