@@ -383,15 +383,17 @@ func TestAssignmentAuthorizationMatchesAssignment(t *testing.T) {
 	a := frame.Assignment
 	x := a.Authorization
 	for name, value := range map[string]string{
-		"project_id": a.ProjectID, "assignment_id": a.AssignmentID,
+		"project_id": a.ProjectID, "assignment_id": a.AssignmentID, "step_id": a.StepID,
 		"authorization_id": x.AuthorizationID, "source_context_id": x.SourceContextID,
 		"runtime_audience": x.RuntimeAudience, "host_audience": x.HostAudience,
 		"organization_id": x.OrganizationID, "step_execution_id": x.StepExecutionID,
-		"resource": fmt.Sprint(x.Resource),
 	} {
 		if value == "" || value == "map[]" {
 			t.Errorf("%s must be present", name)
 		}
+	}
+	if len(x.Resource) == 0 {
+		t.Fatal("AssignmentAuthorization resource must be present")
 	}
 	if x.ProjectID != a.ProjectID || x.AssignmentID != a.AssignmentID ||
 		x.ExecutionID != a.ExecutionID || x.AttemptID != a.AttemptID ||
