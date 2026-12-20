@@ -98,7 +98,7 @@ Exit gate:
 - Schemas have positive, negative and compatibility fixtures. Fixtures isolate the intended invalid condition rather than relying on validator error ordering.
 - Semantic conformance tests cover JCS/Ed25519 verification, key/fingerprint binding, challenge-purpose separation, trust freshness/revocation, dispatch audience and one-time consumption, Assignment attenuation, report/receipt replay, per-Execution Event ordering, Project cursor mapping, Artifact durability, Evidence capture, plugin-host identity/host-function/event-subscription semantics, Delivery Loop command/ack/report replay and Governance Audit read/retention.
 - Unknown-field, unknown-version and compatibility behavior is explicit; Go and Rust consumers validate the same shared fixtures.
-- Q72–Q82 are closed or explicitly deferred with a bounded MVP policy before the corresponding integration is implemented: Project journal migration (Q72), Evidence snapshot DTO/read selection (Q73), machine identity proof/freshness (Q74), report-stream ordering/gaps (Q75), cross-product transport and peer authentication (Q76), Runtime audience selection (Q77), source-to-public Event projection (Q78), plugin-host identity/contracts (Q79), Delivery Loop control/report (Q80) and Governance Audit read/retention (Q81) and Experience UI plugin activation/API authority (Q82).
+- Q72–Q82 are closed or explicitly deferred with a bounded MVP policy before the corresponding integration is implemented: Project journal migration (Q72), Evidence snapshot DTO/read selection (Q73), machine identity proof/freshness (Q74), report-stream ordering/gaps (Q75), cross-product transport and peer authentication (Q76), Runtime audience selection (Q77), source-to-public Event projection (Q78), plugin-host identity/contracts (Q79), Delivery Loop control/report (Q80) and Governance Audit read/retention (Q81), and Experience UI plugin activation/API authority (Q82).
 - No contract requires shared database access.
 
 ### Phase 4 — Amaru Platform in Rust
@@ -174,12 +174,13 @@ Actions:
 - Runtime and Platform remain responsible for validating and acting on recommendations.
 - Experience combines Platform governance views and Runtime operational views through public APIs.
 - Keep Runtime Console in Runtime until standalone Experience has a real release/ownership case.
-- Experience hosts UI plugin components in its sandbox; it never hosts non-UI plugin code or owns plugin grants.
+- Experience hosts UI plugin components in its sandbox; it never hosts non-UI plugin code or owns plugin grants. Resolve the immutable UI activation and scoped API authority contract (Q82) before enabling third-party UI plugins.
 
 Exit gate:
 - Disabling Brain does not break authorization or execution.
 - Replacing Experience does not move authoritative state.
 - Human Approval and audit remain available through supported APIs.
+- UI plugins load only from Platform-authorized immutable package digests, receive component-scoped API authority and are isolated consistently in Web and Desktop; revocation/disablement prevents stale sessions from consequential API access (Q82).
 
 ### Phase 7 — Repository and release separation
 
