@@ -55,7 +55,7 @@ These workstreams do not depend on resolving Platform↔Runtime transport or rem
 | Platform-managed Runtime dispatch and authorization | accepted ADR-0097/0101 and ADR-0078/0092/0093/0095; Q76 for peer authentication, transport and credential freshness | Platform domain/API design and standalone Runtime work |
 | Runtime result → Platform journal/Evidence | accepted ADR-0098/0099/0100 and accepted ADR-0079/0098/0099/0100; Q73/Q78 remain for Evidence projection/redaction and public Event allowlist/mapping | Runtime-local result persistence and standalone artifact/result behavior |
 | Remote Environment Workers in Platform-managed mode | ADR-0082/0094/0095; Q76; managed Host identity, enrollment, transport, Assignment/Lease conformance | Local embedded Host and container execution |
-| Remote Environment Workers with Platform absent | accepted ADR-0109 / closed Q89; local operator-approved enrollment, bounded Worker identity, revocation and mode-aware Assignment authority | Standalone local Runtime and local Podman execution |
+| Remote Environment Workers with Platform absent | accepted ADR-0109 / closed Q89; proposed ADR-0110; local operator-approved enrollment, bounded Worker identity, revocation and Runtime-local Assignment authority (Q76) | Standalone local Runtime and local Podman execution |
 | Non-UI plugin execution | accepted ADR-0103 and Q79; desired-state, per-instance identity, host-function and Event subscription contracts | Runtime Provider/plugin architecture that does not expose unapproved cross-product authority |
 | Delivery Loop | ADR-0085 and Q80; Work opt-in, command/ack/report and recovery contracts | Core Runtime workflow/scheduler and Platform Work/Policy foundations |
 | Governance Audit API/read/export | ADR-0086 and Q81; retention, integrity, cursor, access control and audit-of-audit | Internal audit record model, without exposing an unapproved public read contract |
@@ -92,7 +92,7 @@ These workstreams do not depend on resolving Platform↔Runtime transport or rem
 
 ### Phase E — Remote Environment Workers
 
-- Implement the Runtime↔Worker protocol and Host trust/Assignment semantics after Q76 is resolved.
+- Implement the Runtime↔Worker protocol and Host trust/Assignment semantics after Q76 is resolved, using proposed ADR-0110 as the standalone authority design input.
 - Preserve the same Assignment, Lease/fencing and container strategy semantics as local execution.
 - Implement standalone Worker enrollment using the accepted ADR-0109 ownership model: operator approval, Worker-specific bounded identity, Runtime authorization and revocation. Define the handshake, credential lifecycle and schemas; preserve the same Assignment/Lease/container semantics.
 
