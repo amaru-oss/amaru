@@ -5,7 +5,7 @@ Status: **proposed ownership mapping**. This maps the legacy domain and roadmap 
 ## 1. Ownership rules
 
 - **Platform owns authority**: identity, organizational scope, Policy, Grants, Approval decisions, trust and administrative registration.
-- **Runtime owns operations**: work/execution state, Workflow transitions, scheduling, Assignments, Leases, recovery, artifacts and operational Evidence.
+- **Runtime owns execution**: Workflow/Step execution, Execution state, scheduling, Assignments, Leases, recovery and execution coordination. Platform retains authoritative Project Work state, Work Packages/Items, delivery-loop ledger, Project journal, Artifact metadata/storage and durable Evidence capture under accepted ADRs.
 - **Brain advises**: semantic recommendations and assessments only.
 - **Experience presents**: user interaction and cross-product views, without authoritative state.
 - **Contracts defines interoperability**: schemas and protocols without domain behavior.
@@ -29,8 +29,9 @@ Where responsibility is shared, the matrix distinguishes authority from operatio
 | Project trust and content authorization | Platform | Runtime | Platform records trust; Runtime refuses untrusted content before execution |
 | Project definitions in Git (.amaru) | Runtime-facing definition model | Platform, Experience | Preserve Git as definition source where accepted; Platform controls trust and org-level constraints |
 | Project configuration and Policy tightening | Platform authority | Runtime | Platform owns Policy ceilings; Runtime validates/applies execution configuration |
-| Work Packages and Work Items | Runtime | Platform, Experience, Brain | Move operational lifecycle/delivery state to Runtime; Platform owns org/project authorization |
-| Workflow definitions, versions and snapshots | Runtime | Contracts, Experience | Runtime interprets and pins exact definition snapshots |
+| Work Packages, Work Items and delivery-loop ledger | Platform | Runtime, Experience, Brain | Preserve accepted Project-scoped Work authority under ADR-0043/0070; Runtime executes selected/authorized Work but does not own or independently accept Work state |
+| Workflow definitions and Project configuration | Git-backed Project definitions; Platform governs trust | Runtime consumes exact Platform-authorized revisions; Experience edits through supported APIs |
+| Workflow execution snapshots | Runtime | Platform, Contracts | Platform resolves/authorizes; Runtime persists the exact immutable snapshot per Execution |
 | Execution and Step Execution state machines | Runtime | Contracts, Experience | Move from Platform; preserve explicit state and restart semantics |
 | Durable timers, retries, cancellation, recovery | Runtime | Contracts | Move from Platform; preserve ADR-0042 safety invariants |
 | Execution coordinator / workflow engine | Runtime | Platform, Contracts | Move from services/platform; redesign around target contracts |
@@ -80,9 +81,9 @@ Existing issue states and branch dependencies must be rechecked before replaceme
 
 Keep execution concerns with Runtime, even where the legacy implementation currently places them in services/platform:
 - Workflow and Execution lifecycle, coordinator, timers, retries and recovery.
-- Work Packages, Work Items and delivery-loop operational state.
+- Runtime execution coordination for Work selected/authorized by Platform; it does not own Work Packages, Work Items or the delivery-loop ledger.
 - Assignment, Lease, Worker coordination and Provider resolution.
-- Context assembly, Artifact lifecycle and operational Evidence.
+- Context assembly and output production; Platform owns durable Artifact and Evidence records.
 - Plugin execution lifecycle and Runtime Console.
 - Existing amaru-light Runtime issues, including plugin-system epic #303, remain Runtime unless a narrower contract or Platform-authority subtask is identified.
 
