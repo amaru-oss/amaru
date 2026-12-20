@@ -3008,6 +3008,12 @@
       "schema": "ExecutionEvidence.json",
       "kind": "valid",
       "expect": "valid"
+    },
+    {
+      "file": "api/v1/RuntimeExecutionReport/invalid-diff-without-upload-ref.json",
+      "schema": "RuntimeExecutionReport.json",
+      "kind": "invalid",
+      "expect": "invalid"
     }
   ]
 }
