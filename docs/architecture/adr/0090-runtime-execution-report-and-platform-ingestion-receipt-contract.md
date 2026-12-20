@@ -75,6 +75,7 @@ The ExecutionEvidence bundle is a historical Platform snapshot assembled from ca
 Its metadata includes:
 - runtimeReports: report identity, Runtime identity, reportSequence, payloadFingerprint and capture time for the reports represented.
 - projectJournalCursor: the Platform Project journal cursor watermark at the metadata snapshot.
+- The exact Work Package/Item versions and Workflow snapshot ID/revision/hash, when the Execution is Work/Workflow-backed.
 - Execution Events with their per-Execution source sequence and sourceEventId, distinct from the Project journal cursor.
 - stepExecutionId and attemptId where Step Evidence and Usage are attributed.
 
