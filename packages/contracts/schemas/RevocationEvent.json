@@ -161,6 +161,11 @@
           "required": [
             "revokedArtifactReadGrantIds"
           ]
+        },
+        {
+          "required": [
+            "revokedArtifactUploadGrantIds"
+          ]
         }
       ]
     },
