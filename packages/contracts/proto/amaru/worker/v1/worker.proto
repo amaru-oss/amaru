@@ -47,7 +47,7 @@ message Hello {
   bytes public_key = 4;
   string worker_version = 5;
   Manifest manifest = 6;
-  // Session resume: last message_id received from the Platform.
+  // Session resume: last message_id received from Runtime.
   uint64 last_ack_id = 7;
   // Empty for a new session.
   string session_id = 8;
@@ -104,18 +104,18 @@ message Assignment {
   Revision revision = 6;
   google.protobuf.Timestamp deadline = 7;
   Lease lease = 8;
-  // Platform-assigned key for side effects of idempotent Capabilities.
+  // Runtime-issued key for side effects of idempotent Capabilities.
   string idempotency_key = 9;
   // Declared by the Capability catalog (ADR-0042).
   bool capability_idempotent = 10;
-  // Grants the Worker may rely on; names only, never secret values.
+  // Grant references scoped by the Platform-issued context; identifiers are not standalone authority. Never include secret values.
   repeated string grant_ids = 11;
   // Set when the Step already has a remote job recorded (FEAT-CAP-004): the Worker
   // re-attaches to it and must not submit the work again.
   RemoteJob remote_job = 12;
 }
 
-// RemoteJob identifies a job that runs outside the Platform and the Worker, for
+// RemoteJob identifies a job that runs outside Runtime and the Execution Host, for
 // example at a remote service. A Worker records it with a StepEvent of type
 // "remote_job" (data_json: {"id": "...", "resumable": true|false}) as soon as the
 // service accepts the work (ADR-0042 rule 2).
@@ -129,7 +129,7 @@ message RemoteJob {
 message Revision {
   string repository = 1;
   string commit_sha = 2;
-  // Short-lived, repository-scoped credential, if the Platform issues one.
+  // Short-lived, repository-scoped credential reference, if Platform authorization permits Runtime to issue one.
   // Delivered through SecretDelivery, never inline.
   string credential_secret_ref = 3;
 }
@@ -174,7 +174,7 @@ message LeaseRelease {
   uint64 fencing_token = 2;
 }
 
-// Platform to Worker: the Worker no longer holds the Lease.
+// Runtime to Execution Host: the Host no longer holds the Lease.
 message LeaseRevoked {
   string attempt_id = 1;
   string reason = 2;
@@ -185,8 +185,8 @@ message LeaseRevoked {
 message StepEvents {
   string attempt_id = 1;
   uint64 fencing_token = 2;
-  // Worker-local ordinal, used only to deduplicate; the Platform assigns the
-  // authoritative per-Execution seq.
+  // Host-local ordinal, used only to deduplicate; Runtime assigns the
+  // authoritative source sequence per Execution.
   repeated StepEvent events = 3;
 }
 
@@ -221,7 +221,7 @@ message OutputRef {
   string role = 1;
   // Project-relative path, or an uploaded Artifact reference.
   string path = 2;
-  // Hash is computed again by the Platform; this value is a claim.
+  // Hash is verified by Platform before Artifact metadata is committed; this value is a Host claim.
   string claimed_sha256 = 3;
   string upload_ref = 4;
 }
@@ -257,8 +257,8 @@ message Cost {
   string price_table_version = 4;
 }
 
-// UsageReport is what a Worker reports for one attempt (ADR-0033, OBS-002).
-// The Platform adds Step Execution identity and capture time.
+// UsageReport is what an Execution Host reports for one attempt (ADR-0033, OBS-002).
+// Runtime attaches Execution/Step/attempt identity; Platform adds capture time when it records Usage.
 message UsageReport {
   string provider = 1;
   string model = 2;
