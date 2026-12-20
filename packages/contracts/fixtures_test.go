@@ -70,13 +70,13 @@ type manifest struct {
 }
 
 type entry struct {
-	File   string `json:"file"`
-	Schema string `json:"schema"`
-	Kind   string `json:"kind"`
-	Expect string `json:"expect"`
-	Error  string `json:"error"`
-	Note   string `json:"note"`
-	Source string `json:"source"`
+	File                string `json:"file"`
+	Schema              string `json:"schema"`
+	Kind                string `json:"kind"`
+	Expect              string `json:"expect"`
+	Error               string `json:"error"`
+	Note                string `json:"note"`
+	Source              string `json:"source"`
 	AuthenticatedHostID string `json:"authenticatedHostId"`
 }
 
