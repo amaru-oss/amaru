@@ -37,7 +37,7 @@ These labels are recommendations for review; they do not change ADR status.
 | Versioned contracts and compatibility | ADR-0004, ADR-0025, ADR-0047 | Preserve versioning and fixtures; add cross-product compatibility/deprecation rules |
 | Plugin extensibility and isolation | ADR-0005, ADR-0012, ADR-0019, ADR-0020, ADR-0021, ADR-0040, ADR-0041 | Runtime owns plugin lifecycle/host; Platform owns trust/grants; Contracts owns manifest/protocol shapes |
 | Project configuration scopes | ADR-0039 | Adapt so Platform Policy ceilings and Runtime execution configuration cannot be confused |
-| Event ordering and durability | ADR-0016, ADR-0042, ADR-0069, ADR-0074, ADR-0075 | Runtime produces execution facts; Platform owns durable Evidence capture and the authoritative Project journal/replay surface. Define cross-product correlation without creating a competing Runtime journal. |
+| Event ordering and durability | ADR-0016, ADR-0042, ADR-0069, ADR-0071, ADR-0074, ADR-0075 | Preserve Platform-owned Evidence capture/read and Project journal/replay authority, but amend the current single-Platform transaction/snapshot coupling to Runtime execution state. Define Runtime outbox, idempotent Platform ingestion, ordering, cursor/watermark and Evidence read-consistency semantics before implementation. |
 | Worker protocol and transport | ADR-0013, ADR-0029 | Preserve outbound connection and bounded Assignment model; clarify Runtime vs Host responsibilities |
 | Artifacts, Evidence and data retention | ADR-0017, ADR-0069, ADR-0071, ADR-0022, ADR-0050, ADR-0062, Security Model | Preserve Platform-owned Artifact identity/version/storage and durable Evidence capture/read authority. Runtime produces content and evidence inputs; retention/redaction must be explicit. |
 | Local deployment and clients | ADR-0002, ADR-0003, ADR-0010, ADR-0018, ADR-0045 | Preserve local-first simplicity and client parity while allowing Platform/Runtime co-location |
@@ -49,9 +49,10 @@ These labels are recommendations for review; they do not change ADR status.
 3. **Authority and Approval ownership** — decision record, pending request, Evidence digest, occurrence, Runtime wait/resume and audit semantics.
 4. **Project and operational data ownership** — Project identity, Git definitions, Work Items, Workflows, execution records, Artifacts and cross-Runtime behavior.
 5. **Event and audit ownership** — operational facts vs governance audit, ordering, correlation, replay and retention.
-6. **Assignment and Execution Host boundary** — Assignment/Lease lifecycle, Host identity, secret delivery, result acknowledgment and local/remote parity.
-7. **Contracts governance** — ownership, compatibility, versioning and release process across products.
-8. **Rust implementation architecture** — workspace strategy, module boundaries, persistence, error model, testing and dependency policy for Platform.
+6. **Cross-product result and Evidence handoff** — Runtime transactional outbox, Platform idempotent capture, Artifact transfer, acknowledgement, replay, stale-attempt fencing, Project cursor ordering and Evidence completeness/read consistency.
+7. **Assignment and Execution Host boundary** — Assignment/Lease lifecycle, Host identity, secret delivery and local/remote parity.
+8. **Contracts governance** — ownership, compatibility, versioning and release process across products.
+9. **Rust implementation architecture** — workspace strategy, module boundaries, persistence, error model, testing and dependency policy for Platform.
 
 ## 5. Acceptance rule
 
