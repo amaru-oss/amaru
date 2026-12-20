@@ -137,6 +137,7 @@ Amaru records significant decisions as Architecture Decision Records (ADRs) in [
 | [0099](adr/0099-evidence-reads-use-platform-captured-runtime-snapshots.md) | Evidence reads use Platform-captured Runtime snapshots, not live cross-product joins | proposed | 2026-12-20 |
 | [0100](adr/0100-runtime-result-report-streams-are-partitioned-per-execution.md) | Runtime result-report streams are partitioned per Execution | proposed | 2026-12-20 |
 | [0101](adr/0101-platform-selects-a-stable-runtime-audience-before-dispatch.md) | Platform selects a stable Runtime audience before issuing Execution Dispatch | proposed | 2026-12-20 |
+| [0102](adr/0102-experience-hosts-ui-plugin-components-with-scoped-platform-authority.md) | Experience hosts UI plugin components with scoped Platform authority | proposed | 2026-12-20 |
 
 ADRs 0002–0005 and 0008–0039 were accepted by the product owner on 2026-10-25 in the planning session that closed every question in [OPEN_QUESTIONS](OPEN_QUESTIONS.md). Where the owner delegated a question ("you can decide"), the ADR's Approval section says so. ADRs 0040–0043 were accepted the same day under the owner's delegation in a second planning pass that closed the residual questions Q23–Q54; they supersede 0020, 0019, 0014 and 0027 respectively, which stay in the log as `superseded`. ADRs 0044 and 0045 were drafted by an agent from the WP-M1-02 spike and accepted by the product owner on 2026-10-26.
 
