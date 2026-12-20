@@ -71,6 +71,15 @@ These labels are recommendations for review; they do not change ADR status.
 17. **Execution Dispatch and immutable inputs** — accepted ADR-0093 makes Platform-issued Execution Dispatch a signed, idempotent, revocable envelope with Workflow/single-Step plan variants, optional Work association, exact input/configuration snapshots and Authorization Context. Platform selection of the exact registered Runtime audience remains open under Q77.
 18. **Worker protocol compatibility and Assignment scope** — accepted ADR-0094 keeps v1 unchanged and introduces a negotiated v2 Assignment carrying canonical Project/Dispatch scope, snapshot digests and Runtime-attenuated Host authority; Runtime cannot downgrade new Platform-dispatched work to v1.
 
+### Proposed follow-up ADRs — not accepted
+
+The following proposals refine the accepted architecture but do not change its status until explicit human approval:
+
+- **ADR-0096 — Machine identity enrollment and proof of possession:** proposes separate Runtime/Host enrollment and operational-session proofs. The machine key schema now includes public-key material in the stacked contract follow-up, but challenge/proof envelopes and numeric freshness/rotation policy remain open (Q74).
+- **ADR-0097 — Execution Dispatch as the sole Platform–Runtime authority:** clarifies the existing ADR-0093 unified dispatch boundary and rejects a parallel Work Dispatch authority. It does not replace the remaining transport or Runtime audience-selection decisions (Q76/Q77).
+- **ADR-0098 — Platform Project Journal ingestion:** proposes Runtime outbox ingestion and Platform cursor assignment without cross-product foreign keys/transactions. Source Event projection, report-stream ordering and migration/backfill remain open (Q72/Q75/Q78).
+- **ADR-0099 — Evidence reads from Platform-captured Runtime snapshots:** proposes historical, immutable Platform-captured Evidence reads without live Runtime queries. DTO field allowlisting/redaction, Step identity mapping and compatibility with ADR-0071 remain open (Q73).
+
 ## 5. Acceptance rule
 
 Do not mark an ADR superseded merely because this document recommends it. The architecture review should produce explicit ADRs with:
