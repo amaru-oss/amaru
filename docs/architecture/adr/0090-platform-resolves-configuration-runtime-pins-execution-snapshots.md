@@ -39,7 +39,7 @@ A single operator configuration file may contain both Platform and Runtime deplo
 ### 2. Precedence and non-overridable authority
 
 - Preserve ADR-0039's scope order for keys declared overridable: Deployment, then Organization, then Project, then User. User scope applies only to presentation and never to execution.
-- The most specific applicable value wins only when the owning schema declares that key overridable. Higher-scope locked values remain authoritative.
+- The most specific applicable value wins only when the owning schema declares that key overridable. Higher-scope locked values remain authoritative. Organization and Project Agents/Skills coexist; a Project definition with the same ID overrides the Organization definition only within that Project, preserving ADR-0039.
 - Security-relevant values may be tightened by lower scopes but never loosened. This includes egress/network policy, secret access, isolation tier, allowed Capabilities, resource ceilings, approval requirements, data retention, trust and audit controls.
 - Platform Policy is not an ordinary configuration layer. Grants, Approvals, quotas, budgets, separation of duties and authorization decisions remain Platform-owned authority and cannot be overridden by Project YAML or Runtime deployment settings.
 - Runtime may apply stricter operational limits than the Platform-issued ceiling, but it cannot raise a quota, widen a Project scope, add a Capability, lengthen an authorization validity window or weaken an isolation requirement.
