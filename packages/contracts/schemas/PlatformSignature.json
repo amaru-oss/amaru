@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/PlatformSignature.json",
+  "title": "PlatformSignature",
+  "description": "Detached Platform signature metadata. The verifier signs the domain-separated envelope type, schema version, canonicalization version, key ID and JCS-canonicalized payload bytes (ADR-0092).",
+  "type": "object",
+  "required": [
+    "algorithm",
+    "canonicalization",
+    "keyId",
+    "value"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "algorithm": {
+      "const": "Ed25519"
+    },
+    "canonicalization": {
+      "const": "RFC8785"
+    },
+    "keyId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+    },
+    "value": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{86}$",
+      "description": "64-byte Ed25519 signature encoded as unpadded base64url. JSON Schema validates shape only; cryptographic verification is mandatory."
+    }
+  }
+}
