@@ -40,7 +40,7 @@ The authority decisions for this phase are accepted and indexed:
 7. Assignment, Lease and Execution Host boundary (ADR-0082).
 8. Contracts governance and versioning (ADR-0083).
 9. Rust Platform modular-monolith architecture (ADR-0084).
-10. Supervised Delivery Loop governance and Runtime orchestration (ADR-0085).
+10. Supervised Delivery Loop governance and Runtime orchestration (ADR-0085).\n11. Durable Execution state, PostgreSQL persistence and restart recovery (ADR-0087).
 
 Exit gate:
 - Each critical authority boundary has one owner.
@@ -123,7 +123,7 @@ Actions:
 - Inventory services/platform coordinator, execution state, event, Artifact, Worker and Provider code.
 - Decide what can be reused as behavior/reference versus what must be redesigned.
 - Define Runtime-owned execution persistence and event production. Preserve Platform-owned Work state, Project journal, Artifact metadata/storage and durable Evidence capture under accepted ADRs unless separately superseded.
-- Implement durable Workflow/Execution lifecycle, Assignment and Lease semantics.
+- Implement durable Workflow/Execution lifecycle, Assignment and Lease semantics, including Runtime-owned PostgreSQL persistence and restart reconciliation under ADR-0087.
 - Implement the supervised Delivery Loop controller and idempotent side-effect reconciliation under ADR-0085.
 - Implement local Execution Host using the same contract as remote Hosts.
 - Integrate Platform authorization context and secret delivery.
