@@ -232,8 +232,7 @@ func writeOutcomes(t *testing.T, path string, got map[string]string) {
 	sort.Strings(files)
 	var b strings.Builder
 	for _, f := range files {
-		fmt.Fprintf(&b, "%s\t%s
-", f, got[f])
+		fmt.Fprintf(&b, "%s\t%s\n", f, got[f])
 	}
 	if err := os.WriteFile(path, []byte(b.String()), 0o644); err != nil {
 		t.Fatal(err)
