@@ -118,15 +118,15 @@ Baseline inspected: main at commit 116da53629b80ad42e5c719b1c2f3d11faf3de32.
 
 ## 7. Primary sources
 
-- [README](../../../../README.md)
+- [README](../../../README.md)
 - [PRD](../../product/PRD.md)
 - [Feature catalog](../../product/FEATURE_CATALOG.md)
 - [Architecture](../ARCHITECTURE.md)
 - [Domain model](../DOMAIN_MODEL.md)
 - [Policy and Approval shapes](../POLICY_AND_APPROVAL_SHAPES.md)
 - [Security model](../../security/SECURITY_MODEL.md)
-- [Contracts package](../../../../packages/contracts/README.md)
-- [Platform implementation status](../../../../services/platform/README.md)
+- [Contracts package](../../../packages/contracts/README.md)
+- [Platform implementation status](../../../services/platform/README.md)
 - [ADR-0002](../adr/0002-one-platform-multiple-deployment-models.md)
 - [ADR-0009](../adr/0009-modular-monolith-platform-with-separate-worker-role.md)
 - [ADR-0042](../adr/0042-durable-execution-with-explicit-restart-semantics.md)
