@@ -142,6 +142,7 @@ message AssignmentAuthorization {
   uint64 fencing_token = 12;
   // Exactly one authorized Capability/resource pair.
   string capability = 13;
+  // PolicyResource reference; secret resources carry names only, never values.
   google.protobuf.Struct resource = 14;
   google.protobuf.Timestamp issued_at = 15;
   // Must not exceed source-context or Lease expiry.
