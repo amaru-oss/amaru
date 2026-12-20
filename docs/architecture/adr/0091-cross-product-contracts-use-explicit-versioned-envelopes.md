@@ -76,7 +76,7 @@ The Runtime Result Report is emitted only after Runtime has durably committed th
 
 - Stable report identity and payload fingerprint.
 - Authenticated Runtime source identity, source stream and source sequence.
-- Execution, Step, attempt, Work/dispatch and immutable Workflow/configuration snapshot references.
+- Execution, Step, attempt, Work/dispatch and immutable Workflow/configuration snapshot references, plus the immutable Execution summary/state snapshot required for historical Evidence capture.
 - Accepted result disposition and bounded result/error data.
 - Artifact, Usage and Evidence input references/measurements.
 - Ordered operational Event facts and correlation/causation references.
