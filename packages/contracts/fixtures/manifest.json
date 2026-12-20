@@ -2870,6 +2870,18 @@
       "schema": "AssignmentAuthorization.json",
       "kind": "invalid",
       "expect": "invalid"
+    },
+    {
+      "file": "api/v1/PrincipalReference/valid-agent-with-sponsor.json",
+      "schema": "PrincipalReference.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/PrincipalReference/invalid-kind.json",
+      "schema": "PrincipalReference.json",
+      "kind": "invalid",
+      "expect": "invalid"
     }
   ]
 }
