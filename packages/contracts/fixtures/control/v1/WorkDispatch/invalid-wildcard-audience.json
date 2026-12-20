@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "envelopeType": "work_dispatch",
+  "payload": {
+    "dispatchId": "01ARZ3NDEKTSV4RRFFQ69G5FB1",
+    "issuer": "platform://deployment/primary",
+    "audience": "*",
+    "organizationId": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+    "instanceId": "instance-01",
+    "projectId": "project-01",
+    "workPackageId": "01ARZ3NDEKTSV4RRFFQ69G5FAX",
+    "workItemId": "01ARZ3NDEKTSV4RRFFQ69G5FAW",
+    "workItemVersion": 3,
+    "dependencyEligibility": {
+      "decision": "eligible",
+      "evaluatedAt": "2026-12-18T12:00:00Z",
+      "dependencies": []
+    },
+    "workflowSnapshot": {
+      "snapshotId": "01ARZ3NDEKTSV4RRFFQ69G5FAY",
+      "workflowId": "build",
+      "revision": 1,
+      "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    },
+    "configurationSnapshot": {
+      "snapshotId": "01ARZ3NDEKTSV4RRFFQ69G5FAZ",
+      "digest": "sha256:8888888888888888888888888888888888888888888888888888888888888888"
+    },
+    "authorizationContext": {
+      "contextId": "01ARZ3NDEKTSV4RRFFQ69G5FB0",
+      "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "policyRevision": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+    "operation": "execution.dispatch",
+    "initiatingPrincipal": {
+      "kind": "human",
+      "id": "human-01"
+    },
+    "idempotencyKey": "dispatch-command-01",
+    "issuedAt": "2026-12-18T12:00:00Z",
+    "expiresAt": "2026-12-18T12:05:00Z",
+    "revocationEpoch": 0
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "canonicalization": "RFC8785",
+    "keyId": "platform-2026-01",
+    "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  }
+}
