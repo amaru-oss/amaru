@@ -450,59 +450,6 @@
       "source": "protocol/fixtures/types/CreateTeam.valid.json"
     },
     {
-      "file": "api/v1/CreateWorkflow/invalid-empty-name.json",
-      "schema": "CreateWorkflow.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "minLength@/name",
-      "source": "protocol/fixtures/types/CreateWorkflow.invalid-empty-name.json"
-    },
-    {
-      "file": "api/v1/CreateWorkflow/invalid-input-on-agent-step.json",
-      "schema": "CreateWorkflow.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "condition@/steps/0",
-      "source": "protocol/fixtures/types/CreateWorkflow.invalid-input-on-agent-step.json"
-    },
-    {
-      "file": "api/v1/CreateWorkflow/invalid-input-without-capability.json",
-      "schema": "CreateWorkflow.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/steps/0",
-      "source": "protocol/fixtures/types/CreateWorkflow.invalid-input-without-capability.json"
-    },
-    {
-      "file": "api/v1/CreateWorkflow/invalid-step-type.json",
-      "schema": "CreateWorkflow.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "enum@/steps/0/type",
-      "source": "protocol/fixtures/types/CreateWorkflow.invalid-step-type.json"
-    },
-    {
-      "file": "api/v1/CreateWorkflow/valid-capability-input.json",
-      "schema": "CreateWorkflow.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/CreateWorkflow.valid-capability-input.json"
-    },
-    {
-      "file": "api/v1/CreateWorkflow/valid-full.json",
-      "schema": "CreateWorkflow.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/CreateWorkflow.valid-full.json"
-    },
-    {
-      "file": "api/v1/CreateWorkflow/valid.json",
-      "schema": "CreateWorkflow.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/CreateWorkflow.valid.json"
-    },
-    {
       "file": "api/v1/CreateWorkItem/invalid-dependency-id.json",
       "schema": "CreateWorkItem.json",
       "kind": "invalid",
@@ -562,6 +509,59 @@
       "kind": "valid",
       "expect": "valid",
       "source": "protocol/fixtures/types/CreateWorkPackage.valid.json"
+    },
+    {
+      "file": "api/v1/CreateWorkflow/invalid-empty-name.json",
+      "schema": "CreateWorkflow.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "minLength@/name",
+      "source": "protocol/fixtures/types/CreateWorkflow.invalid-empty-name.json"
+    },
+    {
+      "file": "api/v1/CreateWorkflow/invalid-input-on-agent-step.json",
+      "schema": "CreateWorkflow.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/steps/0",
+      "source": "protocol/fixtures/types/CreateWorkflow.invalid-input-on-agent-step.json"
+    },
+    {
+      "file": "api/v1/CreateWorkflow/invalid-input-without-capability.json",
+      "schema": "CreateWorkflow.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/steps/0",
+      "source": "protocol/fixtures/types/CreateWorkflow.invalid-input-without-capability.json"
+    },
+    {
+      "file": "api/v1/CreateWorkflow/invalid-step-type.json",
+      "schema": "CreateWorkflow.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "enum@/steps/0/type",
+      "source": "protocol/fixtures/types/CreateWorkflow.invalid-step-type.json"
+    },
+    {
+      "file": "api/v1/CreateWorkflow/valid-capability-input.json",
+      "schema": "CreateWorkflow.json",
+      "kind": "valid",
+      "expect": "valid",
+      "source": "protocol/fixtures/types/CreateWorkflow.valid-capability-input.json"
+    },
+    {
+      "file": "api/v1/CreateWorkflow/valid-full.json",
+      "schema": "CreateWorkflow.json",
+      "kind": "valid",
+      "expect": "valid",
+      "source": "protocol/fixtures/types/CreateWorkflow.valid-full.json"
+    },
+    {
+      "file": "api/v1/CreateWorkflow/valid.json",
+      "schema": "CreateWorkflow.json",
+      "kind": "valid",
+      "expect": "valid",
+      "source": "protocol/fixtures/types/CreateWorkflow.valid.json"
     },
     {
       "file": "api/v1/DecideApproval/invalid-missing-digest.json",
@@ -1315,19 +1315,6 @@
       "expect": "valid"
     },
     {
-      "file": "api/v1/RuntimeTrustRecord/invalid-status.json",
-      "schema": "RuntimeTrustRecord.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "enum@/status"
-    },
-    {
-      "file": "api/v1/RuntimeTrustRecord/valid-active.json",
-      "schema": "RuntimeTrustRecord.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
       "file": "api/v1/RunWorkflow/invalid-no-idempotency-key.json",
       "schema": "RunWorkflow.json",
       "kind": "invalid",
@@ -1355,6 +1342,19 @@
       "kind": "valid",
       "expect": "valid",
       "source": "protocol/fixtures/types/RunWorkflow.valid.json"
+    },
+    {
+      "file": "api/v1/RuntimeTrustRecord/invalid-status.json",
+      "schema": "RuntimeTrustRecord.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "enum@/status"
+    },
+    {
+      "file": "api/v1/RuntimeTrustRecord/valid-active.json",
+      "schema": "RuntimeTrustRecord.json",
+      "kind": "valid",
+      "expect": "valid"
     },
     {
       "file": "api/v1/StepExecution/invalid-failed-without-error.json",
@@ -1528,44 +1528,6 @@
       "source": "protocol/fixtures/types/UpdateTeam.invalid-empty.json"
     },
     {
-      "file": "api/v1/UpdateWorkflow/invalid-empty.json",
-      "schema": "UpdateWorkflow.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "minProperties@/",
-      "source": "protocol/fixtures/types/UpdateWorkflow.invalid-empty.json"
-    },
-    {
-      "file": "api/v1/UpdateWorkflow/invalid-layout-node.json",
-      "schema": "UpdateWorkflow.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/layout/nodes/step-1",
-      "source": "protocol/fixtures/types/UpdateWorkflow.invalid-layout-node.json"
-    },
-    {
-      "file": "api/v1/UpdateWorkflow/invalid-no-expected-revision.json",
-      "schema": "UpdateWorkflow.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/",
-      "note": "ADR-0074 / owner decisions 2026-11-30: edits name the revision they were made against"
-    },
-    {
-      "file": "api/v1/UpdateWorkflow/valid-edges-layout.json",
-      "schema": "UpdateWorkflow.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/UpdateWorkflow.valid-edges-layout.json"
-    },
-    {
-      "file": "api/v1/UpdateWorkflow/valid.json",
-      "schema": "UpdateWorkflow.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/UpdateWorkflow.valid.json"
-    },
-    {
       "file": "api/v1/UpdateWorkItem/invalid-empty.json",
       "schema": "UpdateWorkItem.json",
       "kind": "invalid",
@@ -1633,6 +1595,44 @@
       "kind": "valid",
       "expect": "valid",
       "source": "protocol/fixtures/types/UpdateWorkPackage.valid.json"
+    },
+    {
+      "file": "api/v1/UpdateWorkflow/invalid-empty.json",
+      "schema": "UpdateWorkflow.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "minProperties@/",
+      "source": "protocol/fixtures/types/UpdateWorkflow.invalid-empty.json"
+    },
+    {
+      "file": "api/v1/UpdateWorkflow/invalid-layout-node.json",
+      "schema": "UpdateWorkflow.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/layout/nodes/step-1",
+      "source": "protocol/fixtures/types/UpdateWorkflow.invalid-layout-node.json"
+    },
+    {
+      "file": "api/v1/UpdateWorkflow/invalid-no-expected-revision.json",
+      "schema": "UpdateWorkflow.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/",
+      "note": "ADR-0074 / owner decisions 2026-11-30: edits name the revision they were made against"
+    },
+    {
+      "file": "api/v1/UpdateWorkflow/valid-edges-layout.json",
+      "schema": "UpdateWorkflow.json",
+      "kind": "valid",
+      "expect": "valid",
+      "source": "protocol/fixtures/types/UpdateWorkflow.valid-edges-layout.json"
+    },
+    {
+      "file": "api/v1/UpdateWorkflow/valid.json",
+      "schema": "UpdateWorkflow.json",
+      "kind": "valid",
+      "expect": "valid",
+      "source": "protocol/fixtures/types/UpdateWorkflow.valid.json"
     },
     {
       "file": "api/v1/UsageRecord/invalid-no-step-execution.json",
@@ -1710,149 +1710,6 @@
       "kind": "valid",
       "expect": "valid",
       "note": "ADR-0033: each number carries its own source"
-    },
-    {
-      "file": "api/v1/Workflow/invalid-agent-id-on-tool-step.json",
-      "schema": "Workflow.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "condition@/steps/0",
-      "source": "protocol/fixtures/types/Workflow.invalid-agent-id-on-tool-step.json"
-    },
-    {
-      "file": "api/v1/Workflow/invalid-agent-no-prompt.json",
-      "schema": "Workflow.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/steps/0",
-      "source": "protocol/fixtures/types/Workflow.invalid-agent-no-prompt.json"
-    },
-    {
-      "file": "api/v1/Workflow/invalid-capability-on-agent.json",
-      "schema": "Workflow.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "condition@/steps/0",
-      "source": "protocol/fixtures/types/Workflow.invalid-capability-on-agent.json"
-    },
-    {
-      "file": "api/v1/Workflow/invalid-edge-half-port.json",
-      "schema": "Workflow.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "dependentRequired@/edges/0",
-      "source": "protocol/fixtures/types/Workflow.invalid-edge-half-port.json"
-    },
-    {
-      "file": "api/v1/Workflow/invalid-legacy-id.json",
-      "schema": "Workflow.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "pattern@/id",
-      "note": "ADR-0074 / owner decisions 2026-11-30: Workflow ids are slugs"
-    },
-    {
-      "file": "api/v1/Workflow/invalid-status.json",
-      "schema": "Workflow.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "enum@/status",
-      "source": "protocol/fixtures/types/Workflow.invalid-status.json"
-    },
-    {
-      "file": "api/v1/Workflow/invalid-step-no-id.json",
-      "schema": "Workflow.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/steps/0",
-      "source": "protocol/fixtures/types/Workflow.invalid-step-no-id.json"
-    },
-    {
-      "file": "api/v1/Workflow/valid-agent-step.json",
-      "schema": "Workflow.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/Workflow.valid-agent-step.json"
-    },
-    {
-      "file": "api/v1/Workflow/valid-capability-step.json",
-      "schema": "Workflow.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/Workflow.valid-capability-step.json"
-    },
-    {
-      "file": "api/v1/Workflow/valid-empty.json",
-      "schema": "Workflow.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/Workflow.valid-empty.json"
-    },
-    {
-      "file": "api/v1/Workflow/valid-graph.json",
-      "schema": "Workflow.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/Workflow.valid-graph.json"
-    },
-    {
-      "file": "api/v1/Workflow/valid.json",
-      "schema": "Workflow.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/Workflow.valid.json"
-    },
-    {
-      "file": "api/v1/WorkflowList/valid.json",
-      "schema": "WorkflowList.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/WorkflowList.valid.json"
-    },
-    {
-      "file": "api/v1/WorkflowStep/invalid-review-no-reviews.json",
-      "schema": "WorkflowStep.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/",
-      "source": "protocol/fixtures/types/WorkflowStep.invalid-review-no-reviews.json"
-    },
-    {
-      "file": "api/v1/WorkflowStep/invalid-tool-label.json",
-      "schema": "WorkflowStep.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "additionalProperties@/",
-      "note": "ADR-0074 / owner decisions 2026-11-30: the tool display label was removed"
-    },
-    {
-      "file": "api/v1/WorkflowStep/invalid-trigger.json",
-      "schema": "WorkflowStep.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "condition@/type",
-      "note": "ADR-0074 / owner decisions 2026-11-30: trigger is a StepExecution type, not a Workflow step"
-    },
-    {
-      "file": "api/v1/WorkflowStep/valid-approval.json",
-      "schema": "WorkflowStep.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/WorkflowStep.valid-approval.json"
-    },
-    {
-      "file": "api/v1/WorkflowStep/valid-review.json",
-      "schema": "WorkflowStep.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/WorkflowStep.valid-review.json"
-    },
-    {
-      "file": "api/v1/WorkflowStep/valid-team-agent.json",
-      "schema": "WorkflowStep.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/WorkflowStep.valid-team-agent.json"
     },
     {
       "file": "api/v1/WorkItem/invalid-agent-owner.json",
@@ -2014,6 +1871,149 @@
       "source": "protocol/fixtures/types/WorkPackageList.valid.json"
     },
     {
+      "file": "api/v1/Workflow/invalid-agent-id-on-tool-step.json",
+      "schema": "Workflow.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/steps/0",
+      "source": "protocol/fixtures/types/Workflow.invalid-agent-id-on-tool-step.json"
+    },
+    {
+      "file": "api/v1/Workflow/invalid-agent-no-prompt.json",
+      "schema": "Workflow.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/steps/0",
+      "source": "protocol/fixtures/types/Workflow.invalid-agent-no-prompt.json"
+    },
+    {
+      "file": "api/v1/Workflow/invalid-capability-on-agent.json",
+      "schema": "Workflow.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/steps/0",
+      "source": "protocol/fixtures/types/Workflow.invalid-capability-on-agent.json"
+    },
+    {
+      "file": "api/v1/Workflow/invalid-edge-half-port.json",
+      "schema": "Workflow.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "dependentRequired@/edges/0",
+      "source": "protocol/fixtures/types/Workflow.invalid-edge-half-port.json"
+    },
+    {
+      "file": "api/v1/Workflow/invalid-legacy-id.json",
+      "schema": "Workflow.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/id",
+      "note": "ADR-0074 / owner decisions 2026-11-30: Workflow ids are slugs"
+    },
+    {
+      "file": "api/v1/Workflow/invalid-status.json",
+      "schema": "Workflow.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "enum@/status",
+      "source": "protocol/fixtures/types/Workflow.invalid-status.json"
+    },
+    {
+      "file": "api/v1/Workflow/invalid-step-no-id.json",
+      "schema": "Workflow.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/steps/0",
+      "source": "protocol/fixtures/types/Workflow.invalid-step-no-id.json"
+    },
+    {
+      "file": "api/v1/Workflow/valid-agent-step.json",
+      "schema": "Workflow.json",
+      "kind": "valid",
+      "expect": "valid",
+      "source": "protocol/fixtures/types/Workflow.valid-agent-step.json"
+    },
+    {
+      "file": "api/v1/Workflow/valid-capability-step.json",
+      "schema": "Workflow.json",
+      "kind": "valid",
+      "expect": "valid",
+      "source": "protocol/fixtures/types/Workflow.valid-capability-step.json"
+    },
+    {
+      "file": "api/v1/Workflow/valid-empty.json",
+      "schema": "Workflow.json",
+      "kind": "valid",
+      "expect": "valid",
+      "source": "protocol/fixtures/types/Workflow.valid-empty.json"
+    },
+    {
+      "file": "api/v1/Workflow/valid-graph.json",
+      "schema": "Workflow.json",
+      "kind": "valid",
+      "expect": "valid",
+      "source": "protocol/fixtures/types/Workflow.valid-graph.json"
+    },
+    {
+      "file": "api/v1/Workflow/valid.json",
+      "schema": "Workflow.json",
+      "kind": "valid",
+      "expect": "valid",
+      "source": "protocol/fixtures/types/Workflow.valid.json"
+    },
+    {
+      "file": "api/v1/WorkflowList/valid.json",
+      "schema": "WorkflowList.json",
+      "kind": "valid",
+      "expect": "valid",
+      "source": "protocol/fixtures/types/WorkflowList.valid.json"
+    },
+    {
+      "file": "api/v1/WorkflowStep/invalid-review-no-reviews.json",
+      "schema": "WorkflowStep.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/",
+      "source": "protocol/fixtures/types/WorkflowStep.invalid-review-no-reviews.json"
+    },
+    {
+      "file": "api/v1/WorkflowStep/invalid-tool-label.json",
+      "schema": "WorkflowStep.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/",
+      "note": "ADR-0074 / owner decisions 2026-11-30: the tool display label was removed"
+    },
+    {
+      "file": "api/v1/WorkflowStep/invalid-trigger.json",
+      "schema": "WorkflowStep.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/type",
+      "note": "ADR-0074 / owner decisions 2026-11-30: trigger is a StepExecution type, not a Workflow step"
+    },
+    {
+      "file": "api/v1/WorkflowStep/valid-approval.json",
+      "schema": "WorkflowStep.json",
+      "kind": "valid",
+      "expect": "valid",
+      "source": "protocol/fixtures/types/WorkflowStep.valid-approval.json"
+    },
+    {
+      "file": "api/v1/WorkflowStep/valid-review.json",
+      "schema": "WorkflowStep.json",
+      "kind": "valid",
+      "expect": "valid",
+      "source": "protocol/fixtures/types/WorkflowStep.valid-review.json"
+    },
+    {
+      "file": "api/v1/WorkflowStep/valid-team-agent.json",
+      "schema": "WorkflowStep.json",
+      "kind": "valid",
+      "expect": "valid",
+      "source": "protocol/fixtures/types/WorkflowStep.valid-team-agent.json"
+    },
+    {
       "file": "control/v1/ApprovalDecisionReference/invalid-non-human-approver.json",
       "schema": "ApprovalDecisionReference.json",
       "kind": "invalid",
@@ -2115,6 +2115,19 @@
       "note": "Synthetic signature validates shape only; no real authorization is granted by this fixture."
     },
     {
+      "file": "control/v1/ExecutionConfigValue/invalid-literal-missing-value.json",
+      "schema": "ExecutionConfigValue.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "control/v1/ExecutionConfigValue/valid-secret-reference.json",
+      "schema": "ExecutionConfigValue.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
       "file": "control/v1/ExecutionConfigurationSnapshot/invalid-user-preference-source.json",
       "schema": "ExecutionConfigurationSnapshot.json",
       "kind": "invalid",
@@ -2136,19 +2149,6 @@
     {
       "file": "control/v1/ExecutionConfigurationSnapshot/valid-standalone-workflow-no-work.json",
       "schema": "ExecutionConfigurationSnapshot.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "control/v1/ExecutionConfigValue/invalid-literal-missing-value.json",
-      "schema": "ExecutionConfigValue.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "condition@/"
-    },
-    {
-      "file": "control/v1/ExecutionConfigValue/valid-secret-reference.json",
-      "schema": "ExecutionConfigValue.json",
       "kind": "valid",
       "expect": "valid"
     },
