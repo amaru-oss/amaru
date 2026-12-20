@@ -643,6 +643,191 @@ func TestWorkDispatchReceiptMatchesDispatch(t *testing.T) {
 	}
 }
 
+func TestRuntimeExecutionReportBindings(t *testing.T) {
+	b, err := os.ReadFile(filepath.Join("fixtures", "api", "v1", "RuntimeExecutionReport", "valid-report.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var r struct {
+		ReportID string `json:"reportId"`
+		PayloadFingerprint string `json:"payloadFingerprint"`
+		ProjectID string `json:"projectId"`
+		ExecutionID string `json:"executionId"`
+		ReportSequence int `json:"reportSequence"`
+		ExecutionSnapshot struct {
+			ID string `json:"id"`
+			ProjectID string `json:"projectId"`
+			WorkItemID string `json:"workItemId"`
+			WorkflowID string `json:"workflowId"`
+			Steps []struct {
+				StepExecutionID string `json:"stepExecutionId"`
+				AttemptID string `json:"attemptId"`
+				StepID string `json:"stepId"`
+				Input json.RawMessage `json:"input"`
+				Usage json.RawMessage `json:"usage"`
+			} `json:"steps"`
+		} `json:"executionSnapshot"`
+		Work *struct {
+			WorkItemID string `json:"workItemId"`
+		} `json:"work"`
+		Workflow *struct {
+			WorkflowID string `json:"workflowId"`
+		} `json:"workflow"`
+		AcceptedResult *struct {
+			StepExecutionID string `json:"stepExecutionId"`
+			AttemptID string `json:"attemptId"`
+			StepID string `json:"stepId"`
+		} `json:"acceptedResult"`
+		Events []struct {
+			SourceEventID string `json:"sourceEventId"`
+			SourceSequence int `json:"sourceSequence"`
+			StepID string `json:"stepId"`
+		} `json:"events"`
+		Usage []struct { StepExecutionID string `json:"stepExecutionId"`; AttemptID string `json:"attemptId"` } `json:"usage"`
+		ArtifactUploads []struct { StepExecutionID string `json:"stepExecutionId"`; AttemptID string `json:"attemptId"` } `json:"artifactUploads"`
+		Evidence []struct { StepExecutionID string `json:"stepExecutionId"`; AttemptID string `json:"attemptId"` } `json:"evidence"`
+		Completeness []struct { StepExecutionID string `json:"stepExecutionId"`; AttemptID string `json:"attemptId"` } `json:"completeness"`
+	}
+	if err := json.Unmarshal(b, &r); err != nil { t.Fatal(err) }
+	if r.ReportID == "" || r.PayloadFingerprint == "" || r.ReportSequence < 1 ||
+		r.ExecutionSnapshot.ID != r.ExecutionID || r.ExecutionSnapshot.ProjectID != r.ProjectID {
+		t.Fatal("Runtime report identity does not match its immutable Execution snapshot")
+	}
+	stepIDs := make(map[string]bool, len(r.ExecutionSnapshot.Steps))
+	attempts := make(map[string]string, len(r.ExecutionSnapshot.Steps))
+	for _, step := range r.ExecutionSnapshot.Steps {
+		if step.StepExecutionID == "" || step.StepID == "" || stepIDs[step.StepExecutionID] {
+			t.Fatalf("missing or duplicate Step Execution identity %q", step.StepExecutionID)
+		}
+		if len(step.Input) != 0 || len(step.Usage) != 0 {
+			t.Fatal("Runtime report snapshot must omit raw Step inputs and Platform UsageRecords")
+		}
+		stepIDs[step.StepExecutionID] = true
+		attempts[step.StepExecutionID] = step.AttemptID
+	}
+	if r.Work != nil && r.Work.WorkItemID != r.ExecutionSnapshot.WorkItemID {
+		t.Fatal("Work reference does not match Execution snapshot")
+	}
+	if r.Workflow != nil && r.Workflow.WorkflowID != r.ExecutionSnapshot.WorkflowID {
+		t.Fatal("Workflow reference does not match Execution snapshot")
+	}
+	if r.AcceptedResult != nil {
+		found := false
+		for _, step := range r.ExecutionSnapshot.Steps {
+			if step.StepExecutionID == r.AcceptedResult.StepExecutionID &&
+				step.StepID == r.AcceptedResult.StepID && step.AttemptID == r.AcceptedResult.AttemptID {
+				found = true
+			}
+		}
+		if !found { t.Fatal("accepted-result attestation does not bind to a Step Execution snapshot") }
+	}
+	lastSequence := 0
+	eventIDs := map[string]bool{}
+	for _, event := range r.Events {
+		if event.SourceSequence <= lastSequence || event.SourceEventID == "" || eventIDs[event.SourceEventID] {
+			t.Fatal("Runtime Events must have unique identities and increasing per-Execution source sequence")
+		}
+		if event.StepID != "" {
+			found := false
+			for _, step := range r.ExecutionSnapshot.Steps { if step.StepID == event.StepID { found = true } }
+			if !found { t.Fatalf("Event references unknown Step %q", event.StepID) }
+		}
+		lastSequence = event.SourceSequence
+		eventIDs[event.SourceEventID] = true
+	}
+	checkAttempt := func(stepExecutionID, attemptID string) {
+		t.Helper()
+		if !stepIDs[stepExecutionID] || attempts[stepExecutionID] != attemptID {
+			t.Fatalf("report capture references unknown Step Execution/attempt %q/%q", stepExecutionID, attemptID)
+		}
+	}
+	for _, item := range r.Usage { checkAttempt(item.StepExecutionID, item.AttemptID) }
+	for _, item := range r.ArtifactUploads { checkAttempt(item.StepExecutionID, item.AttemptID) }
+	for _, item := range r.Evidence { checkAttempt(item.StepExecutionID, item.AttemptID) }
+	for _, item := range r.Completeness { if item.StepExecutionID != "" { checkAttempt(item.StepExecutionID, item.AttemptID) } }
+}
+
+func TestPlatformIngestionReceiptMatchesRuntimeReport(t *testing.T) {
+	read := func(path string, target any) {
+		t.Helper()
+		b, err := os.ReadFile(filepath.Join("fixtures", "api", "v1", path))
+		if err != nil { t.Fatal(err) }
+		if err := json.Unmarshal(b, target); err != nil { t.Fatal(err) }
+	}
+	var report struct {
+		ReportID string `json:"reportId"`
+		PayloadFingerprint string `json:"payloadFingerprint"`
+		RuntimeID string `json:"runtimeId"`
+		RuntimeAudience string `json:"runtimeAudience"`
+		ProjectID string `json:"projectId"`
+		ExecutionID string `json:"executionId"`
+		ReportSequence int `json:"reportSequence"`
+		Events []struct { SourceEventID string `json:"sourceEventId"` } `json:"events"`
+		ArtifactUploads []struct { UploadRef string `json:"uploadRef"` } `json:"artifactUploads"`
+	}
+	var receipt struct {
+		ReportID string `json:"reportId"`
+		PayloadFingerprint string `json:"payloadFingerprint"`
+		RuntimeID string `json:"runtimeId"`
+		RuntimeAudience string `json:"runtimeAudience"`
+		ProjectID string `json:"projectId"`
+		ExecutionID string `json:"executionId"`
+		ReportSequence int `json:"reportSequence"`
+		Outcome string `json:"outcome"`
+		ProjectJournalCursor int `json:"projectJournalCursor"`
+		EventCursors []struct { SourceEventID string `json:"sourceEventId"`; ProjectCursor int `json:"projectCursor"` } `json:"eventCursors"`
+		ArtifactVersions []struct { UploadRef string `json:"uploadRef"` } `json:"artifactVersions"`
+	}
+	read("RuntimeExecutionReport/valid-report.json", &report)
+	read("PlatformIngestionReceipt/valid-captured.json", &receipt)
+	if receipt.Outcome != "captured" || receipt.ReportID != report.ReportID ||
+		receipt.PayloadFingerprint != report.PayloadFingerprint || receipt.RuntimeID != report.RuntimeID ||
+		receipt.RuntimeAudience != report.RuntimeAudience || receipt.ProjectID != report.ProjectID ||
+		receipt.ExecutionID != report.ExecutionID || receipt.ReportSequence != report.ReportSequence ||
+		receipt.ProjectJournalCursor < 0 {
+		t.Fatal("Platform receipt does not identify the exact captured Runtime report")
+	}
+	cursors := map[string]int{}
+	for _, item := range receipt.EventCursors { cursors[item.SourceEventID] = item.ProjectCursor }
+	for _, event := range report.Events {
+		if cursors[event.SourceEventID] == 0 { t.Fatalf("receipt lacks Project cursor for source Event %q", event.SourceEventID) }
+	}
+	artifactRefs := map[string]bool{}
+	for _, item := range receipt.ArtifactVersions { artifactRefs[item.UploadRef] = true }
+	for _, artifact := range report.ArtifactUploads {
+		if !artifactRefs[artifact.UploadRef] { t.Fatalf("receipt lacks verified Artifact version for upload %q", artifact.UploadRef) }
+	}
+}
+
+func TestExecutionEvidenceCarriesRuntimeAndProjectProvenance(t *testing.T) {
+	b, err := os.ReadFile(filepath.Join("fixtures", "api", "v1", "ExecutionEvidence", "valid-runtime-captured-snapshot.json"))
+	if err != nil { t.Fatal(err) }
+	var e struct {
+		Metadata struct {
+			ProjectJournalCursor int `json:"projectJournalCursor"`
+			RuntimeReports []struct {
+				ReportID string `json:"reportId"`
+				RuntimeID string `json:"runtimeId"`
+				ReportSequence int `json:"reportSequence"`
+				PayloadFingerprint string `json:"payloadFingerprint"`
+			} `json:"runtimeReports"`
+			Steps []struct { StepExecutionID string `json:"stepExecutionId"`; AttemptID string `json:"attemptId"` } `json:"steps"`
+			Events []struct { Seq int `json:"seq"`; SourceEventID string `json:"sourceEventId"` } `json:"events"`
+		} `json:"metadata"`
+	}
+	if err := json.Unmarshal(b, &e); err != nil { t.Fatal(err) }
+	if e.Metadata.ProjectJournalCursor != 42 || len(e.Metadata.RuntimeReports) != 1 ||
+		e.Metadata.RuntimeReports[0].ReportID == "" || e.Metadata.RuntimeReports[0].RuntimeID == "" ||
+		e.Metadata.RuntimeReports[0].ReportSequence != 1 || e.Metadata.RuntimeReports[0].PayloadFingerprint == "" {
+		t.Fatal("Evidence metadata is missing Runtime report provenance or Project cursor")
+	}
+	if len(e.Metadata.Steps) != 1 || e.Metadata.Steps[0].StepExecutionID == "" ||
+		e.Metadata.Steps[0].AttemptID == "" || len(e.Metadata.Events) != 1 ||
+		e.Metadata.Events[0].Seq != 1 || e.Metadata.Events[0].SourceEventID == "" {
+		t.Fatal("Evidence Step/Event attribution is incomplete")
+	}
+}
+
 // Fixtures are shared by every consumer, so they must carry no secret values
 // and none of the prototype's names.
 func TestFixturesHaveNoSecretsOrPrototypeNames(t *testing.T) {
