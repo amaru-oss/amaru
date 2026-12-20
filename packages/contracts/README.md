@@ -11,7 +11,7 @@ License: Apache-2.0 for contract packages is decided in [ADR-0026](../../docs/ar
 | Path | Content |
 |---|---|
 | `openapi/openapi.yaml` | OpenAPI 3.1, routes under `/v1` (29 paths, 44 operations). Shapes are `$ref`s into `schemas/`. |
-| `schemas/*.json` | JSON Schema 2020-12, one file per type: resources, requests, Approval, Policy, Grant, Principal, usage, Runtime/Host trust. |
+| `schemas/*.json` | JSON Schema 2020-12, one file per type: resources, requests, Approval, Policy, Grant, Principal, usage, Runtime/Host trust and authorization. |
 | `schemas/events/*.json` | Event stream frames (`Hello`, `ResyncRequired`, `Event` and each event type). |
 | `schemas/provider/*.json` | External Provider protocol `amaru.provider/v1` (stdio, one JSON object per line). |
 | `proto/amaru/worker/v1/worker.proto` | Worker protocol `amaru.worker.v1` (WebSocket + Protobuf, [ADR-0029](../../docs/architecture/adr/0029-worker-protocol-over-websocket-and-protobuf.md)); design in [WORKER_PROTOCOL](../../docs/architecture/WORKER_PROTOCOL.md). |
@@ -23,6 +23,8 @@ License: Apache-2.0 for contract packages is decided in [ADR-0026](../../docs/ar
 | `contract_test.go` | Structural checks: unique `$id`s, every `$ref` resolves, unique `operationId`s, no prototype names. |
 
 ## Decisions made in this package
+
+- **Authorization and Assignment authority (ADR-0078/0088):** AuthorizationContext is a Platform-issued, Runtime-audience payload referencing the final Policy decision, standing Grants and exact Evidence-bound Approvals. AuthorizationRevocation is a separate ordered Runtime-audience stream. AssignmentAuthorization is a Runtime-issued attenuation for one Host/Assignment/Lease and one Capability/resource; it does not expose the source context or Grant/Approval records to the Host. These schemas describe logical payloads, not token or signature formats.
 
 - **Runtime/Host trust (ADR-0087):** `RuntimeTrustProjection` is a complete Platform-to-Runtime snapshot for one Runtime audience; `RuntimeTrustChange` is an ordered full-record replacement. `RuntimeTrustRecord`, `HostTrustRecord`, `MachineKeyIdentity` and `TrustRevocation` represent administrative trust only. They do not authorize Capabilities and contain no private keys, secret values or reusable credentials. Consumers must enforce cross-record and temporal invariants in addition to JSON Schema validation: Runtime audience equals `runtime.runtimeId`; Platform issuer and instance IDs match; every Host belongs to an Organization in the Runtime scope; every Host allowlisted Project belongs to that Organization; Runtime/Host/key IDs are unique; `expiresAt` is later than `issuedAt`; revocation tombstones cannot contradict active records; trust-change sequences are contiguous; and a subject's registration revision advances. Replayed `changeId` values are idempotent only for the same content. The canonical public-key encoding used to calculate fingerprints, signature algorithms and key-rotation overlap remain security-profile decisions.
 
@@ -52,6 +54,8 @@ These shapes are decided and have fixtures (an Approval and its decision, a repl
 | The guard wired to a complete composed Platform router | WP-M2-03 ([#11](https://github.com/rluders/amaru/issues/11)), M3; a complete public API is not yet composed |
 | Plugin manifest schema | M6 |
 | Runtime enrollment/proof-of-possession and Host challenge endpoints | Runtime/Platform integration work; trust schemas exist, but transport and credential mechanics remain deferred |
+| Authorization Context issuance and revocation stream producer/consumer | Platform/Runtime integration; logical schemas exist, but authenticated delivery, recovery and enforcement are not implemented |
+| Protobuf mapping for AssignmentAuthorization | Runtime/Host contract follow-up; the logical schema exists, but the Worker Assignment message does not yet carry it |
 | Identity endpoints | M7 |
 | Routes for Grants, Policy evaluation, usage roll-ups, Skills, templates, hooks, intake | later features; shapes for Grant, Policy and usage exist, routes do not |
 | Receiver behavior for unknown Worker `oneof` bodies across minor versions; `bytes` vs `Struct` for `inputs_json` | open points of [WORKER_PROTOCOL §8](../../docs/architecture/WORKER_PROTOCOL.md#8-open-points-for-the-runtimehost-contract-reconciliation) |
@@ -111,7 +115,7 @@ One corpus, two consumers: `fixtures_test.go` (Go) and `test/fixtures.test.ts` (
 | `note` | Required for `forward-compat`; used where the reason is a decision (ADR-0033, ADR-0044, ADR-0048). |
 | `source` | For imported fixtures, the prototype path (see [PROVENANCE](PROVENANCE.md)). |
 
-Counts at this commit: 396 fixtures (179 valid, 210 invalid, 1 forward-compat, 6 malformed); 208 re-validated from the prototype, 188 new. The new ones cover Runtime/Host trust records, key identities, revocation tombstones and snapshot/change envelopes; Approval (states, decision, voiding and replacement, mismatched outcome, bad digest, agent requester without sponsor), `DecideApproval`, Principal (Trigger with and without sponsor), `PolicyRequest`, `PolicyDecision` (allow, `require_approval`, `policy.explicit_deny`, `policy.uncovered`, `needs_grant` rejected as a decision), `Grant`, usage (each number with its source, unknown never zero, cost as a decimal string with currency), Step Execution `timed_out`, `interrupted` and `refused`, the events added in WRK-003 and ADR-0033/0036/0044/0048, `ResyncRequired` and the `Frame`, and the Worker envelope (assignment with Lease and fencing token, renew, revoke, reject, result with usage, result failed on timeout, two bodies set, bad enum, bad number, bad timestamp, truncated JSON).
+Counts at this commit: 402 fixtures (182 valid, 213 invalid, 1 forward-compat, 6 malformed); 208 re-validated from the prototype, 194 new. The new ones cover Authorization Context, authorization revocation, Assignment attenuation, Runtime/Host trust records, key identities, revocation tombstones and snapshot/change envelopes; Approval (states, decision, voiding and replacement, mismatched outcome, bad digest, agent requester without sponsor), `DecideApproval`, Principal (Trigger with and without sponsor), `PolicyRequest`, `PolicyDecision` (allow, `require_approval`, `policy.explicit_deny`, `policy.uncovered`, `needs_grant` rejected as a decision), `Grant`, usage (each number with its source, unknown never zero, cost as a decimal string with currency), Step Execution `timed_out`, `interrupted` and `refused`, the events added in WRK-003 and ADR-0033/0036/0044/0048, `ResyncRequired` and the `Frame`, and the Worker envelope (assignment with Lease and fencing token, renew, revoke, reject, result with usage, result failed on timeout, two bodies set, bad enum, bad number, bad timestamp, truncated JSON).
 
 Checks beyond validation: every area in the list in `TestEveryAreaIsCovered` has at least one valid and one invalid fixture; no file name differs only by case (the corpus must check out on macOS and Windows); a scan rejects secret-like values (private keys, common token prefixes, `password`/`token` assignments) and the prototype names.
 
