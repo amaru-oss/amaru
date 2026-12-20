@@ -4,7 +4,7 @@ Status: **accepted semantic design under ADR-0091**. This document defines the l
 
 ## 1. Design rules
 
-1. Every cross-product message has one semantic producer and one authority owner.
+1. Every cross-product message has one producer, one consumer and an explicit domain authority owner; producer and authority may be different products.
 2. Scope is explicit. Organization, Project, Work, Workflow, Execution, Step, attempt, Host and plugin identities are not inferred from ambient environment, repository path, labels or caller-supplied names.
 3. Trust, authorization, dispatch, execution result and durable capture are separate facts and separate envelopes.
 4. Immutable references carry revision/digest identity. A mutable identifier alone is not a reproducible execution input.
@@ -211,7 +211,7 @@ Idempotency is scoped to the operation. A Work command key is not an Execution r
 
 - All product-to-product and Host-to-Runtime messages authenticate the source and audience.
 - Scope is explicit and minimally attenuated.
-- No secret values, private keys, access tokens or raw authorization contexts appear in schemas, fixtures, Events, logs or Evidence.
+- No secret values, private keys or access tokens appear in schemas or fixtures. Raw Authorization Contexts are not embedded in unrelated Events, logs or Evidence; those surfaces carry only the minimum authorized reference/digest.
 - Unknown-field and enum handling is direction-specific and documented; Protobuf parser behavior alone is not the compatibility policy.
 - Major-version and additive-change rules from ADR-0025/0083 apply. Package 0.x does not permit a breaking change within wire v1.
 - Shared positive/negative/compatibility fixtures are consumed by every producer/consumer language. Stateful behavior also requires integration/fault tests.
