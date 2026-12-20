@@ -1,6 +1,6 @@
 # Worker / Execution Host Protocol `amaru.worker.v1`
 
-Status: **Draft contract; canonical Protobuf source and Worker fixtures exist** in `packages/contracts`. No running Runtime endpoint or cross-product conformance is claimed by this document. The canonical source is `packages/contracts/proto/amaru/worker/v1/worker.proto`; update that file, not a parallel schema copy. The protocol remains subject to the accepted Platform/Runtime ownership boundary in ADR-0082.
+Status: **Draft contract; canonical Protobuf source and Worker fixtures exist** in `packages/contracts`. No running Runtime endpoint or cross-product conformance is claimed by this document. The canonical source is `packages/contracts/proto/amaru/worker/v1/worker.proto`; update that file, not a parallel schema copy. In the tables below, W means Execution Host (the existing wire term is Worker) and R means Runtime.
 
 Applies [ADR-0029](adr/0029-worker-protocol-over-websocket-and-protobuf.md) (WebSocket + Protobuf, package `amaru.worker.v1`), [ADR-0024](adr/0024-remote-worker-registration-identity-and-delivery.md) (Host enrollment, Ed25519 identity, revision and secrets), [ADR-0042](adr/0042-durable-execution-with-explicit-restart-semantics.md), [ADR-0044](adr/0044-restart-semantics-clarifications-from-the-m1-spike.md) and [ADR-0082](adr/0082-runtime-owns-execution-host-assignment-and-lease.md). Platform remains authoritative for Host enrollment/trust; Runtime is the operational protocol peer and owns Host sessions, Assignments, Leases, fencing and result disposition. Contracts owns the wire definition. Lifecycle: [EXECUTION_ENVIRONMENTS §3](EXECUTION_ENVIRONMENTS.md#3-worker-lifecycle-and-protocol-draft).
 
@@ -23,7 +23,7 @@ Large payloads (Artifacts, logs over a threshold) do not use this socket. Upload
 
 - **Application acks.** `Envelope.message_id` is strictly increasing per sender and session; `ack_id` is the highest received. On reconnect the Host sends `Hello.session_id` and `last_ack_id`; Runtime resends unacknowledged messages (ADR-0029).
 - **Attempt identity.** `attempt_id` scopes results and events. A second `Result` for the same `attempt_id` gets `RESULT_DISPOSITION_DUPLICATE` and changes nothing.
-- **Fencing.** `Lease.fencing_token` increases on every lease of a Step. `Result`, `StepEvents`, `LeaseRenew` and `SecretDelivery` carry it. A message with a token below the Step's current one is rejected; for a `Result` Runtime answers `RESULT_DISPOSITION_REJECTED_STALE` and records the stale-result fact for Platform ingestion (ADR-0044 point 4). The Worker must stop work on `LeaseRevoked`.
+- **Fencing.** `Lease.fencing_token` increases on every lease of a Step. `Result`, `StepEvents`, `LeaseRenew` and `SecretDelivery` carry it. A message with a token below the Step's current one is rejected; for a `Result` Runtime answers `RESULT_DISPOSITION_REJECTED_STALE` and records the stale-result fact for Platform ingestion (ADR-0044 point 4). The Host must stop work on `LeaseRevoked`.
 - **Side-effect keys.** `Assignment.idempotency_key` is Runtime-issued and stable across attempts of the same Step; it is the key the Capability must pass to anything externally visible. `capability_idempotent` reflects the Capability catalog flag used by Runtime under Platform policy ([ADR-0042](adr/0042-durable-execution-with-explicit-restart-semantics.md)); the Host does not decide retries.
 - **Attempts.** Runtime applies attempt/recovery semantics under the applicable Platform Policy (ADR-0044 point 5), not a protocol field. `RESULT_OUTCOME_FAILED` is a reported failure; interruption, timeout and lease loss are Runtime-observed and may have no Host `Result`.
 - **Timeouts.** `Assignment.deadline` is informative for the Worker; Runtime enforces `timed_out` (ADR-0044 point 3).
@@ -32,7 +32,7 @@ Large payloads (Artifacts, logs over a threshold) do not use this socket. Upload
 
 The embedded Worker uses the same `Envelope` messages over an in-process, ordered, reliable channel. Differences, all deliberate:
 - No WebSocket framing, TLS, enrollment or key challenge: the process boundary is the trust boundary; `Hello`/`Welcome` still run so version negotiation and `Manifest` are exercised by the same code.
-- The embedded Host lives and dies with Runtime: after a Runtime restart its `running` Steps are recovered under ([ADR-0044](adr/0044-restart-semantics-clarifications-from-the-m1-spike.md) point 2). Acks and resume (`last_ack_id`) therefore do not span restarts for it.
+- The embedded Host lives and dies with Runtime: after a Runtime restart its `running` Steps are recovered under [ADR-0044](adr/0044-restart-semantics-clarifications-from-the-m1-spike.md) point 2. Acks and resume (`last_ack_id`) therefore do not span restarts for it.
 - Messages are still encoded (or at least pass through the same types) so the in-process path cannot drift from the wire path; conformance fixtures run against both ([CONTRACT_VERSIONING](CONTRACT_VERSIONING.md)).
 
 ## 4. Security notes
@@ -44,12 +44,9 @@ The embedded Worker uses the same `Envelope` messages over an in-process, ordere
 - Platform owns Policy, Grants and Approval decisions. Runtime validates the bounded authorization context and attenuates it to the exact Assignment/Lease; the Host receives only the minimum authorized context and never evaluates Policy or receives a reusable Project-wide credential (EXECUTION_ENVIRONMENTS §3).
 - Unknown fields are ignored by receivers; unknown `oneof` bodies produce `ERROR_CODE_MALFORMED` only if the version was negotiated as equal, otherwise they are skipped (additive evolution, [ADR-0025](adr/0025-api-and-protocol-versioning-policy.md)). Exact behavior is a decision for the M2 contract work.
 
-## 5. Schema draft
+## 5. Canonical schema source
 
-Source for the Protobuf below was extracted unchanged and checked with `buf` 1.69.0 on 2026-10-26 (`buf lint` with the `STANDARD` rule set, and `buf build`; both exit 0, no findings) from a scratch module with the path `amaru/worker/v1/worker.proto`. No `buf.yaml` is committed.
-
-```protobuf
-syntax = "proto3";
+The canonical Protobuf schema is `packages/contracts/proto/amaru/worker/v1/worker.proto`. This guide intentionally does not duplicate the full message definitions; duplicated schema text drifted from the canonical file (including the UsageReport shape and Runtime ownership). Change the canonical `.proto`, update the shared Worker fixtures and run `make contracts-proto` as part of the contract PR. The repository has a committed `buf.yaml` and `baseline/worker-v1.binpb`; see [CONTRACT_VERSIONING](CONTRACT_VERSIONING.md). No Protobuf field or wire behavior is changed by this document.syntax = "proto3";
 
 package amaru.worker.v1;
 
@@ -333,23 +330,9 @@ enum ErrorCode {
 }
 ```
 
-## 6. Fixtures (examples, JSON form)
+## 6. Fixtures
 
-Fixtures are shown in Protobuf JSON mapping. They are synthetic, hold no secrets and contain placeholders only. Valid and invalid pairs ship with the M2 contract package; the list here is the required minimum.
-
-```json
-{"messageId": "1", "hello": {"protocolVersions": ["amaru.worker.v1"], "workerId": "", "enrollmentToken": "<one-time-token>", "publicKey": "<base64-ed25519-public-key>", "workerVersion": "0.1.0", "manifest": {"os": "windows", "architecture": "amd64", "tools": [{"name": "git", "version": "2.45"}], "capabilities": ["repo.checkout"], "labels": {"pool": "build"}, "slots": 2, "sandboxSupported": false}}}
-```
-
-```json
-{"messageId": "7", "ackId": "6", "assignment": {"executionId": "<execution-id>", "stepId": "build", "attemptId": "<attempt-id>", "capability": "build.run", "inputsJson": "<base64-json>", "revision": {"repository": "<remote-url>", "commitSha": "<40-hex>", "credentialSecretRef": "repo-token"}, "lease": {"leaseId": "<lease-id>", "fencingToken": "3", "expiresAt": "2026-10-26T12:00:30Z"}, "idempotencyKey": "<key>", "capabilityIdempotent": true}}
-```
-
-```json
-{"messageId": "12", "result": {"attemptId": "<attempt-id>", "fencingToken": "2", "outcome": "RESULT_OUTCOME_SUCCEEDED"}}
-```
-
-The last one is **valid on the wire but must be answered** with `RESULT_DISPOSITION_REJECTED_STALE` when the Step's current token is 3. Invalid fixtures required: missing `attempt_id`; `Hello` with no `protocol_versions`; a `SecretDelivery` inside an `Assignment`-only phase; `Result` after `LeaseRelease`; frame with `message_id` going backwards.
+The canonical shared corpus is `packages/contracts/fixtures/worker/v1`, indexed by `packages/contracts/fixtures/manifest.json` and consumed by the Go and TypeScript fixture suites. It contains positive and negative protocol examples; do not maintain a second list of executable fixture payloads in this guide. The corpus validates message shape, not Runtime session behavior, Lease fencing, secret isolation or end-to-end result acknowledgement. Those require Runtime/Host conformance and fault tests.
 
 ## 7. Evidence levels
 
@@ -358,15 +341,18 @@ The last one is **valid on the wire but must be answered** with `RESULT_DISPOSIT
 | Messages cover handshake, enrollment challenge, offer, assignment, lease, events, result, cancel, secret delivery | Documented; **not validated** against a running Worker. |
 | In-process transport for the embedded Worker | **Integration-tested on Linux** for the implemented Go message subset: actual embedded Worker with a fake Runner over the in-process link and a JSON serialization stand-in. Assignment/result/cancel, duplicate results and immediate restart reconciliation are covered; see the [ENV-001 record](../validation/m3/2026-11-12-linux-env-001.md). WebSocket/Protobuf transport, enrollment and complete protocol behavior remain **not validated**. |
 | Idempotency and lease fields | Documented (§2); **not validated**. The spike exercised leases and fencing semantics (86/86 crash cases) but not these messages. |
-| `buf lint` | **Run, clean** on a scratch copy (command above). Not run in CI; no committed `buf` configuration. |
-| Schemas and fixtures reviewed | **Requires human review**. Fixtures are examples, not machine-validated. |
+| Protobuf lint/breaking checks | **Configured, not run in this review** | `packages/contracts/buf.yaml` and the committed Worker baseline exist; `make contracts-proto` is the documented check. |
+| Schemas and fixtures | **Present; not revalidated in this review** | Canonical `.proto`, manifest-driven Worker fixtures and Go/TypeScript consumers exist. |
 | Wire behavior (reconnect, NAT, proxy, Windows process trees) | **Not validated**; M5 spike ([ADR-0029](adr/0029-worker-protocol-over-websocket-and-protobuf.md)). |
 
-## 8. Open points for the M2 contract work
+## 8. Open points for the Runtime/Host contract reconciliation
 
-- Exact receiver behavior for unknown `oneof` bodies across minor versions.
+- Exact receiver behavior for unknown `oneof` bodies across negotiated protocol versions.
 - Whether `inputs_json`/`data_json` stay `bytes` or move to `google.protobuf.Struct`.
-- Chunking threshold for logs before an upload is required.
-- Where the `buf breaking` baseline is stored ([CONTRACT_VERSIONING](CONTRACT_VERSIONING.md)).
+- Chunking threshold and upload protocol for logs/Artifacts; Host uploads must be mediated by Runtime and Platform remains the Artifact/Evidence capture authority.
+- Explicit canonical Project identity and bounded Assignment authorization context; the current Assignment message does not carry these fields.
+- Platform-to-Runtime Host enrollment/trust projection, Runtime identity and revocation freshness.
+- Source sequence and ResultAck semantics after Runtime commits Execution state/outbox, distinct from Platform Project cursor assignment.
+- Negotiated heartbeat/Lease defaults and local/remote conformance across the Runtime endpoint.
 
 Related: [ADR-0029](adr/0029-worker-protocol-over-websocket-and-protobuf.md) · [ADR-0024](adr/0024-remote-worker-registration-identity-and-delivery.md) · [ADR-0042](adr/0042-durable-execution-with-explicit-restart-semantics.md) · [ADR-0044](adr/0044-restart-semantics-clarifications-from-the-m1-spike.md) · [EXECUTION_ENVIRONMENTS](EXECUTION_ENVIRONMENTS.md) · [WP-M1-06](WORK_PACKAGES.md#wp-m1-06-worker-protocol-schemas) (#7) · [WP-M1-02 report](investigations/2026-10-26-wp-m1-02-storage-and-execution.md) (#3).
