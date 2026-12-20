@@ -102,8 +102,8 @@ Execution Dispatch is distinct from Runtime Assignment. Platform authorizes the 
 |---|---|
 | Producer / consumer | Runtime → Execution Host |
 | Authority | Runtime owns Host session, Assignment, Lease, fencing, cancellation and accepted attempt disposition. Platform owns Host enrollment/trust and Policy. |
-| Required semantics | Worker v2 Assignment identity, canonical Project, Platform Dispatch, Execution/Step/attempt, exactly one Workflow or direct-input snapshot digest, configuration and resolved-input digests, Host audience, Capability/resources, Lease/fencing, idempotency, bounded Authorization Context reference/digest, Policy revision, operation, expiry and revocation epoch. |
-| Validation | Host authenticates Runtime and its enrolled identity; validates Project restrictions, audience, plan/configuration/input digests, Lease and attenuated scope. Authorization expiry cannot exceed Lease expiry. Runtime remains authoritative for Host trust, scheduling, fencing and result acceptance. |
+| Required semantics | Worker v2 Assignment identity, canonical Project, Platform Dispatch, Execution/Step/attempt, exactly one Workflow or direct-input snapshot digest, configuration and resolved-input digests, Host audience, Capability/resources, Lease/fencing, idempotency, bounded Authorization Context reference/digest, repeated Assignment/Project/Dispatch/Execution/Step/attempt/Lease/fencing/Capability binding, Policy revision, operation, expiry and revocation epoch. |
+| Validation | Host authenticates Runtime and its enrolled identity; validates every repeated Assignment/Lease identity field, Project restrictions, audience, plan/configuration/input digests, Lease and attenuated scope. Authorization expiry cannot exceed Lease expiry. Runtime remains authoritative for Host trust, scheduling, fencing and result acceptance. |
 | Must not contain | Full Platform Authorization Context, general Project session, secret values or a Grant ID treated as standalone authority. |
 | Idempotency | Assignment delivery/acceptance and Lease transitions have stable identities. Stale Lease/fencing tokens cannot commit results. |
 
