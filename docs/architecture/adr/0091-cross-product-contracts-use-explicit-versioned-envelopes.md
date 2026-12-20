@@ -16,7 +16,7 @@ Accepted ADRs define the product authority boundaries and durable behavior, but 
 - Runtime reports accepted results through a durable outbox; Platform captures Evidence, Usage, Artifact metadata and Project journal facts and returns a durable receipt ([ADR-0079](0079-runtime-result-handoff-to-platform-evidence-and-project-journal.md)).
 - Contracts owns canonical interface definitions and compatibility governance ([ADR-0083](0083-contracts-owns-cross-product-schemas-and-governance.md)).
 
-A shared database, ambient context, direct Host-to-Platform write or synchronous Platform authorization proxy would violate these decisions. The missing interfaces must make authority, scope, identity, ordering, idempotency and failure behavior explicit before wire schemas or implementation are written.
+A shared database, ambient context, direct Host-to-Platform write or synchronous Platform authorization proxy would violate these decisions. The missing interfaces must make authority, scope, identity, ordering, idempotency and failure behavior explicit before wire schemas or implementation are written. The supporting [Cross-Product Contract Envelope Design](../ecosystem/CROSS_PRODUCT_CONTRACT_DESIGN.md) records the logical members, validation rules and error outcomes.
 
 ## Decision
 
