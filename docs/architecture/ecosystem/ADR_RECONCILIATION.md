@@ -30,7 +30,7 @@ These labels are recommendations for review; they do not change ADR status.
 | [0052](../adr/0052-adapt-the-prototype-execution-manager-into-the-execution-coordinator.md) | Adapt predecessor coordinator into the Platform Execution coordinator | **Supersede as ownership decision** | Coordinator and durable execution state machine become Runtime-owned. Preserve lifecycle behavior and tests where valid; do not port them into Rust Platform. |
 | [0055](../adr/0055-write-policy-grants-and-project-trust-in-amaru-with-the-prototype-as-reference.md) | Rewrite Policy, Grants and Project trust against Amaru's accepted model | **Preserve / adapt** | Keep Platform as authority owner; separate Runtime enforcement and per-Assignment use. Fresh implementation rather than copying predecessor logic remains valid. |
 
-## 3. Additional decisions to review
+## 3. Current treatment and remaining decisions
 
 | Area | Existing ADRs / sources | Current treatment |
 |---|---|---|
@@ -39,7 +39,7 @@ These labels are recommendations for review; they do not change ADR status.
 | Project configuration scopes | ADR-0039 | Adapt so Platform Policy ceilings and Runtime execution configuration cannot be confused |
 | Rust Platform implementation architecture | ADR-0002, ADR-0008, ADR-0009, ADR-0015, ADR-0017, ADR-0042, ADR-0051, accepted ADR-0084 | Preserve one Platform domain across deployment models and a modular monolith. Rust re-derives bounded contexts and ports; Runtime execution is excluded. Framework, database adapter and migration-tool choices remain deferred. |
 | Approval authority and execution gates | ADR-0006, ADR-0036, ADR-0037, ADR-0038, ADR-0048, accepted ADR-0080 | Preserve human-only, Evidence-bound Approval and standing-Grant semantics. Platform owns Approval records/Policy/approver authority; Runtime owns gate/wait/resume state. |
-| Project, Work and Workflow revision ownership | ADR-0043, ADR-0070, ADR-0074, ADR-0076, accepted ADR-0081 | Preserve Git-backed Project definitions and Platform-owned Work/journal/acceptance. Platform resolves and authorizes the Workflow revision; Runtime pins the immutable snapshot per Execution. Delivery-loop orchestration remains a separate decision. |
+| Project, Work and Workflow revision ownership | ADR-0043, ADR-0070, ADR-0074, ADR-0076, accepted ADR-0081 | Preserve Git-backed Project definitions and Platform-owned Work/journal/acceptance. Platform resolves and authorizes the Workflow revision; Runtime pins the immutable snapshot per Execution. ADR-0085 separately assigns supervised Delivery Loop governance to Platform and orchestration to Runtime. |
 | Event ordering and durability | ADR-0016, ADR-0042, ADR-0069, ADR-0071, ADR-0074, ADR-0075, accepted ADR-0079 | Preserve Platform-owned Evidence capture/read and Project journal/replay authority. Runtime commits source facts/outbox; Platform ingests idempotently, assigns Project cursors and captures durable Evidence. |
 | Governance audit and operational events | ADR-0043, ADR-0074, ADR-0075, ADR-0079, accepted ADR-0086 | Platform owns governance audit and public Project journal; Runtime owns operational lifecycle facts. Contracts defines envelopes. Project journal is not the complete governance audit. |
 | Supervised Delivery Loop | ADR-0043, ADR-0048, ADR-0076, ADR-0077, ADR-0080, ADR-0081, accepted ADR-0085 | Platform owns opt-in, Policy, sponsor, Approval, Work authority and governance ledger; Runtime owns orchestration phases, scheduling, recovery and side-effect coordination. Human promotion/merge only; no automatic merge. |
