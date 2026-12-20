@@ -111,8 +111,7 @@ The priority matrix above is not the complete historical inventory. The followin
 The following proposals remain under review and do not change accepted decisions until explicitly approved:
 
 - **ADR-0096 — Machine identity enrollment and proof of possession:** proposes mode-specific Runtime/Host enrollment and operational-session proofs. Managed mode uses Platform registration/trust; standalone mode uses operator-approved Runtime-local Worker trust under accepted ADR-0109. Challenge/proof envelopes, peer authentication, transport and numeric freshness/rotation policy remain open (Q74/Q76).
-- **ADR-0102 — Experience-hosted UI plugin components:** proposes an isolated client-side host with component-scoped Platform authority. Activation descriptor, session revocation and UI isolation conformance remain to be finalized.
-- **ADR-0103 — Plugin supervisor and instance identities:** proposes separate lifecycle and per-plugin workload identities to prevent supervisor credentials from becoming the union of plugin grants. Credential issuer/verifier and wire representation remain open (Q79).
+
 
 The following decisions in this reconciliation set have been accepted under delegated review:
 - **ADR-0097:** one Platform-to-Runtime Execution Dispatch authority; supersedes only the earlier Work-Dispatch-specific wording in ADR-0091.
@@ -120,6 +119,10 @@ The following decisions in this reconciliation set have been accepted under dele
 - **ADR-0099:** Evidence reads use Platform-captured immutable Runtime snapshots, not live Runtime queries. Field allowlisting, redaction, Step identity mapping and snapshot selection remain open (Q73).
 - **ADR-0100:** report streams are durable and partitioned per Execution, with independent Event sequence and per-Execution gap isolation (Q75 closed).
 - **ADR-0101:** Platform uses static Organization-default/Project-specific Runtime placement and signs an exact dispatch audience; no dynamic scheduler or silent rerouting (Q77 closed).
+- **ADR-0102:** Experience exclusively hosts UI plugin components in an isolated client-side boundary; Platform grants and revokes component-scoped API authority.
+- **ADR-0103:** Runtime supervisor lifecycle identity is distinct from each plugin-instance workload identity; credentials never aggregate plugin grants.
+- **ADR-0105:** OpenAPI 3.1 is canonical for supported HTTP integration APIs; non-HTTP protocols retain native contracts.
+- **ADR-0106:** event integration is broker-neutral and outbox/inbox-backed; NATS remains Platform infrastructure, not a Runtime prerequisite (Q84 closed; Q76 transport remains open).
 
 
 ## 5. Technology and interface-contract reconciliation
@@ -135,7 +138,7 @@ The following proposals apply the product-owner's clarified implementation direc
 | [0108](../adr/0108-runtime-supports-first-class-sqlite-and-optional-postgresql.md) — Runtime persistence engines | ADR-0015, ADR-0042, ADR-0044, accepted ADR-0087, Amaru Light SQLite baseline | **Accepted partial amendment (2026-12-20).** SQLite is the first-class Runtime backend; PostgreSQL is an optional operator-selected substitute. Preserve ADR-0087 durability, outbox, idempotency, fencing and restart guarantees. No forced migration or shared Platform/Runtime schema. |
 | [0109](../adr/0109-runtime-standalone-and-podman-first-environment-workers.md) — Runtime deployment and execution baseline | Accepted ADR-0077/0082/0095, Amaru Light #270/#331/#432 | **Accepted (2026-12-20).** Runtime remains standalone; Platform fleet governance and Runtime-to-Worker distributed execution are separate. Per-Assignment container execution is the target on local and remote Hosts, Podman preferred, with optional Workers and bounded provider abstractions. ADR-0109 partially amends ADR-0095 for standalone Worker trust authority; Platform remains authoritative in managed mode. |
 
-ADRs 0102–0107 in this section remain proposed dispositions only; existing accepted ADR status remains unchanged until explicit human approval. ADR-0108 was accepted on 2026-12-20 and partially amends ADR-0087's persistence-engine choice. ADR-0109 was accepted on 2026-12-20, closes Q88/Q89 and partially amends ADR-0095 for standalone Worker trust authority while preserving Platform authority in managed mode. ADRs 0097–0101 were accepted on 2026-12-20 under delegated review; Q72, Q75 and Q77 are closed, while Q73 remains open for Evidence projection/redaction details. ADR-0018's Tauri technical evaluation is retained while its former M8 delivery commitment is proposed for deferral.
+ADRs 0104 and 0107 in this section remain proposed dispositions only; existing accepted ADR status remains unchanged until explicit human approval. ADR-0108 was accepted on 2026-12-20 and partially amends ADR-0087's persistence-engine choice. ADR-0109 was accepted on 2026-12-20, closes Q88/Q89 and partially amends ADR-0095 for standalone Worker trust authority while preserving Platform authority in managed mode. ADRs 0097–0103, 0105 and 0106 were accepted on 2026-12-20 under delegated review; Q72, Q75, Q77 and Q84 are closed, while Q73, Q78–Q82 and Q85 remain open for Evidence projection, Event mapping, plugin, Delivery Loop, audit, UI activation and OpenAPI inventory/conformance details. ADR-0018's Tauri technical evaluation is retained while its former M8 delivery commitment is proposed for deferral.
 
 ## 6. Acceptance rule
 
