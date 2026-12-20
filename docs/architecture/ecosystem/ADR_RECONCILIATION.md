@@ -104,7 +104,7 @@ The priority matrix above is not the complete historical inventory. The followin
 15. **Cross-product contract envelope model** — accepted ADR-0091 defines explicit trust, authorization, dispatch, result, receipt, Artifact, Event, plugin and Delivery Loop envelopes; ADR-0093 consolidates the dispatch shape. Exact schemas and transport remain Contracts work.
 16. **Authorization context signing and revocation** — accepted ADR-0092 specifies JCS-canonicalized detached Ed25519 signatures, Platform-side revocable issuance records, trusted key rotation and bounded offline validation.
 17. **Execution Dispatch and immutable inputs** — accepted ADR-0093 makes Platform-issued Execution Dispatch a signed, idempotent, revocable envelope with Workflow/single-Step plan variants, optional Work association, exact input/configuration snapshots and Authorization Context. Platform selection of the exact registered Runtime audience remains open under Q77.
-18. **Worker protocol compatibility and Assignment scope** — accepted ADR-0094 keeps v1 unchanged and introduces a negotiated v2 Assignment carrying canonical Project/Dispatch scope, snapshot digests and Runtime-attenuated Host authority; Runtime cannot downgrade new Platform-dispatched work to v1.
+18. **Worker protocol compatibility and Assignment scope** — accepted ADR-0094 keeps v1 unchanged and introduces v2 Assignment with Platform Dispatch/Authorization Context for managed mode; accepted ADR-0109 partially amends it for standalone remote Workers, which require Runtime-local bounded Assignment authority under Q74/Q76. Runtime cannot downgrade new Platform-dispatched work to v1.
 
 ### Proposed follow-up ADRs — not accepted
 
