@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "dispatchId": "01ARZ3NDEKTSV4RRFFQ69G5FC3",
+  "platformInstanceId": "01ARZ3NDEKTSV4RRFFQ69G5FC0",
+  "runtimeAudience": "01ARZ3NDEKTSV4RRFFQ69G5FC1",
+  "organizationId": "01ARZ3NDEKTSV4RRFFQ69G5FC2",
+  "projectId": "project-alpha",
+  "workPackage": {
+    "id": "01ARZ3NDEKTSV4RRFFQ69G5FC4",
+    "title": "Release 1",
+    "summary": "Prepare the first release.",
+    "status": "active",
+    "version": 1,
+    "createdAt": "2026-12-19T10:00:00Z",
+    "updatedAt": "2026-12-19T10:00:00Z"
+  },
+  "workItem": {
+    "id": "01ARZ3NDEKTSV4RRFFQ69G5FC5",
+    "key": "APP-42",
+    "packageId": "01ARZ3NDEKTSV4RRFFQ69G5FC4",
+    "title": "Prepare release",
+    "intent": "Build and test the release artifact.",
+    "status": "blocked",
+    "owner": {
+      "kind": "human",
+      "id": "human-7"
+    },
+    "version": 1,
+    "createdAt": "2026-12-19T10:00:00Z",
+    "updatedAt": "2026-12-19T10:00:00Z",
+    "workflowId": "release-check",
+    "blockedReason": "Dependency is not complete"
+  },
+  "workflowSnapshot": {
+    "snapshotId": "01ARZ3NDEKTSV4RRFFQ69G5FC6",
+    "projectId": "project-alpha",
+    "workflowId": "release-check",
+    "workflowRevision": 3,
+    "definitionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "definition": {
+      "id": "release-check",
+      "name": "Release check",
+      "description": "Build and test a release.",
+      "status": "active",
+      "type": "pipeline",
+      "steps": [
+        {
+          "id": "build",
+          "name": "Build",
+          "type": "tool",
+          "capability": "repo.checkout",
+          "input": {
+            "repository": "app"
+          }
+        },
+        {
+          "id": "test",
+          "name": "Test",
+          "type": "tool",
+          "capability": "test.run"
+        }
+      ],
+      "variables": [],
+      "edges": [
+        {
+          "from": "build",
+          "to": "test"
+        }
+      ],
+      "layout": {
+        "nodes": {
+          "build": {
+            "x": 0,
+            "y": 0
+          },
+          "test": {
+            "x": 220,
+            "y": 0
+          }
+        }
+      },
+      "createdAt": "2026-12-19T10:00:00Z",
+      "updatedAt": "2026-12-19T10:00:00Z",
+      "revision": 3,
+      "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "source": {
+      "kind": "local_commit",
+      "repositoryPath": ".",
+      "workflowPath": ".amaru/workflows/release-check.yaml",
+      "commitSha": "0123456789abcdef0123456789abcdef01234567",
+      "contentDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "capturedAt": "2026-12-19T10:00:00Z"
+    }
+  },
+  "authorizationContext": {
+    "schemaVersion": 1,
+    "contextId": "01ARZ3NDEKTSV4RRFFQ69G5FC7",
+    "platformInstanceId": "01ARZ3NDEKTSV4RRFFQ69G5FC0",
+    "runtimeAudience": "01ARZ3NDEKTSV4RRFFQ69G5FC1",
+    "scope": {
+      "organizationId": "01ARZ3NDEKTSV4RRFFQ69G5FC2",
+      "projectId": "project-alpha"
+    },
+    "principal": {
+      "kind": "human",
+      "id": "human-7"
+    },
+    "binding": {
+      "kind": "work_dispatch",
+      "id": "01ARZ3NDEKTSV4RRFFQ69G5FC3"
+    },
+    "policyDecision": {
+      "requestId": "01ARZ3NDEKTSV4RRFFQ69G5FC9",
+      "decision": "allow",
+      "policyVersion": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "effectiveConfigHash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "evaluatedAt": "2026-12-19T10:00:00Z"
+    },
+    "permissions": [
+      {
+        "capability": "repo.checkout",
+        "resource": {
+          "type": "repository",
+          "name": "app"
+        }
+      },
+      {
+        "capability": "test.run",
+        "resource": {
+          "type": "repository",
+          "name": "app"
+        }
+      }
+    ],
+    "grantIds": [],
+    "approvalReferences": [],
+    "authorizationStream": {
+      "streamId": "01ARZ3NDEKTSV4RRFFQ69G5FC8",
+      "sequence": 0
+    },
+    "issuedAt": "2026-12-19T10:00:00Z",
+    "expiresAt": "2026-12-19T10:10:00Z"
+  },
+  "issuedAt": "2026-12-19T10:00:00Z",
+  "expiresAt": "2026-12-19T10:05:00Z"
+}
