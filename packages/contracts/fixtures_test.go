@@ -439,7 +439,7 @@ func TestEveryAreaIsCovered(t *testing.T) {
 	}
 	for _, s := range []string{
 		"LaunchCode.json", "BrowserSession.json", "Approval.json", "DecideApproval.json", "Principal.json", "PolicyRequest.json", "PolicyDecision.json", "Grant.json",
-		"PlatformSignature.json", "PlatformSigningKey.json", "PlatformTrustKeySet.json", "RuntimeTrustProjection.json", "AuthorizationContext.json", "RevocationEvent.json",
+		"PlatformSignature.json", "PlatformSigningKey.json", "PlatformTrustKeySet.json", "RuntimeTrustProjection.json", "RuntimeTrustChange.json", "RuntimeTrustRecord.json", "HostTrustRecord.json", "MachineKeyIdentity.json", "TrustRevocation.json", "AuthorizationContext.json", "RevocationEvent.json",
 		"ProjectRevisionProvenance.json", "SecretReference.json", "ExecutionConfigValue.json", "WorkflowSnapshot.json", "ExecutionConfigurationSnapshot.json", "ExecutionDispatch.json", "ExecutionInputSnapshot.json", "ArtifactReadGrant.json", "ExecutionResultReport.json", "PlatformIngestionReceipt.json", "ArtifactUploadGrant.json", "ApprovalRequest.json", "ApprovalDecisionReference.json",
 		"UsageReport.json", "UsageRecord.json", "StepExecution.json",
 		"events/Event.json", "events/EventList.json", "events/Frame.json", "events/ResyncRequired.json",
