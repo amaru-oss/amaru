@@ -1,7 +1,8 @@
 ---
 title: Evidence reads use Platform-captured Runtime snapshots, not live cross-product joins
-status: proposed
+status: accepted
 date: 2026-12-20
+deciders: Ricardo Lüders
 deciders:
 ---
 
@@ -69,4 +70,4 @@ The public Evidence read is a Platform-only, Project-authorized read over Platfo
 
 ## Approval
 
-Proposed by: ChatGPT. Awaiting explicit human approval; this proposal does not authorize implementation.
+Accepted by: Ricardo Lüders on 2026-12-20 under the product owner's explicit delegation recorded in ADR-0095. Acceptance establishes the stated architecture boundary and invariants; the implementation, conformance and separately identified open contract details remain required work.
