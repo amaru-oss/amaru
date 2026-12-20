@@ -23,26 +23,24 @@ Platform owns organizational authority and administrative governance:
 - Secret and credential metadata, ownership, scopes, grants and backend governance.
 - Runtime registration, identity, trust and administrative fleet policy.
 - Quotas, budgets, organization-level limits and governance reporting.
-- Project-scoped Work Packages/Work Items and delivery-loop ledgers under ADR-0043/0070.
-- The authoritative Project journal/Event replay under ADR-0074/0075.
-- Artifact identity, versions and durable storage under ADR-0017.
-- Durable Evidence capture, bundle metadata and authorized reads under ADR-0069/0071.
-- Issuance or signing of bounded authorization context for trusted Runtime instances.
+- Project-scoped Work Packages, Work Items, dependency eligibility and authoritative delivery-loop state.
+- Artifact identity, versions and durable storage, plus authoritative Evidence capture and authorized reads.
+- Issuance or signing of bounded authorization context and immutable Execution Dispatch for trusted Runtime instances.
 
-Platform does **not** own the Workflow engine, Assignment scheduler, Lease lifecycle, Worker health loop or execution retry/recovery state machine. It does retain Project-scoped Work state, the authoritative Project journal, Artifact metadata/storage and durable Evidence capture under accepted ADRs.
+Platform does **not** own the workflow engine, Assignment scheduler, Lease lifecycle, Worker health loop, retry/recovery engine or operational execution history.
 
 ### 2.2 Amaru Runtime — execution control plane
 
 Runtime owns operational coordination and execution:
-- Pinned Workflow revisions and execution snapshots; definitions remain Git-backed under ADR-0043.
-- No independent Work Package/Work Item or delivery-ledger authority; these remain Platform-owned under ADR-0043 and ADR-0070.
+- Consumption of Platform-authorized Git-backed Workflow revisions; Runtime persists the exact immutable Workflow/plan snapshot bound by ExecutionDispatch.
+- Consumption of Platform-issued, signed Execution Dispatches and persistence of their exact immutable plan/configuration/input snapshots.
 - Executions, Step Executions, dependency evaluation and state transitions.
 - Scheduling, concurrency, retries, timeouts, cancellation, recovery and durable timers.
 - Assignment creation, dispatch, acceptance, Lease renewal, expiry and fencing.
 - Worker/Execution Host coordination and Provider resolution.
 - Context assembly for a specific execution, using explicit and versioned inputs.
-- Production of output bytes and execution Evidence facts for submission to Platform's accepted Artifact and Evidence capture boundaries.
-- Execution event production and Runtime-local diagnostics; the authoritative Project journal and its replay surface remain Platform-owned under ADR-0074 and ADR-0075.
+- Production of output bytes and execution Evidence facts for submission to Platform's Artifact and Evidence capture boundaries.
+- Runtime-local execution events and durable result outbox; the authoritative Project journal and replay surface remain Platform-owned.
 - Enforcement of Platform-issued authorization context at execution and capability-use boundaries.
 - Runtime Console during the initial transition.
 
@@ -93,18 +91,18 @@ Contracts needs compatibility policy, fixtures, validation tooling and ownership
 | Policy rules and Grants | Platform | Runtime enforces applicable bounded decisions |
 | Approval authority and decision record | Platform | Runtime pauses/resumes execution and binds the decision to occurrence/Evidence |
 | Project organizational ownership and trust | Platform | Runtime loads authorized Project snapshots and enforces trust constraints |
-| Workflow definitions and Project configuration | Git-backed Project definitions; Platform governs trust | Runtime consumes pinned, authorized revisions; Experience edits through supported APIs |
-| Workflow execution snapshots | Runtime | Platform supplies authorized Project reference/configuration |
-| Work Packages, Work Items and delivery-loop ledgers | Platform | Runtime executes Work selected/authorized by Platform; Experience presents |
+| Workflow definitions and Project configuration | Git-backed Project definitions; Platform governs trust and authorization | Runtime consumes exact Platform-authorized revisions; Experience edits through supported APIs |
+| Workflow execution snapshots | Runtime | Platform resolves and authorizes the revision; Runtime persists the exact immutable snapshot per Execution |
+| Work Packages, Work Items and delivery-loop ledger | Platform | Runtime executes Work selected/authorized by Platform; Experience presents |
 | Execution/Step lifecycle | Runtime | Experience observes and issues commands |
 | Assignment and Lease lifecycle | Runtime | Execution Host accepts and performs bounded work |
 | Worker administrative identity and enrollment | Platform | Runtime owns connection health, availability and active assignments |
 | Provider/Capability execution availability | Runtime | Contracts define shape; Platform governs grants |
 | Secret ownership, scopes and grants | Platform | Runtime resolves and delivers only authorized secrets to intended Host |
-| Artifact identity, versions and durable blob storage | Platform | Runtime produces bytes and reports output; Contracts defines references |
-| Durable Evidence capture, bundle metadata and authorized reads | Platform | Runtime/Host produce execution facts and Evidence inputs; Experience presents |
-| Governance audit of authority changes | Platform | Runtime emits correlated operational events |
+| Artifact identity, versions and durable blob storage | Platform | Runtime produces bytes and submits output through the Platform ArtifactStore boundary |
+| Durable Evidence capture and authorized reads | Platform | Runtime/Host produce execution facts and Evidence inputs; Experience presents |
 | Project journal and Event replay | Platform | Runtime emits execution facts; Contracts defines envelopes |
+| Governance audit of authority changes | Platform | Runtime emits correlated operational events |
 | Semantic recommendation | Brain | Platform/Runtime independently validate and decide whether to act |
 
 A cross-product record may reference another product's resource, but must not create a second source of truth. Shared identifiers, correlation IDs and immutable digests connect records without shared databases.
@@ -113,12 +111,12 @@ A cross-product record may reference another product's resource, but must not cr
 
 ### 4.1 Start an execution
 
-1. A human or approved Trigger submits a command to Runtime.
-2. Runtime resolves the Project, Workflow revision and requested Capabilities.
-3. Runtime obtains or validates bounded authorization context from Platform.
-4. Runtime evaluates deterministic execution gates and creates durable execution state.
-5. Runtime creates Assignments only for Capabilities covered by effective authorization context.
-6. Execution Host accepts an Assignment and receives only the scoped context and resources required.
+1. A human or approved Trigger submits an execution request to Platform with the intended Project/Work reference and requested operation.
+2. Platform validates the caller's authority, Project trust, Work eligibility (when applicable), Policy/Grant constraints and approval prerequisites.
+3. Platform resolves and pins the exact Workflow or direct single-Step plan, configuration and immutable input references. It issues one signed `ExecutionDispatch` containing that plan, the optional Work association and a dispatch-bound Authorization Context.
+4. Runtime authenticates the Platform issuer, validates the dispatch signature, audience, scope, expiry, revocation and immutable snapshot bindings, then durably accepts the dispatch and creates the Execution. Runtime does not resolve mutable Project/Work state or choose a different Workflow revision.
+5. Runtime creates Assignments only for Capabilities covered by the dispatch-bound authorization and the exact pinned plan.
+6. Execution Host accepts a scoped Assignment and receives only the context and resources required for that attempt.
 
 A command is a request, not a fact. Runtime records the accepted command and resulting state transition. Events describe facts that have occurred.
 
@@ -144,11 +142,11 @@ The exact API choreography, ownership of pending Approval requests, and behavior
 ### 4.4 Result and acceptance
 
 1. Host returns an Execution Result and Artifact references.
-2. Runtime validates the response against the Assignment/Lease and commits the execution transition within its own durable state boundary.
-3. Runtime reports the result, Evidence inputs and Artifact content to Platform using an idempotent, versioned cross-product contract.
-4. Platform validates attribution and durably captures Evidence and Artifact metadata under ADR-0017/0069. The handoff, acknowledgement, replay and partial-failure semantics are not defined by this overview; a dedicated ADR must preserve the accepted Evidence guarantees without assuming a distributed database transaction.
-4. Brain may assess completeness or quality and return a recommendation.
-5. A human or deterministic Policy gate decides acceptance where required.
+2. Runtime validates the response against the Assignment/Lease, fences stale attempts and commits the execution transition and durable outbox record within its own state boundary.
+3. Runtime reports the accepted result, Evidence inputs and Artifact content to Platform through the idempotent handoff defined by ADR-0079.
+4. Platform validates attribution and durably captures Evidence and Artifact metadata; its receipt confirms Platform capture, not human acceptance.
+5. Brain may assess completeness or quality and return a recommendation.
+6. A human or deterministic Policy gate decides Work acceptance where required; Execution success alone never completes Work.
 
 An Execution Result is evidence. It is not a Grant, Approval or acceptance decision.
 
