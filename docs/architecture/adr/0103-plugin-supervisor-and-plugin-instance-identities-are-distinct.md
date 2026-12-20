@@ -11,7 +11,7 @@ deciders: Ricardo Lüders
 
 ADR-0040 preserves one isolated plugin-host process per Organization and one plugin instance per plugin per Organization. Accepted ADR-0089 moves process supervision to Runtime and requires bounded plugin-host identity, but its phrase "process/instance" leaves an important cardinality ambiguity: a shared supervisor process may host multiple isolated plugin instances, and a single process credential must not become the union of every plugin's granted authority.
 
-This is a security boundary, not merely naming. A compromise of one plugin instance must not let it invoke another plugin's host functions, read its private state, or inherit the supervisor's lifecycle authority. This proposal concerns the `logic` target hosted under ADR-0040; it does not define one universal identity for `service`, `worker-adapter` or `local-adapter` targets, whose authority remains bound to their own Runtime process/container or Execution Host/Lease boundary under ADR-0089.
+This is a security boundary, not merely naming. A compromise of one plugin instance must not let it invoke another plugin's host functions, read its private state, or inherit the supervisor's lifecycle authority. This decision concerns the `logic` target hosted under ADR-0040; it does not define one universal identity for `service`, `worker-adapter` or `local-adapter` targets, whose authority remains bound to their own Runtime process/container or Execution Host/Lease boundary under ADR-0089.
 
 ## Decision
 
