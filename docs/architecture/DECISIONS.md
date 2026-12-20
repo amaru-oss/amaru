@@ -135,8 +135,8 @@ Amaru records significant decisions as Architecture Decision Records (ADRs) in [
 | [0097](adr/0097-execution-dispatch-is-the-sole-platform-runtime-authority.md) | Execution Dispatch is the sole Platform-to-Runtime execution authority envelope | proposed | 2026-12-20 |
 | [0098](adr/0098-platform-project-journal-ingests-runtime-facts.md) | Platform Project journal ingests Runtime facts without sharing Execution transactions | proposed | 2026-12-20 |
 | [0099](adr/0099-evidence-reads-use-platform-captured-runtime-snapshots.md) | Evidence reads use Platform-captured Runtime snapshots, not live cross-product joins | proposed | 2026-12-20 |
-| [0100](adr/0100-runtime-result-report-streams-are-partitioned-per-execution.md) | Runtime result-report streams are partitioned per Execution | proposed | 2026-12-20 |
-| [0101](adr/0101-platform-selects-a-stable-runtime-audience-before-dispatch.md) | Platform selects a stable Runtime audience before issuing Execution Dispatch | proposed | 2026-12-20 |
+| [0100](adr/0100-runtime-result-report-streams-are-partitioned-per-execution.md) | Runtime result-report streams are partitioned per Execution | accepted | 2026-12-20 |
+| [0101](adr/0101-platform-selects-a-stable-runtime-audience-before-dispatch.md) | Platform selects a stable Runtime audience before issuing Execution Dispatch | accepted | 2026-12-20 |
 | [0102](adr/0102-experience-hosts-ui-plugin-components-with-scoped-platform-authority.md) | Experience hosts UI plugin components with scoped Platform authority | proposed | 2026-12-20 |
 | [0103](adr/0103-plugin-supervisor-and-plugin-instance-identities-are-distinct.md) | Plugin supervisor and plugin instance identities are distinct | proposed | 2026-12-20 |
 | [0104](adr/0104-rust-is-the-target-language-for-amaru-backend-services.md) | Rust is the target implementation language for Amaru backend services | proposed | 2026-12-20 |
