@@ -21,7 +21,7 @@ The first implementation baseline is the existing Amaru Light product evolving i
 - Reuse or deliberately reconcile the existing Podman/Docker provider code in Amaru Light `bot/src/runtime.rs`. The current `amaru-bot` runner can run a whole daemon/bot image, but that lifecycle is not automatically the same as per-Assignment isolation. Do not duplicate provider discovery/command handling.
 - Native-process/GUI/device access is an explicit capability exception, not the default or an automatic fallback.
 - Workload containers never receive the host Podman/Docker socket/API or unrestricted host filesystem access. Mounts, resource limits, cancellation and crash cleanup are enforced by Runtime/Host.
-- SQLite remains a first-class Runtime persistence backend and preserves the existing standalone path. PostgreSQL is an optional operator-selected backend under proposed ADR-0108. No forced migration is part of Runtime adoption.
+- SQLite remains a first-class Runtime persistence backend and preserves the existing standalone path. PostgreSQL is an optional operator-selected backend under accepted ADR-0108. No forced migration is part of Runtime adoption.
 - Both persistence engines must pass the same semantic suite: durable transitions, transactional outbox, idempotency, Lease/fencing, timers, retry/recovery and no-unsafe-replay behavior.
 - Standalone Runtime accepts local operator/API/Trigger requests and uses local configuration/authority to create immutable execution snapshots. It does not require Platform-issued Execution Dispatch or Authorization Context.
 - Platform-managed Runtime consumes Platform-signed dispatch and bounded authorization envelopes. This is an optional mode layered on the same Runtime execution lifecycle.
@@ -42,7 +42,7 @@ These workstreams do not depend on resolving Platform↔Runtime transport or rem
 
 1. Inventory Amaru Light behavior, APIs, configuration, SQLite schema/migrations, container lifecycle, recovery and acceptance tests.
 2. Define the Runtime Rust workspace and internal module boundaries without importing Platform authority into Runtime.
-3. Port the standalone Runtime persistence path while preserving SQLite behavior and data compatibility; add PostgreSQL only as an optional adapter after ADR-0108 is accepted.
+3. Port the standalone Runtime persistence path while preserving SQLite behavior and data compatibility; add PostgreSQL only as an optional adapter under accepted ADR-0108.
 4. Move the current agent CLI child-process path to a provider abstraction for per-Assignment containers, Podman-first and Docker-compatible; reconcile the existing `bot/src/runtime.rs` provider code and validate cancellation/crash cleanup.
 5. Route local work through the Runtime-owned execution lifecycle/Assignment model without requiring a separately deployed Worker.
 6. Maintain the TypeScript/React Runtime Console and preserve the existing Runtime API; inventory and version HTTP contracts with OpenAPI.
@@ -65,7 +65,7 @@ These workstreams do not depend on resolving Platform↔Runtime transport or rem
 
 ### Phase A — Architecture and contract freeze
 
-- Review/accept proposed ADR-0108 (SQLite first-class; optional PostgreSQL) and ADR-0109 (standalone Runtime, Podman-first containers and optional Workers).
+- Treat ADR-0108 (SQLite first-class; optional PostgreSQL) as accepted. Resolve the remaining product-owner disposition for ADR-0109 (standalone Runtime, Podman-first containers and optional Workers).
 - Preserve accepted ADR-0077–0095 as authoritative; treat ADR-0096–0109 according to their explicitly recorded proposed status until each receives product-owner disposition. Amend accepted decisions only through explicit successor ADRs.
 - Finalize the standalone versus Platform-managed mode distinction in APIs and contract docs.
 - Decide Q89 before claiming Platform-free remote Worker support.
@@ -104,7 +104,7 @@ These workstreams do not depend on resolving Platform↔Runtime transport or rem
 
 The architecture is ready to begin the **standalone Runtime baseline** when:
 
-- ADR-0108 and ADR-0109 have explicit product-owner disposition;
+- ADR-0108 is accepted and ADR-0109 has explicit product-owner disposition;
 - the current Light behavior/data/API compatibility inventory exists;
 - SQLite durability/recovery invariants and Podman-first container lifecycle are testable;
 - Runtime-local standalone execution is specified independently of Platform dispatch;
