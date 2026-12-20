@@ -58,7 +58,8 @@ These labels are recommendations for review; they do not change ADR status.
 7. **Assignment and Execution Host boundary** — accepted ADR-0082 assigns Host enrollment/trust to Platform and operational Host sessions, Assignments, Leases and fencing to Runtime.
 8. **Contracts governance** — accepted ADR-0083 assigns canonical schemas, compatibility, fixtures and release governance to Contracts; exact schemas and tooling remain follow-up work.
 9. **Rust implementation architecture** — accepted ADR-0084 establishes modular-monolith, dependency, persistence and testing constraints; specific frameworks and adapters remain deferred.
-10. **Delivery Loop authority and migration** — accepted ADR-0085 assigns Platform governance/ledger and Runtime orchestration; exact contracts and Amaru-owned verification remain before implementation.\n11. **Durable Execution and restart recovery** — accepted ADR-0087 assigns the PostgreSQL-backed state machine, Lease/recovery and restart semantics to Runtime; Platform retains Work/Approval/Evidence/Project journal authority.
+10. **Delivery Loop authority and migration** — accepted ADR-0085 assigns Platform governance/ledger and Runtime orchestration; exact contracts and Amaru-owned verification remain before implementation.
+11. **Durable Execution and restart recovery** — accepted ADR-0087 assigns the PostgreSQL-backed state machine, Lease/recovery and restart semantics to Runtime; Platform retains Work/Approval/Evidence/Project journal authority.
 
 ## 5. Acceptance rule
 
