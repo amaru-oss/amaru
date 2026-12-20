@@ -83,7 +83,7 @@ Initial contract families, in dependency order:
 - Principal and Organization scope.
 - Platform-issued Authorization Context, Policy/Grant/Approval references and Runtime trust projection, signed with JCS/Ed25519 and backed by revocable issuance records (ADR-0092).
 - Runtime registration identity, Host trust projection and ordered trust revocation under ADR-0095. Signed snapshot/change envelopes and Runtime/Host/key/revocation record schemas now exist; machine key records include the Ed25519 public key and its fingerprint. Machine-identity enrollment challenge/proof envelopes, authenticated delivery and numeric freshness/offline policy remain required Contracts/operational decisions (Q74).
-- Plugin package manifest/trust, desired-state activation, per-component authority, per-plugin-instance identity distinct from the per-Organization supervisor process, and authorized event subscription.
+- Plugin package manifest/trust, desired-state activation, per-component authority, per-plugin-instance workload identity distinct from the per-Organization supervisor process identity, and authorized event subscription.
 - Immutable Execution Configuration Snapshot, scope provenance, digest, secret references and Execution Dispatch binding (ADR-0090/0093).
 - Unified Execution Dispatch for Workflow and direct single-Step plans, optional Work version/dependency eligibility, immutable Workflow/Input snapshots and Artifact Read Grants (ADR-0093).
 - Execution Dispatch, accepted Runtime Result Report, Runtime outbox identity, Platform Ingestion Receipt and Artifact Upload Grant are now schema-defined; conformance must prove durable Artifact/Evidence capture acknowledgement.
