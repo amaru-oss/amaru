@@ -24,7 +24,7 @@ The public Evidence read is a Platform-only, Project-authorized read over Platfo
 - Platform captures the immutable Execution/Step summary and accepted result facts supplied by Runtime for the exact Execution, attempt and report under ADR-0079.
 - Evidence metadata uses that captured snapshot as its historical Execution representation. It does not present it as the current live Runtime Execution state.
 - Runtime remains authoritative for current Execution state and operational Event source history. Platform's captured snapshot is authoritative only for the accepted report and Evidence record it committed.
-- A newer Runtime transition or report does not mutate a previously captured Evidence snapshot. A new accepted report/capture produces a new historical record/version according to the Evidence contract.
+- A newer Runtime transition or report does not mutate a previously captured Evidence snapshot. A new accepted report/capture produces a new historical record/version according to the Evidence contract. Each captured version must retain its originating report/attempt identity and immutable metadata digest. The rule for selecting the response snapshot across retries and later Execution transitions is not inferred from arrival order or Project cursor; it remains open under Q73.
 
 ### 2. Event and cursor identities remain separate
 
