@@ -92,7 +92,7 @@ For each family or cross-product flow:
 6. Add producer/consumer integration tests for stateful semantics such as Lease fencing, outbox receipts, Approval binding, Work replay and Project cursor ordering. Schema validation alone is insufficient.
 7. Record deprecation/release notes and do not release or adopt the contract until the relevant conformance gates pass.
 
-No schema changes are made by this catalog. Trust/authorization, unified Execution Dispatch/input snapshots, Runtime Result Report, Platform Ingestion Receipt and Artifact Upload Grant schemas now exist in packages/contracts. Approval request/decision and Worker v2 Assignment attenuation schemas now exist. MachineKeyIdentity now needs to carry the Ed25519 public key and algorithm as well as its fingerprint; challenge/proof envelopes remain a Contracts follow-up under proposed ADR-0096. The next contract batch should prioritize Runtime Event source-envelope and Project journal ingestion conformance.
+No schema changes are made by this catalog. Trust/authorization, unified Execution Dispatch/input snapshots, Runtime Result Report, Platform Ingestion Receipt and Artifact Upload Grant schemas now exist in packages/contracts. Approval request/decision and Worker v2 Assignment attenuation schemas now exist. MachineKeyIdentity now needs to carry the Ed25519 public key and algorithm as well as its fingerprint; challenge/proof envelopes remain a Contracts follow-up under proposed ADR-0096. The next contract batch should prioritize Runtime Event source-envelope and Project journal ingestion conformance, including the source-to-public-Event projection and unknown-type policy (Q78).
 
 ## 7. Explicitly deferred
 
