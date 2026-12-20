@@ -2834,6 +2834,42 @@
       "schema": "TrustRevocation.json",
       "kind": "valid",
       "expect": "valid"
+    },
+    {
+      "file": "api/v1/AuthorizationContext/valid-approved-execution.json",
+      "schema": "AuthorizationContext.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/AuthorizationContext/invalid-require-approval.json",
+      "schema": "AuthorizationContext.json",
+      "kind": "invalid",
+      "expect": "invalid"
+    },
+    {
+      "file": "api/v1/AuthorizationRevocation/valid-grant-revoked.json",
+      "schema": "AuthorizationRevocation.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/AuthorizationRevocation/invalid-zero-sequence.json",
+      "schema": "AuthorizationRevocation.json",
+      "kind": "invalid",
+      "expect": "invalid"
+    },
+    {
+      "file": "api/v1/AssignmentAuthorization/valid-host-assignment.json",
+      "schema": "AssignmentAuthorization.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/AssignmentAuthorization/invalid-zero-fencing-token.json",
+      "schema": "AssignmentAuthorization.json",
+      "kind": "invalid",
+      "expect": "invalid"
     }
   ]
 }
