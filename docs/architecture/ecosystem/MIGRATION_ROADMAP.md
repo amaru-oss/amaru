@@ -269,3 +269,39 @@ Do not copy the old Go package tree mechanically. Re-derive bounded contexts and
 7. Treat supervised Delivery Loop ownership and behavior as accepted in ADR-0085; define its contracts and Amaru-owned verification before implementation.
 8. Treat event/audit ownership as accepted in ADR-0086; define event envelopes, retention and tamper-evidence decisions where required.
 9. Proceed to Phase 2 capability/backlog decomposition and Phase 3 Contracts-first interface design. Do not begin implementation merely because the architecture ADRs are accepted.
+
+
+## 7. Target implementation and interface-contract baseline
+
+This section records the proposed technology direction from ADR-0104–0107. It does not collapse product ownership or authorize an un-gated rewrite.
+
+### Backend rewrite
+
+- Reimplement Amaru-owned Platform, Runtime, Brain and Environment Host backend components in Rust.
+- Keep Platform, Runtime and Brain independently owned products/services with separate authority and private persistence. ADR-0084's modular-monolith architecture is Platform-specific.
+- Treat Go code as behavioral/domain reference and migration evidence. Re-derive Rust module boundaries from target product responsibilities; do not mechanically port Go packages.
+- Migrate incrementally by capability. Each replacement must pass shared contract fixtures, semantic behavior tests, persistence/recovery tests and API/event compatibility checks before the old implementation is retired.
+- Keep language-neutral contract sources and fixtures. Rust is an implementation language, not the contract format.
+
+### Web and client surfaces
+
+- Keep the existing TypeScript/React web application with shadcn/ui and Tailwind CSS.
+- Runtime Console remains part of Runtime/Amaru Light and continues to work independently of Platform.
+- Defer a Tauri desktop shell and general-purpose CLI client until concrete workflows and delivery requirements are approved. Do not remove lifecycle/administrative commands needed by current deployment forms.
+
+### API and event contracts
+
+- Inventory all supported HTTP routes for Platform, Runtime, Brain and Environment Hosts and map each to a canonical OpenAPI operation.
+- Extend the current OpenAPI 3.1 corpus to cover missing APIs. Add CI validation, breaking-change checks, Rust handler conformance and TypeScript client conformance.
+- Retain JSON Schema, Protobuf and other native specifications for non-HTTP protocols.
+- Define event envelopes, producer ownership, idempotency, ordering scope, replay, retention, redaction and failure handling independently of broker selection.
+- Implement transactional outbox/inbox and consumer idempotency for durable cross-product flows. Keep Runtime standalone broker-independent; evaluate NATS or other transports per product boundary and deployment mode.
+
+### Exit gate
+
+- Product/service boundaries remain unchanged by the Rust migration.
+- All supported HTTP integration routes have OpenAPI coverage or an explicit documented exclusion.
+- Rust and TypeScript implementations validate against the same language-neutral contract fixtures.
+- Event delivery/replay semantics are tested independently of a specific broker.
+- Runtime standalone starts and executes work without Platform, Brain or an external message broker.
+- Desktop and general-purpose CLI remain deferred unless separately approved.
