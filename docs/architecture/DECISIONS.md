@@ -131,7 +131,7 @@ Amaru records significant decisions as Architecture Decision Records (ADRs) in [
 | [0093](adr/0093-platform-work-dispatch-binds-immutable-execution-inputs.md) | Platform Execution Dispatch binds immutable inputs and is signed, scoped and revocable | accepted | 2026-12-19 |
 | [0094](adr/0094-worker-v2-carries-scoped-assignment-authority.md) | Worker v2 carries canonical Project scope and attenuated Assignment authority | accepted | 2026-12-20 |
 | [0095](adr/0095-platform-owns-runtime-registration-and-versioned-trust-projections.md) | Platform owns Runtime registration and distributes versioned trust projections | accepted | 2026-12-19 |
-| [0096](adr/0096-machine-identity-enrollment-and-proof-of-possession.md) | Machine identities enroll with one-time proof of possession and separate key lifecycles | proposed | 2026-12-20 |
+| [0096](adr/0096-machine-identity-enrollment-and-proof-of-possession.md) | Machine identities enroll with one-time proof of possession and separate key lifecycles | accepted | 2026-12-20 |
 | [0097](adr/0097-execution-dispatch-is-the-sole-platform-runtime-authority.md) | Execution Dispatch is the sole Platform-to-Runtime execution authority envelope | accepted | 2026-12-20 |
 | [0098](adr/0098-platform-project-journal-ingests-runtime-facts.md) | Platform Project journal ingests Runtime facts without sharing Execution transactions | accepted | 2026-12-20 |
 | [0099](adr/0099-evidence-reads-use-platform-captured-runtime-snapshots.md) | Evidence reads use Platform-captured Runtime snapshots, not live cross-product joins | accepted | 2026-12-20 |
