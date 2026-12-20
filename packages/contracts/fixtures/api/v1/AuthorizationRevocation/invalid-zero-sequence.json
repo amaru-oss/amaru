@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "revocationId": "01ARZ3NDEKTSV4RRFFQ69G5FB8",
+  "streamId": "01ARZ3NDEKTSV4RRFFQ69G5FAZ",
+  "sequence": 0,
+  "platformInstanceId": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+  "runtimeAudience": "01ARZ3NDEKTSV4RRFFQ69G5FAW",
+  "organizationId": "01ARZ3NDEKTSV4RRFFQ69G5FAY",
+  "subjectKind": "grant",
+  "subjectId": "01ARZ3NDEKTSV4RRFFQ69G5FB1",
+  "occurredAt": "2026-12-19T10:02:00Z",
+  "effectiveAt": "2026-12-19T10:02:00Z",
+  "reason": "grant_revoked"
+}
