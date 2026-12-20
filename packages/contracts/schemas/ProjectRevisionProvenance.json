@@ -39,7 +39,8 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 512,
-      "description": "Repository-relative source path under `.amaru/`; the exact path is part of the provenance identity."
+      "description": "Repository-relative source path under `.amaru/`; the exact path is part of the provenance identity.",
+      "pattern": "^\\.amaru/.+$"
     }
   },
   "allOf": [
