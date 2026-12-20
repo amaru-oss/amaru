@@ -41,7 +41,7 @@ The authority decisions for this phase are accepted and indexed:
 8. Contracts governance and versioning (ADR-0083).
 9. Rust Platform modular-monolith architecture (ADR-0084).
 10. Supervised Delivery Loop governance and Runtime orchestration (ADR-0085).
-11. Durable Execution state, PostgreSQL persistence and restart recovery (ADR-0087).
+11. Durable Execution state, PostgreSQL persistence and restart recovery (ADR-0087).\n12. NATS and Host delivery boundary (ADR-0088).
 
 Exit gate:
 - Each critical authority boundary has one owner.
@@ -74,7 +74,7 @@ Initial contract families, in dependency order:
 - Authorization Context / Policy Decision reference and Runtime trust projection.
 - Runtime registration and identity.
 - Project reference, authorized Work dispatch and immutable Workflow snapshot.
-- Execution Request, accepted Result report, outbox identity and Platform receipt.
+- Execution Request, accepted Result report, outbox identity and Platform receipt. The transport is an explicit Contracts/implementation choice; Platform NATS is not assumed.
 - Delivery Loop enablement/control, policy snapshot, phase/report, side-effect identity and governance ledger references.
 - Governance audit references, Runtime operational events, Project journal ingestion, correlation, ordering and receipts.
 - Assignment, Lease, heartbeat, cancellation and fencing.
@@ -127,7 +127,7 @@ Actions:
 - Implement durable Workflow/Execution lifecycle, Assignment and Lease semantics, including Runtime-owned PostgreSQL persistence and restart reconciliation under ADR-0087.
 - Implement the supervised Delivery Loop controller and idempotent side-effect reconciliation under ADR-0085.
 - Implement local Execution Host using the same contract as remote Hosts.
-- Integrate Platform authorization context and secret delivery.
+- Integrate Platform authorization context and secret delivery. Runtime Host delivery must not depend on Platform NATS (ADR-0088).
 - Preserve crash, idempotency, fencing and no-unsafe-replay invariants; integrate Runtime-produced facts with Platform-owned Evidence and Artifact capture.
 
 Exit gate:
