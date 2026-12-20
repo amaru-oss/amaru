@@ -281,7 +281,7 @@ enum ResultDisposition {
   RESULT_DISPOSITION_ACCEPTED = 1;
   // Duplicate completion for an attempt already completed: ignored.
   RESULT_DISPOSITION_DUPLICATE = 2;
-  // Worker no longer holds the Lease; Event result.rejected_stale recorded.
+  // Host no longer holds the Lease; Runtime records the stale-result fact for Platform ingestion.
   RESULT_DISPOSITION_REJECTED_STALE = 3;
 }
 
