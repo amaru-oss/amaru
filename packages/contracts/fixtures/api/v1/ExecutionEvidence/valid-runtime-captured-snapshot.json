@@ -1,0 +1,102 @@
+{
+  "metadata": {
+    "execution": {
+      "id": "execution-1",
+      "projectId": "project-alpha",
+      "state": "succeeded",
+      "createdAt": "2026-12-19T11:00:00Z",
+      "startedAt": "2026-12-19T11:00:00Z",
+      "endedAt": "2026-12-19T11:00:00Z",
+      "workItemId": "01ARZ3NDEKTSV4RRFFQ69G5FC5",
+      "workflowId": "release-check",
+      "steps": [
+        {
+          "stepExecutionId": "step-execution-1",
+          "attemptId": "attempt-1",
+          "stepId": "build",
+          "name": "Build",
+          "type": "tool",
+          "executable": true,
+          "state": "succeeded",
+          "startedAt": "2026-12-19T11:00:00Z",
+          "endedAt": "2026-12-19T11:00:00Z"
+        }
+      ]
+    },
+    "terminal": true,
+    "consistency": "snapshot",
+    "work": {
+      "workPackageId": "01ARZ3NDEKTSV4RRFFQ69G5FC4",
+      "workPackageVersion": 1,
+      "workItemId": "01ARZ3NDEKTSV4RRFFQ69G5FC5",
+      "workItemVersion": 1
+    },
+    "workflow": {
+      "workflowSnapshotId": "01ARZ3NDEKTSV4RRFFQ69G5FC6",
+      "workflowId": "release-check",
+      "workflowRevision": 3,
+      "definitionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "projectJournalCursor": 42,
+    "runtimeReports": [
+      {
+        "reportId": "01ARZ3NDEKTSV4RRFFQ69G5FD3",
+        "runtimeId": "01ARZ3NDEKTSV4RRFFQ69G5FD1",
+        "reportSequence": 1,
+        "payloadFingerprint": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "capturedAt": "2026-12-19T11:00:00Z"
+      }
+    ],
+    "steps": [
+      {
+        "stepId": "build",
+        "stepExecutionId": "step-execution-1",
+        "attemptId": "attempt-1",
+        "skills": [],
+        "artifacts": [],
+        "usage": [
+          {
+            "attemptId": "attempt-1",
+            "capturedAt": "2026-12-19T11:00:00Z",
+            "reports": []
+          }
+        ]
+      }
+    ],
+    "events": [
+      {
+        "seq": 1,
+        "sourceEventId": "01ARZ3NDEKTSV4RRFFQ69G5FD4",
+        "kind": "step.succeeded",
+        "at": "2026-12-19T11:00:00Z",
+        "stepId": "build"
+      }
+    ],
+    "approvals": [],
+    "audit": [],
+    "completeness": [
+      {
+        "kind": "usage",
+        "stepId": "build",
+        "attemptId": "attempt-1",
+        "status": "captured"
+      },
+      {
+        "kind": "context",
+        "stepId": "build",
+        "attemptId": "attempt-1",
+        "status": "not_applicable",
+        "reason": "not_applicable"
+      },
+      {
+        "kind": "diff",
+        "stepId": "build",
+        "attemptId": "attempt-1",
+        "status": "expired",
+        "reason": "retention_expired"
+      }
+    ]
+  },
+  "metadataDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "availability": []
+}
