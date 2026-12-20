@@ -118,7 +118,7 @@ The existing Worker Protobuf Assignment does not yet carry explicit canonical Pr
 | Idempotency | Same report identity/fingerprint returns the original durable receipt; conflicting fingerprint is rejected. |
 | Must not contain | Unredacted secrets, raw credentials, broad authorization context or Host claims treated as authority. |
 
-The report is emitted only after Runtime has committed the accepted result, Execution transition and outbox entry in one Runtime transaction.
+`ExecutionResultReport.json` defines the v1 envelope. The authenticated Runtime transport identifies the producer; the report is not a Host-signed statement. `payloadFingerprint` is SHA-256 over the JCS-canonicalized payload excluding that field. It carries the dispatch and snapshot references, optional Work association, immutable `Execution` snapshot, accepted attempt identity/disposition, Usage measurements, Artifact Upload Grant references, Evidence inputs and ordered source Events. `sourceSequence` orders reports within a Runtime source stream; each nested Event has an ordinal within the report. The report is emitted only after Runtime has committed the accepted result, Execution transition and outbox entry in one Runtime transaction. Platform verifies the report's Runtime identity against the authenticated channel and registered trust/scope; the payload's Runtime ID is not authority by itself.
 
 ### 2.9 Platform Ingestion Receipt
 
@@ -131,7 +131,7 @@ The report is emitted only after Runtime has committed the accepted result, Exec
 | Idempotency | Duplicate report returns the same original receipt; no second Usage record, Evidence capture or Project cursor allocation. |
 | Must not claim | Runtime's live Execution state is owned by Platform or that one transaction spans both products. |
 
-A permanent rejection is a structured ingestion result, not a successful durable receipt. Runtime retains the report and exposes the rejection for operator resolution.
+`PlatformIngestionReceipt.json` defines the v1 receipt. It binds the report ID and fingerprint to the Platform-derived Organization/Instance/Project scope, capture identity/digest, captured Usage IDs, Artifact versions, Project Event IDs/cursors, Evidence completeness and Platform commit time. The authenticated Platform channel identifies the issuer; the receipt is not an authorization grant. A successful receipt is returned only after the Platform-owned transaction commits. A permanent rejection is a structured ingestion result, not a successful durable receipt. Runtime retains the report and exposes the rejection for operator resolution.
 
 ### 2.10 Artifact Upload Grant
 
@@ -144,7 +144,7 @@ A permanent rejection is a structured ingestion result, not a successful durable
 | Must not allow | Host direct writes to Platform Artifact/Evidence endpoints or reuse of an upload grant for another Project/Execution. |
 | Idempotency | Same content hash and upload identity are idempotent; different bytes cannot replace an immutable Artifact version. |
 
-An orphan blob after failed metadata commit is reconcilable; a committed dangling reference is not acceptable.
+`ArtifactUploadGrant.json` defines the signed v1 grant. It binds one Runtime audience and one Organization/Instance/Project, dispatch, Execution, Step, attempt and Assignment to an upload ID, expected SHA-256 digest, exact size/media type, optional target Artifact identity, expiry and revocation epoch. The grant is signed using the Platform JCS/Ed25519 mechanism under ADR-0092. It is not a storage URL or Host credential; Runtime mediates the upload and Platform verifies bytes and durability before metadata commit. An orphan blob after failed metadata commit is reconcilable; a committed dangling reference is not acceptable.
 
 ### 2.11 Project Event Envelope and Governance Audit Reference
 
@@ -235,11 +235,11 @@ Idempotency is scoped to the operation. A Work command key is not an Execution r
 
 1. Trust Projection and Authorization Context.
 2. Execution Dispatch, Execution Input Snapshot, Artifact Read Grant and Execution Configuration Snapshot.
-3. Result Report, Ingestion Receipt and Artifact Upload Grant.
+3. `ExecutionResultReport`, `PlatformIngestionReceipt` and `ArtifactUploadGrant` (now schema-defined; semantic conformance remains).
 4. Approval Decision Reference and Host Assignment/Lease.
 5. Event Envelope and Project journal ingestion.
 6. Plugin Desired-State Snapshot and event subscription.
 7. Delivery Loop control/report and ledger projection.
 8. Governance Audit read contract.
 
-The Platform trust/authorization, Workflow Snapshot and Execution Configuration Snapshot shapes are defined in `packages/contracts`. The current Contracts update defines unified Execution Dispatch, direct Execution Input Snapshot and Artifact Read Grant. Result/receipt, Artifact upload, Event, plugin and Delivery Loop families require separate field-level review and subsequent Contracts changes; this design document does not itself define their wire schemas.
+The Platform trust/authorization, Execution Dispatch, Workflow/Execution Input/Configuration Snapshot, Artifact Read Grant, Runtime Result Report, Platform Ingestion Receipt and Artifact Upload Grant shapes are now defined in `packages/contracts`. Runtime report authentication, cross-envelope identity/digest checks, report/outbox replay, Platform receipt matching, Artifact byte verification and source-order enforcement remain semantic conformance work. Runtime Event source-envelope refinements, Approval Decision Reference, Host Assignment/Lease, plugin, Delivery Loop and Governance Audit families remain subsequent Contracts work.
