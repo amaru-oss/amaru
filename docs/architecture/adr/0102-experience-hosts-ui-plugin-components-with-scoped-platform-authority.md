@@ -1,6 +1,6 @@
 ---
 title: Experience hosts UI plugin components with scoped Platform authority
-status: proposed
+status: accepted
 date: 2026-12-20
 deciders: Ricardo Lüders
 ---
@@ -52,4 +52,4 @@ Propose the following UI plugin boundary:
 
 ## Approval
 
-Proposed by: ChatGPT. **Pending explicit product-owner review.** This proposal refines ADR-0005/0012/0021/0089 and does not authorize implementation.
+Accepted by: Ricardo Lüders on 2026-12-20 under the product owner's explicit delegation recorded in ADR-0095. Acceptance establishes the product boundary and security/contract invariants described above; exact schemas, implementation details and conformance evidence remain follow-up work where identified in OPEN_QUESTIONS.
