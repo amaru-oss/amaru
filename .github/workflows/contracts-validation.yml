@@ -49,6 +49,7 @@ jobs:
         uses: bufbuild/buf-setup-action@v1
         with:
           version: 1.69.0
+          github_token: ${{ github.token }}
 
       - name: Validate architecture documentation
         run: make docs-check
