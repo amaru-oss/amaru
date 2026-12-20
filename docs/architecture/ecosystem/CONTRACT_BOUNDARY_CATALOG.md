@@ -97,7 +97,7 @@ No schema changes are made by this catalog. Trust/authorization, unified Executi
 ## 7. Explicitly deferred
 
 - Independent Contracts repository or deployment service.
-- Exact field names and serialization for Result Report, Ingestion Receipt, Artifact Upload Grant, Approval Decision Reference and Governance Audit. Trust/authorization, Execution Dispatch/snapshot and result-handoff schemas exist, but cryptographic, cross-envelope digest, source ordering, report/receipt replay, Artifact byte verification and revocation behavior still need semantic conformance tests.
+- Exact transport, upload/resume protocol, payload-size limits and retention details for Result/Receipt/Artifact transfer; Approval Decision Reference and Governance Audit schemas/read API. Trust/authorization, Execution Dispatch/snapshot and result-handoff schemas exist, but cryptographic, cross-envelope digest, source ordering, report/receipt replay, Artifact byte verification and revocation behavior still need semantic conformance tests.
 - Trust/revocation freshness values, offline windows, retry intervals, heartbeat thresholds and concurrency limits.
 - Retention durations, tamper-evident audit storage and telemetry vendor.
 - Provider sandbox/runtime implementation and new Provider capabilities.
