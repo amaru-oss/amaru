@@ -57,5 +57,6 @@
     "workflowPath": ".amaru/workflows/release-check.yaml",
     "contentDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
     "capturedAt": "2026-12-19T10:00:00Z"
-  }
+  },
+  "schemaVersion": 1
 }
