@@ -42,7 +42,7 @@ The embedded Worker uses the same `Envelope` messages over an in-process, ordere
 - Events carry text already redacted on the Host (known secret values removed before leaving it) and are redacted again by Runtime and, before durable capture, Platform ([DATA_ARCHITECTURE §5](DATA_ARCHITECTURE.md#5-retention-and-redaction)).
 - `OutputRef.claimed_sha256` is a claim; the Platform hashes content itself.
 - Platform owns Policy, Grants and Approval decisions. Runtime validates the bounded authorization context and attenuates it to the exact Assignment/Lease; the Host receives only the minimum authorized context and never evaluates Policy or receives a reusable Project-wide credential (EXECUTION_ENVIRONMENTS §3).
-- Unknown fields are ignored by receivers; unknown `oneof` bodies produce `ERROR_CODE_MALFORMED` only if the version was negotiated as equal, otherwise they are skipped (additive evolution, [ADR-0025](adr/0025-api-and-protocol-versioning-policy.md)). Exact behavior is a decision for the M2 contract work.
+- Receiver behavior for unknown fields and unknown `oneof` bodies is **not yet a normative contract decision**. Do not infer cross-version compatibility solely from Protobuf parser defaults. Contracts must specify the behavior for each negotiated major/minor and test old/new producer-consumer combinations before release, consistent with [ADR-0025](adr/0025-api-and-protocol-versioning-policy.md) and [ADR-0083](adr/0083-contracts-owns-cross-product-schemas-and-governance.md).
 
 ## 5. Canonical schema source
 
