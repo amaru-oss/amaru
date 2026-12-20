@@ -58,7 +58,7 @@ A result accepted by Runtime is not proof that Platform has durably captured its
 Platform processes each report through an authenticated application boundary:
 
 1. Verify Runtime identity, Organization/Instance and authorized Project/Execution association.
-2. Verify stable report identity, payload fingerprint, source ordering and the Runtime's accepted attempt/result attribution.
+2. Verify stable report identity, payload fingerprint, source ordering and the authenticated Runtime attestation of its accepted attempt/result disposition. Runtime is authoritative for Lease fencing and attempt acceptance; Platform does not infer that state from Host-supplied fields.
 3. Verify that referenced Artifact content is durable and its content hash matches before committing metadata that references it.
 4. In one Platform transaction, persist applicable Evidence capture records, completeness states, Usage records, Artifact version/provenance metadata, Project journal rows and the idempotent ingestion receipt.
 5. Commit before returning the receipt.
@@ -69,7 +69,7 @@ For a repeated report identity:
 
 - Same identity and same payload fingerprint returns the original durable receipt without duplicating Usage, Evidence, Artifact versions or Project Events.
 - Same identity with a different payload fingerprint is a conflict. Platform must not overwrite the prior capture or silently accept the changed report.
-- A stale or unauthorized report is rejected without creating a successful capture, Usage record, Artifact reference or Project Event.
+- Runtime rejects stale Lease/attempt results before creating an outbox entry. Platform rejects reports with invalid Runtime attestation, unauthorized Project scope, invalid source ordering or conflicting replay without creating a successful capture, Usage record, Artifact reference or Project Event.
 
 The receipt is an immutable statement of what Platform committed. It should identify the report and the captured record/event references needed for Runtime reconciliation; its eventual wire shape is a Contracts decision.
 
@@ -98,7 +98,7 @@ The captured snapshot is historical Evidence, not a second mutable Execution aut
 - The report identifies Execution, Step Execution, attempt, source Runtime and accepted result disposition. Platform derives Project/Organization scope and does not trust Host claims.
 - Usage records preserve ADR-0033 provenance, decimal cost and unknown values. Missing Usage remains unknown, never zero.
 - Evidence completeness remains explicit per expected kind and applicable attempt. Pending ingestion, producer failure, unavailable content and not-applicable states must not be collapsed into an empty collection or successful completeness.
-- A report for an obsolete attempt cannot enrich the current attempt. Runtime must apply fencing before emitting the report; Platform preserves the attempt attribution and rejects conflicting replay.
+- A report for an obsolete attempt cannot enrich the current attempt. Runtime must apply fencing before emitting the report; Platform preserves the attested attempt attribution and rejects invalid provenance or conflicting replay. A compromised Runtime remains inside the trust boundary and must be addressed by Runtime identity revocation and incident response.
 - Platform commits the capture records and completeness state before issuing its receipt. A report is not considered durably captured merely because it exists in Runtime's outbox.
 
 Approval remains bound to the exact Evidence digest under ADR-0036/0048. Runtime must not release an action that requires captured Evidence or a human Approval until Platform has returned the authoritative receipt and the applicable Approval is valid. A changed Evidence digest requires a new Approval; the prior decision remains immutable history.
