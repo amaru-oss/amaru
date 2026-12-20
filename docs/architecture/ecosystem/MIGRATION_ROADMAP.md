@@ -227,5 +227,5 @@ Do not copy the old Go package tree mechanically. Re-derive bounded contexts and
 2. Review and accept or amend ADR-0079 (cross-product result/Evidence/Event handoff).
 3. Review and accept or amend proposed ADR-0080 (Approval authority and Runtime execution gates).
 4. Complete the remaining Project/Work data-ownership decisions, explicitly reconciling all affected accepted ADRs.
-4. Define Contracts governance/versioning and Assignment/Lease/Execution Host boundaries.
-5. Only after these decisions are accepted, decompose the next batch of implementation and migration issues.
+5. Define Contracts governance/versioning and Assignment/Lease/Execution Host boundaries.
+6. Only after these decisions are accepted, decompose the next batch of implementation and migration issues.
