@@ -106,6 +106,8 @@
           "items": {
             "type": "object",
             "required": [
+              "uploadId",
+              "grantId",
               "artifactId",
               "version",
               "digest",
@@ -115,6 +117,12 @@
             ],
             "additionalProperties": false,
             "properties": {
+              "uploadId": {
+                "$ref": "Ulid.json"
+              },
+              "grantId": {
+                "$ref": "Ulid.json"
+              },
               "artifactId": {
                 "$ref": "ArtifactId.json"
               },
