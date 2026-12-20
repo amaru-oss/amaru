@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/AuthorizationContext.json",
+  "title": "AuthorizationContext",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "contextId",
+    "platformInstanceId",
+    "runtimeAudience",
+    "scope",
+    "principal",
+    "binding",
+    "policyDecision",
+    "permissions",
+    "grantIds",
+    "approvalReferences",
+    "authorizationStream",
+    "issuedAt",
+    "expiresAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "contextId": {
+      "$ref": "Ulid.json"
+    },
+    "platformInstanceId": {
+      "$ref": "Ulid.json"
+    },
+    "runtimeAudience": {
+      "$ref": "Ulid.json"
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "organizationId"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "organizationId": {
+          "$ref": "Ulid.json"
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "principal": {
+      "$ref": "Principal.json"
+    },
+    "binding": {
+      "type": "object",
+      "required": [
+        "kind",
+        "id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "command",
+            "work_dispatch",
+            "execution",
+            "delivery_loop"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "policyDecision": {
+      "type": "object",
+      "required": [
+        "requestId",
+        "decision",
+        "policyVersion",
+        "effectiveConfigHash",
+        "evaluatedAt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "requestId": {
+          "$ref": "Ulid.json"
+        },
+        "decision": {
+          "const": "allow"
+        },
+        "policyVersion": {
+          "$ref": "Digest.json"
+        },
+        "effectiveConfigHash": {
+          "$ref": "Digest.json"
+        },
+        "evaluatedAt": {
+          "$ref": "Timestamp.json"
+        }
+      }
+    },
+    "permissions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": [
+          "capability",
+          "resource"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "capability": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*(\\\\.[a-z][a-z0-9_]*)+$"
+          },
+          "resource": {
+            "$ref": "PolicyResource.json"
+          }
+        }
+      }
+    },
+    "grantIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "Ulid.json"
+      }
+    },
+    "approvalReferences": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": [
+          "approvalId",
+          "evidenceDigest",
+          "occurrence"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "approvalId": {
+            "$ref": "Ulid.json"
+          },
+          "evidenceDigest": {
+            "$ref": "Digest.json"
+          },
+          "occurrence": {
+            "$ref": "ApprovalOccurrence.json"
+          }
+        }
+      }
+    },
+    "authorizationStream": {
+      "type": "object",
+      "required": [
+        "streamId",
+        "sequence"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "streamId": {
+          "$ref": "Ulid.json"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "issuedAt": {
+      "$ref": "Timestamp.json"
+    },
+    "expiresAt": {
+      "$ref": "Timestamp.json"
+    }
+  },
+  "description": "Platform-issued bounded authority for one registered Runtime audience. This is a logical payload, not a bearer token. Cross-field checks include binding/scope equality with the requested resource, approval occurrence matching a permission, and expiresAt later than issuedAt."
+}
