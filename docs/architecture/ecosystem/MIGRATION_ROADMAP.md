@@ -74,20 +74,14 @@ Exit gate:
 
 Initial contract families, in dependency order:
 - Principal and Organization scope.
-- Authorization Context / Policy Decision reference and Runtime trust projection (logical schemas and fixtures exist under ADR-0087/0088).
-- Runtime registration and identity.
+- Runtime registration, trust projection, Authorization Context and revocation.
 - Project reference, authorized Work dispatch and immutable Workflow snapshot (WorkDispatch, WorkflowSnapshot and WorkDispatchReceipt schemas/fixtures exist under ADR-0089; endpoint and producer/consumer implementation remain).
-- RuntimeExecutionReport, PlatformIngestionReceipt, source Event ordering, Usage/Artifact/Evidence references and historical Evidence provenance (schemas/fixtures exist under ADR-0090; endpoint and producer/consumer implementation remain).
-- Delivery Loop enablement/control, policy snapshot, phase/report, side-effect identity and governance ledger references.
-- Governance audit references, Runtime operational events, Project journal ingestion, correlation, ordering and receipts.
+- Execution Request, RuntimeExecutionReport, PlatformIngestionReceipt, source Event ordering, Usage/Artifact/Evidence references and historical Evidence provenance (schemas/fixtures exist under ADR-0090; endpoint and producer/consumer implementation remain).
 - Assignment, Lease, heartbeat, cancellation and fencing.
 - Approval request/decision reference and Evidence digest.
 - Delivery Loop enablement/control, policy snapshot, phase/report, side-effect identity and governance ledger references.
 - Governance audit references, Runtime operational events, Project journal ingestion, correlation, ordering and receipts.
-- Assignment, Lease, heartbeat, cancellation and fencing.
-- Approval request/decision reference and Evidence digest.
 - Artifact Reference and Evidence descriptor, including durable-upload acknowledgement.
-
 Exit gate:
 - Schemas have positive, negative and compatibility fixtures.
 - Unknown-field and version behavior is explicit.
