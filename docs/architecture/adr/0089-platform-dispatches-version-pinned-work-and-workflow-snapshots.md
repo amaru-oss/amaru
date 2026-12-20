@@ -56,7 +56,7 @@ Source provenance is explicit:
 
 Commit SHA accepts the repository's Git object format (40- or 64-hex). The content digest is SHA-256 over the exact source bytes; the Workflow definition hash is the canonical Workflow hash already defined by the Workflow contract. These digests are different claims and must not be substituted for one another.
 
-The snapshot is immutable once dispatched. Runtime persists the exact snapshot it accepted and uses that same content for execution, retry, restart and recovery. A later change to WorkItem.workflowId, Workflow revision, Git branch or working tree affects only a future dispatch.
+The snapshot is immutable once dispatched. Workflow definitions may contain secret references but never secret values; Platform rejects inline secret material, and Runtime obtains values only through the separately scoped SecretDelivery contract. Runtime persists the exact snapshot it accepted and uses that same content for execution, retry, restart and recovery. A later change to WorkItem.workflowId, Workflow revision, Git branch or working tree affects only a future dispatch.
 
 A Workflow must be active and contain at least one Step to be dispatched. Every WorkflowEdge endpoint must identify an existing WorkflowStep ID, and the graph must satisfy the Workflow validation rules before Platform issues the snapshot.
 
