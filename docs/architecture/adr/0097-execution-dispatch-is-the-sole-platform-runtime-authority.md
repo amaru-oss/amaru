@@ -3,7 +3,6 @@ title: Execution Dispatch is the sole Platform-to-Runtime execution authority en
 status: accepted
 date: 2026-12-20
 deciders: Ricardo Lüders
-deciders:
 ---
 
 # 0097. Execution Dispatch is the sole Platform-to-Runtime execution authority envelope
