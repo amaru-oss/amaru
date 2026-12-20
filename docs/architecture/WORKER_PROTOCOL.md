@@ -37,7 +37,8 @@ The embedded Worker uses the same `Envelope` messages over an in-process, ordere
 
 ## 4. Security notes
 
-- Host public keys are presented in `Hello` and must match an active Platform-registered key fingerprint in the current Runtime trust projection before challenge proof is accepted. The fingerprint identifies the key; it does not replace proof of private-key possession.\n- Secrets only in `SecretDelivery`, never in `Assignment`, `StepEvents`, `Result` or any error text. `Revision.credential_secret_ref` names a secret delivered separately; it is not the credential.
+- Host public keys are presented in `Hello` and must match an active Platform-registered key fingerprint in the current Runtime trust projection before challenge proof is accepted. The fingerprint identifies the key; it does not replace proof of private-key possession.
+- Secrets only in `SecretDelivery`, never in `Assignment`, `StepEvents`, `Result` or any error text. `Revision.credential_secret_ref` names a secret delivered separately; it is not the credential.
 - `SecretValue.value` is `bytes` so it can be zeroed; implementations must not log protocol frames that can contain it.
 - Events carry text already redacted on the Host (known secret values removed before leaving it) and are redacted again by Runtime and, before durable capture, Platform ([DATA_ARCHITECTURE §5](DATA_ARCHITECTURE.md#5-retention-and-redaction)).
 - `OutputRef.claimed_sha256` is a claim; the Platform hashes content itself.
