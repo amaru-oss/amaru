@@ -22,7 +22,7 @@ A contract's presence in `packages/contracts` does not prove that its endpoint i
 | Platform HTTP API | `packages/contracts/openapi/openapi.yaml` | OpenAPI 3.1, `/v1`, 29 paths and 44 operations according to the package README. |
 | Shared JSON shapes | `packages/contracts/schemas/*.json` | JSON Schema 2020-12, strict objects where `additionalProperties: false` is declared. |
 | Project event stream | `packages/contracts/schemas/events/*.json` | Event frames and typed event union; `seq` is the Platform Project cursor. |
-| Worker / Execution Host protocol | `packages/contracts/proto/amaru/worker/v1/worker.proto` | Protobuf `amaru.worker.v1` over WebSocket for remote Hosts and equivalent in-process transport for the embedded Host. |
+| Worker / Execution Host protocol | `packages/contracts/proto/amaru/worker/v1/worker.proto`, `packages/contracts/proto/amaru/worker/v2/worker.proto` | Negotiated Protobuf majors `amaru.worker.v1` and `amaru.worker.v2` over WebSocket for remote Hosts and equivalent in-process transport for the embedded Host. |
 | Provider protocol | `packages/contracts/schemas/provider/*.json` | `amaru.provider/v1`, JSON messages over stdio. Runtime is the semantic owner of Provider execution. |
 | Shared fixtures | `packages/contracts/fixtures/` | Manifest-driven API, Event, Provider and Worker corpus; Go and TypeScript consumers validate the same fixtures. |
 | Protobuf compatibility | `packages/contracts/buf.yaml`, `packages/contracts/baseline/worker-v1.binpb` | Buf v2, STANDARD lint and FILE breaking checks are present. The committed baseline is a draft snapshot until the first stable release. |
