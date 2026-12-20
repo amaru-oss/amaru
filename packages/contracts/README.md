@@ -40,6 +40,18 @@ License: Apache-2.0 for contract packages is decided in [ADR-0026](../../docs/ar
 
 These shapes are decided and have fixtures (an Approval and its decision, a replacement after a changed digest, a Trigger with and without a sponsor, explicit-deny and uncovered decisions, `needs_grant` rejected as a Policy decision). The complete Platform API and Runtime enforcement paths remain to be implemented and validated.
 
+### Platform/Runtime trust envelopes (ADR-0092)
+
+The initial control-plane security schemas are now canonical JSON Schema 2020-12 contracts:
+
+- `PlatformSignature` and `PlatformSigningKey` define detached JCS/Ed25519 signature metadata and public-key shape.
+- `PlatformTrustKeySet` defines the versioned public signing-key set.
+- `RuntimeTrustProjection` defines Platform enrollment/trust scope for a Runtime identity.
+- `AuthorizationContext` defines a short-lived, audience-bound scope with Capabilities, resources, Grant/Approval references and revocation epoch.
+- `RevocationEvent` defines monotonic Platform revocation facts.
+
+The associated fixtures use synthetic key/signature bytes and validate shape only. JSON Schema cannot verify cryptographic signatures, audience binding, time ordering or revocation freshness; Runtime conformance must perform those checks. No trust-key endpoint, revocation transport or runtime verifier is implemented by these schema additions.
+
 ## Not in this package yet
 
 | Item | Where |
