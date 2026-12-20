@@ -1,6 +1,6 @@
 # Cross-Product Contract Envelope Design
 
-Status: **accepted semantic design under ADR-0091**. The initial security envelopes (PlatformSignature, PlatformSigningKey, PlatformTrustKeySet, RuntimeTrustProjection, AuthorizationContext and RevocationEvent) now have JSON Schema v1 definitions in packages/contracts. This document defines logical members and validation obligations for those and the remaining Platform/Runtime contract families; it is not itself schema source. Field names for families without canonical schemas remain descriptive placeholders.
+Status: **accepted semantic design under ADR-0091 and ADR-0093**. The initial security envelopes (PlatformSignature, PlatformSigningKey, PlatformTrustKeySet, RuntimeTrustProjection, AuthorizationContext and RevocationEvent) now have JSON Schema v1 definitions in packages/contracts. This document defines logical members and validation obligations for those and the remaining Platform/Runtime contract families; it is not itself schema source. Field names for families without canonical schemas remain descriptive placeholders.
 
 ## 1. Design rules
 
@@ -44,7 +44,7 @@ This projection establishes whether the Runtime identity is trusted. It does not
 
 A valid Runtime Trust Projection is necessary but not sufficient for an action. An Authorization Context is necessary but does not itself prove that an Execution result has been captured by Platform.
 
-### 2.3 Work Dispatch
+### 2.3 Work Dispatch\n\nWork Dispatch is signed, immutable, idempotent and revocable before consumption under ADR-0093. Its signature binds the Work version, dependency eligibility, exact Workflow and configuration snapshot digests, Authorization Context digest, operation, audience and expiry. Runtime consumes one dispatch ID at most once.
 
 | Property | Definition |
 |---|---|
@@ -228,4 +228,4 @@ Idempotency is scoped to the operation. A Work command key is not an Execution r
 7. Delivery Loop control/report and ledger projection.
 8. Governance Audit read contract.
 
-The initial Platform trust/authorization envelope schemas and shape fixtures are defined in `packages/contracts` by the Contracts foundation PR. The remaining dispatch, configuration snapshot, result/receipt, Artifact, Event, plugin and Delivery Loop families require separate field-level review and subsequent Contracts changes; this design document does not itself define their wire schemas.
+The initial Platform trust/authorization envelope schemas and shape fixtures are defined in `packages/contracts`. The next Contracts batch defines the ADR-0093 Work Dispatch, Workflow Snapshot and Execution Configuration Snapshot schemas. Result/receipt, Artifact, Event, plugin and Delivery Loop families require separate field-level review and subsequent Contracts changes; this design document does not itself define their wire schemas.
