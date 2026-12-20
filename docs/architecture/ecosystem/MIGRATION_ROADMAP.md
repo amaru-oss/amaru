@@ -132,7 +132,7 @@ Actions:
 - Implement local Execution Host using the same contract as remote Hosts.
 - Integrate Platform Authorization Context, revocation stream and secret delivery; enforce AssignmentAuthorization on every Host path.
 - Preserve the Platform-owned Evidence/Usage/Artifact and Project journal capture boundary; Runtime reports facts and never writes Platform records directly.
-- Preserve crash, idempotency, fencing and no-unsafe-replay invariants; integrate Runtime-produced facts with Platform-owned Evidence and Artifact capture.
+- Preserve crash, idempotency, fencing and no-unsafe-replay invariants.
 
 Exit gate:
 - Local and remote Host paths pass the same contract suite.
