@@ -66,6 +66,8 @@ These labels are recommendations for review; they do not change ADR status.
 12. **NATS and Host delivery boundary** — accepted ADR-0088 preserves Platform NATS for Platform internals/client Events and moves Host delivery/Assignment queues to Runtime; Runtime-to-Platform transport remains open.
 13. **Plugin execution ownership** — accepted ADR-0089 assigns package trust/install/Grants to Platform, non-UI execution to Runtime and UI hosting to Experience.
 14. **Configuration scope resolution** — accepted ADR-0090 assigns Organization/Project resolution and immutable execution snapshots to Platform; Runtime pins them and owns only its deployment/operational configuration.
+15. **Cross-product contract envelope model** — accepted ADR-0091 defines explicit trust, authorization, Work dispatch, result, receipt, Artifact, Event, plugin and Delivery Loop envelopes; exact schemas and transport remain Contracts work.
+16. **Authorization context signing and revocation** — accepted ADR-0092 specifies JCS-canonicalized detached Ed25519 signatures, Platform-side revocable issuance records, trusted key rotation and bounded offline validation.
 
 ## 5. Acceptance rule
 
