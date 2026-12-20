@@ -64,6 +64,12 @@ A later accepted report creates a new captured version; it never mutates an earl
 
 This ADR does not define the source Event type allowlist or source-to-public `kind` mapping. Q78 remains responsible for versioned Event mapping, payload redaction and unknown-type disposition. Evidence Event records remain payload-free as required by ADR-0071/0099.
 
+## Relationship to existing ADRs
+
+- **ADR-0071:** if accepted, this ADR partially amends item 8's reuse of the general-purpose `Execution.json` for `metadata.execution`. The bounded authorized route, response envelope, metadata digest, availability boundary, limits, errors and all other ADR-0071 requirements remain unchanged.
+- **ADR-0099:** refines its accepted requirement for a versioned allowlisted historical snapshot projection. Runtime remains authoritative for live Execution state; Platform remains authoritative for captured Evidence.
+- **ADR-0098/0100:** preserves Platform journal ingestion, Project cursor ownership, report-stream ordering and per-Execution Event sequence semantics. It does not define Q78's source Event allowlist or public Event-kind mapping.
+
 ## Consequences
 
 - The general-purpose `Execution.json` schema remains valid for its existing API use; it is not the Evidence DTO.
