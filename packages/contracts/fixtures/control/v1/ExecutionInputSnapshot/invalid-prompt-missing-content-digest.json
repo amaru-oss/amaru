@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "envelopeType": "execution_input_snapshot",
+  "payload": {
+    "snapshotId": "01ARZ3NDEKTSV4RRFFQ69G5FB2",
+    "projectId": "project-01",
+    "kind": "prompt",
+    "prompt": {
+      "text": "Read the repository"
+    },
+    "createdAt": "2026-12-18T12:00:00Z"
+  },
+  "snapshotDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+}

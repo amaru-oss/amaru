@@ -100,6 +100,22 @@
             "minLength": 1,
             "maxLength": 200
           }
+        },
+        "revokedDispatchIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "Ulid.json"
+          }
+        },
+        "revokedArtifactReadGrantIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "Ulid.json"
+          }
         }
       },
       "anyOf": [
@@ -126,6 +142,16 @@
         {
           "required": [
             "revokedHostIds"
+          ]
+        },
+        {
+          "required": [
+            "revokedDispatchIds"
+          ]
+        },
+        {
+          "required": [
+            "revokedArtifactReadGrantIds"
           ]
         }
       ]

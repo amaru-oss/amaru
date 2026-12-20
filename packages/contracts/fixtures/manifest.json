@@ -2831,14 +2831,14 @@
       "schema": "AuthorizationContext.json",
       "kind": "invalid",
       "expect": "invalid",
-      "error": "required@/payload/scope"
+      "error": "condition@/payload/scope"
     },
     {
       "file": "control/v1/AuthorizationContext/invalid-step-scope-missing-attempt.json",
       "schema": "AuthorizationContext.json",
       "kind": "invalid",
       "expect": "invalid",
-      "error": "required@/payload/scope"
+      "error": "condition@/payload/scope"
     },
     {
       "file": "control/v1/RevocationEvent/valid-context-revocation.json",
@@ -2874,6 +2874,179 @@
       "kind": "invalid",
       "expect": "invalid",
       "error": "minItems@/payload/operations"
+    },
+    {
+      "file": "control/v1/ProjectRevisionProvenance/valid-git-commit.json",
+      "schema": "ProjectRevisionProvenance.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ProjectRevisionProvenance/invalid-git-commit-missing-sha.json",
+      "schema": "ProjectRevisionProvenance.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "control/v1/SecretReference/valid-project-scope.json",
+      "schema": "SecretReference.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/SecretReference/invalid-project-scope-missing-project.json",
+      "schema": "SecretReference.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "control/v1/ExecutionConfigValue/valid-secret-reference.json",
+      "schema": "ExecutionConfigValue.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ExecutionConfigValue/invalid-literal-missing-value.json",
+      "schema": "ExecutionConfigValue.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "control/v1/WorkflowSnapshot/valid-immutable-snapshot.json",
+      "schema": "WorkflowSnapshot.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/WorkflowSnapshot/invalid-dirty-source-missing-digest.json",
+      "schema": "WorkflowSnapshot.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/payload/source"
+    },
+    {
+      "file": "control/v1/ExecutionConfigurationSnapshot/valid-bound-snapshot.json",
+      "schema": "ExecutionConfigurationSnapshot.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ExecutionConfigurationSnapshot/invalid-user-preference-source.json",
+      "schema": "ExecutionConfigurationSnapshot.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "enum@/payload/effectiveValues/0/sourceScope"
+    },
+    {
+      "file": "control/v1/RevocationEvent/valid-dispatch-revocation.json",
+      "schema": "RevocationEvent.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/WorkflowSnapshot/invalid-draft-workflow.json",
+      "schema": "WorkflowSnapshot.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/payload/workflow"
+    },
+    {
+      "file": "control/v1/ExecutionDispatch/valid-workflow-work.json",
+      "schema": "ExecutionDispatch.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ExecutionDispatch/invalid-wildcard-audience.json",
+      "schema": "ExecutionDispatch.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/payload/audience"
+    },
+    {
+      "file": "control/v1/ExecutionDispatch/valid-standalone-workflow.json",
+      "schema": "ExecutionDispatch.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ExecutionDispatch/valid-single-step-prompt.json",
+      "schema": "ExecutionDispatch.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ExecutionDispatch/valid-single-step-artifact.json",
+      "schema": "ExecutionDispatch.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ExecutionDispatch/invalid-both-plan-kinds.json",
+      "schema": "ExecutionDispatch.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/payload/plan"
+    },
+    {
+      "file": "control/v1/ExecutionInputSnapshot/valid-prompt.json",
+      "schema": "ExecutionInputSnapshot.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ExecutionInputSnapshot/invalid-prompt-missing-content-digest.json",
+      "schema": "ExecutionInputSnapshot.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/payload/prompt"
+    },
+    {
+      "file": "control/v1/ExecutionInputSnapshot/valid-artifact.json",
+      "schema": "ExecutionInputSnapshot.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ExecutionInputSnapshot/invalid-artifact-missing-read-grant.json",
+      "schema": "ExecutionInputSnapshot.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/payload/artifact"
+    },
+    {
+      "file": "control/v1/ArtifactReadGrant/valid-artifact-read-grant.json",
+      "schema": "ArtifactReadGrant.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ArtifactReadGrant/invalid-wildcard-audience.json",
+      "schema": "ArtifactReadGrant.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/payload/audience"
+    },
+    {
+      "file": "control/v1/ExecutionConfigurationSnapshot/valid-single-step-no-workflow.json",
+      "schema": "ExecutionConfigurationSnapshot.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ExecutionConfigurationSnapshot/valid-standalone-workflow-no-work.json",
+      "schema": "ExecutionConfigurationSnapshot.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/RevocationEvent/valid-artifact-read-grant-revocation.json",
+      "schema": "RevocationEvent.json",
+      "kind": "valid",
+      "expect": "valid"
     }
   ]
 }
