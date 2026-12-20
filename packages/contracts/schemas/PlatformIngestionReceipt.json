@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/PlatformIngestionReceipt.json",
+  "title": "PlatformIngestionReceipt",
+  "description": "Platform-authenticated durable receipt for the Platform-owned records committed from one Runtime Result Report. A successful receipt never claims a cross-product transaction or ownership of live Runtime Execution state.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "envelopeType",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "envelopeType": {
+      "const": "platform_ingestion_receipt"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "receiptId",
+        "issuer",
+        "audience",
+        "runtimeId",
+        "organizationId",
+        "instanceId",
+        "projectId",
+        "reportId",
+        "reportFingerprint",
+        "evidenceCapture",
+        "usageRecordIds",
+        "artifactVersions",
+        "projectEvents",
+        "evidenceCompleteness",
+        "committedAt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "receiptId": {
+          "$ref": "Ulid.json"
+        },
+        "issuer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^*]+$"
+        },
+        "runtimeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "organizationId": {
+          "$ref": "Ulid.json"
+        },
+        "instanceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "reportId": {
+          "$ref": "Ulid.json"
+        },
+        "reportFingerprint": {
+          "$ref": "Digest.json"
+        },
+        "evidenceCapture": {
+          "type": "object",
+          "required": [
+            "captureId",
+            "metadataDigest"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "captureId": {
+              "$ref": "Ulid.json"
+            },
+            "metadataDigest": {
+              "$ref": "Digest.json"
+            }
+          }
+        },
+        "usageRecordIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "uniqueItems": true
+        },
+        "artifactVersions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "artifactId",
+              "version",
+              "digest",
+              "size",
+              "mediaType",
+              "createdAt"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "artifactId": {
+                "$ref": "ArtifactId.json"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "digest": {
+                "$ref": "Digest.json"
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "mediaType": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "createdAt": {
+                "$ref": "Timestamp.json"
+              }
+            }
+          }
+        },
+        "projectEvents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "sourceEventId",
+              "projectEventId",
+              "projectCursor"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "sourceEventId": {
+                "$ref": "Ulid.json"
+              },
+              "projectEventId": {
+                "$ref": "Ulid.json"
+              },
+              "projectCursor": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "evidenceCompleteness": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "status"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "stepExecutionId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "attemptId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "status": {
+                "enum": [
+                  "captured",
+                  "pending",
+                  "unavailable",
+                  "expired",
+                  "not_applicable"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              }
+            }
+          }
+        },
+        "committedAt": {
+          "$ref": "Timestamp.json"
+        }
+      }
+    }
+  }
+}
