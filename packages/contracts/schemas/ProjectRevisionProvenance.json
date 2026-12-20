@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/ProjectRevisionProvenance.json",
+  "title": "ProjectRevisionProvenance",
+  "description": "Exact source provenance for a Platform-resolved Project definition or Workflow file. Dirty content is never represented as a clean Git commit.",
+  "type": "object",
+  "required": [
+    "sourceKind",
+    "resolutionMethod",
+    "contentDigest"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "sourceKind": {
+      "enum": [
+        "git_commit",
+        "dirty_worktree",
+        "managed_commit"
+      ]
+    },
+    "resolutionMethod": {
+      "enum": [
+        "local_checkout",
+        "managed_fetch"
+      ]
+    },
+    "gitCommit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$"
+    },
+    "dirtyStateDigest": {
+      "$ref": "Digest.json"
+    },
+    "contentDigest": {
+      "$ref": "Digest.json"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "sourceKind": {
+            "enum": [
+              "git_commit",
+              "managed_commit"
+            ]
+          }
+        },
+        "required": [
+          "sourceKind"
+        ]
+      },
+      "then": {
+        "required": [
+          "gitCommit"
+        ],
+        "not": {
+          "required": [
+            "dirtyStateDigest"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "sourceKind": {
+            "const": "dirty_worktree"
+          }
+        },
+        "required": [
+          "sourceKind"
+        ]
+      },
+      "then": {
+        "required": [
+          "dirtyStateDigest"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "sourceKind": {
+            "const": "managed_commit"
+          }
+        },
+        "required": [
+          "sourceKind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "resolutionMethod": {
+            "const": "managed_fetch"
+          }
+        }
+      }
+    }
+  ]
+}
