@@ -34,7 +34,7 @@ The package is currently versioned `0.x`. The package version is a maturity/rele
 | Contract family | Semantic owner | Existing artifacts | Boundary status and required work |
 |---|---|---|---|
 | Organization, Project and principals | Platform | `Project`, `ProjectList`, `Principal`, `Role`, Team schemas and Platform OpenAPI routes | Existing Platform domain/API shapes. Runtime must receive explicit canonical scope, never infer it from repository paths, labels or ambient configuration. |
-| Policy, Grants and bounded authorization | Platform | `PolicyRequest`, `PolicyDecision`, `PolicyResource`, `Grant`, `GrantList`, `Principal`, Policy/Grant Events | Policy and Grant shapes exist. No canonical bounded Authorization Context envelope, audience/expiry/revocation representation or Runtime trust projection is present in the current schema inventory. ADR-0087 now defines Runtime registration and trust-projection semantics; Contracts must define the versioned schema and revocation/change envelope before Runtime consumes Platform authority. |
+| Policy, Grants and bounded authorization | Platform | `PolicyRequest`, `PolicyDecision`, `PolicyResource`, `Grant`, `GrantList`, `Principal`, Policy/Grant Events | Policy and Grant shapes exist, but no canonical bounded Authorization Context envelope or its audience/expiry/revocation representation is present. ADR-0087 and the initial trust schemas define Runtime registration and trust-projection shapes; Contracts must still define Authorization Context and its relationship to Policy, Grants and Approval before Runtime consumes Platform authority. |
 | Approval and execution gates | Platform decisions; Runtime gate state | `Approval`, `ApprovalDecisionRecord`, `ApprovalOccurrence`, `ApprovalGate`, `ApprovalRequirement`, `DecideApproval`, Approval Events | Human decision shapes exist. Define the cross-product Approval decision reference and exact occurrence/Evidence binding carried into Runtime. Runtime wait/resume remains Runtime state; it cannot create or edit Approval decisions. |
 | Project Work | Platform | `WorkPackage`, `WorkItem`, Create/Update schemas, Work keys/owners/status, WorkChanged Event | Work identity, versions, commands and Project ownership are Platform semantics. `workflowId` is a reference, not a revision pin. Runtime dispatch must carry a Platform-authorized Work reference and observed version; no direct Runtime Work write is allowed. |
 | Workflow definition and immutable snapshot | Project definition source in Git; Platform resolves/trusts; Runtime executes | `Workflow`, `WorkflowId`, `WorkflowStep`, `WorkflowEdge`, `CreateWorkflow`, `UpdateWorkflow`, `RunWorkflow`, `CreateExecution` | Definition and public command shapes exist. No complete Platform-authorized Work dispatch envelope or immutable Workflow snapshot contract is identified in the current schema inventory. Define Project identity, Git revision, content digest, dirty-state provenance, Work version and authorization binding explicitly. |
@@ -85,12 +85,12 @@ For each family or cross-product flow:
 6. Add producer/consumer integration tests for stateful semantics such as Lease fencing, outbox receipts, Approval binding, Work replay and Project cursor ordering. Schema validation alone is insufficient.
 7. Record deprecation/release notes and do not release or adopt the contract until the relevant conformance gates pass.
 
-No schema changes are made by this catalog. The first contract implementation batch should prioritize bounded authorization, Runtime trust, Work dispatch/Workflow snapshot and Runtime result/report receipt because later families depend on those identities and correlation semantics.
+No schema changes are made by this catalog. The next contract batches should prioritize bounded Authorization Context, Work dispatch/Workflow snapshot and Runtime result/report receipt. Runtime trust schemas now exist; authenticated enrollment, delivery and conformance remain required.
 
 ## 7. Explicitly deferred
 
 - Independent Contracts repository or deployment service.
-- Exact field names and serialization for Authorization Context, Runtime trust, Work dispatch, result reports, receipts and governance audit.
+- Exact field names and serialization for Authorization Context, Work dispatch, result reports, receipts and governance audit. Runtime trust schema shape exists; credential and transport details remain deferred.
 - Trust/revocation freshness values, offline windows, retry intervals, heartbeat thresholds and concurrency limits.
 - Retention durations, tamper-evident audit storage and telemetry vendor.
 - Provider sandbox/runtime implementation and new Provider capabilities.
