@@ -321,7 +321,7 @@ func TestEveryAreaIsCovered(t *testing.T) {
 	}
 	for _, s := range []string{
 		"LaunchCode.json", "BrowserSession.json", "Approval.json", "DecideApproval.json", "Principal.json", "PolicyRequest.json", "PolicyDecision.json", "Grant.json",
-		"UsageReport.json", "UsageRecord.json", "StepExecution.json",
+		"UsageReport.json", "UsageRecord.json", "StepExecution.json",\n\t\t"MachineKeyIdentity.json", "RuntimeTrustRecord.json", "HostTrustRecord.json", "TrustRevocation.json", "RuntimeTrustProjection.json", "RuntimeTrustChange.json",
 		"events/Event.json", "events/EventList.json", "events/Frame.json", "events/ResyncRequired.json",
 		"events/ApprovalEvent.json", "events/PolicyEvaluated.json", "events/GrantChanged.json", "events/UsageRecorded.json", "events/ResultRejectedStale.json",
 		"provider/Message.json", "provider/Request.json", protoPrefix + "amaru.worker.v1.Envelope",
