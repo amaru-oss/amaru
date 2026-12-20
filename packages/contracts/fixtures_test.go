@@ -229,7 +229,7 @@ func workerV2AssignmentErrors(envelope protoreflect.Message) map[string]bool {
 	}
 	authorization := addMessage(assignment, "authorization", "assignment")
 	if authorization != nil {
-		for _, name := range []string{"authorization_context_id", "authorization_context_digest", "policy_revision", "operation", "audience_worker_id"} {
+		for _, name := range []string{"assignment_id", "project_id", "dispatch_id", "execution_id", "step_id", "attempt_id", "lease_id", "capability", "authorization_context_id", "authorization_context_digest", "policy_revision", "operation", "audience_worker_id"} {
 			addString(authorization, name, "assignment/authorization")
 		}
 		if expiry := authorization.Descriptor().Fields().ByName("expires_at"); expiry == nil || !authorization.Has(expiry) {
@@ -237,6 +237,25 @@ func workerV2AssignmentErrors(envelope protoreflect.Message) map[string]bool {
 		}
 		if epoch := authorization.Descriptor().Fields().ByName("revocation_epoch"); epoch == nil || !authorization.Has(epoch) {
 			ids["required@/assignment/authorization/revocationEpoch"] = true
+		}
+		for _, name := range []string{"assignment_id", "project_id", "dispatch_id", "execution_id", "step_id", "attempt_id", "capability"} {
+			outer := assignment.Descriptor().Fields().ByName(protoreflect.Name(name))
+			inner := authorization.Descriptor().Fields().ByName(protoreflect.Name(name))
+			if outer != nil && inner != nil && assignment.Get(outer).String() != authorization.Get(inner).String() {
+				ids["binding@/assignment/authorization/"+string(inner.JSONName())] = true
+			}
+		}
+		if lease != nil {
+			outerID := lease.Descriptor().Fields().ByName("lease_id")
+			innerID := authorization.Descriptor().Fields().ByName("lease_id")
+			outerFence := lease.Descriptor().Fields().ByName("fencing_token")
+			innerFence := authorization.Descriptor().Fields().ByName("fencing_token")
+			if outerID != nil && innerID != nil && lease.Get(outerID).String() != authorization.Get(innerID).String() {
+				ids["binding@/assignment/authorization/leaseId"] = true
+			}
+			if outerFence != nil && innerFence != nil && lease.Get(outerFence).Uint() != authorization.Get(innerFence).Uint() {
+				ids["binding@/assignment/authorization/fencingToken"] = true
+			}
 		}
 	}
 	return ids
