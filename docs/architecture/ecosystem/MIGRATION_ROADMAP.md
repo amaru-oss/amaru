@@ -20,6 +20,7 @@ Deliverables:
 - Legacy Capability Mapping.
 - ADR Reconciliation.
 - Migration Roadmap.
+- Implementation Readiness and Phased Execution Plan.
 
 Exit gate:
 - Product owner reviews product boundaries and responsibility matrix.
@@ -28,7 +29,7 @@ Exit gate:
 
 ### Phase 1 — Architecture decisions
 
-**Goal:** establish accepted authority boundaries and testable architecture constraints. This decision gate is complete; detailed wire contracts and implementation verification remain later gates.
+**Goal:** establish accepted authority boundaries and testable architecture constraints. The core Platform/Runtime authority decisions are accepted; ADR-0108/0109 are proposed product-baseline amendments/clarifications and must receive explicit disposition before the corresponding persistence and deployment work is treated as frozen. Detailed wire contracts and implementation verification remain later gates.
 
 The authority decisions for this phase are accepted and indexed:
 1. Product topology and deployment/co-location (ADR-0077).
