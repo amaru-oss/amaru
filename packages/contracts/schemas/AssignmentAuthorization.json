@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/AssignmentAuthorization.json",
+  "title": "AssignmentAuthorization",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "authorizationId",
+    "sourceContextId",
+    "runtimeAudience",
+    "hostAudience",
+    "organizationId",
+    "projectId",
+    "executionId",
+    "stepExecutionId",
+    "attemptId",
+    "assignmentId",
+    "leaseId",
+    "fencingToken",
+    "capability",
+    "resource",
+    "issuedAt",
+    "expiresAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "authorizationId": {
+      "$ref": "Ulid.json"
+    },
+    "sourceContextId": {
+      "$ref": "Ulid.json"
+    },
+    "runtimeAudience": {
+      "$ref": "Ulid.json"
+    },
+    "hostAudience": {
+      "$ref": "Ulid.json"
+    },
+    "organizationId": {
+      "$ref": "Ulid.json"
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "executionId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stepExecutionId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "attemptId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "assignmentId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "leaseId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fencingToken": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "capability": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\\\.[a-z][a-z0-9_]*)+$"
+    },
+    "resource": {
+      "$ref": "PolicyResource.json"
+    },
+    "issuedAt": {
+      "$ref": "Timestamp.json"
+    },
+    "expiresAt": {
+      "$ref": "Timestamp.json"
+    }
+  },
+  "description": "Runtime-issued authority attenuated to one Host, Project, Execution/Step occurrence, attempt, Assignment, Lease, fencing token and one Capability/resource. It contains no original Platform context, Principal profile, Grant/Approval records or secret values."
+}
