@@ -81,8 +81,8 @@ Initial contract families, in dependency order:
 - Platform-issued Authorization Context, Policy/Grant/Approval references and Runtime trust projection, signed with JCS/Ed25519 and backed by revocable issuance records (ADR-0092).
 - Runtime registration identity and revocation/trust projection.
 - Plugin package manifest/trust, desired-state activation, per-component authority, plugin-host identity and authorized event subscription.
-- Immutable Execution Configuration Snapshot, scope provenance, digest, secret references and Work dispatch binding.
-- Project reference, authorized Work dispatch, Work version and immutable Workflow snapshot.
+- Immutable Execution Configuration Snapshot, scope provenance, digest, secret references and Execution Dispatch binding (ADR-0090/0093).
+- Unified Execution Dispatch for Workflow and direct single-Step plans, optional Work version/dependency eligibility, immutable Workflow/Input snapshots and Artifact Read Grants (ADR-0093).
 - Execution Dispatch, accepted Runtime Result Report, Runtime outbox identity, Platform Ingestion Receipt and Artifact Upload Grant are now schema-defined; conformance must prove durable Artifact/Evidence capture acknowledgement.
 - Execution Host handshake, Assignment, Lease, heartbeat, cancellation, fencing and Result acknowledgement.
 - Approval gate/decision reference bound to exact occurrence and Evidence digest.
@@ -243,7 +243,7 @@ Do not copy the old Go package tree mechanically. Re-derive bounded contexts and
 2. Treat ADR-0079 (cross-product result/Evidence/Event handoff) as accepted; define its versioned report, receipt and Event envelopes in Contracts.
 3. Treat ADR-0080 (Approval authority and Runtime execution gates) as accepted; define its versioned request and decision references in Contracts.
 4. Treat Project/Work ownership and immutable Workflow snapshot semantics as accepted in ADR-0081. Define the remaining Project dispatch envelope and Delivery Loop contracts in Contracts.
-5. Treat Host/Assignment/Lease ownership as accepted in ADR-0082 and Contracts governance as accepted in ADR-0083. Define the versioned trust, Host session, Assignment/Lease, Work dispatch, Workflow snapshot, result, receipt and Approval contracts.
+5. Treat Host/Assignment/Lease ownership as accepted in ADR-0082 and Contracts governance as accepted in ADR-0083. Define the versioned trust, Host session, Assignment/Lease, Result acknowledgement and Approval Decision Reference contracts without duplicating Execution Dispatch.
 6. Treat Rust Platform architecture constraints as accepted in ADR-0084. Select frameworks, database adapter and migration tooling only through focused evidence-based decisions.
 7. Treat supervised Delivery Loop ownership and behavior as accepted in ADR-0085; define its contracts and Amaru-owned verification before implementation.
 8. Treat event/audit ownership as accepted in ADR-0086; define event envelopes, retention and tamper-evidence decisions where required.
