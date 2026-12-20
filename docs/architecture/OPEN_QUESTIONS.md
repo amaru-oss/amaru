@@ -4,6 +4,20 @@ Questions that block or shape decisions. Each is closed by an ADR ([DECISIONS](D
 
 ## Questions
 
+### Q73. Evidence bundle source after Runtime owns live Execution state
+
+- **Question:** how should the accepted Project-scoped Evidence read compose historical Execution/Step/Event metadata after Runtime becomes the live authority for those records, without querying Runtime during a Platform Evidence read or claiming a distributed snapshot?
+- **Existing decisions:** ADR-0069/0071 define a bounded Platform-authorized Evidence read and metadata snapshot. ADR-0079 requires Platform to capture an immutable Execution summary and accepted result facts through the Runtime outbox/Platform receipt, and explicitly says ADR-0071 needs a reviewed amendment.
+- **Proposal:** [ADR-0099](adr/0099-evidence-reads-use-platform-captured-runtime-snapshots.md) proposes that Evidence reads use only Platform-captured immutable Runtime snapshots, retain Runtime per-Execution Event sequence separately from the Project cursor, and expose pending/incomplete capture honestly. It is **proposed**, not accepted.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending human review of ADR-0099 and reconciliation of ADR-0071's response projection against the captured snapshot.
+
+### Q72. Project journal storage and cursor ownership across Platform/Runtime boundary
+
+- **Question:** how can the Platform retain one authoritative per-Project journal and WebSocket replay cursor when Runtime owns live Execution state and operational Event source sequences, without a foreign key or transaction crossing product databases?
+- **Existing decisions:** ADR-0074 defines one Project journal cursor and originally commits Execution Events in the same transaction as Execution state. ADR-0077/0087 move durable Execution to Runtime. ADR-0079 requires Runtime outbox reporting and Platform-owned journal ingestion with a Platform receipt; it explicitly requires decoupling the Project journal from Runtime-private Execution Event storage.
+- **Proposal:** [ADR-0098](adr/0098-platform-project-journal-ingests-runtime-facts.md) preserves atomic Platform-native mutations, but ingests Runtime facts through ADR-0079 and assigns Project cursors only in the Platform commit. It is **proposed**, not accepted.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending human review of ADR-0098 and schema/migration design for source identity, report-to-cursor mapping and replay.
+
 ### Q71. Runtime and Host machine-identity enrollment and proof of possession
 
 - **Question:** how do Runtime and Execution Hosts securely bind locally generated machine keys to Platform-owned registrations, prove possession to their operational peer, rotate keys and recover from compromise without making Platform a synchronous Host-session broker?
