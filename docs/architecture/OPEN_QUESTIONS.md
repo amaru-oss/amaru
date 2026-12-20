@@ -4,6 +4,20 @@ Questions that block or shape decisions. Each is closed by an ADR ([DECISIONS](D
 
 ## Questions
 
+### Q77. Runtime audience selection and dispatch routing
+
+- **Question:** when one Platform governs multiple registered Runtime instances, how is the target Runtime selected for a Project/Execution Dispatch, and which inputs are authoritative for that selection?
+- **Existing decisions:** ADR-0093 requires every signed Execution Dispatch to bind one exact Runtime audience; ADR-0095 defines Platform-owned Runtime registrations and their Organization scope. Runtime owns Host selection, Assignment and Lease scheduling, but these decisions do not define Platform-side Runtime target selection or Project-to-Runtime placement.
+- **Proposal:** define the smallest explicit routing policy that selects an eligible registered Runtime before dispatch issuance. Distinguish Platform's choice of Runtime audience from Runtime's later choice of an Execution Host. Evaluate static Organization/Project binding before introducing dynamic capacity-aware routing; a Provider routing preference is not Runtime authority.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN; decide the initial Runtime placement/selection rule, failure behavior when no eligible Runtime is available, and whether reassignment requires a new dispatch.
+
+### Q76. Platform–Runtime control and result transport
+
+- **Question:** which transport and delivery model carries Runtime Trust Projection/Change, Authorization Context, Execution Dispatch, Result Report, Ingestion Receipt and scoped Artifact transfer between Platform and Runtime?
+- **Existing decisions:** ADR-0091 deliberately leaves transport neutral; ADR-0088 keeps NATS as Platform infrastructure and assigns Host delivery to Runtime, so Platform NATS must not be assumed to be the cross-product transport. ADR-0092 requires authenticated signed envelopes and bounded revocation freshness; ADR-0079 requires durable at-least-once report delivery and receipt replay.
+- **Proposal:** compare supported transports against authentication/bootstrap, request/response and streaming needs, ordering/acknowledgement, retry/replay, backpressure, artifact size/resume, local co-location and remote deployment. Keep envelope semantics independent from transport and avoid adding a broker unless the requirements justify it.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN; select the minimum viable Platform–Runtime transport and define which flows share it, their authentication, retry and observability rules before endpoint implementation.
+
 ### Q75. Runtime report-stream identity and gap scope
 
 - **Question:** what is the scope of `ExecutionResultReport.payload.sourceStreamId` and its `sourceSequence`—one stream per Runtime, per Execution, or another partition—and what should Platform do when a report-stream sequence is missing while reports for other Executions remain available?
