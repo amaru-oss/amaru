@@ -68,7 +68,7 @@ These labels are recommendations for review; they do not change ADR status.
 14. **Configuration scope resolution** — accepted ADR-0090 assigns Organization/Project resolution and immutable execution snapshots to Platform; Runtime pins them and owns only its deployment/operational configuration.
 15. **Cross-product contract envelope model** — accepted ADR-0091 defines explicit trust, authorization, Work dispatch, result, receipt, Artifact, Event, plugin and Delivery Loop envelopes; exact schemas and transport remain Contracts work.
 16. **Authorization context signing and revocation** — accepted ADR-0092 specifies JCS-canonicalized detached Ed25519 signatures, Platform-side revocable issuance records, trusted key rotation and bounded offline validation.
-17. **Work Dispatch and immutable execution inputs** — accepted ADR-0093 makes Platform-issued Work Dispatch a signed, idempotent, revocable envelope binding the exact Work version, dependency eligibility, Workflow Snapshot, Execution Configuration Snapshot and Authorization Context.
+17. **Execution Dispatch and immutable inputs** — accepted ADR-0093 makes Platform-issued Execution Dispatch a signed, idempotent, revocable envelope with Workflow/single-Step plan variants, optional Work association, exact input/configuration snapshots and Authorization Context.
 
 ## 5. Acceptance rule
 
