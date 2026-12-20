@@ -12,7 +12,7 @@ Status: **accepted semantic design under ADR-0091 and ADR-0093**. The initial se
 6. Runtime source sequence, Host-local ordinal and Platform Project cursor are distinct ordering domains.
 7. No Host writes Platform Evidence, Artifact metadata, Usage or Project journal directly.
 8. No product reads another product's private database or treats an unversioned in-process struct as a cross-product API.
-9. Transport is not selected here. HTTP/JSON, gRPC/Protobuf, WebSocket or a message transport require a separate evidence-based decision.
+9. Transport is not selected here. HTTP/JSON, gRPC/Protobuf, WebSocket or a message transport require a separate evidence-based decision (Q76).
 10. Contracts owns shape and compatibility; Platform/Runtime remain semantic owners of their domains.
 
 ## 2. Logical envelope inventory
@@ -57,7 +57,7 @@ Execution Dispatch is the single signed, immutable, idempotent and revocable Pla
 | Idempotency | Same dispatch identity and payload returns the same dispatch outcome. A conflicting payload for that identity is rejected. |
 | Must not contain | Ambient repository paths as authority, mutable latest-Workflow pointers, secret values or a permission to mutate Work outside Platform commands. |
 
-Execution Dispatch is distinct from Runtime Assignment. Platform authorizes the plan and optional Work occurrence; Runtime chooses a Host and creates the Assignment/Lease.
+Execution Dispatch is distinct from Runtime Assignment. Platform authorizes the plan and optional Work occurrence; Platform must also select the exact registered Runtime audience (the routing policy remains open under Q77). Runtime then chooses a Host and creates the Assignment/Lease.
 
 ### 2.4 Execution Input Snapshot and Artifact Read Grant
 
