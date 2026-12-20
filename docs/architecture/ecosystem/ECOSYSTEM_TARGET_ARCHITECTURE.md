@@ -113,12 +113,12 @@ A cross-product record may reference another product's resource, but must not cr
 
 ### 4.1 Start an execution
 
-1. A human or approved Trigger submits a command to Runtime.
-2. Runtime resolves the Project, Workflow revision and requested Capabilities.
-3. Runtime obtains or validates bounded authorization context from Platform.
-4. Runtime evaluates deterministic execution gates and creates durable execution state.
-5. Runtime creates Assignments only for Capabilities covered by effective authorization context.
-6. Execution Host accepts an Assignment and receives only the scoped context and resources required.
+1. A human or approved Trigger submits an execution request to Platform with the intended Project/Work reference and requested operation.
+2. Platform validates the caller's authority, Project trust, Work eligibility (when applicable), Policy/Grant constraints and approval prerequisites.
+3. Platform resolves and pins the exact Workflow or direct single-Step plan, configuration and immutable input references. It issues one signed `ExecutionDispatch` containing that plan, the optional Work association and a dispatch-bound Authorization Context.
+4. Runtime authenticates the Platform issuer, validates the dispatch signature, audience, scope, expiry, revocation and immutable snapshot bindings, then durably accepts the dispatch and creates the Execution. Runtime does not resolve mutable Project/Work state or choose a different Workflow revision.
+5. Runtime creates Assignments only for Capabilities covered by the dispatch-bound authorization and the exact pinned plan.
+6. Execution Host accepts a scoped Assignment and receives only the context and resources required for that attempt.
 
 A command is a request, not a fact. Runtime records the accepted command and resulting state transition. Events describe facts that have occurred.
 
@@ -146,9 +146,9 @@ The exact API choreography, ownership of pending Approval requests, and behavior
 1. Host returns an Execution Result and Artifact references.
 2. Runtime validates the response against the Assignment/Lease and commits the execution transition within its own durable state boundary.
 3. Runtime reports the result, Evidence inputs and Artifact content to Platform using an idempotent, versioned cross-product contract.
-4. Platform validates attribution and durably captures Evidence and Artifact metadata under ADR-0017/0069. The handoff, acknowledgement, replay and partial-failure semantics are not defined by this overview; a dedicated ADR must preserve the accepted Evidence guarantees without assuming a distributed database transaction.
-4. Brain may assess completeness or quality and return a recommendation.
-5. A human or deterministic Policy gate decides acceptance where required.
+4. Platform validates attribution and durably captures Evidence and Artifact metadata under ADR-0017/0069. The handoff, acknowledgement, replay and partial-failure semantics are defined by ADR-0079 and its versioned contracts; no distributed database transaction is assumed.
+5. Brain may assess completeness or quality and return a recommendation.
+6. A human or deterministic Policy gate decides acceptance where required.
 
 An Execution Result is evidence. It is not a Grant, Approval or acceptance decision.
 
