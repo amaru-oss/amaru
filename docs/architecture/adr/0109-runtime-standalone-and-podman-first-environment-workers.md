@@ -1,6 +1,6 @@
 ---
 title: Runtime remains standalone and Environment Workers extend Podman-first container execution
-status: proposed
+status: accepted
 date: 2026-12-20
 ---
 
@@ -48,11 +48,12 @@ Proposed:
 
 ### 3. Environment Workers are optional extensions
 
-- A Runtime may use zero, one or many Environment Workers in Platform-managed mode. Platform-free remote Worker enrollment/Assignment authority remains open under Q89; do not claim that mode until its trust bootstrap and mode-aware Assignment contract are specified.
+- A Runtime may use zero, one or many Environment Workers whether standalone or Platform-managed. Platform is not required for remote Worker enrollment, authorization, live dispatch or revocation.
 - A Worker is added only when a workload needs a capability unavailable on the Runtime's local machine, such as a different operating system, GUI session, hardware/device, local toolchain, MCP server or other environment-specific capability.
 - A Worker is a bounded execution endpoint attached to a specific Runtime. It does not own Workflow scheduling, Execution lifecycle, Assignment/Lease authority, Runtime persistence or a separate control plane.
 - Runtime owns live Worker connectivity, capability availability, placement, Assignment/Lease dispatch, result acceptance and operational health.
-- For a Platform-managed Runtime, Platform may govern Worker enrollment, administrative identity, trust and revocation, but it is not in the live Runtime-to-Worker dispatch path. For a standalone Runtime, the enrollment/trust bootstrap and Assignment authorization source for remote Workers remain an explicit open contract decision (Q89); standalone local execution is fully supported, but Platform-free remote Worker operation must not be assumed until that contract is resolved.
+- For a standalone Runtime, the local operator is the trust authority: remote Worker enrollment must be explicitly operator-approved, each Worker must have its own bounded identity/credentials, and Runtime owns authorization, revocation, live connectivity, Assignment/Lease dispatch and recovery. The exact enrollment handshake, credential format/rotation and wire schemas are implementation/contract work; this ADR establishes their ownership and security invariants, not a premature protocol design.
+- For a Platform-managed Runtime, Platform may govern administrative enrollment and organizational trust policy, but Runtime remains authoritative for live Worker connectivity, Assignment/Lease dispatch and execution. Platform is not in the live Runtime-to-Worker dispatch path. Platform-managed and standalone modes must use the same bounded Worker identity and Assignment semantics, with the trust authority/source explicit for each mode.
 - The local execution host and remote Workers use the same Assignment and container strategy contracts; remote execution must not become a different semantic mode.
 
 ### 4. Keep fleet management separate from distributed execution
@@ -92,4 +93,4 @@ Proposed:
 
 ## Status and approval
 
-Proposed for product-owner review. It records the confirmed Amaru Light product baseline and the intended extension boundary for distributed execution; it does not authorize a code migration or a separate Worker product/repository extraction by itself.
+Accepted by: Ricardo Lüders on 2026-12-20. The product owner explicitly selected Platform-independent remote Workers for standalone Runtime. Standalone Runtime is the local trust authority through operator-approved enrollment and owns Worker identity enforcement, authorization, revocation and Assignment/Lease lifecycle. Platform may add organizational enrollment/governance in managed mode but is not required for remote execution. This ADR records architectural ownership and invariants; enrollment handshake, credential lifecycle, transport and versioned contract schemas remain implementation design work. Acceptance does not claim those mechanisms are already implemented.
