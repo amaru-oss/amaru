@@ -68,6 +68,7 @@ Before enabling each corresponding cross-product integration, close or explicitl
 - machine-identity enrollment/session proof, purpose separation, key binding, rotation, revocation and trust freshness;
 - mutual peer authentication and exact Runtime audience binding for Platform↔Runtime and Runtime↔Host transports;
 - Platform Runtime-audience selection before signing (static Organization/Project placement proposed under ADR-0101, Q77) and signed Execution Dispatch one-time consumption;
+- Worker v2 Assignment semantic binding: authenticated Host identity must equal the Assignment audience; repeated Assignment/Project/Dispatch/Execution/Step/attempt/Lease/fencing/Capability fields and snapshot digests must agree; Authorization expiry must not exceed Lease expiry; Project restrictions and attenuated Capability/resource scope must be enforced; new dispatches must not downgrade to v1;
 - report-stream ordering/replay separately from per-Execution Event sequence, with per-Execution gap isolation proposed under ADR-0100 (Q75);
 - Runtime outbox, Platform receipt idempotency, Project cursor assignment and source-to-public Event projection;
 - scoped Artifact transfer and durable capture acknowledgement;
