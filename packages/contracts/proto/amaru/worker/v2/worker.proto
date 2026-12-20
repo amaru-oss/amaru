@@ -85,7 +85,7 @@ message AssignmentAuthorization {
   string operation = 4;
   repeated Resource resources = 5;
   google.protobuf.Timestamp expires_at = 6;
-  uint64 revocation_epoch = 7;
+  optional uint64 revocation_epoch = 7;
   // Must equal the Host identity authenticated on this Runtime session.
   string audience_worker_id = 8;
 }
