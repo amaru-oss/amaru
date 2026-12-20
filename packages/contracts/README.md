@@ -120,7 +120,7 @@ One corpus, two consumers: `fixtures_test.go` (Go) and `test/fixtures.test.ts` (
 | `note` | Required for `forward-compat`; used where the reason is a decision (ADR-0033, ADR-0044, ADR-0048). |
 | `source` | For imported fixtures, the prototype path (see [PROVENANCE](PROVENANCE.md)). |
 
-Counts at this commit: 399 fixtures (179 valid, 213 invalid, 1 forward-compat, 6 malformed). The corpus covers API v1, Events v1, Provider protocol v1, Worker protocol v1 and Control-plane trust/authorization envelopes. The latest control-plane fixtures cover PlatformSignature, PlatformSigningKey, PlatformTrustKeySet, RuntimeTrustProjection, AuthorizationContext and RevocationEvent. Signature/key values in those fixtures are synthetic shape examples only; JSON Schema does not perform cryptographic verification, audience/expiry checks or revocation processing.
+Counts at this commit: 400 fixtures (179 valid, 214 invalid, 1 forward-compat, 6 malformed). The corpus covers API v1, Events v1, Provider protocol v1, Worker protocol v1 and Control-plane trust/authorization envelopes. The latest control-plane fixtures cover PlatformSignature, PlatformSigningKey, PlatformTrustKeySet, RuntimeTrustProjection, AuthorizationContext and RevocationEvent. Signature/key values in those fixtures are synthetic shape examples only; JSON Schema does not perform cryptographic verification, audience/expiry checks or revocation processing.
 
 Checks beyond validation: every area in the list in `TestEveryAreaIsCovered` has at least one valid and one invalid fixture; no file name differs only by case (the corpus must check out on macOS and Windows); a scan rejects secret-like values (private keys, common token prefixes, `password`/`token` assignments) and the prototype names.
 
