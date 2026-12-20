@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/WorkflowSnapshot.json",
+  "title": "WorkflowSnapshot",
+  "description": "Immutable executable Workflow definition for one Project dispatch. Cross-field invariants require workflowId/definition.id, workflowRevision/definition.revision and definitionHash/definition.hash to match. source.contentDigest hashes exact source bytes; definitionHash is the canonical Workflow hash. repositoryPath is normalized and relative to the Project root; workflowPath identifies the canonical workflow file. Dirty content is identified by baseCommitSha plus contentDigest, never by pretending it exists in that commit.",
+  "type": "object",
+  "required": [
+    "snapshotId",
+    "projectId",
+    "workflowId",
+    "workflowRevision",
+    "definitionHash",
+    "definition",
+    "source"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "snapshotId": {
+      "$ref": "Ulid.json"
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workflowId": {
+      "$ref": "WorkflowId.json"
+    },
+    "workflowRevision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "definitionHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "definition": {
+      "$ref": "Workflow.json"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "kind",
+        "repositoryPath",
+        "workflowPath",
+        "contentDigest",
+        "capturedAt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "local_commit",
+            "dirty_worktree",
+            "remote_commit"
+          ]
+        },
+        "repositoryPath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "Normalized relative path from the Project root; reject absolute paths and any .. segment."
+        },
+        "workflowPath": {
+          "type": "string",
+          "pattern": "^\\\\.amaru/workflows/[a-z][a-z0-9-]{1,62}[a-z0-9]\\\\.yaml$"
+        },
+        "commitSha": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+        },
+        "baseCommitSha": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+        },
+        "contentDigest": {
+          "$ref": "Digest.json"
+        },
+        "capturedAt": {
+          "$ref": "Timestamp.json"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "local_commit",
+                  "remote_commit"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "commitSha"
+            ],
+            "not": {
+              "required": [
+                "baseCommitSha"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "dirty_worktree"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "baseCommitSha"
+            ],
+            "not": {
+              "required": [
+                "commitSha"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "properties": {
+        "definition": {
+          "properties": {
+            "status": {
+              "const": "active"
+            },
+            "steps": {
+              "minItems": 1
+            }
+          },
+          "required": [
+            "status",
+            "steps"
+          ]
+        }
+      }
+    }
+  ]
+}
