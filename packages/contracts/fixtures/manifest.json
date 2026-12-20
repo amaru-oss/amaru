@@ -3164,6 +3164,13 @@
       "kind": "invalid",
       "expect": "invalid",
       "error": "required@/assignment/authorization"
+    },
+    {
+      "file": "worker/v2/invalid-authorization-project-mismatch.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "binding@/assignment/authorization/projectId"
     }
   ]
 }
