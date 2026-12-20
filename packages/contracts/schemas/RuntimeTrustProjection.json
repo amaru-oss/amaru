@@ -45,7 +45,10 @@
         "audience": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 200
+          "maxLength": 200,
+          "not": {
+            "const": "*"
+          }
         },
         "runtimeId": {
           "type": "string",
