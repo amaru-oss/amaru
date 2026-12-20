@@ -56,7 +56,7 @@ Runtime is the sole authority for operational facts produced by its state machin
 - Execution and Step Execution lifecycle transitions, attempts, retries, timeouts, cancellation, recovery and terminal disposition.
 - Assignment offers/acceptance, Lease issue/renewal/expiry/revocation, fencing and Host result acceptance/rejection.
 - Host session lifecycle, registration validation outcome, capability/health changes that affect scheduling and operational availability.
-- Provider invocation lifecycle, resumable remote-job observations, resource usage and operational failures.
+- Provider invocation lifecycle, resumable remote-job observations, raw resource-usage measurements (not Platform Usage accounting records) and operational failures.
 - Delivery Loop controller phases, per-item scheduling decisions, durable action intents, side-effect reconciliation, budget/attempt accounting and recovery checkpoints.
 - Runtime outbox publication, report identity and delivery/receipt progress.
 
