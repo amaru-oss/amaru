@@ -69,7 +69,7 @@ The package is currently versioned `0.x`. The package version is a maturity/rele
 ## 5. Known drift to resolve before schema changes
 
 1. **Worker protocol endpoint:** corrected in this PR. `WORKER_PROTOCOL.md` and comments in `worker.proto` now identify Runtime as the protocol peer and Assignment/Lease/result authority; Platform remains the Host enrollment/trust authority.
-2. **Worker event ordering:** Worker-local ordinals deduplicate messages; Runtime assigns source ordering for accepted operational facts; Platform assigns the Project journal cursor only after ingestion. The cross-product report envelope still needs to carry source identity/sequence separately from the Project cursor.
+2. **Worker event ordering:** Worker-local ordinals deduplicate messages; Runtime assigns a report-stream `sourceSequence` and a distinct per-Execution Event `executionSequence`; Platform assigns the Project journal cursor only after ingestion. Evidence maps the per-Execution sequence to its public `seq` without renumbering.
 3. **Worker Assignment authority:** the current Protobuf Assignment lacks an explicit Project reference and bounded authorization envelope required by ADR-0078/0082. Grant identifiers alone are not an authorization context.
 4. **Usage attribution:** corrected in this PR's protocol documentation/comments: Runtime attaches Execution/Step/attempt identity; Platform owns the durable Usage record and capture.
 5. **Delivery Loop:** the ledger GET and schemas exist, but WorkPackage/UpdateWorkPackage reject the `deliveryLoop` property and no enable/control write operations are declared. The existing ledger's `restartRecoveries` description refers to a Platform restart, which is stale after Runtime ownership. See ADR-0085.
@@ -92,7 +92,7 @@ For each family or cross-product flow:
 6. Add producer/consumer integration tests for stateful semantics such as Lease fencing, outbox receipts, Approval binding, Work replay and Project cursor ordering. Schema validation alone is insufficient.
 7. Record deprecation/release notes and do not release or adopt the contract until the relevant conformance gates pass.
 
-No schema changes are made by this catalog. Trust/authorization, unified Execution Dispatch/input snapshots, Runtime Result Report, Platform Ingestion Receipt and Artifact Upload Grant schemas now exist in packages/contracts. Approval request/decision and Worker v2 Assignment attenuation schemas now exist. The next contract batch should prioritize Runtime Event source-envelope and Project journal ingestion conformance.
+No schema changes are made by this catalog. Trust/authorization, unified Execution Dispatch/input snapshots, Runtime Result Report, Platform Ingestion Receipt and Artifact Upload Grant schemas now exist in packages/contracts. Approval request/decision and Worker v2 Assignment attenuation schemas now exist. MachineKeyIdentity now needs to carry the Ed25519 public key and algorithm as well as its fingerprint; challenge/proof envelopes remain a Contracts follow-up under proposed ADR-0096. The next contract batch should prioritize Runtime Event source-envelope and Project journal ingestion conformance.
 
 ## 7. Explicitly deferred
 
