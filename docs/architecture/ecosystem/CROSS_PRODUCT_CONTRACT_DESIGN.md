@@ -113,9 +113,9 @@ The existing Worker Protobuf Assignment does not yet carry explicit canonical Pr
 |---|---|
 | Producer / consumer | Runtime → Platform |
 | Authority | Runtime attests accepted Host result, Execution state and attempt disposition. Platform captures durable Evidence, Usage, Artifact metadata and Project Events. |
-| Required semantics | Report identity, payload fingerprint, Runtime identity, source stream/sequence, Execution/Step/attempt, Work/dispatch references, accepted disposition, immutable Execution summary/state snapshot, Workflow/configuration snapshot references, result/error, Artifact refs, Usage measurements, Evidence inputs, ordered Runtime facts and source commit time. |
-| Validation | Platform authenticates Runtime, verifies scope/provenance/order/fingerprint and never infers Lease fencing from Host-supplied fields. |
-| Idempotency | Same report identity/fingerprint returns the original durable receipt; conflicting fingerprint is rejected. |
+| Required semantics | Report ID/digest, Runtime identity, per-(Runtime, Execution) report sequence, Execution/Step/attempt, optional Work/dispatch refs, accepted-attempt disposition, immutable Execution/Step snapshots and digests, Workflow/configuration snapshot refs, result/error, Artifact Upload Grant refs, Usage measurements, Evidence completeness inputs, ordered Runtime source Events and source commit time. |
+| Validation | Runtime signs the JCS payload with its enrolled Ed25519 key fingerprint from RuntimeTrustProjection. Platform verifies RuntimeSignature, registered scope, report digest and per-Execution sequence; it never infers Lease fencing from Host-supplied fields. |
+| Idempotency | Same `(runtimeId, reportId)` and payload digest returns the original signed receipt; conflicting digest or sequence reuse is rejected. |
 | Must not contain | Unredacted secrets, raw credentials, broad authorization context or Host claims treated as authority. |
 
 The report is emitted only after Runtime has committed the accepted result, Execution transition and outbox entry in one Runtime transaction.
@@ -126,8 +126,8 @@ The report is emitted only after Runtime has committed the accepted result, Exec
 |---|---|
 | Producer / consumer | Platform → Runtime |
 | Authority | Platform attests which Platform-owned records were durably committed. |
-| Required semantics | Receipt identity, report identity/fingerprint, capture status, captured Evidence/Usage/Artifact/Event references, Project cursor where applicable and Platform commit time. |
-| Validation | Runtime verifies the receipt matches the pending outbox report and fingerprint before marking it delivered. |
+| Required semantics | Receipt ID, exact Runtime audience, report ID/digest and source sequence, captured Evidence ID/digest, Usage record IDs, Artifact version refs, Project Event IDs/cursor and Platform commit time. |
+| Validation | Platform signs with PlatformSignature. Runtime verifies issuer/audience, report ID/digest, Runtime/Execution/source sequence and signature before marking the matching outbox entry delivered. |
 | Idempotency | Duplicate report returns the same original receipt; no second Usage record, Evidence capture or Project cursor allocation. |
 | Must not claim | Runtime's live Execution state is owned by Platform or that one transaction spans both products. |
 
@@ -139,10 +139,10 @@ A permanent rejection is a structured ingestion result, not a successful durable
 |---|---|
 | Producer / consumer | Platform → Runtime |
 | Authority | Platform owns ArtifactStore, content verification, immutable version metadata and retention Policy. Runtime mediates Host output. |
-| Required semantics | Upload identity, Organization/Project, Execution/attempt, expected hash, size/media type, target Artifact identity where known, allowed Runtime audience, expiry and resumable upload scope. |
-| Validation | Platform verifies uploaded bytes against the declared hash and makes content durable before committing Artifact metadata. |
+| Required semantics | Grant ID, exact Runtime audience, Organization/Instance/Project, report/Execution/Step/attempt, reserved Artifact ID/version, content digest, byte size/media type, issue/expiry times and revocation epoch. |
+| Validation | Platform signs with PlatformSignature; verifies Runtime/report scope and uploaded byte count/content digest, and makes content durable before committing Artifact metadata. |
 | Must not allow | Host direct writes to Platform Artifact/Evidence endpoints or reuse of an upload grant for another Project/Execution. |
-| Idempotency | Same content hash and upload identity are idempotent; different bytes cannot replace an immutable Artifact version. |
+| Idempotency | Same grant/report/artifact/version/content identity permits safe retry; different bytes cannot replace the reserved immutable Artifact version. |
 
 An orphan blob after failed metadata commit is reconcilable; a committed dangling reference is not acceptable.
 
@@ -150,10 +150,10 @@ An orphan blob after failed metadata commit is reconcilable; a committed danglin
 
 | Property | Definition |
 |---|---|
-| Runtime source Event | Runtime emits stable event identity, source Runtime/stream, source sequence, Execution/Step/attempt refs, correlation/causation and occurrence/commit times. |
+| Runtime source Event | Runtime emits stable source Event ID and event sequence per Execution, source Runtime, Execution/Step/attempt refs, correlation/causation and occurrence/commit times. |
 | Platform Project Event | Platform validates the source, commits the authorized Project journal row and assigns the Project cursor. |
 | Governance Audit | Platform records actor/sponsor, governance action/decision, scope, Policy revision and authoritative record references. |
-| Ordering | Runtime source sequence, Host ordinal and Platform Project cursor are separate. Wall-clock timestamps do not establish cross-source causality. |
+| Ordering | Runtime report sequence per (Runtime, Execution), Runtime Event sequence per Execution, Host ordinal and Platform Project cursor are separate. Wall-clock timestamps do not establish cross-source causality. |
 | Access | Project Event stream is Project-authorized; Governance Audit is a separate authorized read surface. Neither exposes secret values or private authorization context. |
 
 ### 2.12 Plugin Desired-State Snapshot
