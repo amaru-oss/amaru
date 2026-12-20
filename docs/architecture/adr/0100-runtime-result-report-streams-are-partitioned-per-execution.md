@@ -3,7 +3,6 @@ title: Runtime result-report streams are partitioned per Execution
 status: accepted
 date: 2026-12-20
 deciders: Ricardo Lüders
-deciders: Ricardo Lüders
 ---
 
 # 0100. Runtime result-report streams are partitioned per Execution
