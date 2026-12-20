@@ -34,13 +34,13 @@ These labels are recommendations for review; they do not change ADR status.
 
 | Area | Existing ADRs / sources | Proposed treatment |
 |---|---|---|
-| Versioned contracts and compatibility | ADR-0004, ADR-0025, ADR-0047 | Preserve versioning and fixtures; add cross-product compatibility/deprecation rules |
+| Versioned contracts and compatibility | ADR-0004, ADR-0025, ADR-0047, accepted ADR-0083 | Preserve major-version and additive-change rules; Contracts owns canonical schemas, fixtures, compatibility and release governance. Runtime negotiates Runtime-owned Worker/Provider protocols. |
 | Plugin extensibility and isolation | ADR-0005, ADR-0012, ADR-0019, ADR-0020, ADR-0021, ADR-0040, ADR-0041 | Runtime owns plugin lifecycle/host; Platform owns trust/grants; Contracts owns manifest/protocol shapes |
 | Project configuration scopes | ADR-0039 | Adapt so Platform Policy ceilings and Runtime execution configuration cannot be confused |
 | Approval authority and execution gates | ADR-0006, ADR-0036, ADR-0037, ADR-0038, ADR-0048, accepted ADR-0080 | Preserve human-only, Evidence-bound Approval and standing-Grant semantics. Platform owns Approval records/Policy/approver authority; Runtime owns gate/wait/resume state. |
 | Project, Work and Workflow revision ownership | ADR-0043, ADR-0070, ADR-0074, ADR-0076, accepted ADR-0081 | Preserve Git-backed Project definitions and Platform-owned Work/journal/acceptance. Platform resolves and authorizes the Workflow revision; Runtime pins the immutable snapshot per Execution. Delivery-loop orchestration remains a separate decision. |
 | Event ordering and durability | ADR-0016, ADR-0042, ADR-0069, ADR-0071, ADR-0074, ADR-0075, accepted ADR-0079 | Preserve Platform-owned Evidence capture/read and Project journal/replay authority. Accepted ADR-0079 defines Runtime's durable result outbox, idempotent Platform ingestion, receipts, source ordering, Project cursor allocation and historical Evidence snapshots; it partially amends the single-Platform transaction/snapshot assumptions in ADR-0069/0071/0074. |
-| Worker protocol and transport | ADR-0013, ADR-0029 | Preserve outbound connection and bounded Assignment model; clarify Runtime vs Host responsibilities |
+| Worker/Execution Host protocol and transport | ADR-0013, ADR-0024, ADR-0029, accepted ADR-0082 | Preserve outbound connection, per-Host identity, Protobuf/WebSocket and per-Lease delivery. Platform owns Host enrollment/trust; Runtime owns Host sessions, Assignments, Leases, fencing and protocol endpoint. |
 | Artifacts, Evidence and data retention | ADR-0017, ADR-0069, ADR-0071, ADR-0022, ADR-0050, ADR-0062, Security Model | Preserve Platform-owned Artifact identity/version/storage and durable Evidence capture/read authority. Runtime produces content and evidence inputs; retention/redaction must be explicit. |
 | Local deployment and clients | ADR-0002, ADR-0003, ADR-0010, ADR-0018, ADR-0045 | Preserve local-first simplicity and client parity while allowing Platform/Runtime co-location |
 
@@ -53,7 +53,7 @@ These labels are recommendations for review; they do not change ADR status.
 5. **Event and audit ownership** — operational facts vs governance audit, ordering, correlation, replay and retention.
 6. **Cross-product result and Evidence handoff** — accepted ADR-0079 defines Runtime transactional outbox, Platform idempotent capture, Artifact transfer, acknowledgement, replay, stale-attempt fencing, Project cursor ordering and Evidence completeness/read consistency.
 7. **Assignment and Execution Host boundary** — Assignment/Lease lifecycle, Host identity, secret delivery and local/remote parity.
-8. **Contracts governance** — ownership, compatibility, versioning and release process across products.
+8. **Contracts governance** — accepted ADR-0083 assigns canonical schemas, compatibility, fixtures and release governance to Contracts; exact schemas and tooling remain follow-up work.
 9. **Rust implementation architecture** — workspace strategy, module boundaries, persistence, error model, testing and dependency policy for Platform.
 
 ## 5. Acceptance rule
