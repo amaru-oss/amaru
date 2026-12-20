@@ -1,0 +1,99 @@
+# Amaru Cross-Product Contract Boundary Catalog
+
+Status: **architecture inventory maintained under ADR-0083**. This document records the current contract artifacts and the gaps created or exposed by the Platform/Runtime split. It is not a wire-schema specification and does not authorize implementation.
+
+## 1. Purpose and authority
+
+The canonical contract source remains `packages/contracts` in the current Amaru monorepo. Contracts is the logical owner of schema shape, protocol definitions, compatibility policy, fixtures and release governance. The product that owns a domain remains authoritative for its meaning and behavior.
+
+Apply the accepted boundaries:
+
+- **Platform:** Organization/Project identity, Policy, Grants, Approval decisions, Work, Project journal/cursors, governance audit, Usage accounting, Artifact metadata/storage and durable Evidence capture.
+- **Runtime:** Workflow execution, Execution/Step Execution state, Assignment/Lease, Execution Host sessions, Provider invocation, operational event facts and Delivery Loop orchestration.
+- **Contracts:** canonical interface shapes, versioning, compatibility declarations, fixtures and conformance rules; no business logic or independent domain authority.
+- **Experience/Brain:** consumers/advisors; neither creates authoritative domain state or authorization.
+
+A contract's presence in `packages/contracts` does not prove that its endpoint is served, that a producer implements it, or that a consumer enforces its semantics. The package README currently states that there is no composed Platform public API and that the route guard has not been run against a real router.
+
+## 2. Current contract formats and maturity
+
+| Surface | Current canonical location | Current state |
+|---|---|---|
+| Platform HTTP API | `packages/contracts/openapi/openapi.yaml` | OpenAPI 3.1, `/v1`, 29 paths and 44 operations according to the package README. |
+| Shared JSON shapes | `packages/contracts/schemas/*.json` | JSON Schema 2020-12, strict objects where `additionalProperties: false` is declared. |
+| Project event stream | `packages/contracts/schemas/events/*.json` | Event frames and typed event union; `seq` is the Platform Project cursor. |
+| Worker / Execution Host protocol | `packages/contracts/proto/amaru/worker/v1/worker.proto` | Protobuf `amaru.worker.v1` over WebSocket for remote Hosts and equivalent in-process transport for the embedded Host. |
+| Provider protocol | `packages/contracts/schemas/provider/*.json` | `amaru.provider/v1`, JSON messages over stdio. Runtime is the semantic owner of Provider execution. |
+| Shared fixtures | `packages/contracts/fixtures/` | Manifest-driven API, Event, Provider and Worker corpus; Go and TypeScript consumers validate the same fixtures. |
+| Protobuf compatibility | `packages/contracts/buf.yaml`, `packages/contracts/baseline/worker-v1.binpb` | Buf v2, STANDARD lint and FILE breaking checks are present. The committed baseline is a draft snapshot until the first stable release. |
+
+The package is currently versioned `0.x`. The package version is a maturity/release signal; it is not the wire major. The public HTTP and named schema families already use `v1`, and the Worker package is `amaru.worker.v1`.
+
+## 3. Contract family inventory
+
+| Contract family | Semantic owner | Existing artifacts | Boundary status and required work |
+|---|---|---|---|
+| Organization, Project and principals | Platform | `Project`, `ProjectList`, `Principal`, `Role`, Team schemas and Platform OpenAPI routes | Existing Platform domain/API shapes. Runtime must receive explicit canonical scope, never infer it from repository paths, labels or ambient configuration. |
+| Policy, Grants and bounded authorization | Platform | `PolicyRequest`, `PolicyDecision`, `PolicyResource`, `Grant`, `GrantList`, `Principal`, Policy/Grant Events | Policy and Grant shapes exist. No canonical bounded Authorization Context envelope, audience/expiry/revocation representation or Runtime trust projection is present in the current schema inventory. Define these before Runtime consumes Platform authority. |
+| Approval and execution gates | Platform decisions; Runtime gate state | `Approval`, `ApprovalDecisionRecord`, `ApprovalOccurrence`, `ApprovalGate`, `ApprovalRequirement`, `DecideApproval`, Approval Events | Human decision shapes exist. Define the cross-product Approval decision reference and exact occurrence/Evidence binding carried into Runtime. Runtime wait/resume remains Runtime state; it cannot create or edit Approval decisions. |
+| Project Work | Platform | `WorkPackage`, `WorkItem`, Create/Update schemas, Work keys/owners/status, WorkChanged Event | Work identity, versions, commands and Project ownership are Platform semantics. `workflowId` is a reference, not a revision pin. Runtime dispatch must carry a Platform-authorized Work reference and observed version; no direct Runtime Work write is allowed. |
+| Workflow definition and immutable snapshot | Project definition source in Git; Platform resolves/trusts; Runtime executes | `Workflow`, `WorkflowId`, `WorkflowStep`, `WorkflowEdge`, `CreateWorkflow`, `UpdateWorkflow`, `RunWorkflow`, `CreateExecution` | Definition and public command shapes exist. No complete Platform-authorized Work dispatch envelope or immutable Workflow snapshot contract is identified in the current schema inventory. Define Project identity, Git revision, content digest, dirty-state provenance, Work version and authorization binding explicitly. |
+| Execution and Step Execution | Runtime | `Execution`, `ExecutionList`, `ExecutionState`, `StepExecution`, `StepState`, `ExecutionError`, `ExecutionEvidence`, `CancelExecution` and related Events | Existing public/domain shapes predate the ownership split. Runtime becomes authoritative for live lifecycle and attempts. Platform may keep accepted report references and immutable historical snapshots, not a mutable mirror of Runtime state. |
+| Execution Host, Assignment and Lease | Platform enrollment/trust; Runtime operations | `worker.proto`: Hello/Welcome/challenge, Manifest, Offer, Assignment, Accept/RejectAttempt, Lease/Renew/Release/Revoked, StepEvents, Result/ResultAck, Cancel, SecretDelivery | The message family exists, but the current draft describes Platform as protocol peer and source of Assignment/Lease decisions. ADR-0082 moves the operational endpoint, session, Assignment, Lease, fencing and result disposition to Runtime. The Assignment currently has no explicit canonical Project reference or bounded authorization envelope; reconcile the message contract. |
+| Provider execution | Runtime | `schemas/provider/{Describe,DescribeRequest,Manifest,Message,Request,RunRequest}.json`, `Provider` schemas | Provider protocol shape exists. Runtime owns invocation lifecycle and negotiation. Contracts must clarify capability negotiation, failure/replay semantics and how Provider output becomes a Runtime-validated result. |
+| Artifact and Evidence | Platform capture/storage; Runtime produces inputs | `Artifact`, `ArtifactId`, `ExecutionEvidence`, `EvidenceItem`, Worker `OutputRef` | Artifact metadata and Evidence shapes exist. Define the Runtime-to-Platform report, upload/digest verification and durable capture receipt. A Host must not write Platform Evidence, Artifact metadata or Project Events directly. |
+| Usage | Platform accounting; Runtime/Host measurements | `UsageRecord`, `UsageReport`, `UsageSource`, `UsageRecorded`, Protobuf `UsageReport` | Measurement shapes and provenance exist. Runtime attaches Execution/Step/attempt identity to accepted Host measurements; Platform captures authoritative Usage records. Unknown measurement is not zero. |
+| Project journal and operational events | Runtime produces operational facts; Platform owns Project journal/cursor | `EventBase`, `Event`, `EventList`, typed Events, `Frame`, Worker `StepEvents` | Project event envelope and replay cursor exist. Distinguish Worker ordinal, Runtime source sequence, Runtime report identity and Platform Project cursor. Runtime facts reach the journal only through authenticated, idempotent ingestion. |
+| Governance audit | Platform | Some related Event schemas exist (`ApprovalEvent`, `GrantChanged`, `PolicyEvaluated`, `PlatformState`) | These do not constitute a complete governance-audit contract or read API. Define audit record references, actor/sponsor attribution, decision identity, access control and retention without treating the Project journal as the full audit. |
+| Supervised Delivery Loop | Platform policy/governance ledger; Runtime orchestration | `DeliveryLoopRun`, `DeliveryLoopItem`, `DeliveryLoopLedger`, `DeliveryLoopDecision`, `DeliveryLoopDecisionEvent`, Event union, GET ledger operation | The read/ledger family exists. The removed `WorkPackage.deliveryLoop` property and removed `DeliveryLoopPolicy` schema mean opt-in/policy write commands are absent. Existing phase/run fields are Platform projections of Runtime facts, not the Runtime state machine. See ADR-0085 for exact reconciliation requirements. |
+
+## 4. Cross-product flow gaps
+
+| Flow | Producer → consumer | Existing basis | Missing or unresolved contract |
+|---|---|---|---|
+| Bounded authorization | Platform → Runtime | Policy, Grant, Principal and Approval shapes; ADR-0078 | Authorization Context identity, audience, scope, expiry, revocation epoch, offline rules, policy revision and attenuation. |
+| Runtime trust | Platform → Runtime | Organization/Project and Worker enrollment concepts | Runtime registration identity, trust projection, signing/attestation, revocation freshness and Host enrollment projection. |
+| Work dispatch | Platform → Runtime | WorkItem, WorkPackage, WorkflowId, RunWorkflow/CreateExecution | Platform-issued dispatch reference, Work version, exact Workflow snapshot, sponsor, permitted operation and idempotency. |
+| Execution result handoff | Runtime → Platform | Worker Result, Execution/Step schemas, ADR-0079 | Runtime report envelope, source ordering, accepted-attempt attestation, outbox identity/fingerprint, ingestion receipt and replay/conflict behavior. |
+| Artifact/Evidence capture | Runtime → Platform | OutputRef, Artifact and Evidence shapes | Upload path, content hash verification, artifact durability acknowledgement, Evidence completeness and immutable historical snapshot. |
+| Approval gate | Platform → Runtime | Approval and decision schemas | Decision reference bound to exact Execution occurrence, Evidence digest, scope, authority and validity; Runtime gate reference and resume semantics. |
+| Host trust/session | Platform → Runtime → Host | Worker handshake and key proof | Separate administrative enrollment from Runtime session; trust projection, challenge lifecycle, bounded Host assignment authority and revocation handling. |
+| Runtime operational events | Runtime → Platform Project journal | Event union and Worker StepEvents | Runtime event identity/source sequence, authenticated report, ordering preservation, idempotent ingestion and Platform cursor assignment. |
+| Delivery Loop control/read | Platform ↔ Runtime; clients read Platform | DeliveryLoopLedger GET and decision Event | Opt-in/policy, enable/pause/resume/cancel commands, control acknowledgement, dispatch reference, phase source/projection semantics and report receipt. |
+| Governance audit | Platform → authorized audit consumers | Approval/Grant/Policy related Events | Dedicated audit contract/read model; Project journal is not sufficient. |
+
+## 5. Known drift to resolve before schema changes
+
+1. **Worker protocol endpoint:** `WORKER_PROTOCOL.md` and comments in `worker.proto` still describe Platform as the Worker protocol peer, Assignment/Lease authority, result acknowledger and source of per-Execution sequence. ADR-0082 moves these responsibilities to Runtime. Platform remains the Host enrollment/trust authority.
+2. **Worker event ordering:** Worker-local ordinals deduplicate messages; Runtime must assign authoritative source ordering for accepted operational facts. Platform assigns the Project journal cursor only after ingestion. The two sequences must not share a field or meaning.
+3. **Worker Assignment authority:** the current Protobuf Assignment lacks an explicit Project reference and bounded authorization envelope required by ADR-0078/0082. Grant identifiers alone are not an authorization context.
+4. **Usage attribution:** the current Worker protocol comment says Platform adds Step Execution identity. Runtime owns the Execution/Step identity and should attach it before reporting; Platform owns the durable Usage record and capture.
+5. **Delivery Loop:** the ledger GET and schemas exist, but WorkPackage/UpdateWorkPackage reject the `deliveryLoop` property and no enable/control write operations are declared. The existing ledger's `restartRecoveries` description refers to a Platform restart, which is stale after Runtime ownership. See ADR-0085.
+6. **Ownership metadata:** `packages/contracts/README.md` still names the Platform contract owner. ADR-0083 assigns canonical schema governance to Contracts, while Platform/Runtime retain semantic approval for their domains.
+7. **Versioning guide:** `CONTRACT_VERSIONING.md` still calls itself proposed and contains a pre-1.0 breaking-change exception that conflicts with accepted ADR-0025/0083. It also describes the Buf baseline as undecided although `buf.yaml` and `baseline/worker-v1.binpb` already exist.
+8. **Worker protocol guide:** `WORKER_PROTOCOL.md` says no Protobuf source exists, but the canonical `.proto` and Worker fixtures are present under `packages/contracts`.
+
+## 6. Contract change workflow
+
+For each family or cross-product flow:
+
+1. The semantic owner writes the requirement, authority boundary, state ownership, failure behavior and security constraints.
+2. Contracts identifies the canonical schema/protocol and checks whether an existing shape can be evolved without duplicating concepts.
+3. Every affected producer and consumer reviews the direction-specific compatibility behavior, including strict unknown-field handling and enum evolution.
+4. Update schema, OpenAPI/Protobuf, compatibility metadata, positive/negative/forward-compat fixtures and documentation together.
+5. Validate the shared corpus in Go and TypeScript; run Protobuf lint/format/breaking checks where applicable.
+6. Add producer/consumer integration tests for stateful semantics such as Lease fencing, outbox receipts, Approval binding, Work replay and Project cursor ordering. Schema validation alone is insufficient.
+7. Record deprecation/release notes and do not release or adopt the contract until the relevant conformance gates pass.
+
+No schema changes are made by this catalog. The first contract implementation batch should prioritize bounded authorization, Runtime trust, Work dispatch/Workflow snapshot and Runtime result/report receipt because later families depend on those identities and correlation semantics.
+
+## 7. Explicitly deferred
+
+- Independent Contracts repository or deployment service.
+- Exact field names and serialization for Authorization Context, Runtime trust, Work dispatch, result reports, receipts and governance audit.
+- Trust/revocation freshness values, offline windows, retry intervals, heartbeat thresholds and concurrency limits.
+- Retention durations, tamper-evident audit storage and telemetry vendor.
+- Provider sandbox/runtime implementation and new Provider capabilities.
+- Generated SDK changes, schema code generation and CI/release automation beyond the existing package checks.
+
+These require focused contract proposals or implementation decisions; this catalog does not silently choose them.
