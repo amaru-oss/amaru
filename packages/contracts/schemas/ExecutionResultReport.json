@@ -56,11 +56,12 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 200,
-          "description": "Stable Runtime-owned source stream identity; sequence is monotonic within this stream."
+          "description": "Stable Runtime-owned report stream identity."
         },
         "sourceSequence": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "Monotonic report sequence within sourceStreamId. It is not the per-Execution Event sequence or the Platform Project cursor."
         },
         "dispatchId": {
           "$ref": "Ulid.json"
@@ -263,11 +264,12 @@
         },
         "sourceEvents": {
           "type": "array",
+          "description": "Runtime-produced Event facts for this Execution, ordered by executionSequence. Across reports, executionSequence is contiguous from 1 for the Execution; gaps or conflicting identities are ingestion failures, not values to renumber.",
           "items": {
             "type": "object",
             "required": [
               "eventId",
-              "ordinal",
+              "executionSequence",
               "type",
               "occurredAt",
               "resource",
@@ -278,9 +280,10 @@
               "eventId": {
                 "$ref": "Ulid.json"
               },
-              "ordinal": {
+              "executionSequence": {
                 "type": "integer",
-                "minimum": 1
+                "minimum": 1,
+                "description": "Runtime-assigned source sequence for this Event within the enclosing Execution; never a Host-local ordinal or report batch position."
               },
               "type": {
                 "type": "string",
