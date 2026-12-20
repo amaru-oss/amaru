@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "envelopeType": "authorization_context",
+  "payload": {
+    "contextId": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+    "issuer": "platform://deployment/primary",
+    "audience": "runtime-01",
+    "organizationId": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+    "instanceId": "instance-01",
+    "subject": {
+      "kind": "agent",
+      "id": "agent-01",
+      "sponsor": "human-01"
+    },
+    "scope": {
+      "level": "step",
+      "projectId": "project-01",
+      "workPackageId": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+      "workItemId": "01ARZ3NDEKTSV4RRFFQ69G5FAW",
+      "workItemVersion": 3,
+      "workflow": {
+        "id": "build",
+        "revision": 2,
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "executionId": "execution-01",
+      "stepExecutionId": "step-execution-01",
+      "attemptId": "attempt-01"
+    },
+    "capabilities": [
+      "repo.read"
+    ],
+    "resources": [
+      {
+        "type": "repository"
+      }
+    ],
+    "grantIds": [
+      "01ARZ3NDEKTSV4RRFFQ69G5FAV"
+    ],
+    "approvalRefs": [
+      {
+        "approvalId": "01ARZ3NDEKTSV4RRFFQ69G5FAX",
+        "occurrence": {
+          "stepExecutionId": "step-execution-01",
+          "capability": "repo.read",
+          "resource": {
+            "type": "repository"
+          }
+        },
+        "evidenceDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    ],
+    "policyRevision": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "issuedAt": "2026-12-18T12:00:00Z",
+    "notBefore": "2026-12-18T12:00:00Z",
+    "expiresAt": "2026-12-18T12:05:00Z",
+    "revocationEpoch": 0
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "canonicalization": "RFC8785",
+    "keyId": "platform-2026-01",
+    "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  }
+}
