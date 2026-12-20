@@ -28,8 +28,10 @@ The public Evidence read is a Platform-only, Project-authorized read over Platfo
 
 ### 2. Event and cursor identities remain separate
 
-- Evidence's per-Execution Event list uses the Runtime source sequence captured in the accepted report. It is not the Platform Project journal cursor.
-- The public Project Event stream uses the Platform-assigned Project cursor after ingestion under ADR-0098.
+- Evidence's public per-Execution Event list preserves ADR-0071's projection exactly: each item is `{seq, kind, at, stepId?}`; it contains no Event payload. `seq` is the Runtime source sequence for that Execution, ordered and contiguous from 1 for the represented Execution history. The captured snapshot must preserve the original source sequence values; Platform must not renumber, fill gaps, or derive them from ingestion order.
+- A source-sequence gap or conflicting source history prevents the affected report/snapshot from being represented as a complete accepted Event history. The report remains pending/rejected under ADR-0079/0098 gap and conflict handling until the missing predecessor is ingested or the conflict is resolved. A successful Evidence response must not silently omit a missing sequence or claim contiguity that the captured source facts do not establish.
+- The public Project Event stream uses the Platform-assigned Project cursor after ingestion under ADR-0098. That cursor is used only for Project journal replay and is never substituted for Evidence's per-Execution `seq`.
+- Host-local ordinals, Runtime stream offsets other than the per-Execution Event sequence, report batch positions and Event payloads are not exposed as Evidence Event sequence or fields.
 - Evidence completeness, Project journal ingestion and Runtime Execution terminality are distinct states. A terminal Runtime Execution may have pending Platform capture; the Evidence read must represent that state honestly and must not infer that missing records are complete.
 - The read does not join live Runtime Events, Host ordinals or Project journal pages to manufacture a single sequence.
 
@@ -54,7 +56,7 @@ The public Evidence read is a Platform-only, Project-authorized read over Platfo
 - Evidence read DTOs must identify captured state as historical and must not imply current live Execution state.
 - Runtime availability is not a dependency for reading previously captured Evidence.
 - Pending outbox/report ingestion must remain visible as incomplete/pending; it cannot be silently converted into a complete Evidence bundle.
-- Required tests cover Runtime result accepted but Platform receipt pending, Platform capture committed while Runtime is offline, later reports, duplicate report replay, per-Execution sequence preservation, and Project cursor independence.
+- Required tests cover Runtime result accepted but Platform receipt pending, Platform capture committed while Runtime is offline, later reports, duplicate report replay, preservation of the public `{seq, kind, at, stepId?}` projection and contiguous per-Execution sequence from 1, source gaps and conflicting sequence histories (no false complete snapshot), absence of payload/Host ordinals in the DTO, and Project cursor independence.
 - No implementation code, endpoint, schema, migration or deployment topology is authorized by this proposal.
 
 ## Alternatives considered
