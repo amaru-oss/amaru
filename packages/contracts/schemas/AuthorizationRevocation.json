@@ -71,6 +71,7 @@
       "enum": [
         "administrative",
         "grant_revoked",
+        "grant_changed",
         "approval_voided",
         "approval_replaced",
         "policy_changed",
