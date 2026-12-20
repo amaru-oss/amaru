@@ -72,7 +72,7 @@ The canonical shared corpus is `packages/contracts/fixtures/worker/v1`, indexed 
 - Exact receiver behavior for unknown `oneof` bodies across negotiated protocol versions.
 - Whether `inputs_json`/`data_json` stay `bytes` or move to `google.protobuf.Struct`.
 - Chunking threshold and upload protocol for logs/Artifacts; Host uploads must be mediated by Runtime and Platform remains the Artifact/Evidence capture authority.
-- AssignmentAuthorization now maps to Protobuf fields 13–16 on Assignment (Project ID, Assignment ID and authority message); required-presence and cross-field enforcement must be implemented and tested by Runtime/Host.
+- AssignmentAuthorization now maps to outer Protobuf Assignment fields 13–15 (Project ID, Assignment ID and authority message) and nested fields 1–16; required-presence and cross-field enforcement must be implemented and tested by Runtime/Host.
 - Platform-to-Runtime trust snapshot/change schemas now exist under ADR-0087. Enrollment proof-of-possession, authenticated delivery, issuer-key bootstrap/rotation, revocation freshness and offline limits remain unresolved.
 - Source sequence and ResultAck semantics after Runtime commits Execution state/outbox, distinct from Platform Project cursor assignment.
 - Negotiated heartbeat/Lease defaults and local/remote conformance across the Runtime endpoint.
