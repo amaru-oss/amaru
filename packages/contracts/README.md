@@ -11,7 +11,7 @@ License: Apache-2.0 for contract packages is decided in [ADR-0026](../../docs/ar
 | Path | Content |
 |---|---|
 | `openapi/openapi.yaml` | OpenAPI 3.1, routes under `/v1` (29 paths, 44 operations). Shapes are `$ref`s into `schemas/`. |
-| `schemas/*.json` | JSON Schema 2020-12, one file per type: resources, requests, Approval, Policy, Grant, Principal, usage. |
+| `schemas/*.json` | JSON Schema 2020-12, one file per type: resources, requests, Approval, Policy, Grant, Principal, usage, signed Platform trust/authorization envelopes and revocation facts. |
 | `schemas/events/*.json` | Event stream frames (`Hello`, `ResyncRequired`, `Event` and each event type). |
 | `schemas/provider/*.json` | External Provider protocol `amaru.provider/v1` (stdio, one JSON object per line). |
 | `proto/amaru/worker/v1/worker.proto` | Worker protocol `amaru.worker.v1` (WebSocket + Protobuf, [ADR-0029](../../docs/architecture/adr/0029-worker-protocol-over-websocket-and-protobuf.md)); design in [WORKER_PROTOCOL](../../docs/architecture/WORKER_PROTOCOL.md). |
@@ -49,7 +49,7 @@ These shapes are decided and have fixtures (an Approval and its decision, a repl
 | Generated TypeScript SDK | WP-M2-02 ([#10](https://github.com/rluders/amaru/issues/10)) |
 | The guard wired to a complete composed Platform router | WP-M2-03 ([#11](https://github.com/rluders/amaru/issues/11)), M3; a complete public API is not yet composed |
 | Plugin manifest schema | M6 |
-| Identity endpoints | M7 |
+| Identity endpoints and Platform signing-key/trust distribution endpoints | M7 and the ADR-0092 security implementation; the logical trust and revocation schemas now exist |
 | Routes for Grants, Policy evaluation, usage roll-ups, Skills, templates, hooks, intake | later features; shapes for Grant, Policy and usage exist, routes do not |
 | Receiver behavior for unknown Worker `oneof` bodies across minor versions; `bytes` vs `Struct` for `inputs_json` | open points of [WORKER_PROTOCOL §8](../../docs/architecture/WORKER_PROTOCOL.md#8-open-points-for-the-runtimehost-contract-reconciliation) |
 
@@ -97,7 +97,7 @@ Docs read for the APIs used: [Ajv](https://ajv.js.org/) (`Ajv2020`, `addSchema`,
 
 ## Fixtures
 
-One corpus, two consumers: `fixtures_test.go` (Go) and `test/fixtures.test.ts` (TypeScript) read the same `fixtures/manifest.json`. Layout: `fixtures/<group>/v1/<Type>/<name>.json`, `group` being `api`, `events`, `provider-protocol` or `worker`. Each manifest entry:
+One corpus, two consumers: `fixtures_test.go` (Go) and `test/fixtures.test.ts` (TypeScript) read the same `fixtures/manifest.json`. Layout: `fixtures/<group>/v1/<Type>/<name>.json`, `group` being `api`, `control`, `events`, `provider-protocol` or `worker`. Each manifest entry:
 
 | Field | Meaning |
 |---|---|
@@ -114,7 +114,7 @@ Checks beyond validation: every area in the list in `TestEveryAreaIsCovered` has
 
 `make contracts-ts` runs both suites with `CONTRACTS_OUTCOMES_OUT`, each writing one `fixture<TAB>outcome` line per fixture, and fails on any difference: the parity check. It was shown to catch a broken fixture (changing a valid Approval's `state` to an invalid value fails both suites).
 
-What the corpus does not show: the unknown-field behavior of Worker receivers (open point of [WORKER_PROTOCOL §8](../../docs/architecture/WORKER_PROTOCOL.md#8-open-points-for-the-runtimehost-contract-reconciliation), so no fixture settles it); that a Platform produces these payloads; and `format` assertions beyond `date-time` (the only format the schemas use). Ajv runs with strict mode on except `strictRequired` and `strictTypes`, which reject the `if`/`then` and `unevaluatedProperties` idioms used here (valid Draft 2020-12). Worker fixtures are checked against descriptors built by `buf build` from the current sources, not the baseline image.
+What the corpus does not show: cryptographic signature verification, trust bootstrap/key rotation, revocation freshness or authorization enforcement (these require security conformance tests beyond JSON Schema); the unknown-field behavior of Worker receivers (open point of [WORKER_PROTOCOL §8](../../docs/architecture/WORKER_PROTOCOL.md#8-open-points-for-the-runtimehost-contract-reconciliation), so no fixture settles it); that a Platform produces these payloads; and `format` assertions beyond `date-time` (the only format the schemas use). Ajv runs with strict mode on except `strictRequired` and `strictTypes`, which reject the `if`/`then` and `unevaluatedProperties` idioms used here (valid Draft 2020-12). Worker fixtures are checked against descriptors built by `buf build` from the current sources, not the baseline image.
 
 Rules for changes: a fixture file is not edited to make it pass; fix the schema or delete the fixture with a reason in the PR. A new field adds a fixture. Fixtures contain placeholder values only.
 
