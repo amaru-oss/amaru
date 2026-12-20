@@ -141,7 +141,7 @@ Actions:
 - Close or explicitly defer Q72–Q82 and resolve Q89 before implementing the affected Platform-managed/remote-Worker integrations; do not fill these gaps with implicit Runtime defaults. The standalone local Runtime baseline can proceed independently. Phase 4 may implement Platform-owned governance records and policy/audit writes, but must not expose the unresolved external read/retention contract as stable API.
 - Inventory services/platform coordinator, execution state, event, Artifact, Worker and Provider code.
 - Decide what can be reused as behavior/reference versus what must be redesigned.
-- Define Runtime-owned execution persistence and event production. Preserve Platform-owned Work state, Project journal, Artifact metadata/storage and durable Evidence capture under accepted ADRs unless separately superseded.
+- Define Runtime-owned execution persistence and event production. In Platform-managed mode, preserve Platform-owned Work state, Project journal, Artifact metadata/storage and durable Evidence capture under accepted ADRs unless separately superseded. In standalone mode, preserve the existing Runtime-local ticket/project/workspace and result lifecycle without requiring Platform records.
 - Implement durable Workflow/Execution lifecycle, Assignment and Lease semantics under ADR-0087. Preserve SQLite as a first-class Runtime backend and PostgreSQL as an optional configured backend under proposed ADR-0108; do not require an engine migration.
 - Implement the supervised Delivery Loop controller and idempotent side-effect reconciliation under ADR-0085.
 - Implement local Execution Host using the same Assignment and container strategy contracts as remote Hosts.
