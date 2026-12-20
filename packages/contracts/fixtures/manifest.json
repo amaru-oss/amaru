@@ -2966,6 +2966,48 @@
       "schema": "WorkDispatchReceipt.json",
       "kind": "invalid",
       "expect": "invalid"
+    },
+    {
+      "file": "api/v1/RuntimeExecutionReport/valid-report.json",
+      "schema": "RuntimeExecutionReport.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/RuntimeExecutionReport/invalid-missing-runtime-audience.json",
+      "schema": "RuntimeExecutionReport.json",
+      "kind": "invalid",
+      "expect": "invalid"
+    },
+    {
+      "file": "api/v1/PlatformIngestionReceipt/valid-captured.json",
+      "schema": "PlatformIngestionReceipt.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/PlatformIngestionReceipt/valid-rejected.json",
+      "schema": "PlatformIngestionReceipt.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/PlatformIngestionReceipt/invalid-captured-without-cursor.json",
+      "schema": "PlatformIngestionReceipt.json",
+      "kind": "invalid",
+      "expect": "invalid"
+    },
+    {
+      "file": "api/v1/PlatformIngestionReceipt/invalid-rejected-with-capture.json",
+      "schema": "PlatformIngestionReceipt.json",
+      "kind": "invalid",
+      "expect": "invalid"
+    },
+    {
+      "file": "api/v1/ExecutionEvidence/valid-runtime-captured-snapshot.json",
+      "schema": "ExecutionEvidence.json",
+      "kind": "valid",
+      "expect": "valid"
     }
   ]
 }
