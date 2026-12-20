@@ -35,10 +35,9 @@ Questions that block or shape decisions. Each is closed by an ADR ([DECISIONS](D
 ### Q77. Runtime audience selection and dispatch routing
 
 - **Question:** when one Platform governs multiple registered Runtime instances, how is the target Runtime selected for a Project/Execution Dispatch, and which inputs are authoritative for that selection?
-- **Existing decisions:** ADR-0093 requires every signed Execution Dispatch to bind one exact Runtime audience; ADR-0095 defines Platform-owned Runtime registrations and their Organization scope. Runtime owns Host selection, Assignment and Lease scheduling, but these decisions do not define Platform-side Runtime target selection or Project-to-Runtime placement.
-- **Proposal:** define the smallest explicit routing policy that selects an eligible registered Runtime before dispatch issuance. Distinguish Platform's choice of Runtime audience from Runtime's later choice of an Execution Host. Evaluate static Organization/Project binding before introducing dynamic capacity-aware routing; a Provider routing preference is not Runtime authority.
-- **Owner / next action:** Ricardo Lüders. **Status:** OPEN; decide the initial Runtime placement/selection rule, failure behavior when no eligible Runtime is available, and whether reassignment requires a new dispatch.
-
+- **Existing decisions:** ADR-0093 requires every signed Execution Dispatch to bind one exact Runtime audience; ADR-0095 defines Platform-owned Runtime registrations and Organization scope. Runtime owns Host selection, Assignment and Lease scheduling, not Platform-side Runtime placement.
+- **Proposal:** [ADR-0101](adr/0101-platform-selects-a-stable-runtime-audience-before-dispatch.md) proposes static Platform-owned placement (Organization default with optional Project binding), exact audience signing, no implicit dynamic routing and explicit revoke/reissue or new-Execution behavior for reassignment. It is **proposed**, not accepted.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending human review of ADR-0101 and confirmation of the MVP placement model.
 ### Q76. Cross-product transport and peer authentication
 
 - **Question:** which transport and delivery model carries Runtime Trust Projection/Change, Authorization Context, Execution Dispatch, Result Report, Ingestion Receipt and scoped Artifact transfer, while mutually authenticating Platform↔Runtime and Runtime↔Host peers and binding each server identity to the expected audience?
@@ -48,11 +47,10 @@ Questions that block or shape decisions. Each is closed by an ADR ([DECISIONS](D
 
 ### Q75. Runtime report-stream identity and gap scope
 
-- **Question:** what is the scope of `ExecutionResultReport.payload.sourceStreamId` and its `sourceSequence`—one stream per Runtime, per Execution, or another partition—and what should Platform do when a report-stream sequence is missing while reports for other Executions remain available?
-- **Existing decisions:** ADR-0079 requires stable report identity, source ordering, idempotent outbox delivery and ordered Runtime facts. ADR-0098 separates report-stream ordering from per-Execution Event ordering, and ADR-0099 requires Evidence `seq` to preserve the per-Execution source sequence. The contract now carries report-level `sourceStreamId/sourceSequence` separately from each Event's `executionSequence`, but the report-stream partition and gap/recovery policy are not yet decided.
-- **Proposal:** keep report-level ordering separate from per-Execution Event ordering. Prefer a per-Execution report stream so a missing report blocks only later reports for that Execution, not unrelated Executions; if a Runtime-wide stream is chosen, explicitly justify and bound the cross-Execution head-of-line blocking. Decide sequence continuity, replay/retention and gap recovery before Runtime implementation. Do not reuse Project cursors or Host-local ordinals for either sequence.
-- **Owner / next action:** Ricardo Lüders. **Status:** OPEN; review the Runtime outbox partition and expected delivery/recovery behavior, then record the choice in an ADR or amend ADR-0098 before implementing report ingestion.
-
+- **Question:** what is the scope of `ExecutionResultReport.payload.sourceStreamId` and its `sourceSequence`, and what should Platform do when a report-stream sequence is missing?
+- **Existing decisions:** ADR-0079 requires stable report identity, source ordering and idempotent outbox delivery. ADR-0098/0099 separate report-level ordering from per-Execution Event ordering and Evidence `seq`.
+- **Proposal:** [ADR-0100](adr/0100-runtime-result-report-streams-are-partitioned-per-execution.md) proposes one durable report stream per Execution, with stable stream ID, contiguous report-level sequence, per-Execution gap isolation and independent Event sequence. It is **proposed**, not accepted. Transport, retention and numeric retry policy remain separate.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending human review of ADR-0100 and reconciliation with ADR-0098/0099 before implementing report ingestion.
 ### Q74. Runtime and Host machine-identity enrollment and proof of possession
 
 - **Question:** how do Runtime and Execution Hosts mutually authenticate operational sessions using locally generated machine keys bound to Platform-owned registrations, prove possession to their peer, rotate keys and recover from compromise without making Platform a synchronous Host-session broker? In particular, how does a Host authenticate the Runtime endpoint before sending proof or receiving an Assignment/secret?
