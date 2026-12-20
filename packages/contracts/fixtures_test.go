@@ -477,7 +477,9 @@ func TestWorkDispatchSnapshotBindings(t *testing.T) {
 				Kind          string `json:"kind"`
 				CommitSHA     string `json:"commitSha"`
 				BaseCommitSHA string `json:"baseCommitSha"`
-				ContentDigest string `json:"contentDigest"`
+				ContentDigest  string `json:"contentDigest"`
+				RepositoryPath string `json:"repositoryPath"`
+				WorkflowPath   string `json:"workflowPath"`
 			} `json:"source"`
 		} `json:"workflowSnapshot"`
 		AuthorizationContext struct {
@@ -513,7 +515,9 @@ func TestWorkDispatchSnapshotBindings(t *testing.T) {
 		w.Definition.Status != "active" || len(w.Definition.Steps) == 0 {
 		t.Fatal("WorkflowSnapshot identity, revision, hash or active definition does not match")
 	}
-	if w.Source.ContentDigest == "" || (w.Source.Kind == "local_commit" && w.Source.CommitSHA == "") ||
+	if w.Source.ContentDigest == "" || w.Source.WorkflowPath != ".amaru/workflows/"+w.WorkflowID+".yaml" ||
+		strings.HasPrefix(w.Source.RepositoryPath, "/") || strings.Contains("/"+w.Source.RepositoryPath+"/", "/../") ||
+		(w.Source.Kind == "local_commit" && w.Source.CommitSHA == "") ||
 		(w.Source.Kind == "dirty_worktree" && (w.Source.BaseCommitSHA == "" || w.Source.CommitSHA != "")) {
 		t.Fatal("WorkflowSnapshot source provenance is incomplete or misrepresented")
 	}
