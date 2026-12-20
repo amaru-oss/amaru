@@ -279,16 +279,16 @@ Do not copy the old Go package tree mechanically. Re-derive bounded contexts and
 
 ## 7. Target implementation and interface-contract baseline
 
-Before Runtime persistence implementation is finalized, resolve proposed ADR-0108 and validate SQLite and PostgreSQL against the same durability/recovery conformance suite. Do not force migration of existing SQLite-backed Amaru Light installations.
+ADR-0108 is accepted: SQLite is the first-class Runtime backend and PostgreSQL is an optional operator-selected substitute. Before persistence implementation is finalized, validate both adapters against the same durability/recovery conformance suite. Do not force migration of existing SQLite-backed Amaru Light installations.
 
 
-This section records the proposed technology direction from ADR-0104–0107. It does not collapse product ownership or authorize an un-gated rewrite.
+This section separates accepted technology/contract decisions from proposals. ADR-0105 (OpenAPI 3.1 for HTTP) and ADR-0106 (broker-neutral outbox/inbox event integration) are accepted. ADR-0104 (cross-ecosystem Rust backend) and ADR-0107 (desktop/general-purpose CLI deferral) remain proposed. Nothing here collapses product ownership or authorizes an un-gated rewrite.
 
-### Backend rewrite
+### Backend implementation and migration
 
-- Reimplement Amaru-owned Platform, Runtime, Brain and Environment Host backend components in Rust.
-- Keep Platform, Runtime and Brain independently owned products/services with separate authority and private persistence. ADR-0084's modular-monolith architecture is Platform-specific.
-- Treat Go code as behavioral/domain reference and migration evidence. Re-derive Rust module boundaries from target product responsibilities; do not mechanically port Go packages.
+- Implement Platform in Rust under accepted ADR-0084, preserving its modular-monolith boundary.
+- Reimplementing Runtime, Brain and Environment Host backends in Rust is proposed under ADR-0104 and must not be treated as an accepted language constraint until that ADR is approved. Their product boundaries and private persistence remain independent regardless of language.
+- Treat Go code as behavioral/domain reference and migration evidence. Re-derive module boundaries from target product responsibilities; do not mechanically port Go packages.
 - Migrate incrementally by capability. Each replacement must pass shared contract fixtures, semantic behavior tests, persistence/recovery tests and API/event compatibility checks before the old implementation is retired.
 - Keep language-neutral contract sources and fixtures. Rust is an implementation language, not the contract format.
 
@@ -296,21 +296,21 @@ This section records the proposed technology direction from ADR-0104–0107. It 
 
 - Keep the existing TypeScript/React web application with shadcn/ui and Tailwind CSS.
 - Runtime Console remains part of Runtime/Amaru Light and continues to work independently of Platform.
-- Defer a Tauri desktop shell and general-purpose CLI client until concrete workflows and delivery requirements are approved. Do not remove lifecycle/administrative commands needed by current deployment forms.
+- ADR-0107 proposes deferring a Tauri desktop shell and general-purpose CLI client until concrete workflows and delivery requirements are approved; this remains a product-scope proposal. Do not remove lifecycle/administrative commands needed by current deployment forms.
 
 ### API and event contracts
 
 - Inventory all supported HTTP routes for Platform, Runtime, Brain and Environment Hosts and map each to a canonical OpenAPI operation.
-- Extend the current OpenAPI 3.1 corpus to cover missing APIs. Add CI validation, breaking-change checks, Rust handler conformance and TypeScript client conformance.
+- Extend the accepted OpenAPI 3.1 canonical corpus to cover missing supported HTTP APIs; route inventory and handler/client conformance remain implementation work under ADR-0105.
 - Retain JSON Schema, Protobuf and other native specifications for non-HTTP protocols.
-- Define event envelopes, producer ownership, idempotency, ordering scope, replay, retention, redaction and failure handling independently of broker selection.
-- Implement transactional outbox/inbox and consumer idempotency for durable cross-product flows. Keep Runtime standalone broker-independent; evaluate NATS or other transports per product boundary and deployment mode.
+- Apply accepted ADR-0106: define event envelopes, producer ownership, idempotency, ordering scope, replay, retention, redaction and failure handling independently of broker selection.
+- Implement transactional outbox/inbox and consumer idempotency for durable cross-product flows. Keep Runtime standalone broker-independent; NATS remains Platform infrastructure and is not presumed to be the Platform↔Runtime transport.
 
 ### Exit gate
 
 - Product/service boundaries remain unchanged by the Rust migration.
 - All supported HTTP integration routes have OpenAPI coverage or an explicit documented exclusion.
-- Rust and TypeScript implementations validate against the same language-neutral contract fixtures.
+- Each selected implementation language validates against the same language-neutral contract fixtures; Rust/TypeScript conformance applies where those implementations are selected.
 - Event delivery/replay semantics are tested independently of a specific broker.
 - Runtime standalone starts and executes work without Platform, Brain or an external message broker.
-- Desktop and general-purpose CLI remain deferred unless separately approved.
+- Desktop and general-purpose CLI deferral remains subject to acceptance of ADR-0107.
