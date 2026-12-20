@@ -82,7 +82,7 @@ Initial security schema batch now exists in packages/contracts: PlatformSignatur
 Initial contract families, in dependency order:
 - Principal and Organization scope.
 - Platform-issued Authorization Context, Policy/Grant/Approval references and Runtime trust projection, signed with JCS/Ed25519 and backed by revocable issuance records (ADR-0092).
-- Runtime registration identity, Host trust projection and ordered trust revocation under ADR-0095. Signed envelope schemas exist; complete Runtime/Host identity records and ordered trust-change schema remain contract work. Machine-identity enrollment and numeric freshness/offline policy remain operational decisions.
+- Runtime registration identity, Host trust projection and ordered trust revocation under ADR-0095. Signed snapshot/change envelopes and complete Runtime/Host/key/revocation record schemas now exist. Machine-identity enrollment, authenticated delivery and numeric freshness/offline policy remain operational decisions.
 - Plugin package manifest/trust, desired-state activation, per-component authority, plugin-host identity and authorized event subscription.
 - Immutable Execution Configuration Snapshot, scope provenance, digest, secret references and Execution Dispatch binding (ADR-0090/0093).
 - Unified Execution Dispatch for Workflow and direct single-Step plans, optional Work version/dependency eligibility, immutable Workflow/Input snapshots and Artifact Read Grants (ADR-0093).
