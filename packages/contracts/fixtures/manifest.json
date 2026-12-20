@@ -3047,6 +3047,51 @@
       "schema": "RevocationEvent.json",
       "kind": "valid",
       "expect": "valid"
+    },
+    {
+      "file": "control/v1/ExecutionResultReport/valid-workflow-result-report.json",
+      "schema": "ExecutionResultReport.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ExecutionResultReport/invalid-missing-payload-fingerprint.json",
+      "schema": "ExecutionResultReport.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/payload"
+    },
+    {
+      "file": "control/v1/PlatformIngestionReceipt/valid-durable-ingestion-receipt.json",
+      "schema": "PlatformIngestionReceipt.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/PlatformIngestionReceipt/invalid-missing-report-fingerprint.json",
+      "schema": "PlatformIngestionReceipt.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/payload"
+    },
+    {
+      "file": "control/v1/ArtifactUploadGrant/valid-scoped-artifact-upload-grant.json",
+      "schema": "ArtifactUploadGrant.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ArtifactUploadGrant/invalid-wildcard-audience.json",
+      "schema": "ArtifactUploadGrant.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/payload/audience"
+    },
+    {
+      "file": "control/v1/RevocationEvent/valid-artifact-upload-grant-revocation.json",
+      "schema": "RevocationEvent.json",
+      "kind": "valid",
+      "expect": "valid"
     }
   ]
 }
