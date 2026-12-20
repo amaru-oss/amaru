@@ -276,7 +276,6 @@
           "kind",
           "stepExecutionId",
           "attemptId",
-          "uploadRef",
           "contentHash",
           "format",
           "capturedAt"
@@ -302,7 +301,8 @@
           },
           "uploadRef": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "description": "Opaque scoped upload reference for blob-backed Evidence kinds. Context may be represented by digest/format/item count without a blob."
           },
           "contentHash": {
             "$ref": "Digest.json"
@@ -318,7 +318,32 @@
           "capturedAt": {
             "$ref": "Timestamp.json"
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "diff",
+                    "log",
+                    "check",
+                    "workspace_snapshot"
+                  ]
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "uploadRef"
+              ]
+            }
+          }
+        ],
+        "description": "Evidence capture reference. Context can be hash-only; diff, log, check and workspace snapshot content is blob-backed."
       }
     },
     "completeness": {
