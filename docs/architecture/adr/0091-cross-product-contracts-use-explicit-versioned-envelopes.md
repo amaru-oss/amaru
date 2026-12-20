@@ -33,7 +33,7 @@ Every cross-product operation uses an explicit, versioned contract envelope that
 9. Platform Plugin Desired-State Snapshot and authorized event subscription.
 10. Delivery Loop control/report and governance-ledger references.
 
-The semantic requirements below are accepted. Exact field names, serialization, cryptographic formats, endpoint paths and transport binding remain Contracts work and must not be inferred from this ADR.
+The semantic requirements below are accepted. Authorization/trust envelope signing is specified by ADR-0092. Exact field names, serialization, endpoint paths and transport binding remain Contracts work and must not be inferred from this ADR.
 
 ### 1. Trust and authorization are separate envelopes
 
@@ -121,7 +121,7 @@ Each consumer documents retention and conflict behavior. An identical retry retu
 
 ### 9. Transport neutrality and versioning
 
-- This ADR does not choose HTTP/JSON, gRPC/Protobuf, WebSocket or NATS for the Platform↔Runtime control/report boundary.
+- This ADR does not choose HTTP/JSON, gRPC/Protobuf, WebSocket or NATS for the Platform↔Runtime control/report boundary. Signed trust/authorization payloads use JCS canonicalization and detached Ed25519 signatures under ADR-0092.
 - Platform NATS remains Platform infrastructure and is not implicitly the Runtime transport under ADR-0088.
 - Existing Worker Host protocol remains Protobuf over WebSocket; Provider protocol remains its versioned JSON protocol; Platform public APIs remain OpenAPI/HTTP. Their transport choices do not automatically dictate internal product integration.
 - Contracts defines each envelope in the canonical package, specifies direction-specific unknown-field/enum behavior, compatibility and conformance fixtures, and reviews every affected producer/consumer.
@@ -148,7 +148,7 @@ The order is a dependency plan, not authorization to implement runtime behavior.
 - Contracts has a coherent semantic model for the missing Platform↔Runtime envelopes and can evolve existing Work, Worker, Evidence, Delivery Loop and Event schemas without creating parallel authorities.
 - Platform remains the only authority for Policy, Work, Approval, configuration resolution, governance audit, Project journal, Usage accounting and durable Evidence/Artifact capture.
 - Runtime remains the only authority for Execution state, Host/Lease operations, plugin execution, result acceptance and operational source ordering.
-- Transport, cryptographic proof format, exact field names, endpoint composition, retry intervals and retention windows remain deferred.
+- Transport, exact field names, endpoint composition, numeric expiry/refresh bounds, retry intervals and retention windows remain deferred; signature/key lifecycle follows ADR-0092.
 - No schema, fixture, API, Protobuf field, implementation code, database migration or deployment manifest is changed by this ADR.
 
 ## Alternatives considered
