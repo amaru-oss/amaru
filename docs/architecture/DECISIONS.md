@@ -109,6 +109,8 @@ Amaru records significant decisions as Architecture Decision Records (ADRs) in [
 | [0074](adr/0074-project-change-events-for-work-workflows-and-agents.md) | Record Work, Workflow and Agent changes as typed Events in the Project journal | accepted | 2026-11-30 |
 | [0075](adr/0075-serve-the-project-event-stream-over-websocket.md) | Serve the Project event stream over WebSocket from the committed journal | accepted | 2026-11-30 |
 | [0076](adr/0076-map-work-workflow-links-delivery-loop-and-dependency-regression.md) | Map Work Workflow links, the delivery-loop policy and dependency regression for the first Work API | accepted | 2026-12-01 |
+| [0077](adr/0077-multi-product-ecosystem-and-authority-boundaries.md) | Amaru is a multi-product ecosystem with explicit authority boundaries | proposed | 2026-12-20 |
+| [0078](adr/0078-platform-issued-bounded-authorization-context.md) | Runtime enforces bounded authorization context issued by Platform | proposed | 2026-12-20 |
 
 | [0069](adr/0069-durable-evidence-capture-and-authorized-bundle-reads.md) | Durable Evidence capture and authorized bundle reads | accepted | 2026-11-13 |
 | [0071](adr/0071-project-scoped-evidence-read-contract.md) | Project-scoped Evidence reads use a bounded metadata envelope | accepted | 2026-12-01 |
