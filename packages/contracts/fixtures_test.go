@@ -387,13 +387,18 @@ func TestAssignmentAuthorizationMatchesAssignment(t *testing.T) {
 		"authorization_id": x.AuthorizationID, "source_context_id": x.SourceContextID,
 		"runtime_audience": x.RuntimeAudience, "host_audience": x.HostAudience,
 		"organization_id": x.OrganizationID, "step_execution_id": x.StepExecutionID,
+		"execution_id": a.ExecutionID, "attempt_id": a.AttemptID, "capability": a.Capability,
+		"lease_id": a.Lease.LeaseID, "lease_fencing_token": a.Lease.FencingToken,
+		"authorization_execution_id": x.ExecutionID, "authorization_attempt_id": x.AttemptID,
+		"authorization_lease_id": x.LeaseID, "authorization_fencing_token": x.FencingToken,
+		"authorization_capability": x.Capability,
 	} {
 		if value == "" || value == "map[]" {
 			t.Errorf("%s must be present", name)
 		}
 	}
-	if len(x.Resource) == 0 {
-		t.Fatal("AssignmentAuthorization resource must be present")
+	if x.Resource["type"] != "repository" || x.Resource["name"] != "example/app" {
+		t.Fatal("AssignmentAuthorization resource must match the PolicyResource fixture")
 	}
 	if x.ProjectID != a.ProjectID || x.AssignmentID != a.AssignmentID ||
 		x.ExecutionID != a.ExecutionID || x.AttemptID != a.AttemptID ||
