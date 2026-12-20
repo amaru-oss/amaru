@@ -30,7 +30,7 @@ Where responsibility is shared, the matrix distinguishes authority from operatio
 | Project definitions in Git (.amaru) | Git-backed Project definitions | Platform, Runtime, Experience | Preserve ADR-0043; Platform controls trust and organizational constraints, Runtime consumes pinned revisions |
 | Project configuration and Policy tightening | Platform authority | Runtime | Platform owns Policy ceilings; Runtime validates/applies execution configuration |
 | Work Packages and Work Items | Platform | Runtime, Experience, Brain | Preserve accepted Project-scoped Work ownership under ADR-0043/0070; any move to Runtime requires a superseding ADR and migration plan |
-| Workflow definitions and Project configuration | Git-backed Project definitions | Platform, Runtime, Experience | Preserve ADR-0043; Platform governs Project trust/configuration, Runtime consumes pinned authorized revisions |
+| Workflow execution snapshots | Runtime | Platform, Contracts | Runtime pins the exact Git-backed, Platform-authorized definition revision at Execution creation |
 | Execution and Step Execution state machines | Runtime | Contracts, Experience | Move from Platform; preserve explicit state and restart semantics |
 | Durable timers, retries, cancellation, recovery | Runtime | Contracts | Move from Platform; preserve ADR-0042 safety invariants |
 | Execution coordinator / workflow engine | Runtime | Platform, Contracts | Move from services/platform; redesign around target contracts |
