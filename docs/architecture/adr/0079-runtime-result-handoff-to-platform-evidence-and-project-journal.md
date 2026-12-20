@@ -20,7 +20,7 @@ Accepted decisions establish important guarantees inside the current Platform bo
 - [ADR-0058](0058-command-idempotency-conflicts-and-retention.md) defines durable command idempotency and conflicting-key behavior.
 - [ADR-0069](0069-durable-evidence-capture-and-authorized-bundle-reads.md) requires attributable, durable Evidence capture and a transactionally consistent Platform metadata view.
 - [ADR-0071](0071-project-scoped-evidence-read-contract.md) defines a bounded, Project-authorized Evidence read.
-- [ADR-0074](0074-project-change-events-for-work-workflows-and-agents.md) and [ADR-0075](0075-serve-the-project-event-stream-over-websocket-from-the-committed-journal.md) define the authoritative per-Project journal, cursor and client stream.
+- [ADR-0074](0074-project-change-events-for-work-workflows-and-agents.md) and [ADR-0075](0075-serve-the-project-event-stream-over-websocket.md) define the authoritative per-Project journal, cursor and client stream.
 
 Those decisions currently assume Execution state, Evidence capture and Project journal writes can share Platform persistence transactions. That assumption cannot cross a Platform–Runtime product boundary. A direct Host-to-Platform write, a shared database, or a claim of one distributed transaction would violate the intended ownership model.
 
