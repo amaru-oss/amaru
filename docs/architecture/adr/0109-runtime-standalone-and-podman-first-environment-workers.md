@@ -48,7 +48,7 @@ Proposed:
 
 ### 3. Environment Workers are optional extensions
 
-- A Runtime may use zero, one or many Environment Workers.
+- A Runtime may use zero, one or many Environment Workers in Platform-managed mode. Platform-free remote Worker enrollment/Assignment authority remains open under Q89; do not claim that mode until its trust bootstrap and mode-aware Assignment contract are specified.
 - A Worker is added only when a workload needs a capability unavailable on the Runtime's local machine, such as a different operating system, GUI session, hardware/device, local toolchain, MCP server or other environment-specific capability.
 - A Worker is a bounded execution endpoint attached to a specific Runtime. It does not own Workflow scheduling, Execution lifecycle, Assignment/Lease authority, Runtime persistence or a separate control plane.
 - Runtime owns live Worker connectivity, capability availability, placement, Assignment/Lease dispatch, result acceptance and operational health.
