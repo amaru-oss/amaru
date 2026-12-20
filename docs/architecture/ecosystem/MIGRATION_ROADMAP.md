@@ -8,6 +8,16 @@ Do not start by creating every repository or porting the Go Platform to Rust. Fi
 
 The current amaru repository is the source of product requirements, accepted ADRs, contract assets, migration provenance and partial Go implementation. It should remain the architecture and migration source until product/repository strategy is explicitly accepted.
 
+## 1.1 Deployment topology constraints
+
+The migration must preserve three independent deployment choices:
+
+1. Standalone Runtime: daemon/API and optional Runtime Console, without Platform or Environment Workers.
+2. Platform-managed Runtime fleet: an optional Platform API/frontend manages multiple independently operating Runtime instances; each Runtime retains its own API, optional Console, execution state and lifecycle.
+3. Optional Environment Workers: separately deployed remote execution endpoints attached to a Runtime only when workload capabilities require them. Platform may govern enrollment/trust, but Runtime owns assignment and live execution coordination.
+
+Do not make Platform a prerequisite for starting or operating Runtime. Do not make an Environment Worker mandatory for local execution. Do not make Platform frontend a replacement for the Runtime Console.
+
 ## 2. Phases and gates
 
 ### Phase 0 — Architecture foundation (this PR)
