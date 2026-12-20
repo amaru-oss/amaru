@@ -4,14 +4,6 @@ Questions that block or shape decisions. Each is closed by an ADR ([DECISIONS](D
 
 ## Questions
 
-### Q89. Standalone Runtime remote Worker trust and Assignment authority
-
-- **Question:** can a remote Environment Worker be enrolled and authorized by a standalone Runtime without Platform, and if so, what local trust bootstrap, machine identity, revocation, Assignment authorization and recovery contracts apply?
-- **Existing decisions:** ADR-0082 assigns live Host sessions, Assignments and Leases to Runtime and administrative enrollment/trust to Platform. ADR-0095/0096 define Platform-owned Runtime/Host registration and machine identity for the managed ecosystem. Worker v2 Assignment currently binds authority to Platform Dispatch and Authorization Context.
-- **Gap:** Platform is optional for Runtime operation, but the current Worker v2 contract does not establish a Platform-free remote Worker trust/authorization path. Local standalone execution is supported; standalone remote Worker operation must not be assumed until this gap is decided.
-- **Proposal:** evaluate a Runtime-local, operator-approved enrollment/trust mode for standalone deployments versus explicitly limiting remote Workers to Platform-managed Runtime. Any solution must preserve bounded Assignment authority, host identity, revocation/recovery and the same Runtime-owned Lease/fencing lifecycle without turning the Worker into a Runtime.
-- **Owner / next action:** Ricardo Lüders. **Status:** OPEN; decide whether Platform-free remote Workers are a supported requirement before freezing the standalone Worker protocol and schemas.
-
 ### Q88. Runtime deployment and container execution baseline
 
 - **Question:** how do standalone Runtime operation, Platform fleet governance, local container execution and optional remote Environment Workers compose without making Platform or a Worker mandatory?
@@ -286,6 +278,15 @@ Spikes no longer choose technologies; they validate accepted decisions. Each end
 7. **M9 — cross-tenant isolation test** ([ADR-0022](adr/0022-cloud-tenancy-row-level-isolation-by-organization.md)).
 
 ## Closed
+### Q89. Standalone Runtime remote Worker trust and Assignment authority
+
+- **Question:** can a remote Environment Worker be enrolled and authorized by a standalone Runtime without Platform, and if so, what local trust bootstrap, machine identity, revocation, Assignment authorization and recovery contracts apply?
+- **Existing decisions:** ADR-0082 assigns live Host sessions, Assignments and Leases to Runtime and administrative enrollment/trust to Platform. ADR-0095/0096 define Platform-owned Runtime/Host registration and machine identity for the managed ecosystem. Worker v2 Assignment currently binds authority to Platform Dispatch and Authorization Context.
+- **Gap:** Platform is optional for Runtime operation, but the current Worker v2 contract does not establish a Platform-free remote Worker trust/authorization path. Local standalone execution is supported; standalone remote Worker operation must not be assumed until this gap is decided.
+- **Owner answer:** “A, sem dúvida”: standalone Runtime must support remote Environment Workers without requiring Platform.
+- **Decision:** accept ADR-0109. In standalone mode, the local operator explicitly approves Worker enrollment; each Worker has its own bounded identity/credentials; Runtime owns authorization, revocation, connectivity, Assignment/Lease dispatch and recovery. In Platform-managed mode, Platform may govern administrative enrollment and organizational trust, while Runtime retains live execution authority. Both modes preserve the same bounded Assignment/Lease semantics. Exact enrollment handshake, credential lifecycle and wire schemas remain implementation/contract work.
+- **Status:** closed by explicit product-owner decision on 2026-12-20; protocol, security and conformance implementation remain outstanding.
+
 
 ### Q87. Runtime persistence engine compatibility
 
