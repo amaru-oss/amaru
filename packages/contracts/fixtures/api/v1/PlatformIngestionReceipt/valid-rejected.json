@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "01ARZ3NDEKTSV4RRFFQ69G5FD6",
+  "reportId": "01ARZ3NDEKTSV4RRFFQ69G5FD7",
+  "payloadFingerprint": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "runtimeId": "01ARZ3NDEKTSV4RRFFQ69G5FD1",
+  "runtimeAudience": "01ARZ3NDEKTSV4RRFFQ69G5FD2",
+  "projectId": "project-alpha",
+  "executionId": "execution-1",
+  "reportSequence": 2,
+  "outcome": "rejected",
+  "rejectionCode": "artifact_hash_mismatch"
+}
