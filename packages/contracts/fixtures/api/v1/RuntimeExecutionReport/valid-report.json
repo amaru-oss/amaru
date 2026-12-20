@@ -89,6 +89,14 @@
       "claimedHash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
       "stepExecutionId": "step-execution-1",
       "attemptId": "attempt-1"
+    },
+    {
+      "uploadRef": "upload-3",
+      "role": "evidence.log",
+      "path": ".amaru/evidence/build.log",
+      "claimedHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "stepExecutionId": "step-execution-1",
+      "attemptId": "attempt-1"
     }
   ],
   "evidence": [
@@ -110,6 +118,16 @@
       "format": "unified-diff",
       "items": 1,
       "capturedAt": "2026-12-19T11:00:00Z"
+    },
+    {
+      "kind": "log",
+      "stepExecutionId": "step-execution-1",
+      "attemptId": "attempt-1",
+      "uploadRef": "upload-3",
+      "contentHash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "format": "text/plain",
+      "items": 1,
+      "capturedAt": "2026-12-19T11:00:00Z"
     }
   ],
   "completeness": [
@@ -126,10 +144,23 @@
       "status": "captured"
     },
     {
+      "kind": "log",
+      "stepExecutionId": "step-execution-1",
+      "attemptId": "attempt-1",
+      "status": "captured"
+    },
+    {
       "kind": "usage",
       "stepExecutionId": "step-execution-1",
       "attemptId": "attempt-1",
       "status": "captured"
+    },
+    {
+      "kind": "workspace_snapshot",
+      "stepExecutionId": "step-execution-1",
+      "attemptId": "attempt-1",
+      "status": "not_applicable",
+      "reason": "not_applicable"
     },
     {
       "kind": "workspace_snapshot",
