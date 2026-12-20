@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "01ARZ3NDEKTSV4RRFFQ69G5FD5",
+  "reportId": "01ARZ3NDEKTSV4RRFFQ69G5FD3",
+  "payloadFingerprint": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "runtimeId": "01ARZ3NDEKTSV4RRFFQ69G5FD1",
+  "runtimeAudience": "01ARZ3NDEKTSV4RRFFQ69G5FD2",
+  "projectId": "project-alpha",
+  "executionId": "execution-1",
+  "reportSequence": 1,
+  "outcome": "captured",
+  "capturedAt": "2026-12-19T11:00:00Z",
+  "eventCursors": [
+    {
+      "sourceEventId": "01ARZ3NDEKTSV4RRFFQ69G5FD4",
+      "projectCursor": 42
+    }
+  ],
+  "evidenceRecordIds": [
+    "evidence-1"
+  ],
+  "usageRecordIds": [
+    "usage-1"
+  ],
+  "artifactVersions": [
+    {
+      "artifactId": "artifact-1",
+      "version": 1,
+      "hash": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "uploadRef": "upload-1"
+    }
+  ]
+}
