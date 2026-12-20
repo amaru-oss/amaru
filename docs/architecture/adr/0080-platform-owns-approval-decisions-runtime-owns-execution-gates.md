@@ -1,8 +1,8 @@
 ---
 title: Platform owns Approval decisions; Runtime owns execution gates
-status: proposed
+status: accepted
 date: 2026-12-19
-deciders:
+deciders: Ricardo Lüders
 ---
 
 # 0080. Platform owns Approval decisions; Runtime owns execution gates
@@ -135,4 +135,4 @@ The cross-product Event and receipt semantics follow ADR-0079. No Approval decis
 
 ## Approval
 
-Proposed by: ChatGPT · Approval pending. This ADR remains proposed until explicitly accepted by the product owner.
+Proposed by: ChatGPT. Accepted by: Ricardo Lüders on 2026-12-19, under the product owner's explicit delegation in the architecture continuation: "revise as proposed ADRs, accept them, or make changes and continue". Acceptance covers the authority boundaries and semantics in this ADR; implementation, public schemas and deployment changes remain subject to subsequent reviewed work.
