@@ -16,7 +16,7 @@ PostgreSQL remains a valid operator-selected option for deployments that need or
 
 ## Decision
 
-Proposed:
+The decision is:
 
 - Keep SQLite as a first-class Runtime persistence backend and preserve the current Amaru Light SQLite path and standalone experience.
 - Support PostgreSQL as an optional Runtime persistence backend selected explicitly through configuration.
@@ -50,7 +50,7 @@ Proposed:
 
 ## Relationship to prior decisions
 
-- **ADR-0087:** proposed partial amendment. Preserve Runtime ownership, durable state machine, transactional outbox, idempotency, timers, fencing, recovery and no-unsafe-replay semantics. Replace its PostgreSQL-only implication with configurable SQLite/PostgreSQL persistence.
+- **ADR-0087:** partially supersedes its PostgreSQL-only persistence-engine choice. Preserve Runtime ownership, durable state machine, transactional outbox, idempotency, timers, fencing, recovery and no-unsafe-replay semantics; use configurable SQLite/PostgreSQL persistence.
 - **ADR-0042 and ADR-0044:** preserve their durability and restart invariants; adapt implementation-specific PostgreSQL language where it is interpreted as a universal Runtime requirement.
 - **ADR-0015:** remains a Platform/compact-install PostgreSQL packaging decision where applicable. It does not make PostgreSQL mandatory for standalone Runtime.
 - **ADR-0084:** unchanged; Platform remains a Rust modular monolith and does not absorb Runtime persistence or execution coordination.
