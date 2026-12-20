@@ -66,7 +66,7 @@ These workstreams do not depend on resolving Platform↔Runtime transport or rem
 ### Phase A — Architecture and contract freeze
 
 - Review/accept proposed ADR-0108 (SQLite first-class; optional PostgreSQL) and ADR-0109 (standalone Runtime, Podman-first containers and optional Workers).
-- Keep accepted ADR-0077/0078/0079 and ADR-0080–0103 authoritative; only amend accepted decisions through explicit successor ADRs.
+- Preserve accepted ADR-0077–0095 as authoritative; treat ADR-0096–0109 according to their explicitly recorded proposed status until each receives product-owner disposition. Amend accepted decisions only through explicit successor ADRs.
 - Finalize the standalone versus Platform-managed mode distinction in APIs and contract docs.
 - Decide Q89 before claiming Platform-free remote Worker support.
 - Keep Q72–Q82 open only where the corresponding optional integration is deferred; do not let those gaps block standalone Runtime work.
