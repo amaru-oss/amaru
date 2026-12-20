@@ -23,6 +23,10 @@ Platform owns organizational authority and administrative governance:
 - Secret and credential metadata, ownership, scopes, grants and backend governance.
 - Runtime registration, identity, trust and administrative fleet policy.
 - Quotas, budgets, organization-level limits and governance reporting.
+- Project-scoped Work Packages/Work Items and delivery-loop ledgers under ADR-0043/0070.
+- The authoritative Project journal/Event replay under ADR-0074/0075.
+- Artifact identity, versions and durable storage under ADR-0017.
+- Durable Evidence capture, bundle metadata and authorized reads under ADR-0069/0071.
 - Issuance or signing of bounded authorization context for trusted Runtime instances.
 
 Platform does **not** own the Workflow engine, Assignment scheduler, Lease lifecycle, Worker health loop or execution retry/recovery state machine. It does retain Project-scoped Work state, the authoritative Project journal, Artifact metadata/storage and durable Evidence capture under accepted ADRs.
@@ -89,7 +93,8 @@ Contracts needs compatibility policy, fixtures, validation tooling and ownership
 | Policy rules and Grants | Platform | Runtime enforces applicable bounded decisions |
 | Approval authority and decision record | Platform | Runtime pauses/resumes execution and binds the decision to occurrence/Evidence |
 | Project organizational ownership and trust | Platform | Runtime loads authorized Project snapshots and enforces trust constraints |
-| Workflow definitions and execution snapshots | Runtime | Experience edits through Runtime APIs; Git may remain definition source |
+| Workflow definitions and Project configuration | Git-backed Project definitions; Platform governs trust | Runtime consumes pinned, authorized revisions; Experience edits through supported APIs |
+| Workflow execution snapshots | Runtime | Platform supplies authorized Project reference/configuration |
 | Work Packages, Work Items and delivery-loop ledgers | Platform | Runtime executes Work selected/authorized by Platform; Experience presents |
 | Execution/Step lifecycle | Runtime | Experience observes and issues commands |
 | Assignment and Lease lifecycle | Runtime | Execution Host accepts and performs bounded work |
