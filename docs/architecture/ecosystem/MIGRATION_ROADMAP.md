@@ -72,6 +72,7 @@ Initial contract families:
 - Runtime registration and identity.
 - Project reference and authorized configuration snapshot.
 - Execution Request and Execution Result.
+- Runtime result report, durable outbox identity and Platform ingestion receipt (proposed ADR-0079).
 - A single Platform-signed `ExecutionDispatch` for Workflow-backed Work, standalone Workflow and direct single-Step execution; Work is an optional association, never a separate dispatch protocol.
 - Assignment, Lease, heartbeat, cancellation and fencing, with Runtime attenuating dispatch authority to each exact Assignment/Host attempt.
 - Approval request/decision reference and Evidence digest.
