@@ -15,15 +15,8 @@ Questions that block or shape decisions. Each is closed by an ADR ([DECISIONS](D
 
 - **Question:** which HTTP APIs are covered by canonical OpenAPI specifications, and how are specifications kept conformant with Rust handlers and TypeScript clients?
 - **Existing decisions:** ADR-0004/0025 require versioned contracts; ADR-0083 assigns schema governance to Contracts. The current OpenAPI 3.1 corpus is not a complete inventory of Platform, Runtime, Brain and Host HTTP surfaces.
-- **Proposal:** ADR-0105 proposes contract-first OpenAPI 3.1 specifications for every supported HTTP integration boundary, with route inventory, compatibility validation and Rust/TypeScript conformance.
-- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending acceptance and completion of the per-product route inventory.
-
-### Q84. Broker-neutral ecosystem event integration
-
-- **Question:** how should durable asynchronous events be integrated across products without making an external broker a prerequisite for standalone Runtime?
-- **Existing decisions:** ADR-0016 assigns NATS JetStream to Platform messaging; ADR-0088 separates Runtime Host delivery; ADR-0079 defines durable Runtime outbox and Platform receipts.
-- **Proposal:** ADR-0106 proposes language- and broker-neutral event contracts, transactional outbox/inbox and scoped ordering/replay semantics. Platform may continue using NATS; standalone Runtime remains broker-independent.
-- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending acceptance and a separate transport/deployment decision for each integration boundary.
+- **Decision:** accept ADR-0105. OpenAPI 3.1 is the canonical, maintained HTTP contract; non-HTTP protocols retain their native schema formats. **Remaining work:** complete each product's route inventory, compatibility baseline and Rust/TypeScript conformance automation.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN for route inventory and implementation/conformance; the canonical format decision is accepted.
 
 ### Q83. Desktop and general-purpose CLI delivery scope
 
@@ -37,8 +30,8 @@ Questions that block or shape decisions. Each is closed by an ADR ([DECISIONS](D
 
 - **Question:** how does Experience load an immutable, authorized UI plugin component in Web and Desktop, isolate it from application/native authority, and mediate scoped Platform API access and revocation?
 - **Existing decisions:** ADR-0005 requires an isolated client-side host and public API access; ADR-0012 defines target-specific signed plugin packages; ADR-0021 assigns package trust and Grants to Platform; ADR-0089 assigns UI hosting to Experience. No versioned UI activation descriptor or component-scoped API session contract exists in `packages/contracts`.
-- **Proposal:** [ADR-0102](adr/0102-experience-hosts-ui-plugin-components-with-scoped-platform-authority.md) proposes immutable digest-bound activation, a client-side sandbox in Web/Desktop, Experience-mediated short-lived API authority, Platform-owned grants/revocation and Project Event access through the public API. It is **proposed**, not accepted; sandbox/CSP/message/token details remain security and implementation work.
-- **Owner / next action:** Ricardo Lüders. **Status:** OPEN pending human review of ADR-0102 and definition of the UI activation/session contracts before third-party UI plugin execution.
+- **Decision:** accept ADR-0102's ownership and authority boundary: Experience loads immutable digest-bound UI components in an isolated client-side host; Platform owns activation, grants and revocation; API access is mediated by short-lived component-scoped authority and Project Events use the public API. **Remaining work:** activation/session schemas, sandbox/CSP/message/token details and revocation conformance.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN for UI activation/session contracts and security conformance; ADR-0102's product boundary is accepted, but third-party UI plugin execution remains gated.
 
 
 ### Q81. Governance Audit read contract and retention
@@ -58,9 +51,9 @@ Questions that block or shape decisions. Each is closed by an ADR ([DECISIONS](D
 ### Q79. Plugin-host identity and non-UI plugin contracts
 
 - **Question:** what are the exact versioned contracts and issuer/verifier rules for Platform plugin desired state, per-plugin-instance workload identity, authorized host-function requests, Project Event subscription/replay and plugin lifecycle reports?
-- **Existing decisions:** ADR-0089 assigns package/publisher trust, installation, enablement and permissions to Platform; Runtime owns non-UI plugin execution and plugin-host lifecycle. ADR-0040 preserves one plugin-host process per Organization and one isolated plugin instance per plugin/Organization. ADR-0089 preserves one per-Organization supervisor and per-plugin/Organization instance isolation but its `process/instance` identity wording is ambiguous. Proposed ADR-0103 clarifies separate supervisor lifecycle identity and per-`logic`-plugin-instance workload identity; it explicitly leaves service/adapter identities to their Runtime/Host execution boundaries. This amendment is not accepted yet. Plugin-host identity must not reuse Runtime or Execution Host machine keys. The cross-product design sketches desired state, but no plugin schemas/fixtures exist in `packages/contracts`.
-- **Proposal:** review proposed ADR-0103's separation of supervisor and plugin-instance identities; decide the issuer/verifier and key/token lifecycle for each plugin-instance workload identity; bind desired-state revisions and host-function calls to exact package/component/version, Organization/Project and permitted functions; define Project Event subscription with explicit cursor/replay and Runtime-mediated delivery; report lifecycle facts through the Runtime→Platform boundary. Plugins remain request producers, never Platform authority or direct Event writers.
-- **Owner / next action:** Ricardo Lüders. **Status:** OPEN; decide per-instance identity issuance/verification and key lifecycle, event-subscription authority and host-function error/idempotency semantics before moving plugin-host execution.
+- **Existing decisions:** ADR-0089 assigns package/publisher trust, installation, enablement and permissions to Platform; Runtime owns non-UI plugin execution and plugin-host lifecycle. ADR-0040 preserves one plugin-host process per Organization and one isolated plugin instance per plugin/Organization. ADR-0089 preserves one per-Organization supervisor and per-plugin/Organization instance isolation but its `process/instance` identity wording is ambiguous. Accepted ADR-0103 clarifies separate supervisor lifecycle identity and per-`logic`-plugin-instance workload identity; service/adapter identities remain bound to their Runtime/Host execution boundaries. Plugin-host identity must not reuse Runtime or Execution Host machine keys. The cross-product design sketches desired state, but no plugin schemas/fixtures exist in `packages/contracts`.
+- **Decision:** accept ADR-0103's separation of supervisor lifecycle identity from per-plugin-instance workload identity. A supervisor credential never carries the union of plugin grants, and plugin code cannot access Runtime/Host machine keys. **Remaining work:** define the issuer/verifier and key/token lifecycle, desired-state revision binding, host-function request contract, Project Event subscription/replay and lifecycle reports. Plugins remain request producers, never Platform authority or direct Event writers.
+- **Owner / next action:** Ricardo Lüders. **Status:** OPEN for contract/security implementation; ADR-0103's identity separation is accepted, but issuer/verifier, credential lifecycle, Event subscription and host-function error/idempotency semantics must be specified before moving plugin-host execution.
 
 ### Q78. Runtime source Event projection into Project journal and Evidence
 
@@ -252,6 +245,13 @@ Spikes no longer choose technologies; they validate accepted decisions. Each end
 7. **M9 — cross-tenant isolation test** ([ADR-0022](adr/0022-cloud-tenancy-row-level-isolation-by-organization.md)).
 
 ## Closed
+### Q84. Broker-neutral ecosystem event integration
+
+- **Question:** how should durable asynchronous events be integrated across products without making an external broker a prerequisite for standalone Runtime?
+- **Existing decisions:** ADR-0016 assigns NATS JetStream to Platform messaging; ADR-0088 separates Runtime Host delivery; ADR-0079 defines durable Runtime outbox and Platform receipts.
+- **Decision:** accept ADR-0106. Event contracts and durability/idempotency/ordering semantics are broker-neutral and outbox/inbox-backed. Platform may continue using NATS for its own infrastructure; standalone Runtime must not require an external broker. Transport selection for each cross-product boundary remains Q76.
+- **Status:** closed by delegated ADR acceptance on 2026-12-20; transport and per-boundary deployment details remain open under Q76.
+
 ### Q72. Project journal storage and cursor ownership across Platform/Runtime boundary
 
 - **Question:** how can the Platform retain one authoritative per-Project journal and WebSocket replay cursor when Runtime owns live Execution state and operational Event source sequences, without a foreign key or transaction crossing product databases?
