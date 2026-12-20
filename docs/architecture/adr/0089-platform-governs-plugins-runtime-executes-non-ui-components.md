@@ -44,13 +44,13 @@ Platform does not load third-party plugin code into its own process, run the plu
 
 ### 2. Runtime owns non-UI plugin execution
 
-Runtime validates the Platform-issued package/trust/authorization snapshot and owns activation, process supervision, sandbox enforcement, resource limits, crash recovery, health and deactivation for non-UI components.
+Runtime validates the Platform-issued package/trust/authorization snapshot and owns activation, process supervision, sandbox enforcement, resource limits, crash recovery, health, plugin-scoped key-value state and deactivation for non-UI components.
 
 Target ownership is:
 
 | Component target | Execution owner | Isolation/lifecycle |
 |---|---|---|
-| logic | Runtime | Separate plugin-host process per Organization, preserving ADR-0040's process isolation and component-level identity. Runtime supervises it and supplies only the enabled plugin components and bounded host functions. |
+| logic | Runtime | Separate amaru plugin-host process packaged with and supervised by Runtime, one per Organization with enabled logic components, preserving ADR-0040's process isolation and component-level identity. Runtime supplies only enabled components and bounded host functions. |
 | service | Runtime | Separate service process/container under the isolation tier defined by ADR-0041; container-class execution is scoped to the authorized Lease/operation. |
 | worker-adapter | Runtime Execution Host | Runs beside the assigned Host/Step under the Worker/Host isolation tier; no direct Platform database or governance access. |
 | local-adapter | Runtime's embedded/local Execution Host | Runs under the same Assignment/Lease and bounded authorization semantics as remote Host execution. |
@@ -63,6 +63,7 @@ Provider binaries and Provider protocol invocations remain Runtime-owned under A
 - A plugin-host process is a Runtime-managed execution host role, not the Runtime product identity, an Execution Host identity, a human principal or an Agent identity.
 - Each plugin-host process/instance receives a distinct machine identity bound to Organization, plugin package/version/digest, enabled component set and permitted host functions. It is audience-bound, short-lived/revocable and cannot be used as a general Runtime or Host credential.
 - Runtime validates the Platform-issued trust/authorization snapshot before process start and before consequential host-function calls. Expired, revoked, mismatched or insufficient authority fails closed.
+- Plugin key-value state is Runtime-owned, namespaced by Organization, plugin package/version and component. A plugin cannot read another plugin's state or treat its private state as authoritative Work, Project, Policy, Approval or Evidence. State migration across package versions is explicit and versioned; retention/backup details remain Contracts/operations work.
 - A plugin component receives no general Project session, broad Platform bearer token, database credential, private signing key or unrestricted environment. Secret values are delivered only for the authorized operation and are redacted from output/events.
 - Plugin code cannot create Grants, approve actions, change publisher trust, alter its own permissions, mutate Work state directly or write Project journal Events. It submits versioned command requests through authorized host functions; Platform validates and commits authoritative state/events.
 - Runtime may suspend/deactivate an instance on revocation, policy change, resource exhaustion or integrity failure. Platform remains the authority for the revocation/desired-state decision; Runtime owns the operational stop/drain outcome and reports it.
@@ -96,7 +97,7 @@ No prior ADR is wholly superseded. The amendments change plugin execution placem
 
 ## Consequences
 
-- Runtime requires a plugin-host supervisor and bounded per-plugin/Organization execution identity.
+- Runtime requires a plugin-host supervisor, plugin-scoped durable state boundary and bounded per-plugin/Organization execution identity.
 - Platform requires a versioned desired-state/trust/authorization handoff and authorized event/command contracts; it remains the plugin registry and governance authority.
 - Experience needs a separate UI component loading/sandbox contract; UI plugins do not run in Runtime.
 - Contracts must define plugin manifest, component target, desired-state snapshot, host-function request, event subscription/replay, plugin-host identity and lifecycle report shapes.
@@ -107,6 +108,7 @@ No prior ADR is wholly superseded. The amendments change plugin execution placem
 
 - **Keep the plugin-host process under Platform.** Rejected because it leaves non-UI plugin execution inside the governance product and conflicts with ADR-0077's Runtime execution boundary.
 - **Move publisher trust, package installation and Grants into Runtime.** Rejected because Runtime is not the organizational authorization authority.
+- **Store plugin execution KV state in Platform's Project/Organization domain tables.** Rejected because plugin-private execution state is not authoritative Project/Work state and must not couple Runtime recovery to Platform persistence.
 - **Run every plugin target inside Runtime.** Rejected because UI code belongs in Experience and must remain isolated from server-side execution.
 - **Let logic plugins write Project Events directly or publish to Platform NATS.** Rejected because plugins submit requests; Platform commits authoritative facts, and NATS is not the cross-product contract.
 - **Load third-party native code into Platform or Experience.** Rejected because it breaks process isolation and expands the trusted computing base.
