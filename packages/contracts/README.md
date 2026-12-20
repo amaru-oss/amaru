@@ -40,7 +40,7 @@ License: Apache-2.0 for contract packages is decided in [ADR-0026](../../docs/ar
 
 These shapes are decided and have fixtures (an Approval and its decision, a replacement after a changed digest, a Trigger with and without a sponsor, explicit-deny and uncovered decisions, `needs_grant` rejected as a Policy decision). The complete Platform API and Runtime enforcement paths remain to be implemented and validated.
 
-### Platform/Runtime trust and Execution Dispatch envelopes (ADR-0092/0093)
+### Platform/Runtime trust and Execution Dispatch envelopes (ADR-0091/0092/0093/0095)
 
 The initial control-plane schemas are canonical JSON Schema 2020-12 contracts:
 
@@ -68,7 +68,7 @@ The associated fixtures use synthetic key/signature bytes and validate shape onl
 | The guard wired to a complete composed Platform router | WP-M2-03 ([#11](https://github.com/rluders/amaru/issues/11)), M3; a complete public API is not yet composed |
 
 | Plugin manifest schema | M6 |
-| Identity endpoints and Platform signing-key/trust distribution endpoints | M7 and the ADR-0092 security implementation; the logical trust and revocation schemas now exist |
+| Identity endpoints and Platform signing-key/trust distribution endpoints | M7 and ADR-0092/0095 security implementation; the logical trust and revocation schemas now exist |
 | Routes for Grants, Policy evaluation, usage roll-ups, Skills, templates, hooks, intake | later features; shapes for Grant, Policy and usage exist, routes do not |
 | Receiver behavior for unknown Worker `oneof` bodies across minor versions; `bytes` vs `Struct` for `inputs_json` | open points of [WORKER_PROTOCOL §8](../../docs/architecture/WORKER_PROTOCOL.md#8-open-points-for-the-runtimehost-contract-reconciliation) |
 
