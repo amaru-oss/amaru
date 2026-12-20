@@ -29,6 +29,8 @@
         "workPackageId",
         "workItemId",
         "workItemVersion",
+        "workflowId",
+        "workflowRevision",
         "workflowSnapshotId",
         "workflowSnapshotDigest",
         "authorizationContextId",
@@ -135,6 +137,13 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 64
+        },
+        "workflowId": {
+          "$ref": "WorkflowId.json"
+        },
+        "workflowRevision": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     },
