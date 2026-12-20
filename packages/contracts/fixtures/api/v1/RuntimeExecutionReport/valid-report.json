@@ -114,7 +114,7 @@
   ],
   "completeness": [
     {
-      "kind": "usage",
+      "kind": "context",
       "stepExecutionId": "step-execution-1",
       "attemptId": "attempt-1",
       "status": "captured"
@@ -126,7 +126,7 @@
       "status": "captured"
     },
     {
-      "kind": "context",
+      "kind": "usage",
       "stepExecutionId": "step-execution-1",
       "attemptId": "attempt-1",
       "status": "captured"
