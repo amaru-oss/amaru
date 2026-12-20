@@ -47,10 +47,10 @@ These labels are recommendations for review; they do not change ADR status.
 
 1. **Ecosystem product topology** — product boundaries, independent lifecycle, deployment modes and co-location.
 2. **Platform–Runtime trust and authorization context** — bounded context, audience, expiry, revocation, offline behavior and high-risk online checks.
-3. **Authority and Approval ownership** — proposed ADR-0080 allocates Platform Approval records/Policy/approver authority and Runtime gate/wait/resume state while preserving Evidence-bound decisions and standing-Grant semantics.
+3. **Authority and Approval ownership** — accepted ADR-0080 allocates Platform Approval records/Policy/approver authority and Runtime gate/wait/resume state while preserving Evidence-bound decisions and standing-Grant semantics.
 4. **Project and operational data ownership** — Project identity, Git definitions, Work Items, Workflows, execution records, Artifacts and cross-Runtime behavior.
 5. **Event and audit ownership** — operational facts vs governance audit, ordering, correlation, replay and retention.
-6. **Cross-product result and Evidence handoff** — proposed ADR-0079 defines Runtime transactional outbox, Platform idempotent capture, Artifact transfer, acknowledgement, replay, stale-attempt fencing, Project cursor ordering and Evidence completeness/read consistency.
+6. **Cross-product result and Evidence handoff** — accepted ADR-0079 defines Runtime transactional outbox, Platform idempotent capture, Artifact transfer, acknowledgement, replay, stale-attempt fencing, Project cursor ordering and Evidence completeness/read consistency.
 7. **Assignment and Execution Host boundary** — Assignment/Lease lifecycle, Host identity, secret delivery and local/remote parity.
 8. **Contracts governance** — ownership, compatibility, versioning and release process across products.
 9. **Rust implementation architecture** — workspace strategy, module boundaries, persistence, error model, testing and dependency policy for Platform.
