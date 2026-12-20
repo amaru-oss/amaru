@@ -3092,6 +3092,12 @@
       "schema": "RevocationEvent.json",
       "kind": "valid",
       "expect": "valid"
+    },
+    {
+      "file": "control/v1/ExecutionResultReport/valid-single-step-result-report.json",
+      "schema": "ExecutionResultReport.json",
+      "kind": "valid",
+      "expect": "valid"
     }
   ]
 }
