@@ -2867,6 +2867,13 @@
       "kind": "invalid",
       "expect": "invalid",
       "error": "not@/payload/audience"
+    },
+    {
+      "file": "control/v1/AuthorizationContext/invalid-empty-operations.json",
+      "schema": "AuthorizationContext.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "minItems@/payload/operations"
     }
   ]
 }
