@@ -46,7 +46,8 @@ The initial control-plane schemas are canonical JSON Schema 2020-12 contracts:
 
 - `PlatformSignature` and `PlatformSigningKey` define detached JCS/Ed25519 signature metadata and public-key shape.
 - `PlatformTrustKeySet` defines the versioned public signing-key set.
-- `RuntimeTrustProjection` defines Platform enrollment/trust scope for a Runtime identity.
+- `RuntimeTrustProjection` is a signed complete snapshot containing the Runtime registration, per-Host trust records, key identities, Project restrictions, trust-stream watermark and revocation tombstones.
+- `RuntimeTrustChange` is a signed, ordered, idempotent replacement-record update. `RuntimeTrustRecord`, `HostTrustRecord`, `MachineKeyIdentity` and `TrustRevocation` define the scoped identity and revocation payloads.
 - `AuthorizationContext` defines a short-lived, audience-bound scope with Capabilities, resources, Grant/Approval references and revocation epoch.
 - `RevocationEvent` defines monotonic Platform revocation facts, including unconsumed Execution Dispatch and Artifact Read Grant revocation.
 - `ProjectRevisionProvenance` preserves committed-Git versus dirty-worktree provenance.
@@ -56,7 +57,7 @@ The initial control-plane schemas are canonical JSON Schema 2020-12 contracts:
 - `ArtifactReadGrant` is a separate Platform-signed, Runtime-audience-bound grant for one immutable Artifact version.
 - `ExecutionDispatch` is one Platform-signed authorization with mutually exclusive Workflow or single-Step plan variants and an optional Work association.
 
-The associated fixtures use synthetic key/signature bytes and validate shape only. JSON Schema cannot verify cryptographic signatures, audience binding, time ordering or revocation freshness; Runtime conformance must perform those checks. No trust-key endpoint, revocation transport, Artifact transfer transport, Runtime verifier or dispatch-consumption implementation is implemented by these schema additions.
+The associated fixtures use synthetic key/signature bytes and validate shape only. JSON Schema cannot verify cryptographic signatures, audience binding, time ordering or revocation freshness; Runtime conformance must perform those checks. No trust-key endpoint, machine-identity enrollment proof, revocation transport, Artifact transfer transport, Runtime verifier or dispatch-consumption implementation is implemented by these schema additions. Schema shape does not prove signature verification, audience equality, contiguous sequence application, freshness or fail-closed behavior.
 
 ## Not in this package yet
 
@@ -127,7 +128,7 @@ One corpus, two consumers: `fixtures_test.go` (Go) and `test/fixtures.test.ts` (
 | `note` | Required for `forward-compat`; used where the reason is a decision (ADR-0033, ADR-0044, ADR-0048). |
 | `source` | For imported fixtures, the prototype path (see [PROVENANCE](PROVENANCE.md)). |
 
-Counts at this commit: 446 fixtures (204 valid, 235 invalid, 1 forward-compat, 6 malformed). The corpus covers API v1, Events v1, Provider protocol v1, Worker protocols v1/v2 and Control-plane trust/authorization, Approval and Runtime handoff envelopes. The control-plane fixtures cover PlatformSignature, PlatformSigningKey, PlatformTrustKeySet, RuntimeTrustProjection, AuthorizationContext, RevocationEvent, ProjectRevisionProvenance, SecretReference, ExecutionConfigValue, WorkflowSnapshot, ExecutionInputSnapshot, ExecutionConfigurationSnapshot, ArtifactReadGrant, ExecutionDispatch, ExecutionResultReport, PlatformIngestionReceipt and ArtifactUploadGrant, ApprovalRequest and ApprovalDecisionReference. Signature/key values in signed-envelope fixtures are synthetic shape examples only; JSON Schema does not perform cryptographic verification, audience/expiry checks, cross-envelope digest binding, dispatch/report replay, Artifact transfer or revocation processing.
+Counts at this commit: 456 fixtures (205 valid, 234 invalid, 1 forward-compat, 6 malformed). The corpus covers API v1, Events v1, Provider protocol v1, Worker protocols v1/v2 and Control-plane trust/authorization, Approval and Runtime handoff envelopes. The control-plane fixtures cover PlatformSignature, PlatformSigningKey, PlatformTrustKeySet, RuntimeTrustProjection, RuntimeTrustChange, RuntimeTrustRecord, HostTrustRecord, MachineKeyIdentity, TrustRevocation, AuthorizationContext, RevocationEvent, ProjectRevisionProvenance, SecretReference, ExecutionConfigValue, WorkflowSnapshot, ExecutionInputSnapshot, ExecutionConfigurationSnapshot, ArtifactReadGrant, ExecutionDispatch, ExecutionResultReport, PlatformIngestionReceipt and ArtifactUploadGrant, ApprovalRequest and ApprovalDecisionReference. Signature/key values in signed-envelope fixtures are synthetic shape examples only; JSON Schema does not perform cryptographic verification, audience/expiry checks, cross-envelope digest binding, dispatch/report replay, Artifact transfer or revocation processing.
 
 Checks beyond validation: every area in the list in `TestEveryAreaIsCovered` has at least one valid and one invalid fixture; no file name differs only by case (the corpus must check out on macOS and Windows); a scan rejects secret-like values (private keys, common token prefixes, `password`/`token` assignments) and the prototype names.
 
