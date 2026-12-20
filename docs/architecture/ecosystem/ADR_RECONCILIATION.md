@@ -81,7 +81,7 @@ The following proposals refine the accepted architecture but do not change its s
 - **ADR-0099 — Evidence reads from Platform-captured Runtime snapshots:** proposes historical, immutable Platform-captured Evidence reads without live Runtime queries. DTO field allowlisting/redaction, Step identity mapping and compatibility with ADR-0071 remain open (Q73). 
 - **ADR-0100 — Per-Execution Runtime report streams:** proposes stable per-Execution report stream identity/sequence, isolated gaps and independent Event ordering; pending approval (Q75). 
 - **ADR-0101 — Stable Runtime audience selection:** proposes static Platform-owned Organization/Project placement before dispatch signing, with explicit dispatch replacement semantics; pending approval (Q77).
-- **ADR-0102 — Experience UI plugin authority:** proposes immutable digest-bound UI activation and scoped, short-lived Platform API authority mediated by Experience; pending approval (Q82).
+- **ADR-0102 — Experience UI plugin authority:** proposes immutable digest-bound UI activation and scoped, short-lived Platform API authority mediated by Experience; pending approval (Q82).\n- **ADR-0103 — Plugin identity cardinality:** proposes distinct supervisor lifecycle and per-plugin-instance workload identities without choosing issuer/wire format; pending approval (Q79).
 
 ## 5. Acceptance rule
 
