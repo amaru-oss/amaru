@@ -68,8 +68,7 @@
         "scope": {
           "type": "object",
           "required": [
-            "level",
-            "organizationId"
+            "level"
           ],
           "additionalProperties": false,
           "properties": {
@@ -80,9 +79,6 @@
                 "work",
                 "step"
               ]
-            },
-            "organizationId": {
-              "$ref": "Ulid.json"
             },
             "projectId": {
               "type": "string",
