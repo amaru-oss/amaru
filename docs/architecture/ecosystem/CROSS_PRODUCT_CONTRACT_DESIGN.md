@@ -19,8 +19,6 @@ Status: **accepted semantic design under ADR-0091**. This document defines the l
 
 ### 2.1 Runtime Trust Projection
 
-<text></text>
-
 | Property | Definition |
 |---|---|
 | Producer / consumer | Platform → Runtime |
