@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://amaru.invalid/contracts/v1/schemas/RuntimeTrustProjection.json",
   "title": "RuntimeTrustProjection",
-  "description": "Platform-signed complete trust snapshot for one registered Runtime audience. It carries complete Runtime and Host trust records and a trust-stream watermark; it is not authorization to perform a specific Work action.",
+  "description": "Platform-signed complete trust snapshot for one registered Runtime audience. It carries complete Runtime and Host trust records and a trust-stream watermark; it is not authorization to perform a specific Work action. Semantic invariants: payload.runtime.runtimeId equals payload.runtimeAudience; payload.platformIssuer.platformInstanceId equals payload.platformInstanceId; every Host organizationId is included in Runtime organizationIds; expiresAt is later than issuedAt; Host identities, key IDs and revocation IDs are unique within their scope; the projection signature is verified using the trusted Platform key set before any record is applied.",
   "type": "object",
   "required": [
     "schemaVersion",
@@ -105,13 +105,5 @@
     "signature": {
       "$ref": "PlatformSignature.json"
     }
-  },
-  "x-semantic-invariants": [
-    "payload.runtime.runtimeId equals payload.runtimeAudience",
-    "payload.platformIssuer.platformInstanceId equals payload.platformInstanceId",
-    "every Host organizationId is included in Runtime organizationIds",
-    "expiresAt is later than issuedAt",
-    "Host identities, key IDs and revocation IDs are unique within their scope",
-    "the projection signature is verified using the trusted Platform key set before any record is applied"
-  ]
+  }
 }
