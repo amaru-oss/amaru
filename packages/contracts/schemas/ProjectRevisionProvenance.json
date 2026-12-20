@@ -39,8 +39,8 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 512,
-      "description": "Repository-relative source path under `.amaru/`; the exact path is part of the provenance identity.",
-      "pattern": "^\\.amaru/.+$"
+      "description": "Repository-relative source path within the `.amaru` Project definition tree; a tree-level reference is allowed when no individual config file exists.",
+      "pattern": "^\\.amaru(/.*)?$"
     }
   },
   "allOf": [
@@ -101,6 +101,25 @@
         "properties": {
           "resolutionMethod": {
             "const": "managed_fetch"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "sourceKind": {
+            "const": "dirty_worktree"
+          }
+        },
+        "required": [
+          "sourceKind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "resolutionMethod": {
+            "const": "local_checkout"
           }
         }
       }
