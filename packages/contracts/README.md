@@ -47,7 +47,7 @@ The initial control-plane schemas are canonical JSON Schema 2020-12 contracts:
 - `PlatformSignature` and `PlatformSigningKey` define detached JCS/Ed25519 signature metadata and public-key shape.
 - `PlatformTrustKeySet` defines the versioned public signing-key set.
 - `RuntimeTrustProjection` is a signed complete snapshot containing the Runtime registration, per-Host trust records, key identities, Project restrictions, trust-stream watermark and revocation tombstones.
-- `RuntimeTrustChange` is a signed, ordered, idempotent replacement-record update. `RuntimeTrustRecord`, `HostTrustRecord`, `MachineKeyIdentity` and `TrustRevocation` define the scoped identity and revocation payloads.
+- `RuntimeTrustChange` is a signed, ordered, idempotent replacement-record update. `RuntimeTrustRecord`, `HostTrustRecord`, `MachineKeyIdentity` and `TrustRevocation` define the scoped identity and revocation payloads. `MachineKeyIdentity` carries the Ed25519 algorithm, raw 32-byte public key (unpadded base64url) and SHA-256 fingerprint; consumers must verify the fingerprint against the decoded public key.
 - `AuthorizationContext` defines a short-lived, audience-bound scope with Capabilities, resources, Grant/Approval references and revocation epoch.
 - `RevocationEvent` defines monotonic Platform revocation facts, including unconsumed Execution Dispatch and Artifact Read Grant revocation.
 - `ProjectRevisionProvenance` preserves committed-Git versus dirty-worktree provenance.
@@ -56,8 +56,9 @@ The initial control-plane schemas are canonical JSON Schema 2020-12 contracts:
 - `ExecutionInputSnapshot` carries either prompt content or an exact Artifact version/digest for direct single-Step execution.
 - `ArtifactReadGrant` is a separate Platform-signed, Runtime-audience-bound grant for one immutable Artifact version.
 - `ExecutionDispatch` is one Platform-signed authorization with mutually exclusive Workflow or single-Step plan variants and an optional Work association.
+- `ExecutionResultReport` separates report-stream `sourceStreamId/sourceSequence` from each nested Event's per-Execution `executionSequence`; Platform Project cursors remain a third, independent ordering domain. Evidence preserves `executionSequence` as its public `seq` without renumbering.
 
-The associated fixtures use synthetic key/signature bytes and validate shape only. JSON Schema cannot verify cryptographic signatures, audience binding, time ordering or revocation freshness; Runtime conformance must perform those checks. No trust-key endpoint, machine-identity enrollment proof, revocation transport, Artifact transfer transport, Runtime verifier or dispatch-consumption implementation is implemented by these schema additions. Schema shape does not prove signature verification, audience equality, contiguous sequence application, freshness or fail-closed behavior.
+The associated fixtures use synthetic key/signature bytes and validate shape only. JSON Schema cannot verify cryptographic signatures, audience binding, time ordering or revocation freshness; Runtime conformance must perform those checks. No trust-key endpoint, machine-identity enrollment challenge/proof envelopes, revocation transport, Artifact transfer transport, Runtime verifier or dispatch-consumption implementation is implemented by these schema additions. The proposed machine-identity proof purposes are `runtime_enrollment`, `host_enrollment`, `runtime_platform_session` and `host_runtime_session`; their wire schemas remain follow-up work. Schema shape does not prove signature verification, audience equality, contiguous sequence application, freshness or fail-closed behavior.
 
 ## Not in this package yet
 
