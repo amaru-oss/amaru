@@ -69,6 +69,7 @@ These labels are recommendations for review; they do not change ADR status.
 15. **Cross-product contract envelope model** — accepted ADR-0091 defines explicit trust, authorization, Work dispatch, result, receipt, Artifact, Event, plugin and Delivery Loop envelopes; exact schemas and transport remain Contracts work.
 16. **Authorization context signing and revocation** — accepted ADR-0092 specifies JCS-canonicalized detached Ed25519 signatures, Platform-side revocable issuance records, trusted key rotation and bounded offline validation.
 17. **Execution Dispatch and immutable inputs** — accepted ADR-0093 makes Platform-issued Execution Dispatch a signed, idempotent, revocable envelope with Workflow/single-Step plan variants, optional Work association, exact input/configuration snapshots and Authorization Context.
+18. **Runtime result attestation and receipt** — accepted ADR-0094 requires Runtime-key-signed result reports, monotonic per-Execution report/Event ordering, Platform-signed durable ingestion receipts and exact Artifact Upload Grants.
 
 ## 5. Acceptance rule
 
