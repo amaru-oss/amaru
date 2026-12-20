@@ -1,0 +1,233 @@
+# Cross-Product Contract Envelope Design
+
+Status: **accepted semantic design under ADR-0091**. This document defines the logical members and validation obligations of the first Platform/Runtime contract families. It is not JSON Schema, OpenAPI or Protobuf source; field names below are descriptive placeholders until the canonical schema review.
+
+## 1. Design rules
+
+1. Every cross-product message has one semantic producer and one authority owner.
+2. Scope is explicit. Organization, Project, Work, Workflow, Execution, Step, attempt, Host and plugin identities are not inferred from ambient environment, repository path, labels or caller-supplied names.
+3. Trust, authorization, dispatch, execution result and durable capture are separate facts and separate envelopes.
+4. Immutable references carry revision/digest identity. A mutable identifier alone is not a reproducible execution input.
+5. Every retryable command/report has a stable identity and defined same-payload/conflicting-payload behavior.
+6. Runtime source sequence, Host-local ordinal and Platform Project cursor are distinct ordering domains.
+7. No Host writes Platform Evidence, Artifact metadata, Usage or Project journal directly.
+8. No product reads another product's private database or treats an unversioned in-process struct as a cross-product API.
+9. Transport is not selected here. HTTP/JSON, gRPC/Protobuf, WebSocket or a message transport require a separate evidence-based decision.
+10. Contracts owns shape and compatibility; Platform/Runtime remain semantic owners of their domains.
+
+## 2. Logical envelope inventory
+
+### 2.1 Runtime Trust Projection
+
+<text></text>
+
+| Property | Definition |
+|---|---|
+| Producer / consumer | Platform → Runtime |
+| Authority | Platform owns Host/Runtime enrollment, trust, enabled/revoked state and Project restrictions. |
+| Required semantics | Runtime identity, Organization/Instance scope, registered key fingerprint, trust revision, revocation epoch, allowed Project/Host restrictions, issued/expiry time, audience and issuer. |
+| Validation | Runtime authenticates the Platform source, verifies audience/scope/freshness and fails closed for unknown, disabled, revoked or stale trust. |
+| Must not contain | Runtime private key, Host private key, general user session or reusable Organization-wide bearer credential. |
+| Idempotency | Same trust revision is idempotent; older revisions cannot roll back a newer revocation/enablement state. |
+
+This projection establishes whether the Runtime identity is trusted. It does not authorize a Work action or replace the separate Authorization Context.
+
+### 2.2 Authorization Context
+
+| Property | Definition |
+|---|---|
+| Producer / consumer | Platform → Runtime |
+| Authority | Platform owns Policy, Grants, Approval decisions and revocation. Runtime validates/enforces locally. |
+| Required semantics | Context identity, issuer/audience, subject principal, human sponsor where applicable, Organization/Project scope, Work/Workflow/operation scope, permitted Capabilities/resources, Policy revision, Grant/Approval references, validity window, revocation epoch and cryptographic proof. |
+| Validation | Runtime verifies signature/proof, issuer, audience, scope, expiry, policy revision and operation coverage before use. |
+| Attenuation | Runtime narrows authority to one Assignment/Lease or plugin component. Host/plugin-host never receives the full Platform context. |
+| Must not contain | Secret values, broad reusable user session, permissions not required by the scoped operation. |
+| Idempotency | Context identity and revision are immutable. Renewal/revocation creates a new revision/identity; it does not mutate a previously issued context. |
+
+A valid Runtime Trust Projection is necessary but not sufficient for an action. An Authorization Context is necessary but does not itself prove that an Execution result has been captured by Platform.
+
+### 2.3 Work Dispatch
+
+| Property | Definition |
+|---|---|
+| Producer / consumer | Platform → Runtime |
+| Authority | Platform validates Work eligibility, dependency state, Project trust, Policy and expected Work version. Runtime coordinates the authorized execution. |
+| Required semantics | Dispatch identity, Project, Work Package/Item identity, expected Work version, dependency/eligibility snapshot, Workflow identity/revision/digest, Execution Configuration Snapshot reference/digest, sponsor/initiating principal, Authorization Context reference, permitted operation and validity. |
+| Validation | Runtime rejects stale, expired, wrong-Project or mismatched Workflow/configuration bindings. Platform returns a Work version conflict before dispatch when the expected version is stale. |
+| Idempotency | Same dispatch identity and payload returns the same dispatch outcome. A conflicting payload for that identity is rejected. |
+| Must not contain | Ambient repository paths as authority, mutable latest-Workflow pointers, secret values or a permission to mutate Work outside Platform commands. |
+
+Work Dispatch is distinct from Runtime Assignment. Platform authorizes the Work/Workflow occurrence; Runtime chooses a Host and creates the Assignment/Lease.
+
+### 2.4 Execution Configuration Snapshot
+
+| Property | Definition |
+|---|---|
+| Producer / consumer | Platform → Runtime |
+| Authority | Platform resolves Organization/Project configuration and records provenance. Runtime pins the snapshot per Execution. |
+| Required semantics | Snapshot identity, schema version, Project Git revision/content digest, Organization config/Policy revision, Work version, Workflow revision/digest, effective execution values, per-key source-scope provenance, locked-key origin, explicit secret references and whole-snapshot digest. |
+| Validation | Runtime verifies snapshot digest, Project/Work/Workflow binding and authorization. |
+| Immutability | A change creates a new snapshot for a new dispatch/Execution. An in-flight Execution is not silently reconfigured. |
+| Must not contain | User presentation preferences, Runtime infrastructure settings, secret values, private credentials or values that weaken higher-scope Policy. |
+| Idempotency | Snapshot identity/digest is immutable; the same digest refers to the same effective values and provenance. |
+
+### 2.5 Approval Decision Reference
+
+| Property | Definition |
+|---|---|
+| Producer / consumer | Platform → Runtime |
+| Authority | Platform owns Approval request, approver eligibility, human decision and audit. Runtime owns the durable execution gate. |
+| Required semantics | Approval identity/version, decision, approver principal, Work/Project scope, exact Execution/Step occurrence, Capability/resource, Evidence digest, Policy/authority revision, decision time and validity/revocation reference. |
+| Validation | Runtime matches the reference to the exact occurrence and Evidence digest. |
+| Must not contain | A machine-generated substitute for human approval or an instruction for Runtime to create/modify the Platform Approval record. |
+| Idempotency | A retry reuses the same decision only for the same occurrence, Evidence digest and authority. A changed head/digest requires a new applicable Approval. |
+
+### 2.6 Runtime Assignment and Lease
+
+| Property | Definition |
+|---|---|
+| Producer / consumer | Runtime → Execution Host |
+| Authority | Runtime owns Host session, Assignment, Lease, fencing, cancellation and accepted attempt disposition. Platform owns Host enrollment/trust and Policy. |
+| Required semantics | Assignment identity, Project/Work/Execution/Step/attempt references, Workflow/configuration snapshot digests, Host identity, Capability, minimal inputs, Lease identity, fencing token, expiry, idempotency key and attenuated authorization. |
+| Validation | Host authenticates Runtime and its own enrolled identity; Runtime validates Host trust, scope, capacity and the current Assignment/Lease. |
+| Must not contain | Full Platform Authorization Context, general Project session or a Grant ID that the Host may treat as standalone authority. |
+| Idempotency | Assignment delivery/acceptance and Lease transitions have stable identities. Stale Lease/fencing tokens cannot commit results. |
+
+The existing Worker Protobuf Assignment does not yet carry explicit canonical Project scope or the full bounded authorization envelope. Those gaps must be addressed in the canonical schema; this document does not add wire fields.
+
+### 2.7 Execution Result Report
+
+| Property | Definition |
+|---|---|
+| Producer / consumer | Runtime → Platform |
+| Authority | Runtime attests accepted Host result, Execution state and attempt disposition. Platform captures durable Evidence, Usage, Artifact metadata and Project Events. |
+| Required semantics | Report identity, payload fingerprint, Runtime identity, source stream/sequence, Execution/Step/attempt, Work/dispatch references, accepted disposition, immutable Workflow/configuration snapshot references, result/error, Artifact refs, Usage measurements, Evidence inputs, ordered Runtime facts and source commit time. |
+| Validation | Platform authenticates Runtime, verifies scope/provenance/order/fingerprint and never infers Lease fencing from Host-supplied fields. |
+| Idempotency | Same report identity/fingerprint returns the original durable receipt; conflicting fingerprint is rejected. |
+| Must not contain | Unredacted secrets, raw credentials, broad authorization context or Host claims treated as authority. |
+
+The report is emitted only after Runtime has committed the accepted result, Execution transition and outbox entry in one Runtime transaction.
+
+### 2.8 Platform Ingestion Receipt
+
+| Property | Definition |
+|---|---|
+| Producer / consumer | Platform → Runtime |
+| Authority | Platform attests which Platform-owned records were durably committed. |
+| Required semantics | Receipt identity, report identity/fingerprint, capture status, captured Evidence/Usage/Artifact/Event references, Project cursor where applicable and Platform commit time. |
+| Validation | Runtime verifies the receipt matches the pending outbox report and fingerprint before marking it delivered. |
+| Idempotency | Duplicate report returns the same original receipt; no second Usage record, Evidence capture or Project cursor allocation. |
+| Must not claim | Runtime's live Execution state is owned by Platform or that one transaction spans both products. |
+
+A permanent rejection is a structured ingestion result, not a successful durable receipt. Runtime retains the report and exposes the rejection for operator resolution.
+
+### 2.9 Artifact Upload Grant
+
+| Property | Definition |
+|---|---|
+| Producer / consumer | Platform → Runtime |
+| Authority | Platform owns ArtifactStore, content verification, immutable version metadata and retention Policy. Runtime mediates Host output. |
+| Required semantics | Upload identity, Organization/Project, Execution/attempt, expected hash, size/media type, target Artifact identity where known, allowed Runtime audience, expiry and resumable upload scope. |
+| Validation | Platform verifies uploaded bytes against the declared hash and makes content durable before committing Artifact metadata. |
+| Must not allow | Host direct writes to Platform Artifact/Evidence endpoints or reuse of an upload grant for another Project/Execution. |
+| Idempotency | Same content hash and upload identity are idempotent; different bytes cannot replace an immutable Artifact version. |
+
+An orphan blob after failed metadata commit is reconcilable; a committed dangling reference is not acceptable.
+
+### 2.10 Project Event Envelope and Governance Audit Reference
+
+| Property | Definition |
+|---|---|
+| Runtime source Event | Runtime emits stable event identity, source Runtime/stream, source sequence, Execution/Step/attempt refs, correlation/causation and occurrence/commit times. |
+| Platform Project Event | Platform validates the source, commits the authorized Project journal row and assigns the Project cursor. |
+| Governance Audit | Platform records actor/sponsor, governance action/decision, scope, Policy revision and authoritative record references. |
+| Ordering | Runtime source sequence, Host ordinal and Platform Project cursor are separate. Wall-clock timestamps do not establish cross-source causality. |
+| Access | Project Event stream is Project-authorized; Governance Audit is a separate authorized read surface. Neither exposes secret values or private authorization context. |
+
+### 2.11 Plugin Desired-State Snapshot
+
+| Property | Definition |
+|---|---|
+| Producer / consumer | Platform → Runtime |
+| Authority | Platform owns package/publisher trust, installation, enablement, Grants and secret authorization. Runtime owns non-UI execution and plugin-host state. |
+| Required semantics | Organization/Project, package/version/digest, component identity/target, enabled state, allowed host functions/Capabilities, Policy revision, secret references, plugin-host audience/identity and validity/revocation context. |
+| Validation | Runtime starts only enabled, compatible components with valid trust and bounded authority. |
+| Must not allow | Plugin code to create Grants/Approvals, change its own trust, write Work directly or emit authoritative Project Events. |
+| Idempotency | Desired-state revision is monotonic; stale snapshots cannot re-enable revoked components. |
+
+### 2.12 Delivery Loop Control and Report
+
+Platform owns Work Package opt-in, policy, sponsor, Approval and governance ledger. Runtime owns the controller, item phases, scheduling, recovery and action intents.
+
+A control command identifies loop/Work Package, expected Platform version, requested operation (enable/pause/resume/cancel), sponsor, Policy revision, Authorization Context, command identity and validity. Runtime acknowledges the operational application of the command; Platform distinguishes requested from applied state.
+
+Runtime phase/report events identify the loop, Work Item/version, phase, Execution refs, attempt/budget counters, side-effect identity, source sequence and policy snapshot. Platform stores a governance projection, not the authoritative Runtime phase machine. The existing DeliveryLoopLedger GET contract remains the Platform read model.
+
+## 3. Error and outcome vocabulary
+
+Exact enum names remain Contracts work, but producer/consumer behavior must distinguish:
+
+| Condition | Authority | Required outcome |
+|---|---|---|
+| Unknown/disabled/revoked Runtime or Host identity | Platform trust / Runtime validation | Reject before Assignment or consequential action; fail closed. |
+| Expired or insufficient Authorization Context | Platform authority / Runtime enforcement | No action; reacquire or refresh authorized context. |
+| Explicit Policy deny | Platform | Refuse; do not park indefinitely as a missing Grant. |
+| Missing Grant | Platform | Mark the affected Work Item needs_grant; spend no implementation attempt. |
+| Approval pending | Platform decision | Runtime parks only the affected occurrence at its durable gate. |
+| Stale Work version/dependency state | Platform Work authority | Conflict before dispatch/transition; no Runtime execution against a different version. |
+| Stale Lease/fencing token | Runtime | Reject Host result; never overwrite current attempt. |
+| Identical duplicate command/report | Owning producer/consumer | Return original outcome/receipt; do not duplicate state or side effects. |
+| Conflicting identity/fingerprint | Owning consumer | Reject conflict; preserve original accepted fact. |
+| Artifact upload pending/unavailable | Platform ArtifactStore | Keep dependent action/Evidence state pending; do not publish a durable reference prematurely. |
+| Runtime outbox pending / Platform unavailable | Runtime | Retain report and retry; no fire-and-forget loss. |
+| Source sequence gap | Runtime source / Platform ingestion | Hold/retry or surface explicit ingestion failure; never silently skip. |
+
+A transport-level HTTP status or gRPC status does not replace the domain outcome. Each contract maps domain errors to transport responses without leaking unauthorized resource existence.
+
+## 4. Identity, ordering and idempotency
+
+Keep these identities separate:
+
+- Human principal and initiating sponsor.
+- Agent principal/sponsor attribution.
+- Runtime service identity.
+- Execution Host identity.
+- Plugin-host identity.
+- Work/dispatch identity.
+- Execution/Step/attempt identity.
+- Assignment/Lease/fencing identity.
+- Runtime report/source-event identity.
+- Platform receipt/Project cursor identity.
+- Artifact content hash, Artifact version and Evidence digest.
+
+Keep these clocks/orderings separate:
+
+- Host-local ordinal: message deduplication only.
+- Runtime source sequence: order within a Runtime source stream/Execution.
+- Platform Project cursor: Project journal commit/replay order.
+- Occurred-at, Runtime committed-at and Platform ingested-at: different timestamps.
+
+Idempotency is scoped to the operation. A Work command key is not an Execution result identity; an Artifact hash is not an Approval identity; a Project cursor is not a Runtime source sequence.
+
+## 5. Security and compatibility
+
+- All product-to-product and Host-to-Runtime messages authenticate the source and audience.
+- Scope is explicit and minimally attenuated.
+- No secret values, private keys, access tokens or raw authorization contexts appear in schemas, fixtures, Events, logs or Evidence.
+- Unknown-field and enum handling is direction-specific and documented; Protobuf parser behavior alone is not the compatibility policy.
+- Major-version and additive-change rules from ADR-0025/0083 apply. Package 0.x does not permit a breaking change within wire v1.
+- Shared positive/negative/compatibility fixtures are consumed by every producer/consumer language. Stateful behavior also requires integration/fault tests.
+- Exact transport, cryptographic proof format, expiry values, retry intervals and payload size limits remain separate decisions.
+
+## 6. Contract authoring order
+
+1. Trust Projection and Authorization Context.
+2. Work Dispatch and Execution Configuration Snapshot.
+3. Result Report, Ingestion Receipt and Artifact Upload Grant.
+4. Approval Decision Reference and Host Assignment/Lease.
+5. Event Envelope and Project journal ingestion.
+6. Plugin Desired-State Snapshot and event subscription.
+7. Delivery Loop control/report and ledger projection.
+8. Governance Audit read contract.
+
+No wire schema is added by this design document. The canonical contract files are created or amended only in a subsequent Contracts PR after field-level review, fixtures and compatibility checks are ready.
