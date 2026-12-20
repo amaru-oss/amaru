@@ -83,28 +83,6 @@
       "error": "minItems@/evidence/items"
     },
     {
-      "file": "api/v1/Approval/invalid-evidence-agent-bare-hash.json",
-      "schema": "Approval.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "condition@/evidence/items/0",
-      "note": "Hashes use the Digest form sha256:<hex>"
-    },
-    {
-      "file": "api/v1/Approval/invalid-evidence-skill-without-hash.json",
-      "schema": "Approval.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "condition@/evidence/items/0"
-    },
-    {
-      "file": "api/v1/Approval/invalid-evidence-step-inputs-extra-field.json",
-      "schema": "Approval.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "condition@/evidence/items/0"
-    },
-    {
       "file": "api/v1/Approval/invalid-extra-field.json",
       "schema": "Approval.json",
       "kind": "invalid",
@@ -178,13 +156,6 @@
       "expect": "valid"
     },
     {
-      "file": "api/v1/Approval/valid-platform-requested.json",
-      "schema": "Approval.json",
-      "kind": "valid",
-      "expect": "valid",
-      "note": "Exact Platform HTTP response for the httpapi approval test seed; services/platform asserts equality"
-    },
-    {
       "file": "api/v1/Approval/valid-rejected.json",
       "schema": "Approval.json",
       "kind": "valid",
@@ -203,25 +174,11 @@
       "expect": "valid"
     },
     {
-      "file": "api/v1/Approval/valid-step-evidence.json",
-      "schema": "Approval.json",
-      "kind": "valid",
-      "expect": "valid",
-      "note": "Evidence items the Platform records for a gated Step (REV-003): Step inputs, pinned definition, Skills, Agent and context"
-    },
-    {
       "file": "api/v1/Approval/valid-voided.json",
       "schema": "Approval.json",
       "kind": "valid",
       "expect": "valid",
       "note": "ADR-0048: a changed digest voids the Approval; a new one replaces it"
-    },
-    {
-      "file": "api/v1/ApprovalList/valid-platform-requested.json",
-      "schema": "ApprovalList.json",
-      "kind": "valid",
-      "expect": "valid",
-      "note": "Exact Platform listApprovals response (default state) for the httpapi approval test seed; services/platform asserts equality"
     },
     {
       "file": "api/v1/Artifact/invalid-missing-type.json",
@@ -275,60 +232,6 @@
       "kind": "valid",
       "expect": "valid",
       "source": "protocol/fixtures/types/AttachProject.valid.json"
-    },
-    {
-      "file": "api/v1/BrowserSession/invalid-missing-expiry.json",
-      "schema": "BrowserSession.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/"
-    },
-    {
-      "file": "api/v1/BrowserSession/invalid-short.json",
-      "schema": "BrowserSession.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "pattern@/csrfToken"
-    },
-    {
-      "file": "api/v1/BrowserSession/valid.json",
-      "schema": "BrowserSession.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "api/v1/CancelExecution/invalid-empty-key.json",
-      "schema": "CancelExecution.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "minLength@/idempotencyKey"
-    },
-    {
-      "file": "api/v1/CancelExecution/invalid-extra.json",
-      "schema": "CancelExecution.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "additionalProperties@/"
-    },
-    {
-      "file": "api/v1/CancelExecution/invalid-long-key.json",
-      "schema": "CancelExecution.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "maxLength@/idempotencyKey"
-    },
-    {
-      "file": "api/v1/CancelExecution/invalid-no-idempotency-key.json",
-      "schema": "CancelExecution.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/"
-    },
-    {
-      "file": "api/v1/CancelExecution/valid.json",
-      "schema": "CancelExecution.json",
-      "kind": "valid",
-      "expect": "valid"
     },
     {
       "file": "api/v1/CapabilityInfo/invalid-text-output.json",
@@ -408,13 +311,6 @@
       "source": "protocol/fixtures/types/CreateExecution.invalid-empty-prompt.json"
     },
     {
-      "file": "api/v1/CreateExecution/invalid-no-idempotency-key.json",
-      "schema": "CreateExecution.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/"
-    },
-    {
       "file": "api/v1/CreateExecution/valid-asset-generate.json",
       "schema": "CreateExecution.json",
       "kind": "valid",
@@ -448,6 +344,59 @@
       "kind": "valid",
       "expect": "valid",
       "source": "protocol/fixtures/types/CreateTeam.valid.json"
+    },
+    {
+      "file": "api/v1/CreateWorkItem/invalid-dependency-id.json",
+      "schema": "CreateWorkItem.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/dependsOn/0",
+      "source": "protocol/fixtures/types/CreateWorkItem.invalid-dependency-id.json"
+    },
+    {
+      "file": "api/v1/CreateWorkItem/invalid-missing-package.json",
+      "schema": "CreateWorkItem.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/",
+      "source": "protocol/fixtures/types/CreateWorkItem.invalid-missing-package.json"
+    },
+    {
+      "file": "api/v1/CreateWorkItem/invalid-package-id.json",
+      "schema": "CreateWorkItem.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/packageId",
+      "source": "protocol/fixtures/types/CreateWorkItem.invalid-package-id.json"
+    },
+    {
+      "file": "api/v1/CreateWorkItem/valid-dependencies.json",
+      "schema": "CreateWorkItem.json",
+      "kind": "valid",
+      "expect": "valid",
+      "source": "protocol/fixtures/types/CreateWorkItem.valid-dependencies.json"
+    },
+    {
+      "file": "api/v1/CreateWorkItem/valid.json",
+      "schema": "CreateWorkItem.json",
+      "kind": "valid",
+      "expect": "valid",
+      "source": "protocol/fixtures/types/CreateWorkItem.valid.json"
+    },
+    {
+      "file": "api/v1/CreateWorkPackage/invalid-empty-title.json",
+      "schema": "CreateWorkPackage.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "minLength@/title",
+      "source": "protocol/fixtures/types/CreateWorkPackage.invalid-empty-title.json"
+    },
+    {
+      "file": "api/v1/CreateWorkPackage/valid.json",
+      "schema": "CreateWorkPackage.json",
+      "kind": "valid",
+      "expect": "valid",
+      "source": "protocol/fixtures/types/CreateWorkPackage.valid.json"
     },
     {
       "file": "api/v1/CreateWorkflow/invalid-empty-name.json",
@@ -503,75 +452,7 @@
       "source": "protocol/fixtures/types/CreateWorkflow.valid.json"
     },
     {
-      "file": "api/v1/CreateWorkItem/invalid-dependency-id.json",
-      "schema": "CreateWorkItem.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "pattern@/dependsOn/0",
-      "source": "protocol/fixtures/types/CreateWorkItem.invalid-dependency-id.json"
-    },
-    {
-      "file": "api/v1/CreateWorkItem/invalid-missing-package.json",
-      "schema": "CreateWorkItem.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/",
-      "source": "protocol/fixtures/types/CreateWorkItem.invalid-missing-package.json"
-    },
-    {
-      "file": "api/v1/CreateWorkItem/invalid-package-id.json",
-      "schema": "CreateWorkItem.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "pattern@/packageId",
-      "source": "protocol/fixtures/types/CreateWorkItem.invalid-package-id.json"
-    },
-    {
-      "file": "api/v1/CreateWorkItem/valid-dependencies.json",
-      "schema": "CreateWorkItem.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/CreateWorkItem.valid-dependencies.json"
-    },
-    {
-      "file": "api/v1/CreateWorkItem/valid.json",
-      "schema": "CreateWorkItem.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/CreateWorkItem.valid.json"
-    },
-    {
-      "file": "api/v1/CreateWorkPackage/invalid-empty-title.json",
-      "schema": "CreateWorkPackage.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "minLength@/title",
-      "source": "protocol/fixtures/types/CreateWorkPackage.invalid-empty-title.json"
-    },
-    {
-      "file": "api/v1/CreateWorkPackage/invalid-no-key.json",
-      "schema": "CreateWorkPackage.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/",
-      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
-    },
-    {
-      "file": "api/v1/CreateWorkPackage/valid.json",
-      "schema": "CreateWorkPackage.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/CreateWorkPackage.valid.json"
-    },
-    {
       "file": "api/v1/DecideApproval/invalid-missing-digest.json",
-      "schema": "DecideApproval.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/"
-    },
-    {
-      "file": "api/v1/DecideApproval/invalid-no-idempotency-key.json",
       "schema": "DecideApproval.json",
       "kind": "invalid",
       "expect": "invalid",
@@ -583,14 +464,6 @@
       "kind": "invalid",
       "expect": "invalid",
       "error": "enum@/outcome"
-    },
-    {
-      "file": "api/v1/DecideApproval/invalid-rationale-too-long.json",
-      "schema": "DecideApproval.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "maxLength@/rationale",
-      "note": "Bounded by the Platform's recorded rationale limit"
     },
     {
       "file": "api/v1/DecideApproval/valid.json",
@@ -768,20 +641,6 @@
       "source": "protocol/fixtures/types/Execution.valid-failed.json"
     },
     {
-      "file": "api/v1/Execution/valid-platform-single-step.json",
-      "schema": "Execution.json",
-      "kind": "valid",
-      "expect": "valid",
-      "note": "Exact Platform getExecution response for a single-Step Execution submitted without a Workflow; services/platform asserts equality"
-    },
-    {
-      "file": "api/v1/Execution/valid-platform-workflow.json",
-      "schema": "Execution.json",
-      "kind": "valid",
-      "expect": "valid",
-      "note": "Exact Platform getExecution response for the httpapi Execution test seed (multi-step Workflow run, no top-level capability or providerId); services/platform asserts equality"
-    },
-    {
       "file": "api/v1/Execution/valid-queued.json",
       "schema": "Execution.json",
       "kind": "valid",
@@ -927,13 +786,6 @@
       "note": "Generated by the Platform handler from the httpapi test seed; TestEvidenceMatchesSharedFixture compares against it"
     },
     {
-      "file": "api/v1/ExecutionList/valid-platform.json",
-      "schema": "ExecutionList.json",
-      "kind": "valid",
-      "expect": "valid",
-      "note": "Exact Platform listExecutions response for the httpapi Execution test seed (projectA); services/platform asserts equality"
-    },
-    {
       "file": "api/v1/ExecutionList/valid.json",
       "schema": "ExecutionList.json",
       "kind": "valid",
@@ -989,66 +841,6 @@
       "kind": "valid",
       "expect": "valid",
       "source": "protocol/fixtures/types/Health.valid.json"
-    },
-    {
-      "file": "api/v1/HostTrustRecord/invalid-status.json",
-      "schema": "HostTrustRecord.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "enum@/status"
-    },
-    {
-      "file": "api/v1/HostTrustRecord/valid-project-allowlist.json",
-      "schema": "HostTrustRecord.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "api/v1/LaunchCode/invalid-missing-expiry.json",
-      "schema": "LaunchCode.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/"
-    },
-    {
-      "file": "api/v1/LaunchCode/invalid-short.json",
-      "schema": "LaunchCode.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "pattern@/code"
-    },
-    {
-      "file": "api/v1/LaunchCode/valid.json",
-      "schema": "LaunchCode.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "api/v1/MachineKeyIdentity/invalid-fingerprint.json",
-      "schema": "MachineKeyIdentity.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "pattern@/fingerprint"
-    },
-    {
-      "file": "api/v1/MachineKeyIdentity/invalid-missing-public-key.json",
-      "schema": "MachineKeyIdentity.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/"
-    },
-    {
-      "file": "api/v1/MachineKeyIdentity/invalid-public-key-length.json",
-      "schema": "MachineKeyIdentity.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "pattern@/publicKey"
-    },
-    {
-      "file": "api/v1/MachineKeyIdentity/valid-active.json",
-      "schema": "MachineKeyIdentity.json",
-      "kind": "valid",
-      "expect": "valid"
     },
     {
       "file": "api/v1/PolicyDecision/invalid-allow-with-approval.json",
@@ -1282,73 +1074,6 @@
       "source": "protocol/fixtures/types/ProviderList.valid.json"
     },
     {
-      "file": "api/v1/ResolvedAgent/invalid-hash-format.json",
-      "schema": "ResolvedAgent.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "pattern@/hash"
-    },
-    {
-      "file": "api/v1/ResolvedAgent/invalid-missing-revision.json",
-      "schema": "ResolvedAgent.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/"
-    },
-    {
-      "file": "api/v1/ResolvedAgent/invalid-revision-zero.json",
-      "schema": "ResolvedAgent.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "minimum@/revision"
-    },
-    {
-      "file": "api/v1/ResolvedAgent/invalid-skill-extra-field.json",
-      "schema": "ResolvedAgent.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "additionalProperties@/skills/0"
-    },
-    {
-      "file": "api/v1/ResolvedAgent/invalid-skill-hash.json",
-      "schema": "ResolvedAgent.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "pattern@/skills/0/hash"
-    },
-    {
-      "file": "api/v1/ResolvedAgent/valid-minimal.json",
-      "schema": "ResolvedAgent.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "api/v1/ResolvedAgent/valid.json",
-      "schema": "ResolvedAgent.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "api/v1/RuntimeTrustRecord/invalid-status.json",
-      "schema": "RuntimeTrustRecord.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "enum@/status"
-    },
-    {
-      "file": "api/v1/RuntimeTrustRecord/valid-active.json",
-      "schema": "RuntimeTrustRecord.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "api/v1/RunWorkflow/invalid-no-idempotency-key.json",
-      "schema": "RunWorkflow.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/"
-    },
-    {
       "file": "api/v1/RunWorkflow/invalid-work-item-id.json",
       "schema": "RunWorkflow.json",
       "kind": "invalid",
@@ -1456,19 +1181,6 @@
       "source": "protocol/fixtures/types/Team.valid.json"
     },
     {
-      "file": "api/v1/TrustRevocation/invalid-subject-kind.json",
-      "schema": "TrustRevocation.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "enum@/subjectKind"
-    },
-    {
-      "file": "api/v1/TrustRevocation/valid-host-key.json",
-      "schema": "TrustRevocation.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
       "file": "api/v1/UpdateAgent/invalid-empty.json",
       "schema": "UpdateAgent.json",
       "kind": "invalid",
@@ -1500,33 +1212,6 @@
       "source": "protocol/fixtures/types/UpdateSettings.invalid-empty.json"
     },
     {
-      "file": "api/v1/UpdateSettings/invalid-extra.json",
-      "schema": "UpdateSettings.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "additionalProperties@/"
-    },
-    {
-      "file": "api/v1/UpdateSettings/invalid-null.json",
-      "schema": "UpdateSettings.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "type@/importClaudeSkills"
-    },
-    {
-      "file": "api/v1/UpdateSettings/invalid-string.json",
-      "schema": "UpdateSettings.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "type@/importClaudeSkills"
-    },
-    {
-      "file": "api/v1/UpdateSettings/valid-false.json",
-      "schema": "UpdateSettings.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
       "file": "api/v1/UpdateSettings/valid.json",
       "schema": "UpdateSettings.json",
       "kind": "valid",
@@ -1540,6 +1225,44 @@
       "expect": "invalid",
       "error": "minProperties@/",
       "source": "protocol/fixtures/types/UpdateTeam.invalid-empty.json"
+    },
+    {
+      "file": "api/v1/UpdateWorkItem/invalid-empty.json",
+      "schema": "UpdateWorkItem.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "minProperties@/",
+      "source": "protocol/fixtures/types/UpdateWorkItem.invalid-empty.json"
+    },
+    {
+      "file": "api/v1/UpdateWorkItem/invalid-status.json",
+      "schema": "UpdateWorkItem.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "enum@/status",
+      "source": "protocol/fixtures/types/UpdateWorkItem.invalid-status.json"
+    },
+    {
+      "file": "api/v1/UpdateWorkItem/valid.json",
+      "schema": "UpdateWorkItem.json",
+      "kind": "valid",
+      "expect": "valid",
+      "source": "protocol/fixtures/types/UpdateWorkItem.valid.json"
+    },
+    {
+      "file": "api/v1/UpdateWorkPackage/invalid-empty.json",
+      "schema": "UpdateWorkPackage.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "minProperties@/",
+      "source": "protocol/fixtures/types/UpdateWorkPackage.invalid-empty.json"
+    },
+    {
+      "file": "api/v1/UpdateWorkPackage/valid.json",
+      "schema": "UpdateWorkPackage.json",
+      "kind": "valid",
+      "expect": "valid",
+      "source": "protocol/fixtures/types/UpdateWorkPackage.valid.json"
     },
     {
       "file": "api/v1/UpdateWorkflow/invalid-empty.json",
@@ -1558,14 +1281,6 @@
       "source": "protocol/fixtures/types/UpdateWorkflow.invalid-layout-node.json"
     },
     {
-      "file": "api/v1/UpdateWorkflow/invalid-no-expected-revision.json",
-      "schema": "UpdateWorkflow.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/",
-      "note": "ADR-0074 / owner decisions 2026-11-30: edits name the revision they were made against"
-    },
-    {
       "file": "api/v1/UpdateWorkflow/valid-edges-layout.json",
       "schema": "UpdateWorkflow.json",
       "kind": "valid",
@@ -1578,75 +1293,6 @@
       "kind": "valid",
       "expect": "valid",
       "source": "protocol/fixtures/types/UpdateWorkflow.valid.json"
-    },
-    {
-      "file": "api/v1/UpdateWorkItem/invalid-empty.json",
-      "schema": "UpdateWorkItem.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "minProperties@/",
-      "source": "protocol/fixtures/types/UpdateWorkItem.invalid-empty.json"
-    },
-    {
-      "file": "api/v1/UpdateWorkItem/invalid-metadata-only.json",
-      "schema": "UpdateWorkItem.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "minProperties@/",
-      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
-    },
-    {
-      "file": "api/v1/UpdateWorkItem/invalid-no-expected-version.json",
-      "schema": "UpdateWorkItem.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/",
-      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
-    },
-    {
-      "file": "api/v1/UpdateWorkItem/invalid-status.json",
-      "schema": "UpdateWorkItem.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "enum@/status",
-      "source": "protocol/fixtures/types/UpdateWorkItem.invalid-status.json"
-    },
-    {
-      "file": "api/v1/UpdateWorkItem/valid-reopen.json",
-      "schema": "UpdateWorkItem.json",
-      "kind": "valid",
-      "expect": "valid",
-      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
-    },
-    {
-      "file": "api/v1/UpdateWorkItem/valid.json",
-      "schema": "UpdateWorkItem.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/UpdateWorkItem.valid.json"
-    },
-    {
-      "file": "api/v1/UpdateWorkPackage/invalid-delivery-loop.json",
-      "schema": "UpdateWorkPackage.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "additionalProperties@/",
-      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
-    },
-    {
-      "file": "api/v1/UpdateWorkPackage/invalid-empty.json",
-      "schema": "UpdateWorkPackage.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "minProperties@/",
-      "source": "protocol/fixtures/types/UpdateWorkPackage.invalid-empty.json"
-    },
-    {
-      "file": "api/v1/UpdateWorkPackage/valid.json",
-      "schema": "UpdateWorkPackage.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/UpdateWorkPackage.valid.json"
     },
     {
       "file": "api/v1/UsageRecord/invalid-no-step-execution.json",
@@ -1726,6 +1372,152 @@
       "note": "ADR-0033: each number carries its own source"
     },
     {
+      "file": "api/v1/WorkItem/invalid-blocked-by-state.json",
+      "schema": "WorkItem.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "enum@/external/blockedBy/0/state",
+      "source": "protocol/fixtures/types/WorkItem.invalid-blocked-by-state.json"
+    },
+    {
+      "file": "api/v1/WorkItem/invalid-missing-package.json",
+      "schema": "WorkItem.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/",
+      "source": "protocol/fixtures/types/WorkItem.invalid-missing-package.json"
+    },
+    {
+      "file": "api/v1/WorkItem/invalid-owner-kind.json",
+      "schema": "WorkItem.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "enum@/owner/kind",
+      "source": "protocol/fixtures/types/WorkItem.invalid-owner-kind.json"
+    },
+    {
+      "file": "api/v1/WorkItem/invalid-missing-key.json",
+      "schema": "WorkItem.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/",
+      "source": "protocol/fixtures/types/WorkItem.invalid-missing-key.json"
+    },
+    {
+      "file": "api/v1/WorkItem/invalid-key-format.json",
+      "schema": "WorkItem.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/key",
+      "source": "protocol/fixtures/types/WorkItem.invalid-key-format.json"
+    },
+    {
+      "file": "api/v1/WorkItem/invalid-key-leading-zero.json",
+      "schema": "WorkItem.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/key",
+      "source": "protocol/fixtures/types/WorkItem.invalid-key-leading-zero.json"
+    },
+    {
+      "file": "api/v1/WorkItem/invalid-legacy-id.json",
+      "schema": "WorkItem.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/id",
+      "source": "protocol/fixtures/types/WorkItem.invalid-legacy-id.json"
+    },
+    {
+      "file": "api/v1/WorkItem/invalid-reason-when-not-blocked.json",
+      "schema": "WorkItem.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/",
+      "source": "protocol/fixtures/types/WorkItem.invalid-reason-when-not-blocked.json"
+    },
+    {
+      "file": "api/v1/WorkItem/invalid-status.json",
+      "schema": "WorkItem.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "enum@/status",
+      "source": "protocol/fixtures/types/WorkItem.invalid-status.json"
+    },
+    {
+      "file": "api/v1/WorkItem/invalid-agent-owner.json",
+      "schema": "WorkItem.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "source": "protocol/fixtures/types/WorkItem.invalid-agent-owner.json",
+      "error": "enum@/owner/kind"
+    },
+    {
+      "file": "api/v1/WorkItem/valid-blocked.json",
+      "schema": "WorkItem.json",
+      "kind": "valid",
+      "expect": "valid",
+      "source": "protocol/fixtures/types/WorkItem.valid-blocked.json"
+    },
+    {
+      "file": "api/v1/WorkItem/valid.json",
+      "schema": "WorkItem.json",
+      "kind": "valid",
+      "expect": "valid",
+      "source": "protocol/fixtures/types/WorkItem.valid.json"
+    },
+    {
+      "file": "api/v1/WorkItemList/valid.json",
+      "schema": "WorkItemList.json",
+      "kind": "valid",
+      "expect": "valid",
+      "source": "protocol/fixtures/types/WorkItemList.valid.json"
+    },
+    {
+      "file": "api/v1/WorkPackage/invalid-empty-title.json",
+      "schema": "WorkPackage.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "minLength@/title",
+      "source": "protocol/fixtures/types/WorkPackage.invalid-empty-title.json"
+    },
+    {
+      "file": "api/v1/WorkPackage/invalid-id.json",
+      "schema": "WorkPackage.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/id",
+      "source": "protocol/fixtures/types/WorkPackage.invalid-id.json"
+    },
+    {
+      "file": "api/v1/WorkPackage/invalid-status.json",
+      "schema": "WorkPackage.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "enum@/status",
+      "source": "protocol/fixtures/types/WorkPackage.invalid-status.json"
+    },
+    {
+      "file": "api/v1/WorkPackage/valid-empty-summary.json",
+      "schema": "WorkPackage.json",
+      "kind": "valid",
+      "expect": "valid",
+      "source": "protocol/fixtures/types/WorkPackage.valid-empty-summary.json"
+    },
+    {
+      "file": "api/v1/WorkPackage/valid.json",
+      "schema": "WorkPackage.json",
+      "kind": "valid",
+      "expect": "valid",
+      "source": "protocol/fixtures/types/WorkPackage.valid.json"
+    },
+    {
+      "file": "api/v1/WorkPackageList/valid.json",
+      "schema": "WorkPackageList.json",
+      "kind": "valid",
+      "expect": "valid",
+      "source": "protocol/fixtures/types/WorkPackageList.valid.json"
+    },
+    {
       "file": "api/v1/Workflow/invalid-agent-id-on-tool-step.json",
       "schema": "Workflow.json",
       "kind": "invalid",
@@ -1756,14 +1548,6 @@
       "expect": "invalid",
       "error": "dependentRequired@/edges/0",
       "source": "protocol/fixtures/types/Workflow.invalid-edge-half-port.json"
-    },
-    {
-      "file": "api/v1/Workflow/invalid-legacy-id.json",
-      "schema": "Workflow.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "pattern@/id",
-      "note": "ADR-0074 / owner decisions 2026-11-30: Workflow ids are slugs"
     },
     {
       "file": "api/v1/Workflow/invalid-status.json",
@@ -1832,22 +1616,6 @@
       "source": "protocol/fixtures/types/WorkflowStep.invalid-review-no-reviews.json"
     },
     {
-      "file": "api/v1/WorkflowStep/invalid-tool-label.json",
-      "schema": "WorkflowStep.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "additionalProperties@/",
-      "note": "ADR-0074 / owner decisions 2026-11-30: the tool display label was removed"
-    },
-    {
-      "file": "api/v1/WorkflowStep/invalid-trigger.json",
-      "schema": "WorkflowStep.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "condition@/type",
-      "note": "ADR-0074 / owner decisions 2026-11-30: trigger is a StepExecution type, not a Workflow step"
-    },
-    {
       "file": "api/v1/WorkflowStep/valid-approval.json",
       "schema": "WorkflowStep.json",
       "kind": "valid",
@@ -1867,561 +1635,6 @@
       "kind": "valid",
       "expect": "valid",
       "source": "protocol/fixtures/types/WorkflowStep.valid-team-agent.json"
-    },
-    {
-      "file": "api/v1/WorkItem/invalid-agent-owner.json",
-      "schema": "WorkItem.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "source": "protocol/fixtures/types/WorkItem.invalid-agent-owner.json",
-      "error": "enum@/owner/kind"
-    },
-    {
-      "file": "api/v1/WorkItem/invalid-blocked-by-state.json",
-      "schema": "WorkItem.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "enum@/external/blockedBy/0/state",
-      "source": "protocol/fixtures/types/WorkItem.invalid-blocked-by-state.json"
-    },
-    {
-      "file": "api/v1/WorkItem/invalid-dependency-id.json",
-      "schema": "WorkItem.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "pattern@/dependsOn/0"
-    },
-    {
-      "file": "api/v1/WorkItem/invalid-key-format.json",
-      "schema": "WorkItem.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "pattern@/key",
-      "source": "protocol/fixtures/types/WorkItem.invalid-key-format.json"
-    },
-    {
-      "file": "api/v1/WorkItem/invalid-key-leading-zero.json",
-      "schema": "WorkItem.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "pattern@/key",
-      "source": "protocol/fixtures/types/WorkItem.invalid-key-leading-zero.json"
-    },
-    {
-      "file": "api/v1/WorkItem/invalid-legacy-id.json",
-      "schema": "WorkItem.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "pattern@/id",
-      "source": "protocol/fixtures/types/WorkItem.invalid-legacy-id.json"
-    },
-    {
-      "file": "api/v1/WorkItem/invalid-missing-key.json",
-      "schema": "WorkItem.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/",
-      "source": "protocol/fixtures/types/WorkItem.invalid-missing-key.json"
-    },
-    {
-      "file": "api/v1/WorkItem/invalid-missing-package.json",
-      "schema": "WorkItem.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/",
-      "source": "protocol/fixtures/types/WorkItem.invalid-missing-package.json"
-    },
-    {
-      "file": "api/v1/WorkItem/invalid-owner-kind.json",
-      "schema": "WorkItem.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "enum@/owner/kind",
-      "source": "protocol/fixtures/types/WorkItem.invalid-owner-kind.json"
-    },
-    {
-      "file": "api/v1/WorkItem/invalid-reason-when-not-blocked.json",
-      "schema": "WorkItem.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "condition@/",
-      "source": "protocol/fixtures/types/WorkItem.invalid-reason-when-not-blocked.json"
-    },
-    {
-      "file": "api/v1/WorkItem/invalid-status.json",
-      "schema": "WorkItem.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "enum@/status",
-      "source": "protocol/fixtures/types/WorkItem.invalid-status.json"
-    },
-    {
-      "file": "api/v1/WorkItem/valid-blocked.json",
-      "schema": "WorkItem.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/WorkItem.valid-blocked.json"
-    },
-    {
-      "file": "api/v1/WorkItem/valid-dependencies.json",
-      "schema": "WorkItem.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "api/v1/WorkItem/valid.json",
-      "schema": "WorkItem.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/WorkItem.valid.json"
-    },
-    {
-      "file": "api/v1/WorkItemList/valid.json",
-      "schema": "WorkItemList.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/WorkItemList.valid.json"
-    },
-    {
-      "file": "api/v1/WorkPackage/invalid-empty-title.json",
-      "schema": "WorkPackage.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "minLength@/title",
-      "source": "protocol/fixtures/types/WorkPackage.invalid-empty-title.json"
-    },
-    {
-      "file": "api/v1/WorkPackage/invalid-id.json",
-      "schema": "WorkPackage.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "pattern@/id",
-      "source": "protocol/fixtures/types/WorkPackage.invalid-id.json"
-    },
-    {
-      "file": "api/v1/WorkPackage/invalid-status.json",
-      "schema": "WorkPackage.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "enum@/status",
-      "source": "protocol/fixtures/types/WorkPackage.invalid-status.json"
-    },
-    {
-      "file": "api/v1/WorkPackage/valid-empty-summary.json",
-      "schema": "WorkPackage.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/WorkPackage.valid-empty-summary.json"
-    },
-    {
-      "file": "api/v1/WorkPackage/valid.json",
-      "schema": "WorkPackage.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/WorkPackage.valid.json"
-    },
-    {
-      "file": "api/v1/WorkPackageList/valid.json",
-      "schema": "WorkPackageList.json",
-      "kind": "valid",
-      "expect": "valid",
-      "source": "protocol/fixtures/types/WorkPackageList.valid.json"
-    },
-    {
-      "file": "control/v1/ApprovalDecisionReference/invalid-non-human-approver.json",
-      "schema": "ApprovalDecisionReference.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "const@/payload/decisionRecord/approver/kind"
-    },
-    {
-      "file": "control/v1/ApprovalDecisionReference/invalid-wildcard-audience.json",
-      "schema": "ApprovalDecisionReference.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "pattern@/payload/audience"
-    },
-    {
-      "file": "control/v1/ApprovalDecisionReference/valid-approved-human-decision.json",
-      "schema": "ApprovalDecisionReference.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "control/v1/ApprovalRequest/invalid-missing-evidence-digest.json",
-      "schema": "ApprovalRequest.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/payload"
-    },
-    {
-      "file": "control/v1/ApprovalRequest/valid-step-approval-request.json",
-      "schema": "ApprovalRequest.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "control/v1/ArtifactReadGrant/invalid-wildcard-audience.json",
-      "schema": "ArtifactReadGrant.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "pattern@/payload/audience"
-    },
-    {
-      "file": "control/v1/ArtifactReadGrant/valid-artifact-read-grant.json",
-      "schema": "ArtifactReadGrant.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "control/v1/ArtifactUploadGrant/invalid-missing-signature.json",
-      "schema": "ArtifactUploadGrant.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/"
-    },
-    {
-      "file": "control/v1/ArtifactUploadGrant/invalid-wildcard-audience.json",
-      "schema": "ArtifactUploadGrant.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "pattern@/payload/audience"
-    },
-    {
-      "file": "control/v1/ArtifactUploadGrant/valid-scoped-artifact-upload-grant.json",
-      "schema": "ArtifactUploadGrant.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "control/v1/AuthorizationContext/invalid-empty-operations.json",
-      "schema": "AuthorizationContext.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "minItems@/payload/operations"
-    },
-    {
-      "file": "control/v1/AuthorizationContext/invalid-project-scope-missing-project.json",
-      "schema": "AuthorizationContext.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "condition@/payload/scope"
-    },
-    {
-      "file": "control/v1/AuthorizationContext/invalid-step-scope-missing-attempt.json",
-      "schema": "AuthorizationContext.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "condition@/payload/scope"
-    },
-    {
-      "file": "control/v1/AuthorizationContext/invalid-wildcard-audience.json",
-      "schema": "AuthorizationContext.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "pattern@/payload/audience"
-    },
-    {
-      "file": "control/v1/AuthorizationContext/valid-step.json",
-      "schema": "AuthorizationContext.json",
-      "kind": "valid",
-      "expect": "valid",
-      "note": "Synthetic signature validates shape only; no real authorization is granted by this fixture."
-    },
-    {
-      "file": "control/v1/ExecutionConfigurationSnapshot/invalid-user-preference-source.json",
-      "schema": "ExecutionConfigurationSnapshot.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "enum@/payload/effectiveValues/0/sourceScope"
-    },
-    {
-      "file": "control/v1/ExecutionConfigurationSnapshot/valid-bound-snapshot.json",
-      "schema": "ExecutionConfigurationSnapshot.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "control/v1/ExecutionConfigurationSnapshot/valid-single-step-no-workflow.json",
-      "schema": "ExecutionConfigurationSnapshot.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "control/v1/ExecutionConfigurationSnapshot/valid-standalone-workflow-no-work.json",
-      "schema": "ExecutionConfigurationSnapshot.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "control/v1/ExecutionConfigValue/invalid-literal-missing-value.json",
-      "schema": "ExecutionConfigValue.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "condition@/"
-    },
-    {
-      "file": "control/v1/ExecutionConfigValue/valid-secret-reference.json",
-      "schema": "ExecutionConfigValue.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "control/v1/ExecutionDispatch/invalid-both-plan-kinds.json",
-      "schema": "ExecutionDispatch.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "condition@/payload/plan"
-    },
-    {
-      "file": "control/v1/ExecutionDispatch/invalid-wildcard-audience.json",
-      "schema": "ExecutionDispatch.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "pattern@/payload/audience"
-    },
-    {
-      "file": "control/v1/ExecutionDispatch/valid-single-step-artifact.json",
-      "schema": "ExecutionDispatch.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "control/v1/ExecutionDispatch/valid-single-step-prompt.json",
-      "schema": "ExecutionDispatch.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "control/v1/ExecutionDispatch/valid-standalone-workflow.json",
-      "schema": "ExecutionDispatch.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "control/v1/ExecutionDispatch/valid-workflow-work.json",
-      "schema": "ExecutionDispatch.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "control/v1/ExecutionInputSnapshot/invalid-artifact-missing-read-grant.json",
-      "schema": "ExecutionInputSnapshot.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/payload/artifact"
-    },
-    {
-      "file": "control/v1/ExecutionInputSnapshot/invalid-prompt-missing-content-digest.json",
-      "schema": "ExecutionInputSnapshot.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/payload/prompt"
-    },
-    {
-      "file": "control/v1/ExecutionInputSnapshot/valid-artifact.json",
-      "schema": "ExecutionInputSnapshot.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "control/v1/ExecutionInputSnapshot/valid-prompt.json",
-      "schema": "ExecutionInputSnapshot.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "control/v1/ExecutionResultReport/invalid-event-missing-execution-sequence.json",
-      "schema": "ExecutionResultReport.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/payload/sourceEvents/0"
-    },
-    {
-      "file": "control/v1/ExecutionResultReport/invalid-missing-payload-fingerprint.json",
-      "schema": "ExecutionResultReport.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/payload"
-    },
-    {
-      "file": "control/v1/ExecutionResultReport/valid-single-step-result-report.json",
-      "schema": "ExecutionResultReport.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "control/v1/ExecutionResultReport/valid-workflow-result-report.json",
-      "schema": "ExecutionResultReport.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "control/v1/PlatformIngestionReceipt/invalid-missing-report-fingerprint.json",
-      "schema": "PlatformIngestionReceipt.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/payload"
-    },
-    {
-      "file": "control/v1/PlatformIngestionReceipt/valid-durable-ingestion-receipt.json",
-      "schema": "PlatformIngestionReceipt.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "control/v1/PlatformSignature/invalid-signature-length.json",
-      "schema": "PlatformSignature.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "pattern@/value"
-    },
-    {
-      "file": "control/v1/PlatformSignature/valid.json",
-      "schema": "PlatformSignature.json",
-      "kind": "valid",
-      "expect": "valid",
-      "note": "Synthetic signature validates shape only; cryptographic verification is mandatory."
-    },
-    {
-      "file": "control/v1/PlatformSigningKey/invalid-public-key-length.json",
-      "schema": "PlatformSigningKey.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "pattern@/publicKey"
-    },
-    {
-      "file": "control/v1/PlatformSigningKey/valid.json",
-      "schema": "PlatformSigningKey.json",
-      "kind": "valid",
-      "expect": "valid",
-      "note": "Synthetic public key validates encoding shape only; it is not a usable trust anchor."
-    },
-    {
-      "file": "control/v1/PlatformTrustKeySet/invalid-algorithm.json",
-      "schema": "PlatformTrustKeySet.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "const@/payload/keys/0/algorithm"
-    },
-    {
-      "file": "control/v1/PlatformTrustKeySet/valid.json",
-      "schema": "PlatformTrustKeySet.json",
-      "kind": "valid",
-      "expect": "valid",
-      "note": "Synthetic signature/public key validate schema shape only; cryptographic verification is separate."
-    },
-    {
-      "file": "control/v1/ProjectRevisionProvenance/invalid-git-commit-missing-sha.json",
-      "schema": "ProjectRevisionProvenance.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "condition@/"
-    },
-    {
-      "file": "control/v1/ProjectRevisionProvenance/valid-git-commit.json",
-      "schema": "ProjectRevisionProvenance.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "control/v1/RevocationEvent/invalid-no-targets.json",
-      "schema": "RevocationEvent.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "condition@/payload"
-    },
-    {
-      "file": "control/v1/RevocationEvent/valid-artifact-read-grant-revocation.json",
-      "schema": "RevocationEvent.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "control/v1/RevocationEvent/valid-artifact-upload-grant-revocation.json",
-      "schema": "RevocationEvent.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "control/v1/RevocationEvent/valid-context-revocation.json",
-      "schema": "RevocationEvent.json",
-      "kind": "valid",
-      "expect": "valid",
-      "note": "Synthetic signature validates shape only; Runtime must verify source, signature and monotonic epoch."
-    },
-    {
-      "file": "control/v1/RevocationEvent/valid-dispatch-revocation.json",
-      "schema": "RevocationEvent.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "control/v1/RuntimeTrustChange/invalid-zero-sequence.json",
-      "schema": "RuntimeTrustChange.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "minimum@/payload/sequence"
-    },
-    {
-      "file": "control/v1/RuntimeTrustChange/valid-host-update.json",
-      "schema": "RuntimeTrustChange.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "control/v1/RuntimeTrustProjection/invalid-missing-hosts.json",
-      "schema": "RuntimeTrustProjection.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/payload"
-    },
-    {
-      "file": "control/v1/RuntimeTrustProjection/invalid-wildcard-audience.json",
-      "schema": "RuntimeTrustProjection.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "pattern@/payload/runtimeAudience"
-    },
-    {
-      "file": "control/v1/RuntimeTrustProjection/valid.json",
-      "schema": "RuntimeTrustProjection.json",
-      "kind": "valid",
-      "expect": "valid",
-      "note": "Synthetic signature validates shape only; Runtime must verify signature, audience, scope and freshness."
-    },
-    {
-      "file": "control/v1/SecretReference/invalid-project-scope-missing-project.json",
-      "schema": "SecretReference.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "condition@/"
-    },
-    {
-      "file": "control/v1/SecretReference/valid-project-scope.json",
-      "schema": "SecretReference.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
-      "file": "control/v1/WorkflowSnapshot/invalid-dirty-source-missing-digest.json",
-      "schema": "WorkflowSnapshot.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "condition@/payload/source"
-    },
-    {
-      "file": "control/v1/WorkflowSnapshot/invalid-draft-workflow.json",
-      "schema": "WorkflowSnapshot.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "const@/payload/workflow/status"
-    },
-    {
-      "file": "control/v1/WorkflowSnapshot/valid-immutable-snapshot.json",
-      "schema": "WorkflowSnapshot.json",
-      "kind": "valid",
-      "expect": "valid"
     },
     {
       "file": "events/v1/ApprovalEvent/invalid-digest.json",
@@ -2624,38 +1837,6 @@
       "source": "protocol/fixtures/events/Event.invalid-unknown-type.json"
     },
     {
-      "file": "events/v1/Event/invalid-work-item-execution-id.json",
-      "schema": "events/Event.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "enum@/type",
-      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
-    },
-    {
-      "file": "events/v1/Event/invalid-work-item-no-version.json",
-      "schema": "events/Event.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "required@/data",
-      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
-    },
-    {
-      "file": "events/v1/Event/invalid-work-item-regressed-without-reopen.json",
-      "schema": "events/Event.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "const@/data/previousStatus",
-      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
-    },
-    {
-      "file": "events/v1/Event/invalid-work-package-reopen-reason.json",
-      "schema": "events/Event.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "condition@/data",
-      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
-    },
-    {
       "file": "events/v1/Event/valid-agent-changed.json",
       "schema": "events/Event.json",
       "kind": "valid",
@@ -2815,27 +1996,6 @@
       "source": "protocol/fixtures/events/Event.valid-work-item-changed.json"
     },
     {
-      "file": "events/v1/Event/valid-work-item-reopened.json",
-      "schema": "events/Event.json",
-      "kind": "valid",
-      "expect": "valid",
-      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
-    },
-    {
-      "file": "events/v1/Event/valid-work-package-changed.json",
-      "schema": "events/Event.json",
-      "kind": "valid",
-      "expect": "valid",
-      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
-    },
-    {
-      "file": "events/v1/Event/valid-workflow-changed.json",
-      "schema": "events/Event.json",
-      "kind": "valid",
-      "expect": "valid",
-      "note": "ADR-0074 / owner decisions 2026-11-30"
-    },
-    {
       "file": "events/v1/EventList/invalid-not-array.json",
       "schema": "events/EventList.json",
       "kind": "invalid",
@@ -2852,22 +2012,6 @@
       "note": "Prototype returned a bare array; WRK-003 returns an object with nextCursor"
     },
     {
-      "file": "events/v1/EventList/invalid-resync-with-cursor.json",
-      "schema": "events/EventList.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "condition@/",
-      "note": "A resync answer resumes from resync.resumeFrom, not nextCursor"
-    },
-    {
-      "file": "events/v1/EventList/invalid-resync-with-events.json",
-      "schema": "events/EventList.json",
-      "kind": "invalid",
-      "expect": "invalid",
-      "error": "maxItems@/events",
-      "note": "A resync answer carries no partial history"
-    },
-    {
       "file": "events/v1/EventList/valid-platform-cancelled.json",
       "schema": "events/EventList.json",
       "kind": "valid",
@@ -2882,12 +2026,6 @@
       "note": "Exact Platform listExecutionEvents output for a failed run; the restart retry entry (seq 3) has no public shape"
     },
     {
-      "file": "events/v1/EventList/valid-resync.json",
-      "schema": "events/EventList.json",
-      "kind": "valid",
-      "expect": "valid"
-    },
-    {
       "file": "events/v1/EventList/valid-with-cursor.json",
       "schema": "events/EventList.json",
       "kind": "valid",
@@ -2899,6 +2037,28 @@
       "kind": "valid",
       "expect": "valid",
       "source": "protocol/fixtures/events/EventList.valid.json"
+    },
+    {
+      "file": "events/v1/EventList/valid-resync.json",
+      "schema": "events/EventList.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "events/v1/EventList/invalid-resync-with-events.json",
+      "schema": "events/EventList.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "maxItems@/events",
+      "note": "A resync answer carries no partial history"
+    },
+    {
+      "file": "events/v1/EventList/invalid-resync-with-cursor.json",
+      "schema": "events/EventList.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/",
+      "note": "A resync answer resumes from resync.resumeFrom, not nextCursor"
     },
     {
       "file": "events/v1/Frame/invalid-unknown-frame.json",
@@ -3226,6 +2386,863 @@
       "expect": "valid"
     },
     {
+      "file": "api/v1/ResolvedAgent/invalid-hash-format.json",
+      "schema": "ResolvedAgent.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/hash"
+    },
+    {
+      "file": "api/v1/ResolvedAgent/invalid-missing-revision.json",
+      "schema": "ResolvedAgent.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/"
+    },
+    {
+      "file": "api/v1/ResolvedAgent/invalid-revision-zero.json",
+      "schema": "ResolvedAgent.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "minimum@/revision"
+    },
+    {
+      "file": "api/v1/ResolvedAgent/invalid-skill-extra-field.json",
+      "schema": "ResolvedAgent.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/skills/0"
+    },
+    {
+      "file": "api/v1/ResolvedAgent/invalid-skill-hash.json",
+      "schema": "ResolvedAgent.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/skills/0/hash"
+    },
+    {
+      "file": "api/v1/ResolvedAgent/valid.json",
+      "schema": "ResolvedAgent.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/ResolvedAgent/valid-minimal.json",
+      "schema": "ResolvedAgent.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/WorkItem/valid-dependencies.json",
+      "schema": "WorkItem.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/WorkItem/invalid-dependency-id.json",
+      "schema": "WorkItem.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/dependsOn/0"
+    },
+    {
+      "file": "api/v1/CancelExecution/invalid-empty-key.json",
+      "schema": "CancelExecution.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "minLength@/idempotencyKey"
+    },
+    {
+      "file": "api/v1/CancelExecution/invalid-extra.json",
+      "schema": "CancelExecution.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/"
+    },
+    {
+      "file": "api/v1/CancelExecution/invalid-long-key.json",
+      "schema": "CancelExecution.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "maxLength@/idempotencyKey"
+    },
+    {
+      "file": "api/v1/CancelExecution/invalid-no-idempotency-key.json",
+      "schema": "CancelExecution.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/"
+    },
+    {
+      "file": "api/v1/CancelExecution/valid.json",
+      "schema": "CancelExecution.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/CreateExecution/invalid-no-idempotency-key.json",
+      "schema": "CreateExecution.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/"
+    },
+    {
+      "file": "api/v1/DecideApproval/invalid-no-idempotency-key.json",
+      "schema": "DecideApproval.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/"
+    },
+    {
+      "file": "api/v1/RunWorkflow/invalid-no-idempotency-key.json",
+      "schema": "RunWorkflow.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/"
+    },
+    {
+      "file": "api/v1/BrowserSession/invalid-missing-expiry.json",
+      "schema": "BrowserSession.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/"
+    },
+    {
+      "file": "api/v1/BrowserSession/invalid-short.json",
+      "schema": "BrowserSession.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/csrfToken"
+    },
+    {
+      "file": "api/v1/BrowserSession/valid.json",
+      "schema": "BrowserSession.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/LaunchCode/invalid-missing-expiry.json",
+      "schema": "LaunchCode.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/"
+    },
+    {
+      "file": "api/v1/LaunchCode/invalid-short.json",
+      "schema": "LaunchCode.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/code"
+    },
+    {
+      "file": "api/v1/LaunchCode/valid.json",
+      "schema": "LaunchCode.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/UpdateSettings/valid-false.json",
+      "schema": "UpdateSettings.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/UpdateSettings/invalid-null.json",
+      "schema": "UpdateSettings.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "type@/importClaudeSkills"
+    },
+    {
+      "file": "api/v1/UpdateSettings/invalid-string.json",
+      "schema": "UpdateSettings.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "type@/importClaudeSkills"
+    },
+    {
+      "file": "api/v1/UpdateSettings/invalid-extra.json",
+      "schema": "UpdateSettings.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/"
+    },
+    {
+      "file": "api/v1/Approval/valid-step-evidence.json",
+      "schema": "Approval.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "Evidence items the Platform records for a gated Step (REV-003): Step inputs, pinned definition, Skills, Agent and context"
+    },
+    {
+      "file": "api/v1/Approval/invalid-evidence-skill-without-hash.json",
+      "schema": "Approval.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/evidence/items/0"
+    },
+    {
+      "file": "api/v1/Approval/invalid-evidence-agent-bare-hash.json",
+      "schema": "Approval.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/evidence/items/0",
+      "note": "Hashes use the Digest form sha256:<hex>"
+    },
+    {
+      "file": "api/v1/Approval/invalid-evidence-step-inputs-extra-field.json",
+      "schema": "Approval.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/evidence/items/0"
+    },
+    {
+      "file": "api/v1/DecideApproval/invalid-rationale-too-long.json",
+      "schema": "DecideApproval.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "maxLength@/rationale",
+      "note": "Bounded by the Platform's recorded rationale limit"
+    },
+    {
+      "file": "api/v1/Approval/valid-platform-requested.json",
+      "schema": "Approval.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "Exact Platform HTTP response for the httpapi approval test seed; services/platform asserts equality"
+    },
+    {
+      "file": "api/v1/ApprovalList/valid-platform-requested.json",
+      "schema": "ApprovalList.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "Exact Platform listApprovals response (default state) for the httpapi approval test seed; services/platform asserts equality"
+    },
+    {
+      "file": "api/v1/Execution/valid-platform-workflow.json",
+      "schema": "Execution.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "Exact Platform getExecution response for the httpapi Execution test seed (multi-step Workflow run, no top-level capability or providerId); services/platform asserts equality"
+    },
+    {
+      "file": "api/v1/Execution/valid-platform-single-step.json",
+      "schema": "Execution.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "Exact Platform getExecution response for a single-Step Execution submitted without a Workflow; services/platform asserts equality"
+    },
+    {
+      "file": "api/v1/ExecutionList/valid-platform.json",
+      "schema": "ExecutionList.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "Exact Platform listExecutions response for the httpapi Execution test seed (projectA); services/platform asserts equality"
+    },
+    {
+      "file": "events/v1/Event/valid-workflow-changed.json",
+      "schema": "events/Event.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "ADR-0074 / owner decisions 2026-11-30"
+    },
+    {
+      "file": "api/v1/WorkflowStep/invalid-trigger.json",
+      "schema": "WorkflowStep.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/type",
+      "note": "ADR-0074 / owner decisions 2026-11-30: trigger is a StepExecution type, not a Workflow step"
+    },
+    {
+      "file": "api/v1/WorkflowStep/invalid-tool-label.json",
+      "schema": "WorkflowStep.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/",
+      "note": "ADR-0074 / owner decisions 2026-11-30: the tool display label was removed"
+    },
+    {
+      "file": "api/v1/UpdateWorkflow/invalid-no-expected-revision.json",
+      "schema": "UpdateWorkflow.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/",
+      "note": "ADR-0074 / owner decisions 2026-11-30: edits name the revision they were made against"
+    },
+    {
+      "file": "api/v1/Workflow/invalid-legacy-id.json",
+      "schema": "Workflow.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/id",
+      "note": "ADR-0074 / owner decisions 2026-11-30: Workflow ids are slugs"
+    },
+    {
+      "file": "api/v1/CreateWorkPackage/invalid-no-key.json",
+      "schema": "CreateWorkPackage.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "api/v1/UpdateWorkItem/valid-reopen.json",
+      "schema": "UpdateWorkItem.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "api/v1/UpdateWorkItem/invalid-no-expected-version.json",
+      "schema": "UpdateWorkItem.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "api/v1/UpdateWorkItem/invalid-metadata-only.json",
+      "schema": "UpdateWorkItem.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "minProperties@/",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "api/v1/UpdateWorkPackage/invalid-delivery-loop.json",
+      "schema": "UpdateWorkPackage.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "events/v1/Event/valid-work-item-reopened.json",
+      "schema": "events/Event.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "events/v1/Event/valid-work-package-changed.json",
+      "schema": "events/Event.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "events/v1/Event/invalid-work-package-reopen-reason.json",
+      "schema": "events/Event.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/data",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "events/v1/Event/invalid-work-item-no-version.json",
+      "schema": "events/Event.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/data",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "events/v1/Event/invalid-work-item-regressed-without-reopen.json",
+      "schema": "events/Event.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "const@/data/previousStatus",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "events/v1/Event/invalid-work-item-execution-id.json",
+      "schema": "events/Event.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "enum@/type",
+      "note": "ADR-0070 / ADR-0074 §2 / ADR-0076 (2026-12-01)"
+    },
+    {
+      "file": "control/v1/PlatformSignature/valid.json",
+      "schema": "PlatformSignature.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "Synthetic signature validates shape only; cryptographic verification is mandatory."
+    },
+    {
+      "file": "control/v1/PlatformSignature/invalid-signature-length.json",
+      "schema": "PlatformSignature.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/value"
+    },
+    {
+      "file": "control/v1/PlatformSigningKey/valid.json",
+      "schema": "PlatformSigningKey.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "Synthetic public key validates encoding shape only; it is not a usable trust anchor."
+    },
+    {
+      "file": "control/v1/PlatformSigningKey/invalid-public-key-length.json",
+      "schema": "PlatformSigningKey.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/publicKey"
+    },
+    {
+      "file": "control/v1/PlatformTrustKeySet/valid.json",
+      "schema": "PlatformTrustKeySet.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "Synthetic signature/public key validate schema shape only; cryptographic verification is separate."
+    },
+    {
+      "file": "control/v1/PlatformTrustKeySet/invalid-algorithm.json",
+      "schema": "PlatformTrustKeySet.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "const@/payload/keys/0/algorithm"
+    },
+    {
+      "file": "control/v1/RuntimeTrustProjection/valid.json",
+      "schema": "RuntimeTrustProjection.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "Synthetic signature validates shape only; Runtime must verify signature, audience, scope and freshness."
+    },
+    {
+      "file": "control/v1/RuntimeTrustProjection/invalid-missing-hosts.json",
+      "schema": "RuntimeTrustProjection.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/payload"
+    },
+    {
+      "file": "control/v1/AuthorizationContext/valid-step.json",
+      "schema": "AuthorizationContext.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "Synthetic signature validates shape only; no real authorization is granted by this fixture."
+    },
+    {
+      "file": "control/v1/AuthorizationContext/invalid-project-scope-missing-project.json",
+      "schema": "AuthorizationContext.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/payload/scope"
+    },
+    {
+      "file": "control/v1/AuthorizationContext/invalid-step-scope-missing-attempt.json",
+      "schema": "AuthorizationContext.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/payload/scope"
+    },
+    {
+      "file": "control/v1/RevocationEvent/valid-context-revocation.json",
+      "schema": "RevocationEvent.json",
+      "kind": "valid",
+      "expect": "valid",
+      "note": "Synthetic signature validates shape only; Runtime must verify source, signature and monotonic epoch."
+    },
+    {
+      "file": "control/v1/RevocationEvent/invalid-no-targets.json",
+      "schema": "RevocationEvent.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/payload"
+    },
+    {
+      "file": "control/v1/RuntimeTrustProjection/invalid-wildcard-audience.json",
+      "schema": "RuntimeTrustProjection.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/payload/runtimeAudience"
+    },
+    {
+      "file": "control/v1/AuthorizationContext/invalid-wildcard-audience.json",
+      "schema": "AuthorizationContext.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/payload/audience"
+    },
+    {
+      "file": "control/v1/AuthorizationContext/invalid-empty-operations.json",
+      "schema": "AuthorizationContext.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "minItems@/payload/operations"
+    },
+    {
+      "file": "control/v1/ProjectRevisionProvenance/valid-git-commit.json",
+      "schema": "ProjectRevisionProvenance.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ProjectRevisionProvenance/invalid-git-commit-missing-sha.json",
+      "schema": "ProjectRevisionProvenance.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "control/v1/SecretReference/valid-project-scope.json",
+      "schema": "SecretReference.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/SecretReference/invalid-project-scope-missing-project.json",
+      "schema": "SecretReference.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "control/v1/ExecutionConfigValue/valid-secret-reference.json",
+      "schema": "ExecutionConfigValue.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ExecutionConfigValue/invalid-literal-missing-value.json",
+      "schema": "ExecutionConfigValue.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "control/v1/WorkflowSnapshot/valid-immutable-snapshot.json",
+      "schema": "WorkflowSnapshot.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/WorkflowSnapshot/invalid-dirty-source-missing-digest.json",
+      "schema": "WorkflowSnapshot.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/payload/source"
+    },
+    {
+      "file": "control/v1/ExecutionConfigurationSnapshot/valid-bound-snapshot.json",
+      "schema": "ExecutionConfigurationSnapshot.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ExecutionConfigurationSnapshot/invalid-user-preference-source.json",
+      "schema": "ExecutionConfigurationSnapshot.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "enum@/payload/effectiveValues/0/sourceScope"
+    },
+    {
+      "file": "control/v1/RevocationEvent/valid-dispatch-revocation.json",
+      "schema": "RevocationEvent.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/WorkflowSnapshot/invalid-draft-workflow.json",
+      "schema": "WorkflowSnapshot.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "const@/payload/workflow/status"
+    },
+    {
+      "file": "control/v1/ExecutionDispatch/valid-workflow-work.json",
+      "schema": "ExecutionDispatch.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ExecutionDispatch/invalid-wildcard-audience.json",
+      "schema": "ExecutionDispatch.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/payload/audience"
+    },
+    {
+      "file": "control/v1/ExecutionDispatch/valid-standalone-workflow.json",
+      "schema": "ExecutionDispatch.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ExecutionDispatch/valid-single-step-prompt.json",
+      "schema": "ExecutionDispatch.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ExecutionDispatch/valid-single-step-artifact.json",
+      "schema": "ExecutionDispatch.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ExecutionDispatch/invalid-both-plan-kinds.json",
+      "schema": "ExecutionDispatch.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/payload/plan"
+    },
+    {
+      "file": "control/v1/ExecutionInputSnapshot/valid-prompt.json",
+      "schema": "ExecutionInputSnapshot.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ExecutionInputSnapshot/invalid-prompt-missing-content-digest.json",
+      "schema": "ExecutionInputSnapshot.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/payload/prompt"
+    },
+    {
+      "file": "control/v1/ExecutionInputSnapshot/valid-artifact.json",
+      "schema": "ExecutionInputSnapshot.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ExecutionInputSnapshot/invalid-artifact-missing-read-grant.json",
+      "schema": "ExecutionInputSnapshot.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/payload/artifact"
+    },
+    {
+      "file": "control/v1/ArtifactReadGrant/valid-artifact-read-grant.json",
+      "schema": "ArtifactReadGrant.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ArtifactReadGrant/invalid-wildcard-audience.json",
+      "schema": "ArtifactReadGrant.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/payload/audience"
+    },
+    {
+      "file": "control/v1/ExecutionConfigurationSnapshot/valid-single-step-no-workflow.json",
+      "schema": "ExecutionConfigurationSnapshot.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ExecutionConfigurationSnapshot/valid-standalone-workflow-no-work.json",
+      "schema": "ExecutionConfigurationSnapshot.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/RevocationEvent/valid-artifact-read-grant-revocation.json",
+      "schema": "RevocationEvent.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ExecutionResultReport/valid-workflow-result-report.json",
+      "schema": "ExecutionResultReport.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ExecutionResultReport/invalid-missing-payload-fingerprint.json",
+      "schema": "ExecutionResultReport.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/payload"
+    },
+    {
+      "file": "control/v1/PlatformIngestionReceipt/valid-durable-ingestion-receipt.json",
+      "schema": "PlatformIngestionReceipt.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/PlatformIngestionReceipt/invalid-missing-report-fingerprint.json",
+      "schema": "PlatformIngestionReceipt.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/payload"
+    },
+    {
+      "file": "control/v1/ArtifactUploadGrant/valid-scoped-artifact-upload-grant.json",
+      "schema": "ArtifactUploadGrant.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ArtifactUploadGrant/invalid-wildcard-audience.json",
+      "schema": "ArtifactUploadGrant.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/payload/audience"
+    },
+    {
+      "file": "control/v1/RevocationEvent/valid-artifact-upload-grant-revocation.json",
+      "schema": "RevocationEvent.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ExecutionResultReport/valid-single-step-result-report.json",
+      "schema": "ExecutionResultReport.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ArtifactUploadGrant/invalid-missing-signature.json",
+      "schema": "ArtifactUploadGrant.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/"
+    },
+    {
+      "file": "control/v1/ApprovalRequest/valid-step-approval-request.json",
+      "schema": "ApprovalRequest.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ApprovalRequest/invalid-missing-evidence-digest.json",
+      "schema": "ApprovalRequest.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/payload"
+    },
+    {
+      "file": "control/v1/ApprovalDecisionReference/valid-approved-human-decision.json",
+      "schema": "ApprovalDecisionReference.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ApprovalDecisionReference/invalid-non-human-approver.json",
+      "schema": "ApprovalDecisionReference.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "const@/payload/decisionRecord/approver/kind"
+    },
+    {
+      "file": "control/v1/ApprovalDecisionReference/invalid-wildcard-audience.json",
+      "schema": "ApprovalDecisionReference.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/payload/audience"
+    },
+    {
+      "file": "worker/v2/valid-workflow-assignment.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "valid",
+      "expect": "valid",
+      "authenticatedHostId": "worker-01"
+    },
+    {
+      "file": "worker/v2/valid-single-step-assignment.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "valid",
+      "expect": "valid",
+      "authenticatedHostId": "worker-01"
+    },
+    {
+      "file": "worker/v2/invalid-missing-project-id.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/assignment/projectId",
+      "authenticatedHostId": "worker-01"
+    },
+    {
+      "file": "worker/v2/invalid-missing-authorization.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/assignment/authorization",
+      "authenticatedHostId": "worker-01"
+    },
+    {
+      "file": "worker/v2/invalid-authorization-project-mismatch.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "binding@/assignment/authorization/projectId",
+      "authenticatedHostId": "worker-01"
+    },
+    {
+      "file": "api/v1/HostTrustRecord/invalid-status.json",
+      "schema": "HostTrustRecord.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "enum@/status"
+    },
+    {
+      "file": "api/v1/HostTrustRecord/valid-project-allowlist.json",
+      "schema": "HostTrustRecord.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/MachineKeyIdentity/invalid-fingerprint.json",
+      "schema": "MachineKeyIdentity.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/fingerprint"
+    },
+    {
+      "file": "api/v1/MachineKeyIdentity/valid-active.json",
+      "schema": "MachineKeyIdentity.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/RuntimeTrustRecord/invalid-status.json",
+      "schema": "RuntimeTrustRecord.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "enum@/status"
+    },
+    {
+      "file": "api/v1/RuntimeTrustRecord/valid-active.json",
+      "schema": "RuntimeTrustRecord.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/TrustRevocation/invalid-subject-kind.json",
+      "schema": "TrustRevocation.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "enum@/subjectKind"
+    },
+    {
+      "file": "api/v1/TrustRevocation/valid-host-key.json",
+      "schema": "TrustRevocation.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/RuntimeTrustChange/invalid-zero-sequence.json",
+      "schema": "RuntimeTrustChange.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "minimum@/payload/sequence"
+    },
+    {
+      "file": "control/v1/RuntimeTrustChange/valid-host-update.json",
+      "schema": "RuntimeTrustChange.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
       "file": "worker/v2/invalid-audience-host-mismatch.json",
       "schema": "proto:amaru.worker.v2.Envelope",
       "kind": "invalid",
@@ -3242,11 +3259,11 @@
       "authenticatedHostId": "worker-01"
     },
     {
-      "file": "worker/v2/invalid-authorization-project-mismatch.json",
+      "file": "worker/v2/invalid-empty-authorization-resources.json",
       "schema": "proto:amaru.worker.v2.Envelope",
       "kind": "invalid",
       "expect": "invalid",
-      "error": "binding@/assignment/authorization/projectId",
+      "error": "cardinality@/assignment/authorization/resources",
       "authenticatedHostId": "worker-01"
     },
     {
@@ -3258,42 +3275,25 @@
       "authenticatedHostId": "worker-01"
     },
     {
-      "file": "worker/v2/invalid-empty-authorization-resources.json",
-      "schema": "proto:amaru.worker.v2.Envelope",
+      "file": "api/v1/MachineKeyIdentity/invalid-missing-public-key.json",
+      "schema": "MachineKeyIdentity.json",
       "kind": "invalid",
       "expect": "invalid",
-      "error": "cardinality@/assignment/authorization/resources",
-      "authenticatedHostId": "worker-01"
+      "error": "required@/"
     },
     {
-      "file": "worker/v2/invalid-missing-authorization.json",
-      "schema": "proto:amaru.worker.v2.Envelope",
+      "file": "api/v1/MachineKeyIdentity/invalid-public-key-length.json",
+      "schema": "MachineKeyIdentity.json",
       "kind": "invalid",
       "expect": "invalid",
-      "error": "required@/assignment/authorization",
-      "authenticatedHostId": "worker-01"
+      "error": "pattern@/publicKey"
     },
     {
-      "file": "worker/v2/invalid-missing-project-id.json",
-      "schema": "proto:amaru.worker.v2.Envelope",
+      "file": "control/v1/ExecutionResultReport/invalid-event-missing-execution-sequence.json",
+      "schema": "ExecutionResultReport.json",
       "kind": "invalid",
       "expect": "invalid",
-      "error": "required@/assignment/projectId",
-      "authenticatedHostId": "worker-01"
-    },
-    {
-      "file": "worker/v2/valid-single-step-assignment.json",
-      "schema": "proto:amaru.worker.v2.Envelope",
-      "kind": "valid",
-      "expect": "valid",
-      "authenticatedHostId": "worker-01"
-    },
-    {
-      "file": "worker/v2/valid-workflow-assignment.json",
-      "schema": "proto:amaru.worker.v2.Envelope",
-      "kind": "valid",
-      "expect": "valid",
-      "authenticatedHostId": "worker-01"
+      "error": "required@/payload/sourceEvents/0"
     }
   ]
 }
