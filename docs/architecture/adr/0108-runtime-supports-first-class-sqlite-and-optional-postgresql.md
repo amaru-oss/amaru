@@ -19,9 +19,9 @@ PostgreSQL remains a valid operator-selected option for deployments that need or
 
 The decision is:
 
-- Keep SQLite as a first-class Runtime persistence backend and preserve the current Amaru Light SQLite path and standalone experience.
+- Keep SQLite as a first-class Runtime persistence backend and preserve a low-friction standalone experience.
 - Support PostgreSQL as an optional Runtime persistence backend selected explicitly through configuration.
-- Do not require a database migration when upgrading an existing SQLite-backed Runtime. Any future cross-engine migration must be an explicit, documented and tested operator action.
+- Do not make an engine migration mandatory as a deployment prerequisite. Under accepted ADR-0112, compatibility with the legacy Amaru Lite SQLite schema/data and in-place upgrade path is not guaranteed; any import/conversion utility is a separately scoped product capability.
 - Define one language- and engine-neutral Runtime persistence semantic contract. SQLite and PostgreSQL adapters must preserve the same externally observable execution semantics, including:
   - atomic Execution/Step state transitions and corresponding operational events;
   - transactional outbox creation and durable delivery/replay;
@@ -36,7 +36,7 @@ The decision is:
 
 ## Consequences
 
-- Existing Amaru Light installations retain their SQLite-backed standalone behavior without forced migration.
+- Runtime retains SQLite as a first-class standalone backend. Legacy Amaru Lite table layouts, migrations and on-disk compatibility are not guaranteed under ADR-0112.
 - Operators can select PostgreSQL where their deployment and operational requirements justify it.
 - Runtime implementation must test durable semantics against both adapters rather than assuming that PostgreSQL-specific locking or transaction behavior is the only valid implementation.
 - Backup, restore, schema migration, concurrent access, WAL/checkpoint behavior, lease claiming and crash recovery require engine-specific validation.
