@@ -1,6 +1,6 @@
 # Amaru Ecosystem Architecture
 
-Status: **maintained working architecture**. This package is the first architecture-foundation deliverable for [#535](https://github.com/amaru-oss/amaru/issues/535). It does not supersede accepted ADRs or authorize implementation/backlog migration.
+Status: **accepted architecture baseline and service-isolated planning package**. This package extends [#535](https://github.com/amaru-oss/amaru/issues/535). Accepted ADRs define target boundaries; the service milestone plan defines implementation sequencing. It does not authorize implementation outside those gates.
 
 ## Documents
 1. [Legacy Architecture Assessment](LEGACY_ARCHITECTURE_ASSESSMENT.md)
@@ -10,7 +10,7 @@ Status: **maintained working architecture**. This package is the first architect
 5. [Migration Roadmap](MIGRATION_ROADMAP.md)
 6. [Cross-Product Contract Boundary Catalog](CONTRACT_BOUNDARY_CATALOG.md)
 7. [Cross-Product Contract Envelope Design](CROSS_PRODUCT_CONTRACT_DESIGN.md)
-8. [Implementation Readiness and Phased Execution Plan](IMPLEMENTATION_READINESS.md)
+8. [Implementation Readiness and Phased Execution Plan](IMPLEMENTATION_READINESS.md)\n9. [Service-Isolated Implementation Milestones](SERVICE_IMPLEMENTATION_MILESTONES.md)
 
 ## Status vocabulary
 - **Observed**: directly supported by repository documentation, issue content or inspected structure.
