@@ -116,4 +116,8 @@ The architecture is ready to begin the **standalone Runtime baseline** when:
 The architecture decisions for **Platform-managed integration** are now explicit in ADR-0111, ADR-0113 and ADR-0114. Integration implementation remains gated on their schemas, security fixtures and conformance tests. Q72 (journal/cursor ownership), Q75 (report-stream partitioning) and Q77 (Runtime audience placement) are already decided by accepted ADRs 0098, 0100 and 0101. Remote Worker operation without Platform is architecturally accepted by ADR-0109; implementation still requires the enrollment/credential protocol and conformance tests.
 
 No phase authorizes a forced database migration, a mandatory Platform deployment, a mandatory Environment Worker, a mandatory external broker, a move of Runtime Console into Platform, or a rewrite of the Web UI in Rust.
-\n\n## Service-isolated implementation plan\n\nThe authoritative milestone breakdown is [SERVICE_IMPLEMENTATION_MILESTONES.md](SERVICE_IMPLEMENTATION_MILESTONES.md). It separates Contracts, Runtime, Platform, Brain, Environment Host, Experience and cross-service integration into independent workstreams with explicit dependency gates.\n
+
+
+## Service-isolated implementation plan
+
+The authoritative milestone breakdown is [SERVICE_IMPLEMENTATION_MILESTONES.md](SERVICE_IMPLEMENTATION_MILESTONES.md). It separates Contracts, Runtime, Platform, Brain, Environment Host, Experience and cross-service integration into independent workstreams with explicit dependency gates.
