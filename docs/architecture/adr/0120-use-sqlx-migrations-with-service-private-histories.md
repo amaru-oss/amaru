@@ -1,7 +1,7 @@
 ---
 title: Use SQLx migrations with service-private histories for Platform and Runtime
 status: accepted
-date: 2026-12-21
+date: 2026-12-20
 deciders: Ricardo Lüders (standing delegation)
 ---
 
