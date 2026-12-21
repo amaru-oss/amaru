@@ -22,11 +22,13 @@ Tracking epic: [#588](https://github.com/amaru-oss/amaru/issues/588).
 Deliver:
 - Complete product-by-product HTTP route inventory and OpenAPI 3.1 coverage.
 - Versioned JSON Schema and Protobuf source contracts for dispatch, authorization, Assignment/Lease, report stream, receipts, source Events, Evidence projection and machine identity.
+- Versioned Brain advisory request/response contract with bounded context, typed recommendation variants, confidence/provenance, expiry and rejection semantics; no authority-bearing fields or provider-specific JEV API.
 - Platform↔Runtime gRPC service and envelope contracts per ADR-0113.
 - Runtime↔Host WebSocket + Protobuf contract, preserving ADR-0029.
 - Positive, negative, compatibility and security fixtures; deterministic code generation and validation.
 - Contract ownership, compatibility rules, release process and deprecation policy.
 - Explicit field allowlists, payload size/depth limits, redaction and unknown-version quarantine.
+- Explicit M0 exclusions: third-party plugin execution, Delivery Loop controls, public Governance Audit read/export, third-party UI plugin activation, collaborative Asset Library and JEV/provider-specific API/credentials (ADRs 0115–0118, 0121).
 
 Exit: every foundation service boundary has a canonical contract or an explicit implementation-independent stub; fixtures run in CI without requiring service implementations.
 
