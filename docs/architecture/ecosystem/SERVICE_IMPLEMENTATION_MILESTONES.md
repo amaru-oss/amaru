@@ -13,7 +13,9 @@ Status: **architecture-approved planning baseline**. This plan is organized by i
 - Environment Host/Worker is a bounded execution endpoint coordinated by Runtime. It is not an independent scheduler or a second Runtime.
 - Do not build deferred desktop/CLI product surfaces, third-party plugin execution, Delivery Loop, public Governance Audit export or collaborative Asset Library in the foundation milestones (ADRs 0107, 0115–0118).
 
-## Milestone 0 — Contracts and architecture baseline (cross-cutting, first)\n\nTracking epic: [#588](https://github.com/amaru-oss/amaru/issues/588).
+## Milestone 0 — Contracts and architecture baseline (cross-cutting, first)
+
+Tracking epic: [#588](https://github.com/amaru-oss/amaru/issues/588).
 
 **Goal:** freeze the minimum versioned interfaces that let services be implemented independently.
 
@@ -28,7 +30,9 @@ Deliver:
 
 Exit: every foundation service boundary has a canonical contract or an explicit implementation-independent stub; fixtures run in CI without requiring service implementations.
 
-## Runtime workstream — Standalone Runtime (first product implementation)\n\nTracking epic: [Amaru Light #434](https://github.com/amaru-oss/amaru-light/issues/434).
+## Runtime workstream — Standalone Runtime (first product implementation)
+
+Tracking epic: [Amaru Light #434](https://github.com/amaru-oss/amaru-light/issues/434).
 
 ### R1 — Runtime skeleton and local operator surface
 - Define Rust workspace/process boundaries and configuration model.
@@ -53,7 +57,9 @@ Exit: every foundation service boundary has a canonical contract or an explicit 
 - Validate local Console/API, SQLite, Podman and backup/restore.
 - Complete Lite capability inventory and classify preserve/adapt/replace/defer/remove; do not promise schema/API compatibility.
 
-## Platform workstream — Governance and fleet management\n\nTracking epic: [#589](https://github.com/amaru-oss/amaru/issues/589).
+## Platform workstream — Governance and fleet management
+
+Tracking epic: [#589](https://github.com/amaru-oss/amaru/issues/589).
 
 ### P1 — Platform foundation
 - Implement Rust modular monolith and module boundaries per ADR-0084.
@@ -73,7 +79,9 @@ Exit: every foundation service boundary has a canonical contract or an explicit 
 - Add fleet views and governance projections without owning Runtime execution state or scheduler.
 - Validate disconnect/reconnect, replay, revocation and multi-Runtime isolation.
 
-## Brain workstream — Advisory intelligence\n\nTracking epic: [#590](https://github.com/amaru-oss/amaru/issues/590).
+## Brain workstream — Advisory intelligence
+
+Tracking epic: [#590](https://github.com/amaru-oss/amaru/issues/590).
 
 ### B1 — Brain service boundary
 - Define Brain API, identity, tenant/project scope and data minimization.
@@ -91,7 +99,9 @@ Exit: every foundation service boundary has a canonical contract or an explicit 
 - Test Brain unavailable/slow/malformed output; core Runtime and Platform operations remain functional.
 - Verify Brain cannot acquire execution or governance authority through plugins/tools.
 
-## Environment Host / Worker workstream — Bounded remote execution\n\nTracking epic: [#591](https://github.com/amaru-oss/amaru/issues/591).
+## Environment Host / Worker workstream — Bounded remote execution
+
+Tracking epic: [#591](https://github.com/amaru-oss/amaru/issues/591).
 
 ### H1 — Host identity and session
 - Implement machine identity, enrollment, proof-of-possession, credential rotation/revocation and authenticated Runtime peer binding.
@@ -109,7 +119,9 @@ Exit: every foundation service boundary has a canonical contract or an explicit 
 - Verify standalone Runtime can enroll remote Workers through local operator approval without Platform.
 - Verify managed mode retains Platform-issued authorization and Runtime-owned live execution.
 
-## Experience workstream — Web clients\n\nTracking epic: [#592](https://github.com/amaru-oss/amaru/issues/592).
+## Experience workstream — Web clients
+
+Tracking epic: [#592](https://github.com/amaru-oss/amaru/issues/592).
 
 ### E1 — API-driven Web foundation
 - Maintain TypeScript/React, shadcn/ui and Tailwind.
@@ -126,7 +138,9 @@ Exit: every foundation service boundary has a canonical contract or an explicit 
 - First-party components only until ADR-0116 sandbox/CSP, activation descriptor, scoped session and revocation conformance pass.
 - No desktop/Tauri or general-purpose CLI client in the foundation scope.
 
-## Integration milestones\n\nTracking epic: [#593](https://github.com/amaru-oss/amaru/issues/593).
+## Integration milestones
+
+Tracking epic: [#593](https://github.com/amaru-oss/amaru/issues/593).
 
 ### I1 — Runtime ↔ Host
 Requires R1–R3 and H1–H2. Prove local and remote execution share Assignment/Lease/fencing/container semantics.
