@@ -31,7 +31,7 @@ The target architecture is a greenfield product design, not a compatibility port
 
 ## 3. Target implementation technology
 
-- Platform's backend remains Rust under accepted ADR-0084. A cross-ecosystem Rust target for Runtime, Brain and Environment Host components is proposed under ADR-0104 and is not yet an accepted implementation constraint.
+- Platform's backend remains Rust under accepted ADR-0084. The cross-ecosystem Rust target for Runtime, Brain and Environment Host components is accepted under ADR-0104; each product still defines its own internal architecture and delivery boundaries.
 - Web remains TypeScript, React, shadcn/ui and Tailwind CSS.
 - Deferring Tauri desktop and a general-purpose CLI is proposed under ADR-0107; neither is a current implementation prerequisite until that product-scope decision is accepted.
 - Every supported HTTP API has a maintained, versioned OpenAPI specification. Non-HTTP contracts use canonical JSON Schema, Protobuf, event-envelope or protocol definitions as appropriate.
@@ -68,9 +68,9 @@ These workstreams do not depend on resolving Platform↔Runtime transport or rem
 ### Phase A — Architecture and contract freeze
 
 - Treat ADR-0097–0103, ADR-0105–0106 and ADR-0108–0109 as accepted architecture decisions, alongside the accepted ADR-0077–0095 baseline. ADR-0109 partially amends ADR-0095 for standalone Worker trust authority; managed-mode Platform trust remains unchanged.
-- ADR-0104, ADR-0107 and ADR-0110–0118 are accepted. Amend accepted decisions only through explicit successor ADRs; their schemas and conformance fixtures remain implementation work.
+- ADR-0104, ADR-0107 and ADR-0110–0118 are accepted. Amend accepted decisions only through explicit successor ADRs; their schemas and conformance fixtures remain implementation work. Q89's standalone Worker trust/authority decision is resolved by ADR-0109/0110; Q76 is the remaining transport/peer-authentication/credential/wire-contract gate.
 - Finalize the standalone versus Platform-managed mode distinction in APIs and contract docs.
-- Implement accepted ADR-0109's Q89 decision: standalone Runtime is the local trust authority for operator-approved remote Worker enrollment, bounded Worker identity, authorization and revocation.
+- Implement accepted ADR-0109/0110: standalone Runtime is the local trust authority for operator-approved remote Worker enrollment and issues bounded, mode-specific Assignment authority. Q76 remains open for transport, peer authentication, enrollment handshake, credential lifecycle and wire-contract details.
 - ADRs 0110–0118 now settle standalone Worker authority, redacted Evidence, Platform↔Runtime transport, source Event projection, and deferred advanced capabilities. Their schemas/fixtures remain implementation work. OpenAPI route inventory and conformance are implementation tasks in the Contracts milestone. See SERVICE_IMPLEMENTATION_MILESTONES.md for service-isolated delivery.
 
 ### Phase B — Standalone Runtime baseline
@@ -107,13 +107,13 @@ These workstreams do not depend on resolving Platform↔Runtime transport or rem
 
 The architecture is ready to begin the **standalone Runtime baseline** when:
 
-- ADR-0108, ADR-0109 and ADR-0112 are accepted;
+- ADR-0104, ADR-0108, ADR-0109, ADR-0110 and ADR-0112 are accepted;
 - the current Lite behavior/data/API discovery inventory exists and supports explicit preserve/adapt/replace/defer/remove decisions; it is not a compatibility guarantee;
 - SQLite durability/recovery invariants and Podman-first container lifecycle are testable;
 - Runtime-local standalone execution is specified independently of Platform dispatch;
 - OpenAPI and shared contract ownership/conformance rules are in place.
 
-The architecture decisions for **Platform-managed integration** are now explicit in ADR-0111, ADR-0113 and ADR-0114. Integration implementation remains gated on their schemas, security fixtures and conformance tests. Q72 (journal/cursor ownership), Q75 (report-stream partitioning) and Q77 (Runtime audience placement) are already decided by accepted ADRs 0098, 0100 and 0101. Remote Worker operation without Platform is architecturally accepted by ADR-0109; implementation still requires the enrollment/credential protocol and conformance tests.
+The architecture decisions for **Platform-managed integration** are now explicit in ADR-0111, ADR-0113 and ADR-0114. Integration implementation remains gated on their schemas, security fixtures and conformance tests. Q72 (journal/cursor ownership), Q75 (report-stream partitioning) and Q77 (Runtime audience placement) are already decided by accepted ADRs 0098, 0100 and 0101. Remote Worker operation without Platform is architecturally accepted by ADR-0109/0110; Q89 is resolved. Implementation still requires the Q76 transport, peer-authentication, enrollment/credential protocol and wire-contract details plus conformance tests.
 
 No phase authorizes a forced database migration, a mandatory Platform deployment, a mandatory Environment Worker, a mandatory external broker, a move of Runtime Console into Platform, or a rewrite of the Web UI in Rust.
 
