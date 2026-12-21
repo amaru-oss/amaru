@@ -1,7 +1,7 @@
 ---
 title: Brain owns external inference providers; Runtime consumes advisory decisions
 status: accepted
-date: 2026-12-21
+date: 2026-12-20
 deciders: Ricardo Lüders (standing delegation)
 ---
 
