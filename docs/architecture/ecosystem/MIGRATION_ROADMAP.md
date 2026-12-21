@@ -186,6 +186,24 @@ Exit gate:
 - Platform unavailability, Policy revocation and Runtime restart have explicit tested behavior within bounded freshness/offline rules.
 - Runtime result acceptance, Platform Evidence capture and Platform Work acceptance remain distinct; Evidence is not itself authority or human acceptance.
 
+### Phase 5A — Environment Host / Worker (H1–H3)
+
+**Goal:** implement the Host as an independently deployable, bounded execution endpoint. It is not a scheduler, a second Runtime coordinator or an authority issuer.
+
+Workstream:
+- **H1 — Identity and session:** machine identity, operator/Platform-mode enrollment, proof-of-possession, key rotation/revocation, authenticated Runtime peer binding and capability/health advertisement. Preserve Runtime↔Host WebSocket + Protobuf under ADR-0029.
+- **H2 — Assignment execution:** validate the mode-discriminated managed versus standalone Assignment authority under ADR-0110; enforce issuer/audience, Project/resource scope, Execution/Step/attempt, Lease/fencing, snapshot digest and expiry. Execute through the same Podman-first bounded container strategy as local Runtime.
+- **H3 — Hardening:** test replay, disconnect/reconnect, stale fencing, expiry, revocation, clock skew, partial results, resource exhaustion and recovery. Prove standalone operator-approved enrollment independently from Platform-managed trust governance.
+
+Dependencies and release gates:
+- H1 follows Contracts M0 and can proceed alongside Runtime R1.
+- H2 requires H1 plus Runtime R2/R3 Assignment/container interfaces.
+- H3 requires H2 and Runtime↔Host integration I1.
+- Runtime remains the sole owner of workflow, scheduling, Assignment/Lease, cancellation, retry, recovery and accepted-result disposition. Host cannot widen authority, mint its own credentials or access the host container socket/API.
+- Standalone Runtime and local execution do not require a remote Host. Platform-managed and standalone Host authority remain mutually exclusive and separately tested.
+
+Tracking: [Environment Host Epic #591](https://github.com/amaru-oss/amaru/issues/591); integration gate I1 is tracked by [#593](https://github.com/amaru-oss/amaru/issues/593). The detailed service-isolated plan is authoritative in SERVICE_IMPLEMENTATION_MILESTONES.md.
+
 ### Phase 6 — Brain and Experience workstreams and optional integration (B1–B3, E1–E3, I3–I4)
 
 **Goal:** introduce optional intelligence and cross-product human workflows after authoritative APIs are stable.
