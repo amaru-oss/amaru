@@ -91,7 +91,8 @@ Tracking epic: [#590](https://github.com/amaru-oss/amaru/issues/590).
 ### B2 — Advisory capabilities
 - Implement retrieval/context assembly with explicit source provenance and bounded context.
 - Implement recommendation/evaluation interfaces and deterministic structured outputs.
-- Ensure Platform/Runtime validate every proposed action independently; Brain output is untrusted input.
+- Keep inference providers behind Brain's provider abstraction; JEV is optional and is adopted only if evaluation passes (Amaru #594).
+- Ensure Platform/Runtime validate every proposed action independently; Brain output is untrusted input. Runtime owns deterministic validation, fallback and application; JEV credentials/provider cache remain inside Brain.
 - Add privacy, redaction, retention and cost/latency tests.
 
 ### B3 — Integration and isolation
