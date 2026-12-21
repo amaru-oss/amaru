@@ -1,6 +1,6 @@
 # Amaru Implementation Readiness
 
-Status: **proposed execution plan**. This document translates the reconciled architecture and open ADRs into implementation order. It does not mark proposed ADRs accepted or claim that target capabilities already exist.
+Status: **architecture baseline accepted; implementation plan in SERVICE_IMPLEMENTATION_MILESTONES.md**. This document summarizes readiness constraints; it does not claim target capabilities already exist.
 
 ## 1. Product baseline and rewrite policy
 
@@ -71,12 +71,12 @@ These workstreams do not depend on resolving Platform↔Runtime transport or rem
 - ADR-0104, ADR-0107, ADR-0110 and ADR-0111 remain proposed. ADR-0111 must be reviewed before changing the Evidence DTO or exposing additional captured text. Amend accepted decisions only through explicit successor ADRs.
 - Finalize the standalone versus Platform-managed mode distinction in APIs and contract docs.
 - Implement accepted ADR-0109's Q89 decision: standalone Runtime is the local trust authority for operator-approved remote Worker enrollment, bounded Worker identity, authorization and revocation.
-- Keep Q73 open for the dedicated Evidence DTO, field redaction, Step identity and snapshot selection proposed by ADR-0111; keep Q78 open for public Event mapping; Q79–Q82 remain gated optional plugin/Delivery Loop/audit/UI work. Q76 remains the transport and peer-authentication gate for cross-product and remote Worker integration. Q83 and Q86 remain product-scope and cross-ecosystem language decisions; Q85 remains open for route inventory and conformance. None blocks the standalone local Runtime baseline.
+- ADRs 0110–0118 now settle standalone Worker authority, redacted Evidence, Platform↔Runtime transport, source Event projection, and deferred advanced capabilities. Their schemas/fixtures remain implementation work. Q85 remains open only for route inventory and conformance execution. See SERVICE_IMPLEMENTATION_MILESTONES.md for service-isolated delivery.
 
 ### Phase B — Standalone Runtime baseline
 
 - Produce a current Amaru Lite behavior/data/API discovery inventory before implementation, classifying each capability as preserve, adapt, replace, defer or remove. Under accepted ADR-0112 this inventory is a decision aid, not a compatibility promise. Use the existing [Light architecture overview](https://github.com/amaru-oss/amaru-light/blob/main/docs/architecture.md) and [configuration architecture](https://github.com/amaru-oss/amaru-light/blob/main/docs/configuration-architecture.md) as source material, not as a completed inventory: they describe components/lifecycle and settings ownership, but do not consolidate every public API route, SQLite table/migration, persisted setting, state transition, compatibility promise and acceptance test. [Light #431](https://github.com/amaru-oss/amaru-light/issues/431) covers the Runtime-versus-agent-driver naming/compatibility concern, not the full product migration inventory. `LEGACY_CAPABILITY_MAPPING.md` is an ownership mapping, not a substitute for this detailed Light inventory.
-- Port the inventoried Light behavior into the selected Runtime implementation language only after the cross-ecosystem language decision in ADR-0104 is accepted; ADR-0084's Rust decision is Platform-specific and does not decide Runtime's language.
+- Implement the selected Runtime target in Rust under accepted ADR-0104; do not mechanically port legacy Go packages.
 - Keep SQLite as a first-class persistence backend and preserve valuable standalone workflows, local authentication/configuration, ticket/workspace/Forge lifecycle and Runtime Console where selected; do not promise legacy schema/data/API compatibility.
 - Migrate local agent/command execution to per-Assignment containers, with Podman preferred and Docker supported; the current CLI child-process path is not yet container-isolated.
 - Establish the local Execution Host/provider abstraction and shared lifecycle tests without requiring remote Workers.
@@ -89,19 +89,19 @@ These workstreams do not depend on resolving Platform↔Runtime transport or rem
 
 ### Phase D — Platform-managed Runtime integration
 
-- Implement authenticated Platform↔Runtime transport, Runtime registration/trust, bounded authorization, signed dispatch and stable Runtime audience.
+- Implement outbound mutual-TLS gRPC Platform↔Runtime transport under ADR-0113, Runtime registration/trust, bounded authorization, signed dispatch and stable Runtime audience.
 - Implement Runtime outbox and Platform idempotent result/Evidence/Project journal ingestion with source-to-public Event mapping and ordered receipts.
 - Keep Platform NATS as Platform infrastructure; do not make it a Runtime standalone dependency.
 
 ### Phase E — Remote Environment Workers
 
-- Implement the Runtime↔Worker protocol and Host trust/Assignment semantics after Q76 is resolved, using proposed ADR-0110 as the standalone authority design input.
+- Implement Runtime↔Worker WebSocket + Protobuf protocol and Host trust/Assignment semantics under accepted ADR-0029, ADR-0096 and ADR-0110.
 - Preserve the same Assignment, Lease/fencing and container strategy semantics as local execution.
 - Implement standalone Worker enrollment using the accepted ADR-0109 ownership model: operator approval, Worker-specific bounded identity, Runtime authorization and revocation. Define the handshake, credential lifecycle and schemas; preserve the same Assignment/Lease/container semantics.
 
 ### Phase F — Optional advanced integrations
 
-- Implement plugin-host contracts, Delivery Loop controls, Governance Audit reads and UI plugin activation only after Q79–Q82 are resolved or explicitly deferred with bounded MVP scope.
+- Defer third-party plugins, Delivery Loop controls, public Governance Audit reads and UI plugin activation per accepted ADR-0115–0117; implement only after their dedicated milestones.
 
 ## 7. Definition of implementation readiness
 
@@ -113,6 +113,7 @@ The architecture is ready to begin the **standalone Runtime baseline** when:
 - Runtime-local standalone execution is specified independently of Platform dispatch;
 - OpenAPI and shared contract ownership/conformance rules are in place.
 
-The architecture is ready for **Platform-managed integration** only when the remaining Q73/Q76/Q78 Evidence DTO/redaction/Step identity, machine-identity, transport/peer-authentication and public Event projection contracts have explicit decisions and conformance fixtures. Q72 (journal/cursor ownership), Q75 (report-stream partitioning) and Q77 (Runtime audience placement) are already decided by accepted ADRs 0098, 0100 and 0101. Remote Worker operation without Platform is architecturally accepted by ADR-0109; implementation still requires the enrollment/credential protocol and conformance tests.
+The architecture decisions for **Platform-managed integration** are now explicit in ADR-0111, ADR-0113 and ADR-0114. Integration implementation remains gated on their schemas, security fixtures and conformance tests. Q72 (journal/cursor ownership), Q75 (report-stream partitioning) and Q77 (Runtime audience placement) are already decided by accepted ADRs 0098, 0100 and 0101. Remote Worker operation without Platform is architecturally accepted by ADR-0109; implementation still requires the enrollment/credential protocol and conformance tests.
 
 No phase authorizes a forced database migration, a mandatory Platform deployment, a mandatory Environment Worker, a mandatory external broker, a move of Runtime Console into Platform, or a rewrite of the Web UI in Rust.
+\n\n## Service-isolated implementation plan\n\nThe authoritative milestone breakdown is [SERVICE_IMPLEMENTATION_MILESTONES.md](SERVICE_IMPLEMENTATION_MILESTONES.md). It separates Contracts, Runtime, Platform, Brain, Environment Host, Experience and cross-service integration into independent workstreams with explicit dependency gates.\n
