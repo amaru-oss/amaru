@@ -29,6 +29,7 @@ The product owner delegated resolution of remaining architecture decisions to th
 ## Consequences
 
 - Amaru Light #249/#337 define the Runtime-side advisory consumer and deterministic application boundary.
+- Contracts M0 (#588) owns the versioned Brain advisory request/response schema; Brain #590 implements the service/provider side, and Runtime #249/#337 consumes that contract.
 - Amaru Light #336 evaluates use cases and providers; Amaru #594 owns optional JEV integration inside Brain.
 - Amaru Light #338 (direct Runtime JEV provider) is superseded and must not be reopened.
 - Brain B1–B3 own provider abstraction, JEV evaluation/integration, privacy, provenance, cost/latency and provider health.
