@@ -33,7 +33,7 @@ The target architecture is a greenfield product design, not a compatibility port
 
 - Platform's backend remains Rust under accepted ADR-0084. The cross-ecosystem Rust target for Runtime, Brain and Environment Host components is accepted under ADR-0104; each product still defines its own internal architecture and delivery boundaries.
 - Web remains TypeScript, React, shadcn/ui and Tailwind CSS.
-- Deferring Tauri desktop and a general-purpose CLI is proposed under ADR-0107; neither is a current implementation prerequisite until that product-scope decision is accepted.
+- Tauri desktop and a general-purpose CLI are deferred under accepted ADR-0107; neither is a current implementation prerequisite. Revisit only through a new product-scope decision.
 - Every supported HTTP API has a maintained, versioned OpenAPI specification. Non-HTTP contracts use canonical JSON Schema, Protobuf, event-envelope or protocol definitions as appropriate.
 - Existing Go implementation and validators are historical evidence, not the target backend or compatibility specification. Rewrite plans conform to target ADRs/contracts; legacy parity is required only for Lite behaviors explicitly selected for continuity.
 - Contracts remain language-neutral and are validated by shared fixtures and Rust/TypeScript conformance suites.
