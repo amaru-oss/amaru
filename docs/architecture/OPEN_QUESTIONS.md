@@ -96,10 +96,10 @@ Questions that block or shape decisions are kept here permanently. Resolved ques
 
 ### Q68. Project-scoped Work contract and unresolved mappings
 
-- **Question:** how should the Work mappings that [accepted ADR-0070](adr/0070-project-scoped-work-command-contract.md) leaves open be resolved? (Its four contract choices and atomic boundaries were approved on 2026-11-22.)
-- **Evidence:** #191 comment on 2026-11-14 and source inspection at `159f38d` show optional create owner, unallocated display prefixes, no reopen-reason input/Event history, and no Work command keys/versions. The ADR links exact schemas/domain sources and maps follow-up surfaces.
-- **Open evidence gaps:** WorkOwner has no principal reference, so accountable human identity/reassignment cannot be inferred. Public workflowId/external/deliveryLoop fields exceed the current Work domain model; their validation, storage and command normalization need source-backed mapping before exposure, without silently dropping fields. The accepted start-only dependency rule requires a visible signal on prerequisite regression, but the exact typed Event mapping and recipient behavior remain unresolved. Do not invent wire fields for these gaps.
-- **Owner:** Ricardo Lüders. **Status:** open. ADR-0070 was accepted by Ricardo Lüders on 2026-11-22; that approval does not resolve these remaining mappings. Accepted [ADR-0076](adr/0076-map-work-workflow-links-delivery-loop-and-dependency-regression.md) (Ricardo Lüders, 2026-12-01) maps `deliveryLoop` (removed until the delivery loop), `workflowId` (a validated reference), `external` (output only, never set) and dependency regression (`regressedDependents` on the reopen Event), leaving only principal-linked responsibility open; it does not gate the Work API. No Work implementation, full #191/#18 acceptance or issue closure is claimed.
+- **Question:** how should the Work mappings that [accepted ADR-0070](adr/0070-project-scoped-work-command-contract.md) leaves open be resolved?
+- **Decision:** accepted ADR-0076 resolves the public `workflowId`, `deliveryLoop`, `external` and dependency-regression Event mappings. Accepted [ADR-0119](adr/0119-work-owner-remains-display-only-until-principal-assignment.md) closes the remaining principal-linked responsibility question: WorkOwner stays `kind: human` with an optional display-only label; no Principal ID is added or inferred, and assignment/reassignment semantics are deferred to a separate feature and ADR. This does not block the initial Work API.
+- **Owner:** Ricardo Lüders. **Status:** closed on 2026-12-20 under the product owner's standing delegation to resolve remaining architecture decisions without waiting for further approval.
+- **Implementation:** #191/#18 still need their Work API implementation, contract fixtures, persistence, authorization, replay/concurrency tests and acceptance. Closing Q68 is a decision closure, not an implementation or issue-closure claim.
 
 ### Q66. Public Project inspection and unavailable clone responses
 
@@ -251,8 +251,8 @@ Spikes no longer choose technologies; they validate accepted decisions. Each end
 
 - **Question:** how should durable asynchronous events be integrated across products without making an external broker a prerequisite for standalone Runtime?
 - **Existing decisions:** ADR-0016 assigns NATS JetStream to Platform messaging; ADR-0088 separates Runtime Host delivery; ADR-0079 defines durable Runtime outbox and Platform receipts.
-- **Decision:** accept ADR-0106. Event contracts and durability/idempotency/ordering semantics are broker-neutral and outbox/inbox-backed. Platform may continue using NATS for its own infrastructure; standalone Runtime must not require an external broker. Transport selection for each cross-product boundary remains Q76.
-- **Status:** closed by delegated ADR acceptance on 2026-12-20; transport and per-boundary deployment details remain open under Q76.
+- **Decision:** accept ADR-0106. Event contracts and durability/idempotency/ordering semantics are broker-neutral and outbox/inbox-backed. Platform may continue using NATS for its own infrastructure; standalone Runtime must not require an external broker. Q76/ADR-0113 closes transport selection: Platform↔Runtime uses outbound mTLS gRPC; Runtime↔Host retains WebSocket + Protobuf.
+- **Status:** closed by delegated ADR acceptance on 2026-12-20; exact schemas, peer-authentication/bootstrap, credential lifecycle and conformance remain implementation work, not open architecture decisions.
 
 ### Q72. Project journal storage and cursor ownership across Platform/Runtime boundary
 
