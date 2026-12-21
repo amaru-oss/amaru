@@ -55,7 +55,7 @@ These workstreams do not depend on resolving Platform↔Runtime transport or rem
 | Workstream | Required decision/contract gate | What may proceed before the gate |
 |---|---|---|
 | Platform-managed Runtime dispatch and authorization | accepted ADR-0097/0101, ADR-0113 and ADR-0092; Q76 implementation conformance for peer authentication/bootstrap and credential freshness | Platform domain/API design and standalone Runtime work |
-| Runtime result → Platform journal/Evidence | accepted ADR-0098/0099/0100 and accepted ADR-0079/0098/0099/0100; Q73/Q78 remain for the Evidence-specific DTO/field redaction/Step identity/snapshot selection (proposed ADR-0111) and public Event allowlist/mapping | Runtime-local result persistence and standalone artifact/result behavior |
+| Runtime result → Platform journal/Evidence | accepted ADR-0079/0098/0099/0100/0111/0114; Evidence DTO, Step identity mapping, source Event allowlist and Platform projection are decided; field fixtures and conformance remain implementation work | Runtime-local result persistence and standalone artifact/result behavior |
 | Remote Environment Workers in Platform-managed mode | ADR-0082/0094/0095/0096/0113; Q76 implementation conformance for managed Host identity, enrollment, transport and Assignment/Lease | Local embedded Host and container execution |
 | Remote Environment Workers with Platform absent | accepted ADR-0109/0110; Runtime-local mode-bound Assignment authority and local operator-approved enrollment | Standalone local Runtime and local Podman execution |
 | Non-UI plugin execution | accepted ADR-0116; third-party execution deferred until host-function, credential and Event subscription contracts pass | Built-in providers and Runtime core execution |
