@@ -36,6 +36,7 @@ Tracking epic: [Amaru Light #434](https://github.com/amaru-oss/amaru-light/issue
 
 ### R1 — Runtime skeleton and local operator surface
 - Define Rust workspace/process boundaries and configuration model.
+- Select and validate Rust-native SQLite/PostgreSQL migration tooling under #596; Runtime migration history remains private and independent from Platform.
 - Implement local authentication/operator authorization, Runtime API and Runtime Console integration boundary.
 - Define local Project/workspace, Workflow and immutable input snapshot semantics.
 - Implement health, diagnostics, graceful shutdown and standalone packaging.
@@ -66,6 +67,7 @@ Tracking epic: [#589](https://github.com/amaru-oss/amaru/issues/589).
 - Implement Organization/Instance identity, authentication, authorization, Policy, Grants and configuration resolution.
 - Implement Project, Work/WorkPackage, Approval and governance audit write model.
 - Keep Platform persistence and migrations private.
+- Select and validate Rust-native PostgreSQL migration tooling under #595; do not reuse the Go Goose runtime or share migration metadata with Runtime.
 
 ### P2 — Project journal, Evidence and artifacts
 - Implement Platform-owned Project journal and cursor.
