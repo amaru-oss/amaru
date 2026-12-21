@@ -16,7 +16,7 @@ Questions that block or shape decisions are kept here permanently. Resolved ques
 - **Question:** which HTTP APIs are covered by canonical OpenAPI specifications, and how are specifications kept conformant with Rust handlers and TypeScript clients?
 - **Existing decisions:** ADR-0004/0025 require versioned contracts; ADR-0083 assigns schema governance to Contracts. The current OpenAPI 3.1 corpus is not a complete inventory of Platform, Runtime, Brain and Host HTTP surfaces.
 - **Decision:** accept ADR-0105. OpenAPI 3.1 is the canonical, maintained HTTP contract; non-HTTP protocols retain their native schema formats. **Remaining work:** complete each product's route inventory, target API versioning/compatibility policy and Rust/TypeScript conformance automation. This means compatibility between released versions of the new target APIs, not compatibility with unreleased legacy Platform/Brain APIs or a guarantee to preserve Amaru Lite's pre-1.0 API; accepted ADR-0112 governs legacy compatibility.
-- **Owner / next action:** Ricardo Lüders. **Status:** OPEN for route inventory and implementation/conformance; the canonical format decision is accepted.
+- **Decision:** accept ADR-0105. OpenAPI 3.1 is the canonical maintained contract for supported HTTP APIs; non-HTTP protocols retain native schemas. Every product must maintain a route-to-operation inventory and CI conformance guard. **Status:** CLOSED as an architecture decision; inventory and automation are implementation tasks tracked by Contracts epic [#588](https://github.com/amaru-oss/amaru/issues/588).
 
 ### Q83. Desktop and general-purpose CLI delivery scope
 
