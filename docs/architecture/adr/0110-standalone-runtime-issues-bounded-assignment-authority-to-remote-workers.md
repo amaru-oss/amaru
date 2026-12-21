@@ -15,11 +15,11 @@ Accepted ADR-0096 defines mode-specific machine identity and proof-of-possession
 
 Standalone Runtime already has its own local authentication/configuration and single-installation project/workspace context. It must not emulate Organization-wide Platform Policy, invent Platform IDs, or require a Platform-issued Execution Dispatch merely to authorize a local operator's work on an enrolled remote Worker.
 
-This ADR proposes the missing standalone Assignment authority boundary. It does not select the Platform↔Runtime transport or the final Runtime↔Worker TLS/pinning/bootstrap mechanism; those remain under Q76.
+This ADR defines the standalone Assignment authority boundary. It does not select the Platform↔Runtime transport or the final Runtime↔Worker TLS/pinning/bootstrap mechanism; those remain under Q76.
 
 ## Decision
 
-Propose a mode-specific authority model that preserves one Runtime-owned Assignment/Lease lifecycle while keeping Platform-managed and standalone authority distinct.
+Use a mode-specific authority model that preserves one Runtime-owned Assignment/Lease lifecycle while keeping Platform-managed and standalone authority distinct.
 
 ### 1. Authority source is explicit and mode-bound
 
