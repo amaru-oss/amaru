@@ -2,13 +2,15 @@
 
 Status: **proposed execution plan**. This document translates the reconciled architecture and open ADRs into implementation order. It does not mark proposed ADRs accepted or claim that target capabilities already exist.
 
-## 1. Product baseline to preserve
+## 1. Product baseline and rewrite policy
 
-The first implementation baseline is the existing Amaru Light product evolving into Amaru Runtime. Runtime remains independently useful; Platform, Brain and remote Environment Workers are optional integrations/capacity, not prerequisites for local execution.
+The target architecture is a greenfield product design, not a compatibility port of the current Go implementation. Platform and Brain are unreleased products and are being rewritten; their existing code, APIs, schemas and repository layout are reference material only. Amaru Lite is pre-1.0 (targeting 0.2.0): preserve valuable workflows where practical, but compatibility is best-effort and breaking changes are explicitly allowed. See accepted ADR-0112.
 
-- **Runtime repository:** `amaru-oss/amaru-light`. Preserve the existing daemon/API, Runtime Console/WebUI, local configuration/authentication, project/workspace context, ticket intake and lifecycle, Forge/Git/PR operations, workflows, agent sessions/drivers, checks, operational state and recovery behavior.
-- **Platform repository:** `amaru-oss/amaru`. Platform is an independently deployable Rust service with its own API and frontend for organizational authority, governance and optional fleet management. It does not absorb Runtime's scheduler, execution state machine, Host sessions or Console.
-- **Brain:** separate product and repository; advisory intelligence only. It cannot authorize or execute.
+- **Runtime / Amaru Lite:** retain the product's standalone value and use its daemon, Console/WebUI, local configuration/authentication, project/workspace context, ticket intake, Forge/Git/PR operations, workflows, agent sessions/drivers, checks, operational state and recovery behavior as discovery evidence. For each capability choose preserve, adapt, replace, defer or remove; do not assume preservation.
+- **Platform:** independently deployable service with its own API and frontend for organizational authority, governance and optional fleet management. The current Go Platform implementation and repository are not compatibility constraints; rebuild from target ADRs and contracts. Platform does not absorb Runtime's scheduler, execution state machine, Host sessions or Console.
+- **Brain:** separate advisory product; it cannot authorize or execute. Rebuild without legacy API, data or repository compatibility obligations.
+- **Repository topology:** the current Amaru repository may remain the ADR/contracts/reference home during the transition, but target implementations may use new or reorganized repositories. No repository continuity requirement exists.
+- **Compatibility:** no backward-compatibility promise exists for unreleased Platform/Brain. Lite is pre-1.0; minimize unnecessary breakage, but API, configuration, CLI, schema and data changes are permitted. Migration tools are explicit product choices, not automatic obligations.
 - **Runtime Console:** remains in amaru-light. Platform UI is a separate enterprise/cross-Runtime interface.
 - **Deployment forms:** standalone, headless and Runtime Console are forms of the same Runtime product. Platform-managed operation is an optional integration mode, not a synonym for headless.
 - **Multiple Runtime instances:** may exist independently without Platform and remain isolated. Platform may govern a fleet but does not merge their execution state.
@@ -33,16 +35,16 @@ The first implementation baseline is the existing Amaru Light product evolving i
 - Web remains TypeScript, React, shadcn/ui and Tailwind CSS.
 - Deferring Tauri desktop and a general-purpose CLI is proposed under ADR-0107; neither is a current implementation prerequisite until that product-scope decision is accepted.
 - Every supported HTTP API has a maintained, versioned OpenAPI specification. Non-HTTP contracts use canonical JSON Schema, Protobuf, event-envelope or protocol definitions as appropriate.
-- Existing Go implementation and validators are migration/behavioral evidence, not the target backend. Current Go contract checks are transitional and do not satisfy future Rust conformance.
+- Existing Go implementation and validators are historical evidence, not the target backend or compatibility specification. Rewrite plans conform to target ADRs/contracts; legacy parity is required only for Lite behaviors explicitly selected for continuity.
 - Contracts remain language-neutral and are validated by shared fixtures and Rust/TypeScript conformance suites.
 
 ## 4. Work that can start without Platform integration
 
 These workstreams do not depend on resolving Platform↔Runtime transport or remote Worker trust:
 
-1. Inventory Amaru Light behavior, APIs, configuration, SQLite schema/migrations, container lifecycle, recovery and acceptance tests.
-2. Define the Runtime Rust workspace and internal module boundaries without importing Platform authority into Runtime.
-3. Port the standalone Runtime persistence path while preserving SQLite behavior and data compatibility; add PostgreSQL only as an optional adapter under accepted ADR-0108.
+1. Inventory Amaru Lite behavior, APIs, configuration, SQLite data/schema, container lifecycle, recovery and acceptance tests to support explicit preserve/adapt/replace/defer/remove decisions—not to create a blanket compatibility obligation.
+2. Define the Runtime implementation workspace and internal module boundaries without importing Platform authority into Runtime, after the language decision is resolved.
+3. Implement the standalone Runtime persistence contract with SQLite first-class and PostgreSQL optional under ADR-0108. Do not assume legacy Lite schema or in-place data compatibility; scope any import/conversion utility separately.
 4. Move the current agent CLI child-process path to a provider abstraction for per-Assignment containers, Podman-first and Docker-compatible; reconcile the existing `bot/src/runtime.rs` provider code and validate cancellation/crash cleanup.
 5. Route local work through the Runtime-owned execution lifecycle/Assignment model without requiring a separately deployed Worker.
 6. Maintain the TypeScript/React Runtime Console and preserve the existing Runtime API; inventory and version HTTP contracts with OpenAPI.
@@ -73,9 +75,9 @@ These workstreams do not depend on resolving Platform↔Runtime transport or rem
 
 ### Phase B — Standalone Runtime baseline
 
-- Produce a current Amaru Light behavior/data/API compatibility inventory before implementation, classifying each capability as preserve, adapt or explicitly defer. Use the existing [Light architecture overview](https://github.com/amaru-oss/amaru-light/blob/main/docs/architecture.md) and [configuration architecture](https://github.com/amaru-oss/amaru-light/blob/main/docs/configuration-architecture.md) as source material, not as a completed inventory: they describe components/lifecycle and settings ownership, but do not consolidate every public API route, SQLite table/migration, persisted setting, state transition, compatibility promise and acceptance test. [Light #431](https://github.com/amaru-oss/amaru-light/issues/431) covers the Runtime-versus-agent-driver naming/compatibility concern, not the full product migration inventory. `LEGACY_CAPABILITY_MAPPING.md` is an ownership mapping, not a substitute for this detailed Light inventory.
+- Produce a current Amaru Lite behavior/data/API discovery inventory before implementation, classifying each capability as preserve, adapt, replace, defer or remove. Under accepted ADR-0112 this inventory is a decision aid, not a compatibility promise. Use the existing [Light architecture overview](https://github.com/amaru-oss/amaru-light/blob/main/docs/architecture.md) and [configuration architecture](https://github.com/amaru-oss/amaru-light/blob/main/docs/configuration-architecture.md) as source material, not as a completed inventory: they describe components/lifecycle and settings ownership, but do not consolidate every public API route, SQLite table/migration, persisted setting, state transition, compatibility promise and acceptance test. [Light #431](https://github.com/amaru-oss/amaru-light/issues/431) covers the Runtime-versus-agent-driver naming/compatibility concern, not the full product migration inventory. `LEGACY_CAPABILITY_MAPPING.md` is an ownership mapping, not a substitute for this detailed Light inventory.
 - Port the inventoried Light behavior into the selected Runtime implementation language only after the cross-ecosystem language decision in ADR-0104 is accepted; ADR-0084's Rust decision is Platform-specific and does not decide Runtime's language.
-- Preserve SQLite persistence, local authentication/configuration, ticket/workspace/Forge lifecycle and Runtime Console.
+- Keep SQLite as a first-class persistence backend and preserve valuable standalone workflows, local authentication/configuration, ticket/workspace/Forge lifecycle and Runtime Console where selected; do not promise legacy schema/data/API compatibility.
 - Migrate local agent/command execution to per-Assignment containers, with Podman preferred and Docker supported; the current CLI child-process path is not yet container-isolated.
 - Establish the local Execution Host/provider abstraction and shared lifecycle tests without requiring remote Workers.
 
