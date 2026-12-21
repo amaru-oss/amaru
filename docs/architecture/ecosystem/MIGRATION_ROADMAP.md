@@ -29,7 +29,7 @@ Exit gate:
 
 ### Phase 1 — Architecture decisions
 
-**Goal:** establish accepted authority boundaries and testable architecture constraints. The core Platform/Runtime authority decisions and ADRs 0096–0103, 0105–0106 and 0108–0109 are accepted. ADR-0104 (cross-ecosystem Rust), ADR-0107 (desktop/CLI scope) and ADR-0110 (standalone Worker Assignment authority) remain proposals. Detailed wire contracts and implementation verification remain later gates.
+**Goal:** establish accepted authority boundaries and testable architecture constraints. The core Platform/Runtime authority decisions and ADRs 0096–0106, 0108–0118 are accepted. Detailed schemas, security fixtures and conformance remain implementation gates. Detailed wire contracts and implementation verification remain later gates.
 
 The authority decisions for this phase are accepted and indexed:
 1. Product topology and deployment/co-location (ADR-0077).
@@ -293,15 +293,15 @@ Do not copy the old Go package tree mechanically. Re-derive bounded contexts and
 
 ## 7. Target implementation and interface-contract baseline
 
-ADR-0108 is accepted: SQLite is the first-class Runtime backend and PostgreSQL is an optional operator-selected substitute. Before persistence implementation is finalized, validate both adapters against the same durability/recovery conformance suite. Do not force migration of existing SQLite-backed Amaru Light installations.
+ADR-0108 is accepted: SQLite is the first-class Runtime backend and PostgreSQL is an optional operator-selected substitute. Before persistence implementation is finalized, validate both adapters against the same durability/recovery conformance suite. Do not force migration of existing SQLite-backed Amaru Light installations; legacy schema/data compatibility is not guaranteed under ADR-0112.
 
 
-This section separates accepted technology/contract decisions from proposals. ADR-0105 (OpenAPI 3.1 for HTTP) and ADR-0106 (broker-neutral outbox/inbox event integration) are accepted. ADR-0104 (cross-ecosystem Rust backend) and ADR-0107 (desktop/general-purpose CLI deferral) remain proposed. Nothing here collapses product ownership or authorizes an un-gated rewrite.
+This section separates accepted technology/contract decisions from proposals. ADR-0105 (OpenAPI 3.1 for HTTP) and ADR-0106 (broker-neutral outbox/inbox event integration) are accepted. ADR-0104 (cross-ecosystem Rust backend) and ADR-0107 (desktop/general-purpose CLI deferral) are accepted. Nothing here collapses product ownership or authorizes an un-gated rewrite.
 
 ### Backend implementation and migration
 
 - Implement Platform in Rust under accepted ADR-0084, preserving its modular-monolith boundary.
-- Reimplementing Runtime, Brain and Environment Host backends in Rust is proposed under ADR-0104 and must not be treated as an accepted language constraint until that ADR is approved. Their product boundaries and private persistence remain independent regardless of language.
+- Reimplement Runtime, Brain and Environment Host backends in Rust under accepted ADR-0104. Their product boundaries and private persistence remain independent.
 - Treat Go code as behavioral/domain reference and migration evidence. Re-derive module boundaries from target product responsibilities; do not mechanically port Go packages.
 - Migrate incrementally by capability. Each replacement must pass shared contract fixtures, semantic behavior tests, persistence/recovery tests and API/event compatibility checks before the old implementation is retired.
 - Keep language-neutral contract sources and fixtures. Rust is an implementation language, not the contract format.
@@ -310,7 +310,7 @@ This section separates accepted technology/contract decisions from proposals. AD
 
 - Keep the existing TypeScript/React web application with shadcn/ui and Tailwind CSS.
 - Runtime Console remains part of Runtime/Amaru Light and continues to work independently of Platform.
-- ADR-0107 proposes deferring a Tauri desktop shell and general-purpose CLI client until concrete workflows and delivery requirements are approved; this remains a product-scope proposal. Do not remove lifecycle/administrative commands needed by current deployment forms.
+- ADR-0107 defers Tauri desktop and general-purpose CLI client surfaces; this is accepted scope. Do not remove lifecycle/administrative commands needed by current deployment forms.
 
 ### API and event contracts
 
@@ -328,3 +328,4 @@ This section separates accepted technology/contract decisions from proposals. AD
 - Event delivery/replay semantics are tested independently of a specific broker.
 - Runtime standalone starts and executes work without Platform, Brain or an external message broker.
 - Desktop and general-purpose CLI deferral remains subject to acceptance of ADR-0107.
+\n\n## 8. Service-isolated delivery plan\n\nUse [SERVICE_IMPLEMENTATION_MILESTONES.md](SERVICE_IMPLEMENTATION_MILESTONES.md) as the execution plan. It defines independent workstreams and exit gates for Contracts, Runtime, Platform, Brain, Environment Host and Experience, followed by explicit integration milestones. The service backlogs must remain isolated; cross-service dependencies are represented as contract/integration gates, not shared implementation tasks.\n
