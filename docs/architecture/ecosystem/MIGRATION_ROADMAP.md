@@ -99,20 +99,20 @@ Initial contract families, in dependency order:
 - Principal and Organization scope.
 - Platform-issued Authorization Context, Policy/Grant/Approval references and Runtime trust projection, signed with JCS/Ed25519 and backed by revocable issuance records (ADR-0092).
 - Runtime registration identity, Host trust projection and ordered trust revocation under ADR-0095. Signed snapshot/change envelopes and Runtime/Host/key/revocation record schemas now exist; machine key records include the Ed25519 public key and its fingerprint. Mode-specific machine-identity enrollment and proof-of-possession semantics are accepted under ADR-0096; transport/peer authentication, wire schemas and numeric freshness/offline policy remain Contracts/operational implementation work under Q76.
-- Plugin package manifest/trust, desired-state activation, per-component authority, per-plugin-instance workload identity distinct from the per-Organization supervisor process identity, and authorized event subscription.
+- Post-foundation only under ADR-0116: plugin package activation, per-component authority, per-plugin-instance workload identity, host-function and authorized Event subscription contracts. These do not block Contracts M0 or service foundation releases.
 - Immutable Execution Configuration Snapshot, scope provenance, digest, secret references and Execution Dispatch binding (ADR-0090/0093).
 - Unified Execution Dispatch for Workflow and direct single-Step plans, optional Work version/dependency eligibility, immutable Workflow/Input snapshots and Artifact Read Grants (ADR-0093).
 - Execution Dispatch, accepted Runtime Result Report, Runtime outbox identity, Platform Ingestion Receipt and Artifact Upload Grant are now schema-defined; conformance must prove durable Artifact/Evidence capture acknowledgement.
 - Platform-managed Host enrollment/handshake and trust projection; Assignment, Lease, heartbeat, cancellation, fencing and Result acknowledgement. Standalone Worker enrollment/trust and the Runtime-local Assignment authority model are accepted under ADR-0096/0109/0110. The current v2 Assignment remains managed-mode-only; a separately discriminated standalone authority variant must be encoded and validated under Q76, which still requires wire encoding and transport/peer-authentication/credential conformance.
 - Approval gate/decision reference bound to exact occurrence and Evidence digest.
-- Delivery Loop enable/control commands, policy snapshot, phase/report, side-effect identity and governance ledger references.
-- Governance audit references, Runtime operational events, Project journal ingestion, correlation, source ordering and Project cursor/watermark.
+- Post-foundation only: Delivery Loop enable/control commands, policy snapshot, phase/report, side-effect identity and governance ledger references (ADR-0117).
+- Governance audit capture references remain Platform-private in the foundation; public read/export and retention contracts are deferred under ADR-0115. Runtime operational Events, Project journal ingestion, correlation, source ordering and Project cursor/watermark remain foundation contracts.
 - Provider invocation/negotiation, Usage measurement and Artifact reference contracts.
 
 Exit gate:
 - Every cross-product flow has a versioned envelope with explicit issuer, audience, subject/scope, expiry/revocation, idempotency identity, replay behavior and stable failure semantics.
 - Schemas have positive, negative and compatibility fixtures. Fixtures isolate the intended invalid condition rather than relying on validator error ordering.
-- Semantic conformance tests cover JCS/Ed25519 verification, key/fingerprint binding, challenge-purpose separation, trust freshness/revocation, dispatch audience and one-time consumption, Worker v2 Assignment Host/audience equality, repeated identity/digest binding, Authorization expiry ≤ Lease expiry, Project restrictions, Capability/resource attenuation and no-v1-downgrade, report/receipt replay, per-Execution Event ordering, Project cursor mapping, Artifact durability, Evidence capture, plugin-host identity/host-function/event-subscription semantics, Delivery Loop command/ack/report replay and Governance Audit read/retention.
+- Foundation semantic conformance tests cover JCS/Ed25519 verification, key/fingerprint binding, challenge-purpose separation, trust freshness/revocation, dispatch audience and one-time consumption, Worker Assignment Host/audience equality, repeated identity/digest binding, Authorization expiry ≤ Lease expiry, Project restrictions, Capability/resource attenuation and no-v1-downgrade, report/receipt replay, per-Execution Event ordering, Project cursor mapping, Artifact durability, Evidence capture and privacy-safe source Event projection. Plugin-host execution, Delivery Loop command/ack/report replay and public Governance Audit read/retention are explicitly excluded from the foundation gate and require their own post-foundation milestones under ADR-0116/0117/0115.
 - Unknown-field, unknown-version and compatibility behavior is explicit; the migration validator and selected implementation-language consumers validate the same shared fixtures.
 - Engine-specific workflows that require authored binary asset hydration/write-back are gated by Q70; code-only workflows may proceed with explicit Git source revisions and immutable declared inputs, but must not invent an Asset Library, edit-lock or write-back policy.
 - Q72, Q74, Q75, Q77, Q84 and Q89 are closed architecture decisions. Remaining work is implementation/conformance, not unresolved ownership: Evidence DTO/redaction/Step identity/snapshot selection (Q73; ADR-0111); source Event allowlist and source-to-public projection (Q78; ADR-0114); exact wire schemas, peer/bootstrap, credential lifecycle and conformance for the accepted transport and Assignment authority decisions (Q76; ADR-0029/0110/0113); plugin-host identity/contract design (Q79; ADR-0103), with third-party plugin execution deferred by ADR-0116; Delivery Loop command/report contracts deferred beyond foundation by ADR-0117 (Q80); Governance Audit public read/export and retention contract deferred by ADR-0115 (Q81); Experience UI plugin activation/API authority remains gated and is not a foundation prerequisite (Q82; ADR-0102/0116); OpenAPI route inventory/conformance (Q85); and Rust implementation under ADR-0104 (Q86). Local standalone execution, standalone remote Worker execution and Platform-managed remote Worker execution remain separate validation targets.
@@ -130,7 +130,7 @@ Recommended first vertical slice:
 5. Policy and Grant evaluation as a pure deterministic domain function.
 6. Bounded authorization context and immutable Execution Configuration Snapshot issuance.
 7. Approval authority and immutable decision records.
-8. Governance audit records and authorized read model.
+8. Governance audit records and narrowly authorized internal inspection; no public read/export contract in the foundation (ADR-0115).
 
 Implementation guidance:
 - Start with a small Rust workspace; create crates only for real dependency boundaries.
@@ -168,7 +168,7 @@ Actions:
 - In Platform-managed mode, implement the Platform-captured Evidence snapshot/read contract with immutable report/attempt identity, field allowlisting/redaction, explicit completeness and blob availability; Evidence reads must not query live Runtime state. Standalone mode uses Runtime's local result/artifact behavior and does not require Platform Evidence capture.
 - Keep non-UI third-party plugin execution, plugin-host identity/host-function/event-subscription contracts and lifecycle reports outside the foundation release under ADR-0116; preserve the accepted ownership boundary in ADR-0089 without making plugin execution a Runtime foundation dependency.
 - Keep Delivery Loop command/ack/report work under ADR-0117 and public Governance Audit read/export/retention under ADR-0115 as post-foundation capabilities. Foundation Platform work may persist governance audit records and support narrowly authorized internal inspection, but must not advertise a public audit export contract.
-- Supervise non-UI plugin components and plugin-host processes under ADR-0089; Platform retains package trust and desired-state authority.
+- Do not supervise or execute third-party non-UI plugin components in the foundation; retain Platform package trust/desired-state ownership and defer execution until ADR-0116's host-authority, identity, sandbox and revocation gates pass.
 - Preserve crash, idempotency, fencing and no-unsafe-replay invariants across Runtime and Platform boundaries.
 
 Exit gate:
@@ -180,9 +180,9 @@ Exit gate:
 - Report-stream and per-Execution Event sequences are independently validated; Project cursors are Platform-assigned; unknown/unmapped Runtime Events cannot be blindly published.
 - In Platform-managed mode, Artifact bytes are verified and durable before Platform acknowledges their metadata capture.
 - Evidence reads use versioned Platform-captured snapshots only, preserve per-Execution `seq`, redact unapproved raw inputs, distinguish pending/incomplete capture from terminal Execution state and report blob availability separately.
-- Plugin-instance identities are distinct from both the per-Organization plugin-host supervisor process and Runtime/Execution Host identities; plugin host functions and Project Event subscriptions are bounded, versioned, replay-safe and cannot mutate Platform authority directly.
-- Delivery Loop commands distinguish requested from applied state and replay idempotently; Platform's ledger remains the governance authority while Runtime owns operational phases.
-- Governance Audit reads are separately authorized, retention-bounded and integrity-preserving; they are not substituted by Project Events or Runtime telemetry.
+- Third-party plugin identity, host-function and Project Event subscription conformance is a post-foundation release gate under ADR-0116; it is not a Runtime foundation exit criterion.
+- Delivery Loop requested/applied-state semantics and replay conformance are deferred to the dedicated post-foundation milestone under ADR-0117.
+- Foundation requires Platform-owned append-only governance audit capture and narrowly authorized internal inspection only. Public Governance Audit read/export and its retention/tamper-evidence contract remain deferred under ADR-0115.
 - Platform unavailability, Policy revocation and Runtime restart have explicit tested behavior within bounded freshness/offline rules.
 - Runtime result acceptance, Platform Evidence capture and Platform Work acceptance remain distinct; Evidence is not itself authority or human acceptance.
 
@@ -199,7 +199,7 @@ Exit gate:
 - Disabling Brain does not break authorization or execution.
 - Replacing Experience does not move authoritative state.
 - Human Approval and audit remain available through supported APIs.
-- UI plugins load only from Platform-authorized immutable package digests, receive component-scoped API authority and are isolated consistently in Web and Desktop; revocation/disablement prevents stale sessions from consequential API access (Q82).
+- Third-party UI plugin activation is not a foundation exit criterion. Before any later enablement, immutable package digests, component-scoped API authority, Web/Desktop isolation and revocation must pass the ADR-0116/Q82 conformance gate.
 
 ### Phase 7 — Repository and release separation
 
@@ -279,10 +279,10 @@ Do not copy the old Go package tree mechanically. Re-derive bounded contexts and
 1. Treat ADR-0077 (product topology) and ADR-0078 (Platform–Runtime authorization context) as accepted; resolve only their explicitly deferred protocol and operational parameters in Contracts.
 2. Treat ADR-0079 (cross-product result/Evidence/Event handoff) as accepted; define its versioned report, receipt and Event envelopes in Contracts.
 3. Treat ADR-0080 (Approval authority and Runtime execution gates) as accepted; define its versioned request and signed decision references in Contracts.
-4. Treat Project/Work ownership and immutable Workflow snapshot semantics as accepted in ADR-0081, and unified Execution Dispatch as accepted in ADR-0093. The dispatch and snapshot schemas now exist; continue with Delivery Loop contracts and semantic conformance.
+4. Treat Project/Work ownership and immutable Workflow snapshot semantics as accepted in ADR-0081, and unified Execution Dispatch as accepted in ADR-0093. The dispatch and snapshot schemas now exist. Delivery Loop contracts are post-foundation under ADR-0117 and must not block M0 or service foundations.
 5. Treat Host/Assignment/Lease ownership as accepted in ADR-0082 and Contracts governance as accepted in ADR-0083. ADR-0094 accepts Worker v2 as the scope-complete major; its Assignment/Lease and attenuated authorization schemas, plus Approval request/decision references, now exist. Runtime must not downgrade Platform-dispatched work to v1.
 6. Treat Rust Platform architecture constraints as accepted in ADR-0084. Select frameworks, database adapter and migration tooling only through focused evidence-based decisions.
-7. Treat supervised Delivery Loop ownership and behavior as accepted in ADR-0085; define its contracts and Amaru-owned verification before implementation.
+7. Treat supervised Delivery Loop ownership and behavior as accepted in ADR-0085, but defer its contracts and implementation to the post-foundation milestone under ADR-0117.
 8. Treat event/audit ownership as accepted in ADR-0086; define event envelopes, retention and tamper-evidence decisions where required.
 9. Use SERVICE_IMPLEMENTATION_MILESTONES.md and the service-owned Epics as the implementation plan: Contracts M0 first for shared boundaries; Runtime R1 may begin its local skeleton in parallel; Platform P1, Brain B1, Host H1 and Experience E1 follow their documented M0 dependencies. Runtime R2–R4, Platform P2–P3, Brain B2–B3 and Host H2–H3 advance independently; integration I1–I5 is explicit and later. Do not create a shared cross-service implementation backlog or make optional capabilities foundation prerequisites.
 
