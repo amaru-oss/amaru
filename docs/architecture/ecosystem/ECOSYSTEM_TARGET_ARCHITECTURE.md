@@ -224,7 +224,7 @@ Start with explicit modules and ports. Separate services and repositories only w
 The earlier product-boundary questions are resolved by accepted ADR-0077–0109. The remaining work is narrower and tracked in [OPEN_QUESTIONS](../OPEN_QUESTIONS.md):
 
 1. **Q73 — Evidence projection:** field allowlist, redaction, Step identity mapping and immutable snapshot selection.
-2. **Q76 — Transport and peer authentication:** Platform↔Runtime transport, Runtime server identity/bootstrap, standalone Worker authority wire shape and credential freshness. ADR-0110 is a proposal, not an accepted contract.
+2. **Q76 — Transport and peer authentication:** Platform↔Runtime transport, Runtime/Host peer identity and bootstrap, enrollment handshake, credential lifecycle/freshness, and exact wire encoding/conformance for the standalone authority model accepted by ADR-0110.
 3. **Q78 — Public Event projection:** mapping allowlisted Runtime source facts into Platform Project Events without leaking raw execution inputs.
 4. **Q79–Q82 — Optional plugin and governance integrations:** non-UI plugin identity/contracts, Delivery Loop control/report, Governance Audit reads/retention, and UI plugin activation/sandbox/API sessions.
 5. **Q83 — Client delivery scope:** whether Tauri desktop and a general-purpose CLI are current deliverables or future options (proposed ADR-0107).
