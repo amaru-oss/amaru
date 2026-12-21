@@ -1,6 +1,6 @@
 ---
 title: Standalone Runtime issues bounded Assignment authority to remote Workers
-status: proposed
+status: accepted
 date: 2026-12-20
 ---
 
@@ -93,4 +93,4 @@ The exact field names and serialization are Contracts work. The schema must make
 
 ## Approval
 
-Proposed by: ChatGPT. Pending review under the delegated architecture process. This ADR does not authorize implementation or select the transport/cryptographic wire details reserved for Q76.
+Accepted by: Ricardo Lüders on 2026-12-21 under the delegated architecture process. The authority boundary is settled; exact Protobuf fields, transport, peer authentication and credential lifecycle remain governed by ADR-0113 and contract implementation.
