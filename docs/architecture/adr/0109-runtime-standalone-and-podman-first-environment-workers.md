@@ -11,7 +11,7 @@ deciders: Ricardo Lüders
 
 Accepted ADR-0077 establishes Platform, Runtime, Brain, Experience and Contracts as distinct product responsibilities. Accepted ADR-0082 assigns live Execution Host coordination, Assignments and Leases to Runtime while Platform retains administrative enrollment and trust.
 
-The Amaru Light product baseline must remain intact as Runtime evolves. The existing product is a standalone daemon with its own API, Console/WebUI and local execution capability. Today, the agent driver starts CLI child processes through src/process.rs; the repository also has Podman/Docker provider code in bot/src/runtime.rs and a bot runner that can run a whole daemon/bot image. Per-assignment container execution is therefore a target migration, not a claim about the current agent-turn path. The target makes containerized task execution the default, with Podman preferred and Docker supported. The distributed-execution work in Amaru Light #270 adds optional remote capacity to that same target; it must not replace local execution or make a remote Worker a prerequisite.
+Amaru Lite is a pre-1.0 product and its useful workflows inform Runtime design, but accepted ADR-0112 makes continuity best-effort: breaking APIs, configuration, persisted data and internal contracts are allowed. Runtime's standalone value and Podman-first execution are target requirements, not a requirement to preserve every Lite implementation detail. The existing product is a standalone daemon with its own API, Console/WebUI and local execution capability. Today, the agent driver starts CLI child processes through src/process.rs; the repository also has Podman/Docker provider code in bot/src/runtime.rs and a bot runner that can run a whole daemon/bot image. Per-assignment container execution is therefore a target migration, not a claim about the current agent-turn path. The target makes containerized task execution the default, with Podman preferred and Docker supported. The distributed-execution work in Amaru Light #270 adds optional remote capacity to that same target; it must not replace local execution or make a remote Worker a prerequisite.
 
 The topology also needs to distinguish two independent scaling dimensions:
 - Platform may govern a fleet of multiple independent Runtime instances.
@@ -25,9 +25,9 @@ The accepted design is:
 
 ### 1. Runtime is independently operable
 
-- Initial repository ownership remains explicit: Platform continues in the Amaru repository, Runtime continues in amaru-light, and Brain remains its own product/repository. Runtime Console/WebUI stays in amaru-light; it is not moved into Platform or Brain.
-- Runtime remains a first-class, independently deployable service with its own API and optional Runtime Console/WebUI.
-- Runtime can start, execute work, persist state and be operated without Platform, Brain, Contracts service, or Environment Workers.
+- Product boundaries are independent of repository layout. Existing repositories may remain useful reference/documentation locations, but ADR-0112 allows new or reorganized repositories for rewritten products. Runtime Console/WebUI remains part of the Runtime product boundary; its repository placement is not a compatibility requirement.
+- Runtime remains a first-class, independently deployable service with its own target API and optional Runtime Console/WebUI; legacy API compatibility is not guaranteed.
+- Runtime can start, execute work, persist state and be operated without Platform, Brain, Contracts service, or Environment Workers. Its target data model and APIs may break from Amaru Lite before 1.0.
 - Standalone, headless and Runtime Console are deployment/operation forms of the same Runtime product, not separate products.
 - The Runtime Console remains owned and shipped with Runtime. Platform has its own separate API and frontend for cross-Runtime governance and fleet management; it does not replace or proxy every Runtime-local operation.
 - Multiple Runtime instances may run without Platform. They remain independent, isolated and separately administered; no federation, shared scheduler or common execution state is implied.
