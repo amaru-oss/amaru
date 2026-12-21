@@ -57,18 +57,18 @@ These workstreams do not depend on resolving Platform↔Runtime transport or rem
 | Platform-managed Runtime dispatch and authorization | accepted ADR-0097/0101 and ADR-0078/0092/0093/0095; Q76 for peer authentication, transport and credential freshness | Platform domain/API design and standalone Runtime work |
 | Runtime result → Platform journal/Evidence | accepted ADR-0098/0099/0100 and accepted ADR-0079/0098/0099/0100; Q73/Q78 remain for the Evidence-specific DTO/field redaction/Step identity/snapshot selection (proposed ADR-0111) and public Event allowlist/mapping | Runtime-local result persistence and standalone artifact/result behavior |
 | Remote Environment Workers in Platform-managed mode | ADR-0082/0094/0095; Q76; managed Host identity, enrollment, transport, Assignment/Lease conformance | Local embedded Host and container execution |
-| Remote Environment Workers with Platform absent | accepted ADR-0109 / closed Q89; proposed ADR-0110; local operator-approved enrollment, bounded Worker identity, revocation and Runtime-local Assignment authority (Q76) | Standalone local Runtime and local Podman execution |
-| Non-UI plugin execution | accepted ADR-0103 and Q79; desired-state, per-instance identity, host-function and Event subscription contracts | Runtime Provider/plugin architecture that does not expose unapproved cross-product authority |
-| Delivery Loop | ADR-0085 and Q80; Work opt-in, command/ack/report and recovery contracts | Core Runtime workflow/scheduler and Platform Work/Policy foundations |
-| Governance Audit API/read/export | ADR-0086 and Q81; retention, integrity, cursor, access control and audit-of-audit | Internal audit record model, without exposing an unapproved public read contract |
-| UI plugin loading | accepted ADR-0102 and Q82; immutable activation, sandbox/CSP and scoped API session | Core Web/Console UI and public APIs |
+| Remote Environment Workers with Platform absent | accepted ADR-0109/0110; Runtime-local mode-bound Assignment authority and local operator-approved enrollment | Standalone local Runtime and local Podman execution |
+| Non-UI plugin execution | accepted ADR-0116; third-party execution deferred until host-function, credential and Event subscription contracts pass | Built-in providers and Runtime core execution |
+| Delivery Loop | accepted ADR-0117; post-foundation capability with Platform governance and Runtime controller ownership | Core Work/Execution dispatch and report handoff |
+| Governance Audit API/read/export | accepted ADR-0115; public read/export deferred pending retention and tamper-evidence contract | Platform append-only audit capture and internal inspection |
+| UI plugin loading | accepted ADR-0102/0116; third-party components deferred pending activation/session, sandbox/CSP and revocation conformance | First-party Web/Console components |
 
 ## 6. Recommended implementation sequence
 
 ### Phase A — Architecture and contract freeze
 
 - Treat ADR-0097–0103, ADR-0105–0106 and ADR-0108–0109 as accepted architecture decisions, alongside the accepted ADR-0077–0095 baseline. ADR-0109 partially amends ADR-0095 for standalone Worker trust authority; managed-mode Platform trust remains unchanged.
-- ADR-0104, ADR-0107, ADR-0110 and ADR-0111 remain proposed. ADR-0111 must be reviewed before changing the Evidence DTO or exposing additional captured text. Amend accepted decisions only through explicit successor ADRs.
+- ADR-0104, ADR-0107 and ADR-0110–0118 are accepted. Amend accepted decisions only through explicit successor ADRs; their schemas and conformance fixtures remain implementation work.
 - Finalize the standalone versus Platform-managed mode distinction in APIs and contract docs.
 - Implement accepted ADR-0109's Q89 decision: standalone Runtime is the local trust authority for operator-approved remote Worker enrollment, bounded Worker identity, authorization and revocation.
 - ADRs 0110–0118 now settle standalone Worker authority, redacted Evidence, Platform↔Runtime transport, source Event projection, and deferred advanced capabilities. Their schemas/fixtures remain implementation work. Q85 remains open only for route inventory and conformance execution. See SERVICE_IMPLEMENTATION_MILESTONES.md for service-isolated delivery.
