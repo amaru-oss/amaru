@@ -9,7 +9,7 @@ deciders: Ricardo Lüders
 
 ## Status and scope
 
-This ADR is **proposed**, not accepted. It narrows Q73 and is intended to prevent the accepted Evidence read boundary from accidentally exposing fields merely because they are present in a general-purpose Execution API schema. It authorizes no schema release or implementation.
+This ADR is **accepted**. It settles the Evidence disclosure and Step identity policy under Q73. Schema changes and conformance implementation must follow this decision and do not authorize exposing fields beyond the allowlist.
 
 ## Context
 
@@ -26,7 +26,7 @@ These fields may contain user-authored prompts, substituted Step inputs, generat
 
 There is a second identity gap. Runtime source Events identify a Step using `stepExecutionId`, while the public Evidence Event exposes `stepId`. The current Execution snapshot's public Step representation has `stepId`, but does not carry an explicit mapping from the source Step Execution identity to that Workflow Step identity. Mapping by array position, name, resource ID or ingestion order would be ambiguous and unsafe.
 
-## Proposed decision
+## Decision
 
 ### 1. Separate source snapshot from public Evidence DTO
 
