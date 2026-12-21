@@ -78,12 +78,12 @@ The package is currently versioned `0.x`. The package version is a maturity/rele
 2. **Worker event ordering:** Worker-local ordinals deduplicate messages; Runtime assigns a report-stream `sourceSequence` and a distinct per-Execution Event `executionSequence`; Platform assigns the Project journal cursor only after ingestion. Evidence maps the per-Execution sequence to its public `seq` without renumbering.
 3. **Worker Assignment authority:** the current Protobuf Assignment lacks an explicit Project reference and bounded authorization envelope required by ADR-0078/0082. Grant identifiers alone are not an authorization context.
 4. **Usage attribution:** protocol documentation/comments state that Runtime attaches Execution/Step/attempt identity; Platform owns the durable Usage record and capture.
-5. **Delivery Loop:** the ledger GET and schemas exist, but WorkPackage/UpdateWorkPackage reject the `deliveryLoop` property and no enable/control write operations are declared. The `restartRecoveries` description and `DeliveryLoopLedger` authority description now state: the ledger is a Platform governance projection, Work Items remain Platform-authoritative, Executions remain Runtime-authoritative, and recovery counts Runtime controller restarts bounded by Platform Policy. See ADR-0085.
+5. **Delivery Loop:** the ledger GET and schemas exist, but WorkPackage/UpdateWorkPackage reject the `deliveryLoop` property and no enable/control write operations are declared. The `restartRecoveries` description and `DeliveryLoopLedger` authority description now state: the ledger is a Platform governance projection, Work Items remain Platform-authoritative, Executions remain Runtime-authoritative, and recovery counts Runtime controller restarts bounded by Platform Policy. See ADR-0085 for ownership and accepted ADR-0117 for post-foundation sequencing; the Delivery Loop is not a foundation release gate.
 6. **Ownership metadata:** `packages/contracts/README.md` names Contracts as logical owner, with Platform/Runtime retaining semantic approval for their domains.
 7. **Versioning guide:** `CONTRACT_VERSIONING.md` follows ADR-0025/0083, rejects a pre-1.0 wire-breaking exception and documents the existing Buf configuration/baseline.
 8. **Worker protocol guide:** `WORKER_PROTOCOL.md` points to the canonical `.proto` and fixture corpus and does not duplicate the schema excerpt.
 9. **NATS Worker gateway placement:** ADR-0016's Worker-pool queue/gateway placement is partially amended by accepted ADR-0088. Platform NATS remains internal/client-event infrastructure; Runtime owns Host delivery.
-10. **Plugin execution ownership:** accepted ADR-0089 moves non-UI plugin-host supervision to Runtime while Platform retains package trust/Grants and Experience hosts UI.
+10. **Plugin execution ownership:** accepted ADR-0089 assigns non-UI plugin-host supervision to Runtime while Platform retains package trust/Grants and Experience hosts UI; ADR-0116 defers third-party execution until versioned host authority, identity, sandbox and revocation contracts pass.
 11. **Configuration resolution:** accepted ADR-0090 assigns Project/Organization resolution and immutable snapshot creation to Platform; Runtime pins the snapshot and cannot re-resolve ambient configuration.
 
 ## 6. Contract change workflow
@@ -106,7 +106,7 @@ No schema changes are made by this catalog. Trust/authorization, unified Executi
 - Q76-selected transport/peer-authentication conformance, upload/resume protocol and payload-size limits for Result/Receipt/Artifact transfer. Governance Audit schemas/read API (Q81) are deferred under ADR-0115. Trust/authorization, Execution Dispatch/snapshot and result-handoff schemas exist, but cryptographic, cross-envelope digest, source ordering, report/receipt replay, Artifact byte verification and revocation behavior still need semantic conformance tests.
 - Trust/revocation freshness values, offline windows, retry intervals, heartbeat thresholds and concurrency limits.
 - Retention durations, tamper-evident audit storage and telemetry vendor.
-- Plugin desired-state, per-plugin-instance identity, host-function, Event subscription/replay and lifecycle-report contracts (Q79).
+- Plugin desired-state, per-plugin-instance identity, host-function, Event subscription/replay and lifecycle-report contracts (Q79) are deferred under ADR-0116 until the dedicated plugin security/authority gate.
 - Delivery Loop control/ack/report contracts (Q80) are deferred under ADR-0117.
 - Provider sandbox/runtime implementation and new Provider capabilities.
 - Generated SDK changes, schema code generation and CI/release automation beyond the existing package checks.
