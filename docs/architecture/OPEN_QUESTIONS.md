@@ -1,6 +1,6 @@
 # Open Architectural Questions
 
-Questions that block or shape decisions. Each is closed by an ADR ([DECISIONS](DECISIONS.md)) and kept here under "Closed" with the product owner's answer, the decision and a link; questions are never deleted. Headings keep their original text so links stay stable.
+Questions that block or shape decisions are kept here permanently. Resolved questions are marked CLOSED in place and record the accepted ADR/decision; only unresolved decisions remain OPEN. Questions are never deleted. Headings keep their original text so links stay stable.
 
 ## Questions
 
