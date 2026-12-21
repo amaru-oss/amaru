@@ -227,8 +227,8 @@ The earlier product-boundary questions are resolved by accepted ADR-0077–0109.
 2. **Q76 — Transport and peer-authentication conformance:** Platform↔Runtime uses outbound mTLS gRPC under ADR-0113; Runtime↔Host uses WebSocket + Protobuf under ADR-0029. Remaining work is exact peer identity/bootstrap, enrollment handshake, credential lifecycle/freshness and wire encoding/conformance for the standalone authority model accepted by ADR-0110.
 3. **Q78 — Public Event projection:** mapping allowlisted Runtime source facts into Platform Project Events without leaking raw execution inputs.
 4. **Q79–Q82 — Optional plugin and governance integrations:** non-UI plugin identity/contracts, Delivery Loop control/report, Governance Audit reads/retention, and UI plugin activation/sandbox/API sessions.
-5. **Q83 — Client delivery scope:** whether Tauri desktop and a general-purpose CLI are current deliverables or future options (proposed ADR-0107).
+5. **Q83 — Client delivery scope:** closed by accepted ADR-0107; Web remains the current client, while Tauri and a general-purpose CLI are deferred product surfaces.
 6. **Q85 — HTTP contract coverage:** complete per-product OpenAPI route inventory and implementation conformance (canonical OpenAPI 3.1 accepted under ADR-0105).
-7. **Q86 — Cross-ecosystem backend language:** whether Runtime, Brain and Environment Host also target Rust (proposed ADR-0104; ADR-0084 remains Platform-specific).
+7. **Q86 — Cross-ecosystem backend language:** closed by accepted ADR-0104; Rust is the target for Platform, Runtime, Brain and Amaru-owned Environment Host backends, with independent product boundaries.
 
-These questions do not block the standalone local Runtime baseline. Q76 implementation conformance blocks claiming standalone remote Worker protocol completion; Q73/Q78 gate Platform-managed Evidence/Event integration; Q79–Q82 gate the corresponding optional integrations.
+These questions do not block the standalone local Runtime baseline. Q76 implementation conformance blocks claiming standalone remote Worker protocol completion; Q73/Q78 architecture decisions are closed by ADR-0111/0114; Platform-managed Evidence/Event implementation remains gated by schema fixtures and conformance; Q79–Q82 gate the corresponding optional integrations.
