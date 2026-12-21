@@ -20,7 +20,7 @@ The target architecture is a greenfield product design, not a compatibility port
 ## 2. Execution and persistence invariants
 
 - The target Runtime executes each work Assignment in a container by default on the local host and on remote Workers. Podman is preferred; Docker and compatible providers are alternatives behind one Runtime-owned provider/strategy abstraction. This requires migrating the current agent CLI child-process path; do not claim per-Assignment container isolation is already implemented.
-- Reuse or deliberately reconcile the existing Podman/Docker provider code in Amaru Light `bot/src/runtime.rs`. The current `amaru-bot` runner can run a whole daemon/bot image, but that lifecycle is not automatically the same as per-Assignment isolation. Do not duplicate provider discovery/command handling.
+- Inspect the existing Podman/Docker provider code in Amaru Light `bot/src/runtime.rs` for reusable ideas and operational lessons. Reuse is optional; do not preserve its structure. The current `amaru-bot` runner can run a whole daemon/bot image, but that lifecycle is not automatically the same as per-Assignment isolation.
 - Native-process/GUI/device access is an explicit capability exception, not the default or an automatic fallback.
 - Workload containers never receive the host Podman/Docker socket/API or unrestricted host filesystem access. Mounts, resource limits, cancellation and crash cleanup are enforced by Runtime/Host.
 - SQLite remains a first-class Runtime persistence backend and preserves the existing standalone path. PostgreSQL is an optional operator-selected backend under accepted ADR-0108. No forced migration is part of Runtime adoption.
@@ -47,7 +47,7 @@ These workstreams do not depend on resolving Platform↔Runtime transport or rem
 3. Implement the standalone Runtime persistence contract with SQLite first-class and PostgreSQL optional under ADR-0108. Do not assume legacy Lite schema or in-place data compatibility; scope any import/conversion utility separately.
 4. Move the current agent CLI child-process path to a provider abstraction for per-Assignment containers, Podman-first and Docker-compatible; reconcile the existing `bot/src/runtime.rs` provider code and validate cancellation/crash cleanup.
 5. Route local work through the Runtime-owned execution lifecycle/Assignment model without requiring a separately deployed Worker.
-6. Maintain the TypeScript/React Runtime Console and preserve the existing Runtime API; inventory and version HTTP contracts with OpenAPI.
+6. Maintain a TypeScript/React Runtime Console as selected by the Runtime product design; define and version the target Runtime HTTP API with OpenAPI. Legacy API compatibility is not guaranteed.
 7. Build language-neutral contract fixtures and the Rust/TypeScript conformance harness. Keep Go validation clearly transitional.
 
 ## 5. Work that is gated by cross-product decisions
