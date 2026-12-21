@@ -4,9 +4,9 @@ Status: **proposed sequence**. This is a dependency-aware plan for review, not a
 
 ## 1. Strategy
 
-Do not start by creating every repository or porting the Go Platform to Rust. First agree on authority and data ownership, then freeze inter-product contracts, then migrate responsibilities and implementation.
+Platform and Brain are greenfield rewrites, not Go compatibility ports. Their unreleased implementations, APIs, schemas and repository layout carry no backward-compatibility obligations. Existing repositories are evidence and reference material; the target may use new or reorganized repositories. First establish target authority/data ownership and contracts, then implement the target products.
 
-The current amaru repository is the source of product requirements, accepted ADRs, contract assets, migration provenance and partial Go implementation. It should remain the architecture and migration source until product/repository strategy is explicitly accepted.
+Amaru Lite is pre-1.0 and targeting 0.2.0. Its behavior and data are discovery inputs for Runtime, not a blanket preservation contract. Minimize unnecessary user disruption where practical, but breaking API, configuration, CLI, schema and data changes are allowed. The Lite inventory must classify each capability as preserve, adapt, replace, defer or remove. See accepted ADR-0112.
 
 ## 2. Phases and gates
 
@@ -15,9 +15,9 @@ The current amaru repository is the source of product requirements, accepted ADR
 **Goal:** make the target model reviewable against the legacy architecture.
 
 Deliverables:
-- Legacy Architecture Assessment.
+- Historical Architecture Assessment (reference only).
 - Target Ecosystem Architecture.
-- Legacy Capability Mapping.
+- Capability Ownership Mapping (not a compatibility promise).
 - ADR Reconciliation.
 - Migration Roadmap.
 - Implementation Readiness and Phased Execution Plan.
@@ -80,7 +80,7 @@ Exit gate:
 Actions:
 - Review existing issues and native dependencies against accepted ADRs.
 - Split mixed issues into Platform authority, Runtime enforcement/operation and Contracts schema tasks.
-- Preserve closed issues and historical PR evidence.
+- Retain closed issues and historical PR evidence as provenance; do not treat them as mandatory implementation scope or compatibility commitments.
 - Reuse existing epics where their scope remains valid; create tasks only for genuine gaps.
 - Add repository/project labels only after repository ownership is formalized.
 
@@ -155,13 +155,13 @@ Exit gate:
 Actions:
 - Implement the accepted ownership/authority decisions and resolve or explicitly defer the remaining relevant contracts before affected integrations: Q73, Q76, Q78–Q82, plus Q83/Q85/Q86 where applicable. Q89 is closed; standalone remote Worker protocol implementation remains gated by Q76 and proposed ADR-0110. Do not fill these gaps with implicit Runtime defaults. The standalone local Runtime baseline can proceed independently. Phase 4 may implement Platform-owned governance records and policy/audit writes, but must not expose unresolved external read/retention contracts as stable APIs.
 - Inventory services/platform coordinator, execution state, event, Artifact, Worker and Provider code.
-- Decide what can be reused as behavior/reference versus what must be redesigned.
-- Define Runtime-owned execution persistence and event production. In Platform-managed mode, preserve Platform-owned Work state, Project journal, Artifact metadata/storage and durable Evidence capture under accepted ADRs unless separately superseded. In standalone mode, preserve the existing Runtime-local ticket/project/workspace and result lifecycle without requiring Platform records.
-- Implement durable Workflow/Execution lifecycle, Assignment and Lease semantics under ADR-0087. Preserve SQLite as the first-class Runtime backend and PostgreSQL as an optional configured backend under accepted ADR-0108; do not require an engine migration.
+- Decide what is useful evidence/reference versus what must be redesigned or intentionally omitted. Do not port legacy Platform/Brain implementation merely to retain behavior or internal contracts.
+- Define Runtime-owned execution persistence and event production. In Platform-managed mode, implement target Platform-owned Work state, Project journal, Artifact metadata/storage and durable Evidence capture under accepted ADRs. In standalone mode, design Runtime-local ticket/project/workspace and result lifecycle from target product requirements, using Lite behavior as evidence rather than a compatibility mandate.
+- Implement durable Workflow/Execution lifecycle, Assignment and Lease semantics under ADR-0087. Keep SQLite first-class and PostgreSQL optional under ADR-0108. Legacy Lite schema/data compatibility and in-place engine/schema migration are not required under ADR-0112; any import/conversion path is separately scoped.
 - Implement the supervised Delivery Loop controller and idempotent side-effect reconciliation under ADR-0085.
 - Implement local Execution Host using the same Assignment and container strategy contracts as remote Hosts.
 - Migrate local agent/command execution from direct child processes to per-Assignment containers; Podman preferred, Docker/compatible providers supported through one Runtime-owned provider abstraction. No silent native-process fallback.
-- Reuse or explicitly reconcile the Podman/Docker provider code in Amaru Light bot/src/runtime.rs. The existing whole-daemon bot runner is not assumed to be the same lifecycle as per-Assignment execution; avoid duplicate provider discovery/command handling.
+- Inspect the existing Podman/Docker provider code in Amaru Light `bot/src/runtime.rs` for reusable ideas and operational lessons. Reuse is optional; do not preserve its structure or duplicate provider discovery/command handling. The existing whole-daemon bot runner is not assumed to be the same lifecycle as per-Assignment execution.
 - Require bounded workspace mounts/resources, cancellation and crash cleanup, and no workload access to the host container-runtime socket/API.
 - In Platform-managed mode, integrate Platform-issued trust projections, machine identity, signed Authorization Context, exact Runtime-audience Execution Dispatch and immutable Execution snapshots. Runtime Host delivery must not depend on Platform NATS (ADR-0088). Standalone local execution must not require any of these Platform-issued envelopes.
 - In Platform-managed mode, implement Runtime outbox/report delivery and Platform receipt handling with independent report-stream and per-Execution Event ordering, explicit source-to-public Event projection, durable Artifact transfer and Platform cursor assignment. Standalone Runtime retains local result state without a Platform receipt.
