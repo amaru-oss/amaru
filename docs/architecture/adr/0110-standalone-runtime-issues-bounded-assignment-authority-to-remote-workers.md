@@ -1,7 +1,8 @@
 ---
 title: Standalone Runtime issues bounded Assignment authority to remote Workers
 status: accepted
-date: 2026-12-20
+date: 2026-12-21
+deciders: Ricardo Lüders
 ---
 
 # 0110. Standalone Runtime issues bounded Assignment authority to remote Workers
