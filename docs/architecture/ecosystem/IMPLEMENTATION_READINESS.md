@@ -31,7 +31,7 @@ The target architecture is a greenfield product design, not a compatibility port
 
 ## 3. Target implementation technology
 
-- Platform's backend remains Rust under accepted ADR-0084. The cross-ecosystem Rust target for Runtime, Brain and Environment Host components is accepted under ADR-0104; each product still defines its own internal architecture and delivery boundaries.
+- Platform's backend remains Rust under accepted ADR-0084. The cross-ecosystem Rust target for Runtime, Brain and Environment Host components is accepted under ADR-0104; each product still defines its own internal architecture and delivery boundaries. Accepted ADR-0121 makes Brain the owner of external inference providers (including optional JEV); Runtime consumes advisory outputs only.
 - Web remains TypeScript, React, shadcn/ui and Tailwind CSS.
 - Tauri desktop and a general-purpose CLI are deferred under accepted ADR-0107; neither is a current implementation prerequisite. Revisit only through a new product-scope decision.
 - Every supported HTTP API has a maintained, versioned OpenAPI specification. Non-HTTP contracts use canonical JSON Schema, Protobuf, event-envelope or protocol definitions as appropriate.
