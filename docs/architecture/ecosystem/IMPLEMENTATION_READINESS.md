@@ -54,9 +54,9 @@ These workstreams do not depend on resolving Platform↔Runtime transport or rem
 
 | Workstream | Required decision/contract gate | What may proceed before the gate |
 |---|---|---|
-| Platform-managed Runtime dispatch and authorization | accepted ADR-0097/0101 and ADR-0078/0092/0093/0095; Q76 for peer authentication, transport and credential freshness | Platform domain/API design and standalone Runtime work |
+| Platform-managed Runtime dispatch and authorization | accepted ADR-0097/0101, ADR-0113 and ADR-0092; Q76 implementation conformance for peer authentication/bootstrap and credential freshness | Platform domain/API design and standalone Runtime work |
 | Runtime result → Platform journal/Evidence | accepted ADR-0098/0099/0100 and accepted ADR-0079/0098/0099/0100; Q73/Q78 remain for the Evidence-specific DTO/field redaction/Step identity/snapshot selection (proposed ADR-0111) and public Event allowlist/mapping | Runtime-local result persistence and standalone artifact/result behavior |
-| Remote Environment Workers in Platform-managed mode | ADR-0082/0094/0095; Q76; managed Host identity, enrollment, transport, Assignment/Lease conformance | Local embedded Host and container execution |
+| Remote Environment Workers in Platform-managed mode | ADR-0082/0094/0095/0096/0113; Q76 implementation conformance for managed Host identity, enrollment, transport and Assignment/Lease | Local embedded Host and container execution |
 | Remote Environment Workers with Platform absent | accepted ADR-0109/0110; Runtime-local mode-bound Assignment authority and local operator-approved enrollment | Standalone local Runtime and local Podman execution |
 | Non-UI plugin execution | accepted ADR-0116; third-party execution deferred until host-function, credential and Event subscription contracts pass | Built-in providers and Runtime core execution |
 | Delivery Loop | accepted ADR-0117; post-foundation capability with Platform governance and Runtime controller ownership | Core Work/Execution dispatch and report handoff |
@@ -68,9 +68,9 @@ These workstreams do not depend on resolving Platform↔Runtime transport or rem
 ### Phase A — Architecture and contract freeze
 
 - Treat ADR-0097–0103, ADR-0105–0106 and ADR-0108–0109 as accepted architecture decisions, alongside the accepted ADR-0077–0095 baseline. ADR-0109 partially amends ADR-0095 for standalone Worker trust authority; managed-mode Platform trust remains unchanged.
-- ADR-0104, ADR-0107 and ADR-0110–0118 are accepted. Amend accepted decisions only through explicit successor ADRs; their schemas and conformance fixtures remain implementation work. Q89's standalone Worker trust/authority decision is resolved by ADR-0109/0110; Q76 is the remaining transport/peer-authentication/credential/wire-contract gate.
+- ADR-0104, ADR-0107 and ADR-0110–0118 are accepted. Amend accepted decisions only through explicit successor ADRs; their schemas and conformance fixtures remain implementation work. Q89's standalone Worker trust/authority decision is resolved by ADR-0109/0110; Q76 is closed as an architecture decision; exact transport/peer-authentication/credential/wire-contract conformance remains implementation work.
 - Finalize the standalone versus Platform-managed mode distinction in APIs and contract docs.
-- Implement accepted ADR-0109/0110: standalone Runtime is the local trust authority for operator-approved remote Worker enrollment and issues bounded, mode-specific Assignment authority. Q76 remains open for transport, peer authentication, enrollment handshake, credential lifecycle and wire-contract details.
+- Implement accepted ADR-0109/0110: standalone Runtime is the local trust authority for operator-approved remote Worker enrollment and issues bounded, mode-specific Assignment authority. Q76 is closed as an architecture decision; exact peer authentication/bootstrap, enrollment handshake, credential lifecycle and wire-contract conformance remain implementation work.
 - ADRs 0110–0118 now settle standalone Worker authority, redacted Evidence, Platform↔Runtime transport, source Event projection, and deferred advanced capabilities. Their schemas/fixtures remain implementation work. OpenAPI route inventory and conformance are implementation tasks in the Contracts milestone. See SERVICE_IMPLEMENTATION_MILESTONES.md for service-isolated delivery.
 
 ### Phase B — Standalone Runtime baseline
@@ -113,7 +113,7 @@ The architecture is ready to begin the **standalone Runtime baseline** when:
 - Runtime-local standalone execution is specified independently of Platform dispatch;
 - OpenAPI and shared contract ownership/conformance rules are in place.
 
-The architecture decisions for **Platform-managed integration** are now explicit in ADR-0111, ADR-0113 and ADR-0114. Integration implementation remains gated on their schemas, security fixtures and conformance tests. Q72 (journal/cursor ownership), Q75 (report-stream partitioning) and Q77 (Runtime audience placement) are already decided by accepted ADRs 0098, 0100 and 0101. Remote Worker operation without Platform is architecturally accepted by ADR-0109/0110; Q89 is resolved. Implementation still requires the Q76 transport, peer-authentication, enrollment/credential protocol and wire-contract details plus conformance tests.
+The architecture decisions for **Platform-managed integration** are now explicit in ADR-0111, ADR-0113 and ADR-0114. Integration implementation remains gated on their schemas, security fixtures and conformance tests. Q72 (journal/cursor ownership), Q75 (report-stream partitioning) and Q77 (Runtime audience placement) are already decided by accepted ADRs 0098, 0100 and 0101. Remote Worker operation without Platform is architecturally accepted by ADR-0109/0110; Q89 is resolved. Implementation still requires the Q76-selected transport/peer-authentication model to be completed in wire contracts, credential protocol and conformance tests.
 
 No phase authorizes a forced database migration, a mandatory Platform deployment, a mandatory Environment Worker, a mandatory external broker, a move of Runtime Console into Platform, or a rewrite of the Web UI in Rust.
 
