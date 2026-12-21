@@ -1,6 +1,6 @@
 ---
 title: Desktop and general-purpose CLI clients are deferred product surfaces
-status: proposed
+status: accepted
 date: 2026-12-20
 ---
 
@@ -37,4 +37,4 @@ Runtime standalone, headless and Runtime Console deployment forms are not deskto
 
 ## Status and approval
 
-Proposed for product-owner review. If accepted, this decision supersedes the current desktop/CLI delivery timing where it conflicts with ADR-0018, while retaining the Tauri evaluation for a later decision.
+Accepted by: Ricardo Lüders on 2026-12-21 under the delegated architecture process. This decision supersedes ADR-0018's previous desktop delivery timing; Tauri remains a future candidate, not a current milestone.
