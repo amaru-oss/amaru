@@ -1,8 +1,8 @@
 ---
 title: Evidence uses a dedicated redacted Execution projection
-status: proposed
+status: accepted
 date: 2026-12-20
-deciders: pending
+deciders: Ricardo Lüders
 ---
 
 # 0111. Evidence uses a dedicated redacted Execution projection
@@ -52,7 +52,7 @@ Every Runtime source Event that is intended to be associated with a public Workf
 
 The mapping must be bound to the report/snapshot identity and validated against the captured Step set. Missing, duplicate, contradictory or out-of-scope mappings produce an Event without public `stepId` only where the Event contract explicitly permits an unassociated Event; otherwise ingestion must reject or quarantine it. Never infer the mapping from array position, display name, timestamps, resource ID or Project cursor.
 
-The exact wire representation (an explicit `stepId` on the source Event versus a report-level identity map) remains a Contracts decision under Q73/Q78 and must be selected before schema implementation.
+Use a report-level, immutable identity map from each Runtime `stepExecutionId` to the canonical Workflow `stepId`, bound to the report ID, Execution ID and snapshot digest. Validate one-to-one membership against the captured Step set before projecting any Event. Do not infer missing entries.
 
 ### 4. Select a captured snapshot by source provenance
 
@@ -86,6 +86,6 @@ This ADR does not define the source Event type allowlist or source-to-public `ki
 - **Infer `stepId` from array order or names:** rejected because retries, partial reports and reordered snapshots make that association non-authoritative.
 - **Query Runtime during Evidence reads:** rejected by accepted ADR-0099; it would create a cross-product read without a shared snapshot guarantee.
 
-## Open follow-up
+## Approval
 
-Q73 remains open until the Evidence-specific field allowlist, nested Agent/Skill/Artifact reference rules, exact Step identity binding and snapshot-selection conformance are approved. Q78 remains open for source Event allowlist and public Event-kind mapping.
+Accepted by: Ricardo Lüders on 2026-12-21 under the delegated architecture process. The Evidence disclosure boundary and Step identity mapping are settled. The exact schema and conformance fixtures are implementation work; Q78 remains responsible for source Event allowlisting and public Event-kind mapping.
