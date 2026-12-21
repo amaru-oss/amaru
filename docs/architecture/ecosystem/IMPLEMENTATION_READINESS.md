@@ -23,7 +23,7 @@ The target architecture is a greenfield product design, not a compatibility port
 - Inspect the existing Podman/Docker provider code in Amaru Light `bot/src/runtime.rs` for reusable ideas and operational lessons. Reuse is optional; do not preserve its structure. The current `amaru-bot` runner can run a whole daemon/bot image, but that lifecycle is not automatically the same as per-Assignment isolation.
 - Native-process/GUI/device access is an explicit capability exception, not the default or an automatic fallback.
 - Workload containers never receive the host Podman/Docker socket/API or unrestricted host filesystem access. Mounts, resource limits, cancellation and crash cleanup are enforced by Runtime/Host.
-- SQLite remains a first-class Runtime persistence backend and preserves the existing standalone path. PostgreSQL is an optional operator-selected backend under accepted ADR-0108. No forced migration is part of Runtime adoption.
+- SQLite remains a first-class Runtime persistence backend; PostgreSQL is an optional operator-selected backend under accepted ADR-0108. The standalone product must remain low-friction, but legacy Lite schema/on-disk compatibility is not required under ADR-0112.
 - Both persistence engines must pass the same semantic suite: durable transitions, transactional outbox, idempotency, Lease/fencing, timers, retry/recovery and no-unsafe-replay behavior.
 - Standalone Runtime accepts local operator/API/Trigger requests and uses local configuration/authority to create immutable execution snapshots. It does not require Platform-issued Execution Dispatch or Authorization Context.
 - Platform-managed Runtime consumes Platform-signed dispatch and bounded authorization envelopes. This is an optional mode layered on the same Runtime execution lifecycle.
@@ -107,8 +107,8 @@ These workstreams do not depend on resolving Platform↔Runtime transport or rem
 
 The architecture is ready to begin the **standalone Runtime baseline** when:
 
-- ADR-0108 and ADR-0109 are accepted;
-- the current Light behavior/data/API compatibility inventory exists and is linked from the migration roadmap;
+- ADR-0108, ADR-0109 and ADR-0112 are accepted;
+- the current Lite behavior/data/API discovery inventory exists and supports explicit preserve/adapt/replace/defer/remove decisions; it is not a compatibility guarantee;
 - SQLite durability/recovery invariants and Podman-first container lifecycle are testable;
 - Runtime-local standalone execution is specified independently of Platform dispatch;
 - OpenAPI and shared contract ownership/conformance rules are in place.
