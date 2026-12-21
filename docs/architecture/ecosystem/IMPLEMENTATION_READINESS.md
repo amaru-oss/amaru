@@ -71,7 +71,7 @@ These workstreams do not depend on resolving Platform↔Runtime transport or rem
 - ADR-0104, ADR-0107 and ADR-0110–0118 are accepted. Amend accepted decisions only through explicit successor ADRs; their schemas and conformance fixtures remain implementation work.
 - Finalize the standalone versus Platform-managed mode distinction in APIs and contract docs.
 - Implement accepted ADR-0109's Q89 decision: standalone Runtime is the local trust authority for operator-approved remote Worker enrollment, bounded Worker identity, authorization and revocation.
-- ADRs 0110–0118 now settle standalone Worker authority, redacted Evidence, Platform↔Runtime transport, source Event projection, and deferred advanced capabilities. Their schemas/fixtures remain implementation work. Q85 remains open only for route inventory and conformance execution. See SERVICE_IMPLEMENTATION_MILESTONES.md for service-isolated delivery.
+- ADRs 0110–0118 now settle standalone Worker authority, redacted Evidence, Platform↔Runtime transport, source Event projection, and deferred advanced capabilities. Their schemas/fixtures remain implementation work. OpenAPI route inventory and conformance are implementation tasks in the Contracts milestone. See SERVICE_IMPLEMENTATION_MILESTONES.md for service-isolated delivery.
 
 ### Phase B — Standalone Runtime baseline
 
