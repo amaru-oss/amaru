@@ -1,7 +1,8 @@
 ---
 title: Rust is the target implementation language for Amaru backend services
 status: accepted
-date: 2026-12-20
+date: 2026-12-21
+deciders: Ricardo Lüders
 ---
 
 # 0104. Rust is the target implementation language for Amaru backend services
