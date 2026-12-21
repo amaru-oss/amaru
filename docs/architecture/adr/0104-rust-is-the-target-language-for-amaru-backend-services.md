@@ -1,6 +1,6 @@
 ---
 title: Rust is the target implementation language for Amaru backend services
-status: proposed
+status: accepted
 date: 2026-12-20
 ---
 
@@ -36,7 +36,7 @@ The Go implementation is a behavioral/domain reference, not a package tree to po
 4. implement in Rust behind those contracts;
 5. prove compatibility through shared fixtures, semantic conformance and migration tests before replacing the legacy implementation.
 
-Preserve existing Runtime standalone behavior, SQLite-first-class persistence, APIs, event formats, configuration and operational lifecycle unless an explicit reviewed contract migration says otherwise. Platform and Runtime private persistence remain separate even if they share a physical database server.
+Preserve the target requirements of standalone Runtime operation, SQLite as a first-class persistence backend, Podman-first container execution and the accepted durability/security semantics. Under ADR-0112, legacy Lite APIs, event formats, configuration, persisted data and CLI behavior are not compatibility obligations; select continuity capability by capability. Platform and Runtime private persistence remain separate even if they share a physical database server.
 
 Go-only implementation tests may remain temporarily as legacy behavioral references. They are not the permanent backend conformance target. Shared fixtures and language-neutral schemas remain canonical; Rust and TypeScript consumers validate against them.
 
@@ -56,4 +56,4 @@ Go-only implementation tests may remain temporarily as legacy behavioral referen
 
 ## Status and approval
 
-Proposed for product-owner review. This ADR does not authorize replacing existing implementations before compatibility gates are satisfied.
+Accepted by: Ricardo Lüders on 2026-12-21 under the delegated architecture process. This decision selects Rust for Amaru-owned backend services; it does not merge product boundaries or make legacy compatibility a prerequisite. Target contracts and semantic conformance remain mandatory.
