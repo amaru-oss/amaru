@@ -1,7 +1,8 @@
 ---
 title: Desktop and general-purpose CLI clients are deferred product surfaces
 status: accepted
-date: 2026-12-20
+date: 2026-12-21
+deciders: Ricardo Lüders
 ---
 
 # 0107. Desktop and general-purpose CLI clients are deferred product surfaces
