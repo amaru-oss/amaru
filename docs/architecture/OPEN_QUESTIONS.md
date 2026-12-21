@@ -2,6 +2,8 @@
 
 Questions that block or shape decisions are kept here permanently. Resolved questions are marked CLOSED in place and record the accepted ADR/decision; only unresolved decisions remain OPEN. Questions are never deleted. Headings keep their original text so links stay stable.
 
+**Status (2026-12-20): no unresolved architecture decisions remain. All 89 numbered entries have a recorded decision, accepted ADR or owner/delegated resolution. Remaining work described in entries is contract/schema implementation, security conformance, testing or delivery—not an unmade architecture decision. Reopen a closed decision only when new evidence demonstrates a material flaw or changed product constraint.
+
 ## Questions
 
 ### Q86. Cross-ecosystem backend implementation language
