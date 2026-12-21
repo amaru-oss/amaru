@@ -125,7 +125,7 @@ Exit gate:
 Recommended first vertical slice:
 1. Organization/Instance and principal identity.
 2. Membership, fixed roles and separation of duties.
-3. Plugin package/publisher trust, manifest validation and component enablement.
+3. Plugin package/publisher trust and manifest validation; third-party activation/execution remains gated by ADR-0116 and is not a foundation dependency.
 4. Project/Trust registration and deterministic Project configuration resolution.
 5. Policy and Grant evaluation as a pure deterministic domain function.
 6. Bounded authorization context and immutable Execution Configuration Snapshot issuance.
@@ -281,7 +281,7 @@ Do not copy the old Go package tree mechanically. Re-derive bounded contexts and
 3. Treat ADR-0080 (Approval authority and Runtime execution gates) as accepted; define its versioned request and signed decision references in Contracts.
 4. Treat Project/Work ownership and immutable Workflow snapshot semantics as accepted in ADR-0081, and unified Execution Dispatch as accepted in ADR-0093. The dispatch and snapshot schemas now exist. Delivery Loop contracts are post-foundation under ADR-0117 and must not block M0 or service foundations.
 5. Treat Host/Assignment/Lease ownership as accepted in ADR-0082 and Contracts governance as accepted in ADR-0083. ADR-0094 accepts Worker v2 as the scope-complete major; its Assignment/Lease and attenuated authorization schemas, plus Approval request/decision references, now exist. Runtime must not downgrade Platform-dispatched work to v1.
-6. Treat Rust Platform architecture constraints as accepted in ADR-0084. Select frameworks, database adapter and migration tooling only through focused evidence-based decisions.
+6. Treat Rust Platform architecture constraints as accepted in ADR-0084. SQLx migration tooling is selected for Platform and Runtime under ADR-0120; framework and adapter details remain focused evidence-based implementation choices.
 7. Treat supervised Delivery Loop ownership and behavior as accepted in ADR-0085, but defer its contracts and implementation to the post-foundation milestone under ADR-0117.
 8. Treat event/audit ownership as accepted in ADR-0086; define event envelopes, retention and tamper-evidence decisions where required.
 9. Use SERVICE_IMPLEMENTATION_MILESTONES.md and the service-owned Epics as the implementation plan: Contracts M0 first for shared boundaries; Runtime R1 may begin its local skeleton in parallel; Platform P1, Brain B1, Host H1 and Experience E1 follow their documented M0 dependencies. Runtime R2–R4, Platform P2–P3, Brain B2–B3 and Host H2–H3 advance independently; integration I1–I5 is explicit and later. Do not create a shared cross-service implementation backlog or make optional capabilities foundation prerequisites.
