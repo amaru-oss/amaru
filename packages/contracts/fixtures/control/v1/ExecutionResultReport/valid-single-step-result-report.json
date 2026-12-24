@@ -27,23 +27,21 @@
       "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
     },
     "executionSnapshot": {
-      "id": "execution-02",
+      "executionId": "execution-02",
       "projectId": "project-01",
       "state": "succeeded",
       "createdAt": "2026-12-18T12:02:00Z",
       "startedAt": "2026-12-18T12:02:02Z",
       "endedAt": "2026-12-18T12:02:10Z",
-      "capability": "repo.read",
       "steps": [
         {
+          "stepExecutionId": "step-execution-02",
           "stepId": "read",
-          "name": "Read repository",
-          "type": "tool",
-          "capability": "repo.read",
-          "executable": true,
           "state": "succeeded",
+          "attempts": 1,
           "startedAt": "2026-12-18T12:02:02Z",
-          "endedAt": "2026-12-18T12:02:10Z"
+          "endedAt": "2026-12-18T12:02:10Z",
+          "capability": "repo.read"
         }
       ]
     },

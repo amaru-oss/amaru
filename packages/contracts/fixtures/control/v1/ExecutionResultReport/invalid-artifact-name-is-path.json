@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "envelopeType": "execution_result_report",
+  "payload": {
+    "reportId": "01ARZ3NDEKTSV4RRFFQ69G5FC1",
+    "runtimeId": "runtime-01",
+    "sourceStreamId": "01ARZ3NDEKTSV4RRFFQ69G5FC2",
+    "sourceSequence": 14,
+    "dispatchId": "01ARZ3NDEKTSV4RRFFQ69G5FB1",
+    "executionId": "execution-01",
+    "stepExecutionId": "step-execution-01",
+    "attemptId": "attempt-01",
+    "attemptNumber": 1,
+    "planKind": "workflow",
+    "acceptedDisposition": "accepted",
+    "stepState": "succeeded",
+    "workflowSnapshot": {
+      "snapshotId": "01ARZ3NDEKTSV4RRFFQ69G5FAY",
+      "workflowId": "build",
+      "revision": 1,
+      "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    },
+    "configurationSnapshot": {
+      "snapshotId": "01ARZ3NDEKTSV4RRFFQ69G5FB9",
+      "digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+    },
+    "authorizationContext": {
+      "contextId": "01ARZ3NDEKTSV4RRFFQ69G5FB0",
+      "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "executionSnapshot": {
+      "executionId": "execution-01",
+      "projectId": "project-01",
+      "state": "succeeded",
+      "createdAt": "2026-12-18T12:00:00Z",
+      "startedAt": "2026-12-18T12:00:02Z",
+      "endedAt": "2026-12-18T12:01:00Z",
+      "workflowId": "build",
+      "steps": [
+        {
+          "stepExecutionId": "step-execution-01",
+          "stepId": "build",
+          "state": "succeeded",
+          "attempts": 1,
+          "startedAt": "2026-12-18T12:00:02Z",
+          "endedAt": "2026-12-18T12:01:00Z"
+        }
+      ]
+    },
+    "payloadFingerprint": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "sourceCommittedAt": "2026-12-18T12:01:01Z",
+    "usageReports": [],
+    "artifactUploads": [
+      {
+        "uploadId": "01ARZ3NDEKTSV4RRFFQ69G5FC8",
+        "grantId": "01ARZ3NDEKTSV4RRFFQ69G5FC7",
+        "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "size": 1024,
+        "mediaType": "application/octet-stream",
+        "displayName": "/home/dev/output.bin",
+        "role": "artifact"
+      }
+    ],
+    "evidenceInputs": [],
+    "sourceEvents": [
+      {
+        "eventId": "01ARZ3NDEKTSV4RRFFQ69G5FC3",
+        "type": "step.state_changed",
+        "occurredAt": "2026-12-18T12:01:00Z",
+        "resource": {
+          "type": "step_execution",
+          "id": "step-execution-01"
+        },
+        "data": {
+          "state": "succeeded",
+          "attemptNumber": 1
+        },
+        "executionSequence": 1,
+        "schemaVersion": 1,
+        "stepExecutionId": "step-execution-01"
+      }
+    ]
+  }
+}

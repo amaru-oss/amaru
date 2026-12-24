@@ -24,6 +24,8 @@ License: Apache-2.0 for contract packages is decided in [ADR-0026](../../docs/ar
 | `proto/amaru/control/v1/control.proto` | Platform and managed Runtime over gRPC with mutual TLS. Runtime connects; signed documents travel as their exact JSON bytes. |
 | `proto/required.json` | Fields that must be set, which proto3 cannot say. Both validators read it. |
 | `schemas/artifact/*.json` | Resumable artifact transfer over HTTPS, the same operations in the Platform and Runtime APIs. |
+| `schemas/report/*.json` | What a managed Runtime reports: the closed list of source Events, the text-free Execution snapshot and quarantine records. |
+| `event-projection.json` | How each source Event becomes a public Project Event, or why it does not. |
 | `baseline/worker-v1.binpb` | Buf image that `buf breaking` compares against (see below). |
 | `routeguard/` | Reusable route-drift guard for the Platform's tests (M3). |
 | `fixtures/` | Shared fixture corpus (`manifest.json` and `<group>/v1/<Type>/<name>.json`), see [Fixtures](#fixtures). |

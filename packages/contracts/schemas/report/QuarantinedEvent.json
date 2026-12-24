@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/report/QuarantinedEvent.json",
+  "title": "QuarantinedEvent",
+  "description": "An event that was not projected. It names the event and the reason, and never repeats its type or data. It can be processed again when a new projection is released.",
+  "type": "object",
+  "required": [
+    "sourceEventId",
+    "executionSequence",
+    "reason"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "sourceEventId": {
+      "$ref": "../Ulid.json"
+    },
+    "executionSequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "reason": {
+      "enum": [
+        "unknown_type",
+        "unsupported_version",
+        "invalid_data",
+        "unknown_step",
+        "no_projection"
+      ]
+    },
+    "encodedBytes": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

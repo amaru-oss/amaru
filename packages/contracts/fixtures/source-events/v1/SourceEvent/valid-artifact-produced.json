@@ -1,0 +1,17 @@
+{
+  "eventId": "01ARZ3NDEKTSV4RRFFQ69G5FE3",
+  "executionSequence": 3,
+  "schemaVersion": 1,
+  "type": "artifact.produced",
+  "occurredAt": "2026-12-24T12:00:00Z",
+  "resource": {
+    "type": "artifact_upload",
+    "id": "id-1"
+  },
+  "data": {
+    "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "size": 10,
+    "mediaType": "application/zip"
+  },
+  "stepExecutionId": "step-execution-01"
+}

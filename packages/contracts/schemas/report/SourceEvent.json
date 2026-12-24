@@ -1,0 +1,1288 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/report/SourceEvent.json",
+  "title": "SourceEvent",
+  "description": "The closed list of facts that Runtime reports to the Platform. Ids, enums, counts, digests and times only: a type cannot carry text that a person or model wrote. The producer validates against this schema before it writes the outbox. A receiver that meets an unknown type or version quarantines that event, without its data, and ingests the rest.",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "eventId",
+        "executionSequence",
+        "schemaVersion",
+        "type",
+        "occurredAt",
+        "resource",
+        "data"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "$ref": "../Ulid.json"
+        },
+        "executionSequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "type": {
+          "const": "execution.created"
+        },
+        "occurredAt": {
+          "$ref": "../Timestamp.json"
+        },
+        "resource": {
+          "type": "object",
+          "required": [
+            "type",
+            "id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "execution"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "planKind"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "planKind": {
+              "enum": [
+                "workflow",
+                "single_step"
+              ]
+            }
+          }
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "causationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "eventId",
+        "executionSequence",
+        "schemaVersion",
+        "type",
+        "occurredAt",
+        "resource",
+        "data"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "$ref": "../Ulid.json"
+        },
+        "executionSequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "type": {
+          "const": "execution.started"
+        },
+        "occurredAt": {
+          "$ref": "../Timestamp.json"
+        },
+        "resource": {
+          "type": "object",
+          "required": [
+            "type",
+            "id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "execution"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "causationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "eventId",
+        "executionSequence",
+        "schemaVersion",
+        "type",
+        "occurredAt",
+        "resource",
+        "data"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "$ref": "../Ulid.json"
+        },
+        "executionSequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "type": {
+          "const": "execution.waiting"
+        },
+        "occurredAt": {
+          "$ref": "../Timestamp.json"
+        },
+        "resource": {
+          "type": "object",
+          "required": [
+            "type",
+            "id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "execution"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "waitingFor"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "waitingFor": {
+              "enum": [
+                "approval",
+                "input",
+                "capacity",
+                "host",
+                "provider_quota",
+                "external_job"
+              ]
+            }
+          }
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "causationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "eventId",
+        "executionSequence",
+        "schemaVersion",
+        "type",
+        "occurredAt",
+        "resource",
+        "data"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "$ref": "../Ulid.json"
+        },
+        "executionSequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "type": {
+          "const": "execution.recovered"
+        },
+        "occurredAt": {
+          "$ref": "../Timestamp.json"
+        },
+        "resource": {
+          "type": "object",
+          "required": [
+            "type",
+            "id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "execution"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "cause",
+            "interruptedAttempts"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "cause": {
+              "enum": [
+                "runtime_restart",
+                "host_lost",
+                "lease_expired"
+              ]
+            },
+            "interruptedAttempts": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            }
+          }
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "causationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "eventId",
+        "executionSequence",
+        "schemaVersion",
+        "type",
+        "occurredAt",
+        "resource",
+        "data"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "$ref": "../Ulid.json"
+        },
+        "executionSequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "type": {
+          "const": "execution.ended"
+        },
+        "occurredAt": {
+          "$ref": "../Timestamp.json"
+        },
+        "resource": {
+          "type": "object",
+          "required": [
+            "type",
+            "id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "execution"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "state"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "enum": [
+                "succeeded",
+                "failed",
+                "cancelled"
+              ]
+            },
+            "failureCode": {
+              "$ref": "FailureCode.json"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "failed"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              },
+              "then": {
+                "required": [
+                  "failureCode"
+                ]
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "failureCode"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "causationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "eventId",
+        "executionSequence",
+        "schemaVersion",
+        "type",
+        "occurredAt",
+        "resource",
+        "data",
+        "stepExecutionId"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "$ref": "../Ulid.json"
+        },
+        "executionSequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "type": {
+          "const": "step.state_changed"
+        },
+        "occurredAt": {
+          "$ref": "../Timestamp.json"
+        },
+        "resource": {
+          "type": "object",
+          "required": [
+            "type",
+            "id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "step_execution"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "state"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "$ref": "../StepState.json"
+            },
+            "attemptNumber": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "failureCode": {
+              "$ref": "FailureCode.json"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "failed"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              },
+              "then": {
+                "required": [
+                  "failureCode"
+                ]
+              }
+            }
+          ]
+        },
+        "stepExecutionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "causationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "eventId",
+        "executionSequence",
+        "schemaVersion",
+        "type",
+        "occurredAt",
+        "resource",
+        "data",
+        "stepExecutionId"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "$ref": "../Ulid.json"
+        },
+        "executionSequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "type": {
+          "const": "attempt.started"
+        },
+        "occurredAt": {
+          "$ref": "../Timestamp.json"
+        },
+        "resource": {
+          "type": "object",
+          "required": [
+            "type",
+            "id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "attempt"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "attemptNumber",
+            "isolation",
+            "hostKind"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "attemptNumber": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "isolation": {
+              "enum": [
+                "container",
+                "native"
+              ]
+            },
+            "hostKind": {
+              "enum": [
+                "embedded",
+                "remote"
+              ]
+            }
+          }
+        },
+        "stepExecutionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "causationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "eventId",
+        "executionSequence",
+        "schemaVersion",
+        "type",
+        "occurredAt",
+        "resource",
+        "data",
+        "stepExecutionId"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "$ref": "../Ulid.json"
+        },
+        "executionSequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "type": {
+          "const": "attempt.ended"
+        },
+        "occurredAt": {
+          "$ref": "../Timestamp.json"
+        },
+        "resource": {
+          "type": "object",
+          "required": [
+            "type",
+            "id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "attempt"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "attemptNumber",
+            "outcome"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "attemptNumber": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "outcome": {
+              "enum": [
+                "succeeded",
+                "failed",
+                "cancelled",
+                "interrupted",
+                "timed_out"
+              ]
+            },
+            "failureCode": {
+              "$ref": "FailureCode.json"
+            }
+          }
+        },
+        "stepExecutionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "causationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "eventId",
+        "executionSequence",
+        "schemaVersion",
+        "type",
+        "occurredAt",
+        "resource",
+        "data",
+        "stepExecutionId"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "$ref": "../Ulid.json"
+        },
+        "executionSequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "type": {
+          "const": "attempt.result_rejected"
+        },
+        "occurredAt": {
+          "$ref": "../Timestamp.json"
+        },
+        "resource": {
+          "type": "object",
+          "required": [
+            "type",
+            "id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "attempt"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "reason",
+            "presentedToken",
+            "currentToken"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "const": "stale_lease"
+            },
+            "presentedToken": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "currentToken": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "stepExecutionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "causationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "eventId",
+        "executionSequence",
+        "schemaVersion",
+        "type",
+        "occurredAt",
+        "resource",
+        "data",
+        "stepExecutionId"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "$ref": "../Ulid.json"
+        },
+        "executionSequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "type": {
+          "const": "approval.requested"
+        },
+        "occurredAt": {
+          "$ref": "../Timestamp.json"
+        },
+        "resource": {
+          "type": "object",
+          "required": [
+            "type",
+            "id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "approval_request"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "evidenceDigest"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "evidenceDigest": {
+              "$ref": "../Digest.json"
+            }
+          }
+        },
+        "stepExecutionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "causationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "eventId",
+        "executionSequence",
+        "schemaVersion",
+        "type",
+        "occurredAt",
+        "resource",
+        "data",
+        "stepExecutionId"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "$ref": "../Ulid.json"
+        },
+        "executionSequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "type": {
+          "const": "approval.applied"
+        },
+        "occurredAt": {
+          "$ref": "../Timestamp.json"
+        },
+        "resource": {
+          "type": "object",
+          "required": [
+            "type",
+            "id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "approval_request"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "decision"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "decision": {
+              "enum": [
+                "approved",
+                "rejected"
+              ]
+            }
+          }
+        },
+        "stepExecutionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "causationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "eventId",
+        "executionSequence",
+        "schemaVersion",
+        "type",
+        "occurredAt",
+        "resource",
+        "data",
+        "stepExecutionId"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "$ref": "../Ulid.json"
+        },
+        "executionSequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "type": {
+          "const": "check.ended"
+        },
+        "occurredAt": {
+          "$ref": "../Timestamp.json"
+        },
+        "resource": {
+          "type": "object",
+          "required": [
+            "type",
+            "id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "check"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "outcome",
+            "commitSha"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "outcome": {
+              "enum": [
+                "passed",
+                "failed",
+                "errored",
+                "skipped"
+              ]
+            },
+            "commitSha": {
+              "type": "string",
+              "minLength": 40,
+              "maxLength": 64,
+              "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$"
+            },
+            "durationMs": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "stepExecutionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "causationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "eventId",
+        "executionSequence",
+        "schemaVersion",
+        "type",
+        "occurredAt",
+        "resource",
+        "data",
+        "stepExecutionId"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "$ref": "../Ulid.json"
+        },
+        "executionSequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "type": {
+          "const": "artifact.produced"
+        },
+        "occurredAt": {
+          "$ref": "../Timestamp.json"
+        },
+        "resource": {
+          "type": "object",
+          "required": [
+            "type",
+            "id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "artifact_upload"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "digest",
+            "size",
+            "mediaType"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "digest": {
+              "$ref": "../Digest.json"
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "mediaType": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*/[a-z0-9][a-z0-9!#$&^_.+-]*$"
+            }
+          }
+        },
+        "stepExecutionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "causationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "eventId",
+        "executionSequence",
+        "schemaVersion",
+        "type",
+        "occurredAt",
+        "resource",
+        "data"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "$ref": "../Ulid.json"
+        },
+        "executionSequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "type": {
+          "const": "pull_request.changed"
+        },
+        "occurredAt": {
+          "$ref": "../Timestamp.json"
+        },
+        "resource": {
+          "type": "object",
+          "required": [
+            "type",
+            "id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "pull_request"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "action",
+            "number"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "enum": [
+                "opened",
+                "updated",
+                "closed",
+                "merged"
+              ]
+            },
+            "number": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "headSha": {
+              "type": "string",
+              "minLength": 40,
+              "maxLength": 64,
+              "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$"
+            }
+          }
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "causationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "eventId",
+        "executionSequence",
+        "schemaVersion",
+        "type",
+        "occurredAt",
+        "resource",
+        "data"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "$ref": "../Ulid.json"
+        },
+        "executionSequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "type": {
+          "const": "authority.refused"
+        },
+        "occurredAt": {
+          "$ref": "../Timestamp.json"
+        },
+        "resource": {
+          "type": "object",
+          "required": [
+            "type",
+            "id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "execution"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "data": {
+          "type": "object",
+          "required": [
+            "reason"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "enum": [
+                "expired",
+                "revoked",
+                "trust_stale",
+                "scope",
+                "capability"
+              ]
+            },
+            "capability": {
+              "$ref": "../CapabilityId.json"
+            }
+          }
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "causationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    }
+  ]
+}

@@ -1233,6 +1233,27 @@ export interface components {
             workItemId?: components["schemas"]["WorkItemId"];
         };
         /**
+         * FailureCode
+         * @description Why something failed, as a closed set. The text of an error stays in Runtime, because it can hold paths, prompts or secrets.
+         * @enum {unknown}
+         */
+        FailureCode: "timed_out" | "idle_timed_out" | "agent_failed" | "check_failed" | "process_failed" | "output_invalid" | "input_rejected" | "capability_unavailable" | "isolation_unavailable" | "lease_lost" | "authority_expired" | "authority_revoked" | "budget_exceeded" | "provider_unavailable" | "interrupted" | "internal";
+        /**
+         * EvidenceExecutionSnapshot
+         * @description The captured Execution in an Evidence response: identity, state and times (ADR-0111). It is not Execution.json, which may hold prompts, inputs and answers. Per-Step facts are in `metadata.steps`.
+         */
+        EvidenceExecutionSnapshot: {
+            id: string;
+            projectId: string;
+            state: components["schemas"]["ExecutionState"];
+            createdAt: components["schemas"]["Timestamp"];
+            startedAt?: components["schemas"]["Timestamp"];
+            endedAt?: components["schemas"]["Timestamp"];
+            workItemId?: components["schemas"]["WorkItemId"];
+            workflowId?: components["schemas"]["WorkflowId"];
+            failureCode?: components["schemas"]["FailureCode"];
+        };
+        /**
          * Digest
          * @description `sha256:` followed by 64 lowercase hex characters.
          */
@@ -1261,6 +1282,10 @@ export interface components {
         };
         StepEvidence: {
             stepId: string;
+            state?: components["schemas"]["StepState"];
+            startedAt?: components["schemas"]["Timestamp"];
+            endedAt?: components["schemas"]["Timestamp"];
+            failureCode?: components["schemas"]["FailureCode"];
             /** @description The Step's current attempt, when it was leased. */
             attemptId?: string;
             /** @description Hash of the Step's inputs; the inputs themselves are not returned. */
@@ -1472,14 +1497,14 @@ export interface components {
             reason?: "recorder_not_implemented" | "producer_failed" | "not_yet_produced" | "not_recorded";
         } & unknown;
         EvidenceMetadata: {
-            execution: components["schemas"]["Execution"];
+            execution: components["schemas"]["EvidenceExecutionSnapshot"];
             /** @description The Execution was in a terminal state at the snapshot. Terminal does not mean complete. */
             terminal: boolean;
             /** @constant */
             consistency: "snapshot";
             /** @description Per-Step Evidence, in the Execution's Step order. */
             steps: components["schemas"]["StepEvidence"][];
-            /** @description Every Execution Event in its per-Execution sequence, contiguous from 1: what happened and when, without payload. A Step's outcome and error are in `execution.steps`. */
+            /** @description Every Execution Event in its per-Execution sequence, contiguous from 1: what happened and when, without payload. A Step's state is in `steps`. */
             events: components["schemas"]["EvidenceEvent"][];
             approvals: components["schemas"]["Approval"][];
             /** @description Audit log entries of this Execution's Approvals, in sequence order. */
@@ -1503,14 +1528,14 @@ export interface components {
             availability: components["schemas"]["BlobAvailability"][];
             $defs: {
                 EvidenceMetadata: {
-                    execution: components["schemas"]["Execution"];
+                    execution: components["schemas"]["EvidenceExecutionSnapshot"];
                     /** @description The Execution was in a terminal state at the snapshot. Terminal does not mean complete. */
                     terminal: boolean;
                     /** @constant */
                     consistency: "snapshot";
                     /** @description Per-Step Evidence, in the Execution's Step order. */
                     steps: components["schemas"]["StepEvidence"][];
-                    /** @description Every Execution Event in its per-Execution sequence, contiguous from 1: what happened and when, without payload. A Step's outcome and error are in `execution.steps`. */
+                    /** @description Every Execution Event in its per-Execution sequence, contiguous from 1: what happened and when, without payload. A Step's state is in `steps`. */
                     events: components["schemas"]["EvidenceEvent"][];
                     approvals: components["schemas"]["Approval"][];
                     /** @description Audit log entries of this Execution's Approvals, in sequence order. */
@@ -1519,6 +1544,10 @@ export interface components {
                 };
                 StepEvidence: {
                     stepId: string;
+                    state?: components["schemas"]["StepState"];
+                    startedAt?: components["schemas"]["Timestamp"];
+                    endedAt?: components["schemas"]["Timestamp"];
+                    failureCode?: components["schemas"]["FailureCode"];
                     /** @description The Step's current attempt, when it was leased. */
                     attemptId?: string;
                     /** @description Hash of the Step's inputs; the inputs themselves are not returned. */

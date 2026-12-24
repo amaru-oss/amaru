@@ -627,6 +627,229 @@
       "adr": [
         "0131"
       ]
+    },
+    {
+      "id": "RP-01",
+      "implementers": [
+        "runtime"
+      ],
+      "case": "The process stops at any moment around the commit: state and outbox entry are both there or both missing",
+      "expected": "recover",
+      "adr": [
+        "0087",
+        "0106"
+      ]
+    },
+    {
+      "id": "RP-02",
+      "implementers": [
+        "platform"
+      ],
+      "case": "The same report arrives twice, also at the same moment: the first receipt is returned",
+      "expected": "once",
+      "adr": [
+        "0079",
+        "0098"
+      ]
+    },
+    {
+      "id": "RP-03",
+      "implementers": [
+        "platform"
+      ],
+      "case": "A report id or sequence returns with another fingerprint",
+      "expected": "reject",
+      "adr": [
+        "0079",
+        "0100"
+      ]
+    },
+    {
+      "id": "RP-04",
+      "implementers": [
+        "platform"
+      ],
+      "case": "The fingerprint does not match the payload",
+      "expected": "reject",
+      "adr": [
+        "0079"
+      ]
+    },
+    {
+      "id": "RP-05",
+      "implementers": [
+        "platform",
+        "runtime"
+      ],
+      "case": "Report 3 arrives before report 2: nothing of 3 is ingested, and Runtime sends 2 again",
+      "expected": "recover",
+      "adr": [
+        "0100"
+      ]
+    },
+    {
+      "id": "RP-06",
+      "implementers": [
+        "platform"
+      ],
+      "case": "One Execution's stream has a gap: other streams go on",
+      "expected": "accept",
+      "adr": [
+        "0100"
+      ]
+    },
+    {
+      "id": "RP-07",
+      "implementers": [
+        "platform",
+        "runtime"
+      ],
+      "case": "The Platform is away for hours: reports wait in the outbox and arrive in order",
+      "expected": "recover",
+      "adr": [
+        "0098",
+        "0106"
+      ]
+    },
+    {
+      "id": "RP-08",
+      "implementers": [
+        "runtime"
+      ],
+      "case": "The outbox reaches its limit: Runtime takes no new managed work and loses no report",
+      "expected": "fail_closed",
+      "adr": [
+        "0106"
+      ]
+    },
+    {
+      "id": "RP-09",
+      "implementers": [
+        "runtime"
+      ],
+      "case": "A receipt names another report or fingerprint: the report stays pending",
+      "expected": "reject",
+      "adr": [
+        "0079"
+      ]
+    },
+    {
+      "id": "RP-10",
+      "implementers": [
+        "platform"
+      ],
+      "case": "The Platform stops before its commit: no receipt was sent and the retry gives one result",
+      "expected": "recover",
+      "adr": [
+        "0098"
+      ]
+    },
+    {
+      "id": "RP-11",
+      "implementers": [
+        "platform"
+      ],
+      "case": "A report comes from a Runtime outside the Project or dispatch scope",
+      "expected": "reject",
+      "adr": [
+        "0095",
+        "0098"
+      ]
+    },
+    {
+      "id": "RP-12",
+      "implementers": [
+        "platform"
+      ],
+      "case": "An artifact that a report names is not complete: the capture stays pending and no version is published",
+      "expected": "fail_closed",
+      "adr": [
+        "0099",
+        "0131"
+      ]
+    },
+    {
+      "id": "EV-01",
+      "implementers": [
+        "runtime"
+      ],
+      "case": "Every event is checked against the closed schema before it enters the outbox",
+      "expected": "reject",
+      "adr": [
+        "0114",
+        "0135"
+      ]
+    },
+    {
+      "id": "EV-02",
+      "implementers": [
+        "platform"
+      ],
+      "case": "An unknown event type or version arrives: that event is quarantined, the rest is ingested",
+      "expected": "quarantine",
+      "adr": [
+        "0114",
+        "0132"
+      ]
+    },
+    {
+      "id": "EV-03",
+      "implementers": [
+        "platform",
+        "runtime"
+      ],
+      "case": "A known secret and a marked prompt run through a whole Execution: neither appears in a report, event, receipt, evidence, log or quarantine record",
+      "expected": "accept",
+      "adr": [
+        "0114",
+        "0135"
+      ]
+    },
+    {
+      "id": "EV-04",
+      "implementers": [
+        "platform"
+      ],
+      "case": "A quarantined event is processed again after a new projection: it gets a new cursor and appears once",
+      "expected": "once",
+      "adr": [
+        "0114"
+      ]
+    },
+    {
+      "id": "EV-05",
+      "implementers": [
+        "platform"
+      ],
+      "case": "The Project cursor, the event sequence and the report sequence are never derived from each other",
+      "expected": "accept",
+      "adr": [
+        "0098",
+        "0100"
+      ]
+    },
+    {
+      "id": "EV-06",
+      "implementers": [
+        "platform"
+      ],
+      "case": "Evidence is read while Runtime is away, and after a later report: each capture stays as it was",
+      "expected": "accept",
+      "adr": [
+        "0099",
+        "0111"
+      ]
+    },
+    {
+      "id": "EV-07",
+      "implementers": [
+        "platform"
+      ],
+      "case": "A client resumes from a cursor that is no longer kept: it gets resync and no silent gap",
+      "expected": "recover",
+      "adr": [
+        "0098"
+      ]
     }
   ]
 }

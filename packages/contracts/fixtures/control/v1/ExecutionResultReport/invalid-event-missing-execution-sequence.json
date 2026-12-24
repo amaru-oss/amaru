@@ -29,7 +29,7 @@
       "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
     },
     "executionSnapshot": {
-      "id": "execution-01",
+      "executionId": "execution-01",
       "projectId": "project-01",
       "state": "succeeded",
       "createdAt": "2026-12-18T12:00:00Z",
@@ -38,11 +38,10 @@
       "workflowId": "build",
       "steps": [
         {
+          "stepExecutionId": "step-execution-01",
           "stepId": "build",
-          "name": "Build",
-          "type": "tool",
-          "executable": true,
           "state": "succeeded",
+          "attempts": 1,
           "startedAt": "2026-12-18T12:00:02Z",
           "endedAt": "2026-12-18T12:01:00Z"
         }
@@ -66,15 +65,18 @@
     "sourceEvents": [
       {
         "eventId": "01ARZ3NDEKTSV4RRFFQ69G5FC3",
-        "type": "step.succeeded",
+        "type": "step.state_changed",
         "occurredAt": "2026-12-18T12:01:00Z",
         "resource": {
           "type": "step_execution",
           "id": "step-execution-01"
         },
         "data": {
-          "state": "succeeded"
-        }
+          "state": "succeeded",
+          "attemptNumber": 1
+        },
+        "schemaVersion": 1,
+        "stepExecutionId": "step-execution-01"
       }
     ]
   }

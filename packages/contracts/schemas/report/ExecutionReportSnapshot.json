@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/report/ExecutionReportSnapshot.json",
+  "title": "ExecutionReportSnapshot",
+  "description": "What a report says about an Execution. It has no prompt, input, answer, review, reason, error text or path, so that none of them leaves Runtime (ADR-0135). `steps` is also the one-to-one map from `stepExecutionId` to the public `stepId`: both are unique in it.",
+  "type": "object",
+  "required": [
+    "executionId",
+    "projectId",
+    "state",
+    "createdAt",
+    "steps"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "executionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "state": {
+      "$ref": "../ExecutionState.json"
+    },
+    "createdAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "stepExecutionId",
+          "stepId",
+          "state",
+          "attempts"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "stepExecutionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "stepId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "state": {
+            "$ref": "../StepState.json"
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "startedAt": {
+            "$ref": "../Timestamp.json"
+          },
+          "endedAt": {
+            "$ref": "../Timestamp.json"
+          },
+          "capability": {
+            "$ref": "../CapabilityId.json"
+          },
+          "providerId": {
+            "$ref": "../ProviderId.json"
+          },
+          "inputsDigest": {
+            "$ref": "../Digest.json"
+          },
+          "failureCode": {
+            "$ref": "FailureCode.json"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "failed"
+                }
+              },
+              "required": [
+                "state"
+              ]
+            },
+            "then": {
+              "required": [
+                "failureCode",
+                "endedAt"
+              ]
+            }
+          }
+        ]
+      },
+      "maxItems": 1000
+    },
+    "startedAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "endedAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "workItemId": {
+      "$ref": "../WorkItemId.json"
+    },
+    "workflowId": {
+      "$ref": "../WorkflowId.json"
+    },
+    "failureCode": {
+      "$ref": "FailureCode.json"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "failed"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "required": [
+          "failureCode"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "succeeded",
+              "failed",
+              "cancelled"
+            ]
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "required": [
+          "endedAt"
+        ]
+      }
+    }
+  ]
+}

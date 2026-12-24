@@ -1,0 +1,17 @@
+{
+  "eventId": "01ARZ3NDEKTSV4RRFFQ69G5FE3",
+  "executionSequence": 3,
+  "schemaVersion": 1,
+  "type": "attempt.result_rejected",
+  "occurredAt": "2026-12-24T12:00:00Z",
+  "resource": {
+    "type": "attempt",
+    "id": "id-1"
+  },
+  "data": {
+    "reason": "stale_lease",
+    "presentedToken": 1,
+    "currentToken": 2
+  },
+  "stepExecutionId": "step-execution-01"
+}

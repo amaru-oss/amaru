@@ -4104,6 +4104,296 @@
       "kind": "invalid",
       "expect": "invalid",
       "error": "decode@/"
+    },
+    {
+      "file": "api/v1/ExecutionEvidence/invalid-execution-prompt.json",
+      "schema": "ExecutionEvidence.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/metadata/execution"
+    },
+    {
+      "file": "api/v1/ExecutionEvidence/invalid-step-answer.json",
+      "schema": "ExecutionEvidence.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/metadata/steps/0"
+    },
+    {
+      "file": "api/v1/EvidenceExecutionSnapshot/valid.json",
+      "schema": "EvidenceExecutionSnapshot.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/EvidenceExecutionSnapshot/invalid-steps.json",
+      "schema": "EvidenceExecutionSnapshot.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/"
+    },
+    {
+      "file": "control/v1/ExecutionResultReport/valid-contiguous-events.json",
+      "schema": "ExecutionResultReport.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/ExecutionResultReport/invalid-event-gap.json",
+      "schema": "ExecutionResultReport.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "sequence@/payload/sourceEvents"
+    },
+    {
+      "file": "control/v1/ExecutionResultReport/invalid-events-out-of-order.json",
+      "schema": "ExecutionResultReport.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "sequence@/payload/sourceEvents"
+    },
+    {
+      "file": "control/v1/ExecutionResultReport/invalid-repeated-event-id.json",
+      "schema": "ExecutionResultReport.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "unique@/payload/sourceEvents"
+    },
+    {
+      "file": "control/v1/ExecutionResultReport/invalid-event-of-unknown-step.json",
+      "schema": "ExecutionResultReport.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "binding@/payload/sourceEvents/0/stepExecutionId"
+    },
+    {
+      "file": "control/v1/ExecutionResultReport/invalid-snapshot-of-other-execution.json",
+      "schema": "ExecutionResultReport.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "binding@/payload/executionSnapshot/executionId"
+    },
+    {
+      "file": "control/v1/ExecutionResultReport/invalid-repeated-step-mapping.json",
+      "schema": "ExecutionResultReport.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "unique@/payload/executionSnapshot/steps"
+    },
+    {
+      "file": "control/v1/ExecutionResultReport/invalid-snapshot-with-prompt.json",
+      "schema": "ExecutionResultReport.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/payload/executionSnapshot"
+    },
+    {
+      "file": "control/v1/ExecutionResultReport/invalid-snapshot-with-answer.json",
+      "schema": "ExecutionResultReport.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/payload/executionSnapshot/steps/0"
+    },
+    {
+      "file": "control/v1/ExecutionResultReport/invalid-artifact-name-is-path.json",
+      "schema": "ExecutionResultReport.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/payload/artifactUploads/0/displayName"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/valid-execution-created.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/valid-execution-started.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/valid-execution-waiting.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/valid-execution-recovered.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/valid-execution-ended.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/valid-step-state-changed.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/valid-attempt-started.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/valid-attempt-ended.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/valid-attempt-result-rejected.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/valid-approval-requested.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/valid-approval-applied.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/valid-check-ended.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/valid-artifact-produced.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/valid-pull-request-changed.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/valid-authority-refused.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/invalid-unknown-type.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/invalid-unknown-version.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/invalid-carries-prompt.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/invalid-carries-tool-arguments.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/invalid-carries-tool-output.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/invalid-carries-environment.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/invalid-carries-error-text.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/invalid-carries-command-output.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/invalid-carries-signed-url.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/invalid-text-in-failure-code.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/invalid-step-event-without-step.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/invalid-deep-data.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "source-events/v1/SourceEvent/invalid-oversized-resource-id.json",
+      "schema": "report/SourceEvent.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "control/v1/PlatformIngestionReceipt/valid-with-quarantine.json",
+      "schema": "PlatformIngestionReceipt.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control/v1/PlatformIngestionReceipt/invalid-quarantine-repeats-data.json",
+      "schema": "PlatformIngestionReceipt.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/payload/quarantinedEvents/0"
     }
   ]
 }

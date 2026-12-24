@@ -367,6 +367,11 @@ func outcome(c *jsonschema.Compiler, workers map[string]protoreflect.MessageDesc
 	}
 	err = sch.Validate(v)
 	if err == nil {
+		if e.Schema == "ExecutionResultReport.json" {
+			if ids := reportErrors(v); len(ids) > 0 {
+				return "invalid", ids, nil
+			}
+		}
 		return "valid", nil, nil
 	}
 	var ve *jsonschema.ValidationError
@@ -510,6 +515,7 @@ func TestEveryAreaIsCovered(t *testing.T) {
 		"events/ApprovalEvent.json", "events/PolicyEvaluated.json", "events/GrantChanged.json", "events/UsageRecorded.json", "events/ResultRejectedStale.json",
 		"provider/Message.json", "provider/Request.json", protoPrefix + "amaru.worker.v1.Envelope", protoPrefix + "amaru.worker.v2.Envelope",
 		protoPrefix + "amaru.control.v1.EnrollRequest", protoPrefix + "amaru.control.v1.ConnectRequest", protoPrefix + "amaru.control.v1.ConnectResponse",
+		"report/SourceEvent.json", "EvidenceExecutionSnapshot.json", "ExecutionEvidence.json",
 		"artifact/OpenTransfer.json", "artifact/Transfer.json", "artifact/CompleteTransfer.json",
 	} {
 		if !have[s]["valid"] || !have[s]["invalid"] {
