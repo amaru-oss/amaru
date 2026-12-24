@@ -119,13 +119,18 @@ func (env *executionEnv) snapshot(t *testing.T) string {
 
 func sameFixture(t *testing.T, body []byte, fixture string) {
 	t.Helper()
-	data, err := os.ReadFile("../../../../../packages/contracts/fixtures/api/v1/" + fixture)
+	sameJSON(t, body, "../../../../../packages/contracts/fixtures/api/v1/"+fixture)
+}
+
+func sameJSON(t *testing.T, body []byte, path string) {
+	t.Helper()
+	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
 	var got, want any
 	if json.Unmarshal(body, &got) != nil || json.Unmarshal(data, &want) != nil || !reflect.DeepEqual(got, want) {
-		t.Fatalf("response differs from %s:\n%s", fixture, body)
+		t.Fatalf("response differs from %s:\n%s", path, body)
 	}
 }
 
