@@ -1,0 +1,61 @@
+{
+  "messageId": "1",
+  "ackId": "0",
+  "assignment": {
+    "executionId": "execution-01",
+    "stepId": "build",
+    "attemptId": "attempt-01",
+    "capability": "repo.read",
+    "inputsJson": "eyJwYXRoIjoiLiJ9",
+    "revision": {
+      "repository": "https://example.test/org/repo.git",
+      "commitSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "deadline": "2026-12-18T12:05:00Z",
+    "lease": {
+      "leaseId": "lease-01",
+      "fencingToken": "1",
+      "expiresAt": "2026-12-18T12:05:00Z"
+    },
+    "idempotencyKey": "exec-01-step-build",
+    "capabilityIdempotent": true,
+    "assignmentId": "01ARZ3NDEKTSV4RRFFQ69G5FF1",
+    "configurationSnapshotDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+    "workflowSnapshotDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "inputsDigest": "sha256:4ae486c3a48f8dc732af672b138b438a1d96960304cc334d46bbc2687d169cbb",
+    "standaloneAuthorization": {
+      "assignmentId": "01ARZ3NDEKTSV4RRFFQ69G5FF1",
+      "executionId": "execution-01",
+      "stepId": "build",
+      "attemptId": "attempt-01",
+      "capability": "repo.read",
+      "configurationSnapshotDigest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+      "idempotencyKey": "exec-01-step-build",
+      "runtimeInstanceId": "01ARZ3NDEKTSV4RRFFQ69G5FA0",
+      "localProjectId": "project-1",
+      "leaseId": "lease-01",
+      "fencingToken": "1",
+      "operation": "execution.start",
+      "resources": [
+        {
+          "type": "repository",
+          "id": "repo-01"
+        }
+      ],
+      "localAuthorizationRevision": "2",
+      "initiatedBy": "LOCAL_INITIATOR_OPERATOR",
+      "initiatorRef": "ticket-1",
+      "expiresAt": "2026-12-18T12:05:00Z",
+      "audienceWorkerId": "worker-01"
+    },
+    "requirements": {
+      "isolation": "ISOLATION_CONTAINER",
+      "image": "registry.example.com/amaru/rust@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "cpuMillis": 2000,
+      "memoryBytes": "4294967296",
+      "maxProcesses": 512,
+      "diskBytes": "10737418240",
+      "network": "NETWORK_ACCESS_RESTRICTED"
+    }
+  }
+}

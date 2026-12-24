@@ -1150,6 +1150,168 @@ paths:
                 $ref: ../schemas/Approval.json
         default:
           $ref: '#/components/responses/Error'
+  /artifact-transfers:
+    post:
+      operationId: openArtifactTransfer
+      summary: Open a transfer, or find the one with this uploadId.
+      security:
+      - runtimeCertificate: []
+      x-audience: machine
+      x-milestone: P2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/artifact/OpenTransfer.json
+      responses:
+        '201':
+          description: Open
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/artifact/Transfer.json
+        default:
+          $ref: '#/components/responses/Error'
+  /artifact-transfers/{transferId}:
+    get:
+      operationId: getArtifactTransfer
+      summary: State and offset, to resume.
+      security:
+      - runtimeCertificate: []
+      x-audience: machine
+      x-milestone: P2
+      parameters:
+      - name: transferId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/artifact/Transfer.json
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: abandonArtifactTransfer
+      summary: Abandon the transfer and delete its bytes.
+      security:
+      - runtimeCertificate: []
+      x-audience: machine
+      x-milestone: P2
+      parameters:
+      - name: transferId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Done
+        default:
+          $ref: '#/components/responses/Error'
+  /artifact-transfers/{transferId}/chunks/{offset}:
+    put:
+      operationId: putArtifactChunk
+      summary: Send the next chunk. A repeated chunk with the same digest has no effect.
+      security:
+      - runtimeCertificate: []
+      x-audience: machine
+      x-milestone: P2
+      parameters:
+      - name: transferId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: offset
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 0
+      - name: Content-Digest
+        in: header
+        required: true
+        description: SHA-256 of this chunk as in RFC 9530, `sha-256=:<base64>:`.
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/octet-stream: {}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/artifact/Transfer.json
+        default:
+          $ref: '#/components/responses/Error'
+  /artifact-transfers/{transferId}/complete:
+    post:
+      operationId: completeArtifactTransfer
+      summary: Verify size and digest of the whole object and store it.
+      security:
+      - runtimeCertificate: []
+      x-audience: machine
+      x-milestone: P2
+      parameters:
+      - name: transferId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/artifact/CompleteTransfer.json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/artifact/Transfer.json
+        default:
+          $ref: '#/components/responses/Error'
+  /artifact-reads/{grantId}:
+    get:
+      operationId: readArtifact
+      summary: Read the object that the grant names.
+      security:
+      - runtimeCertificate: []
+      x-audience: machine
+      x-milestone: P2
+      parameters:
+      - name: grantId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: Range
+        in: header
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: All bytes
+          content:
+            application/octet-stream: {}
+        '206':
+          description: The requested range
+          content:
+            application/octet-stream: {}
+        default:
+          $ref: '#/components/responses/Error'
 components:
   schemas:
     LaunchCode:
@@ -1161,6 +1323,9 @@ components:
     StreamFrame:
       $ref: ../schemas/events/Frame.json
   securitySchemes:
+    runtimeCertificate:
+      type: mutualTLS
+      description: Client certificate of a managed Runtime (ADR-0130). The grant in the request limits what it may do.
     browserSession:
       type: apiKey
       in: cookie

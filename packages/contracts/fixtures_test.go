@@ -220,7 +220,12 @@ func workerV2AssignmentErrors(envelope protoreflect.Message, authenticatedHostID
 		}
 		return message.Get(fd).Message()
 	}
-	for _, name := range []string{"execution_id", "step_id", "attempt_id", "capability", "idempotency_key", "assignment_id", "project_id", "dispatch_id", "configuration_snapshot_digest", "inputs_digest"} {
+	required := []string{"execution_id", "step_id", "attempt_id", "capability", "idempotency_key", "assignment_id", "configuration_snapshot_digest", "inputs_digest"}
+	standalone := standaloneAuthorityErrors(assignment, authenticatedHostID, ids)
+	if !standalone {
+		required = append(required, "project_id", "dispatch_id")
+	}
+	for _, name := range required {
 		addString(assignment, name, "assignment")
 	}
 	inputs := assignment.Descriptor().Fields().ByName("inputs_json")
@@ -245,6 +250,9 @@ func workerV2AssignmentErrors(envelope protoreflect.Message, authenticatedHostID
 		if expiry := lease.Descriptor().Fields().ByName("expires_at"); expiry == nil || !lease.Has(expiry) {
 			ids["required@/assignment/lease/expiresAt"] = true
 		}
+	}
+	if standalone {
+		return ids
 	}
 	authorization := addMessage(assignment, "authorization", "assignment")
 	if authorization != nil {
@@ -334,8 +342,12 @@ func outcome(c *jsonschema.Compiler, workers map[string]protoreflect.MessageDesc
 		if err := protojson.Unmarshal(b, message); err != nil {
 			return "invalid", map[string]bool{"decode@/": true}, nil
 		}
+		ids := map[string]bool{}
+		requiredFieldErrors(message, "", requiredFields, ids)
 		if name == "amaru.worker.v2.Envelope" {
-			ids := workerV2AssignmentErrors(message, e.AuthenticatedHostID)
+			for id := range workerV2AssignmentErrors(message, e.AuthenticatedHostID) {
+				ids[id] = true
+			}
 			if envelope, ok := v.(map[string]any); ok {
 				if assignment, ok := envelope["assignment"].(map[string]any); ok {
 					if _, present := assignment["grantIds"]; present {
@@ -343,9 +355,9 @@ func outcome(c *jsonschema.Compiler, workers map[string]protoreflect.MessageDesc
 					}
 				}
 			}
-			if len(ids) > 0 {
-				return "invalid", ids, nil
-			}
+		}
+		if len(ids) > 0 {
+			return "invalid", ids, nil
 		}
 		return "valid", nil, nil
 	}
@@ -368,7 +380,7 @@ func outcome(c *jsonschema.Compiler, workers map[string]protoreflect.MessageDesc
 
 func TestFixturesMatchTheirDeclaredOutcome(t *testing.T) {
 	c := compiler(t)
-	workers := workerMessages(t, "amaru.worker.v1.Envelope", "amaru.worker.v2.Envelope")
+	workers := workerMessages(t, protocolMessages(t)...)
 	got := map[string]string{}
 	for _, e := range loadManifest(t).Entries {
 		t.Run(e.File, func(t *testing.T) {
@@ -497,6 +509,8 @@ func TestEveryAreaIsCovered(t *testing.T) {
 		"events/Event.json", "events/EventList.json", "events/Frame.json", "events/ResyncRequired.json",
 		"events/ApprovalEvent.json", "events/PolicyEvaluated.json", "events/GrantChanged.json", "events/UsageRecorded.json", "events/ResultRejectedStale.json",
 		"provider/Message.json", "provider/Request.json", protoPrefix + "amaru.worker.v1.Envelope", protoPrefix + "amaru.worker.v2.Envelope",
+		protoPrefix + "amaru.control.v1.EnrollRequest", protoPrefix + "amaru.control.v1.ConnectRequest", protoPrefix + "amaru.control.v1.ConnectResponse",
+		"artifact/OpenTransfer.json", "artifact/Transfer.json", "artifact/CompleteTransfer.json",
 	} {
 		if !have[s]["valid"] || !have[s]["invalid"] {
 			t.Errorf("%s needs at least one valid and one invalid fixture (has %v)", s, have[s])

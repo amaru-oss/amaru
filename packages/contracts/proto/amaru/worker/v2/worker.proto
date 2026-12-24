@@ -3,35 +3,175 @@ syntax = "proto3";
 package amaru.worker.v2;
 
 import "amaru/worker/v1/worker.proto";
+import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 
 // v2 is a negotiated major, not an in-place extension of v1. It reuses
-// unchanged v1 handshake, Lease, event, result and control messages, but
-// replaces Assignment with a scope-complete, attenuated form. Runtime must
-// never send a Platform-dispatched Assignment to a v1 peer.
+// unchanged v1 Lease, event, result and control messages. It replaces the
+// handshake with purpose-bound proofs (ADR-0096) and Assignment with a
+// scope-complete, attenuated form (ADR-0094, ADR-0110). Runtime must never
+// send a v2 Assignment to a v1 peer.
+//
+// Session: Hello, Challenge, Proof, then Authenticated or EnrollmentResult.
+// Before Authenticated, any other body ends the session. message_id starts at
+// 1 and has no gaps within a session; ack_id covers every message up to it. A
+// message that was already processed is acknowledged again without effect.
+//
+// Receivers reject an unknown field, an enum value they do not know or an unset
+// enum anywhere in an Envelope (ADR-0132). An unknown body gets a ProtocolError
+// and the session goes on. A frame is at most 4 MiB.
 message Envelope {
   uint64 message_id = 1;
   uint64 ack_id = 2;
   oneof body {
-    amaru.worker.v1.Hello hello = 10;
-    amaru.worker.v1.Welcome welcome = 11;
-    amaru.worker.v1.ChallengeResponse challenge_response = 12;
-    amaru.worker.v1.Authenticated authenticated = 13;
+    Hello hello = 10;
+    Challenge challenge = 11;
+    Proof proof = 12;
+    Authenticated authenticated = 13;
+    EnrollmentResult enrollment_result = 14;
     amaru.worker.v1.Offer offer = 20;
     Assignment assignment = 21;
     amaru.worker.v1.AcceptAttempt accept_attempt = 22;
     amaru.worker.v1.RejectAttempt reject_attempt = 23;
+    AttemptStarted attempt_started = 24;
     amaru.worker.v1.LeaseRenew lease_renew = 30;
     amaru.worker.v1.LeaseRelease lease_release = 31;
     amaru.worker.v1.LeaseRevoked lease_revoked = 32;
     amaru.worker.v1.StepEvents step_events = 40;
     amaru.worker.v1.Result result = 41;
     amaru.worker.v1.ResultAck result_ack = 42;
+    ArtifactUploadRequest artifact_upload_request = 43;
+    ArtifactTransferPermit artifact_transfer_permit = 44;
     amaru.worker.v1.Cancel cancel = 50;
     amaru.worker.v1.SecretDelivery secret_delivery = 60;
     amaru.worker.v1.Drain drain = 70;
+    Heartbeat heartbeat = 71;
     amaru.worker.v1.ProtocolError error = 99;
   }
+}
+
+// Who decides about the Host's trust. Never inferred from a missing field.
+enum AuthorityMode {
+  AUTHORITY_MODE_UNSPECIFIED = 0;
+  AUTHORITY_MODE_MANAGED = 1;
+  AUTHORITY_MODE_STANDALONE = 2;
+}
+
+// First frame of the Host. It holds nothing secret: the server is authenticated
+// by TLS, but the Host has not proved anything yet.
+message Hello {
+  repeated string protocol_versions = 1;
+  AuthorityMode mode = 2;
+  // MachinePurpose of the proof that will follow.
+  string purpose = 3;
+  string host_id = 4;
+  string host_version = 5;
+  amaru.worker.v1.Manifest manifest = 6;
+  // Resume: the session and the last message_id received in it.
+  string resume_session_id = 7;
+  uint64 resume_ack_id = 8;
+}
+
+message Challenge {
+  string selected_protocol_version = 1;
+  // The exact UTF-8 bytes of a MachineChallenge document.
+  bytes challenge_json = 2;
+  string session_id = 3;
+}
+
+message Proof {
+  // The exact UTF-8 bytes of a MachineProof document.
+  bytes proof_json = 1;
+  // Only when enrolling. Never logged.
+  string one_time_code = 2;
+}
+
+message Authenticated {
+  string host_id = 1;
+  string session_id = 2;
+  // False when the resumed session is gone: the Host keeps running attempts
+  // whose Lease is still valid and reports them again.
+  bool resumed = 3;
+  // Runtime processed the Host's messages up to here. Send later ones again.
+  uint64 runtime_ack_id = 4;
+  google.protobuf.Duration heartbeat_period = 5;
+  google.protobuf.Duration lease_period = 6;
+  // The Host proves its key again on a new connection before this time.
+  google.protobuf.Timestamp session_expires_at = 7;
+}
+
+message EnrollmentResult {
+  // The exact UTF-8 bytes of an EnrollmentResult document.
+  bytes result_json = 1;
+}
+
+// Keeps the connection alive. It renews no Lease: LeaseRenew does.
+message Heartbeat {
+  uint32 free_slots = 1;
+}
+
+// How a workload is isolated (ADR-0109). There is no fallback between them.
+enum Isolation {
+  ISOLATION_UNSPECIFIED = 0;
+  ISOLATION_CONTAINER = 1;
+  // Only when the Capability is an approved exception.
+  ISOLATION_NATIVE = 2;
+}
+
+enum NetworkAccess {
+  NETWORK_ACCESS_UNSPECIFIED = 0;
+  NETWORK_ACCESS_NONE = 1;
+  NETWORK_ACCESS_RESTRICTED = 2;
+  NETWORK_ACCESS_OUTBOUND = 3;
+}
+
+// What the Host must enforce. A Host that cannot enforce all of it rejects the
+// attempt with REJECT_REASON_CAPABILITY_UNAVAILABLE.
+message ExecutionRequirements {
+  Isolation isolation = 1;
+  // Image by digest, "registry/name@sha256:...". Empty for ISOLATION_NATIVE.
+  string image = 2;
+  uint32 cpu_millis = 3;
+  uint64 memory_bytes = 4;
+  uint32 max_processes = 5;
+  uint64 disk_bytes = 6;
+  NetworkAccess network = 7;
+}
+
+// What the Host applied. Runtime ends the attempt when it is weaker than the
+// requirements.
+message AttemptStarted {
+  string attempt_id = 1;
+  uint64 fencing_token = 2;
+  Isolation isolation = 3;
+  // "podman" or "docker". Empty for ISOLATION_NATIVE.
+  string engine = 4;
+  string image_digest = 5;
+}
+
+// The Host has an output to upload. Digest and size are claims until the
+// transfer is complete.
+message ArtifactUploadRequest {
+  string attempt_id = 1;
+  uint64 fencing_token = 2;
+  // Host-chosen and stable: the same request gets the same permit.
+  string request_id = 3;
+  string claimed_sha256 = 4;
+  uint64 size = 5;
+  string media_type = 6;
+  string role = 7;
+}
+
+// Permission to move one object over HTTPS (ADR-0131). The credential works for
+// this grant and Host only, and Runtime stores only its hash. It is never logged
+// and never put in a result, an event or a URL.
+message ArtifactTransferPermit {
+  string attempt_id = 1;
+  string request_id = 2;
+  string grant_id = 3;
+  string upload_id = 4;
+  string transfer_credential = 5;
+  google.protobuf.Timestamp expires_at = 6;
 }
 
 // Runtime-issued work assignment. The scope and snapshot references are
@@ -54,8 +194,8 @@ message Assignment {
   repeated string grant_ids = 11;
   amaru.worker.v1.RemoteJob remote_job = 12;
 
-  // Canonical Platform Project and authorized dispatch binding.
   string assignment_id = 13;
+  // Canonical Platform Project and authorized dispatch. Managed mode only.
   string project_id = 14;
   string dispatch_id = 15;
   string configuration_snapshot_digest = 16;
@@ -69,8 +209,14 @@ message Assignment {
   // SHA-256 of the exact inputs_json bytes.
   string inputs_digest = 19;
 
-  // Minimal Runtime-attenuated authority for this Assignment/Lease.
-  AssignmentAuthorization authorization = 20;
+  // Minimal Runtime-attenuated authority for this Assignment/Lease. The variant
+  // names the mode. It must match the mode of the session.
+  oneof authority {
+    AssignmentAuthorization authorization = 20;
+    StandaloneAssignmentAuthorization standalone_authorization = 21;
+  }
+
+  ExecutionRequirements requirements = 22;
 }
 
 // This is not a bearer token and does not contain the Platform's full
@@ -97,6 +243,44 @@ message AssignmentAuthorization {
   // Must equal the Host identity authenticated on this Runtime session.
   string audience_worker_id = 17;
 }
+
+// Who started the work in a standalone Runtime.
+enum LocalInitiator {
+  LOCAL_INITIATOR_UNSPECIFIED = 0;
+  LOCAL_INITIATOR_OPERATOR = 1;
+  LOCAL_INITIATOR_INTAKE = 2;
+  LOCAL_INITIATOR_SCHEDULE = 3;
+}
+
+// Authority that a standalone Runtime issues from its own trust store
+// (ADR-0110). It names no Platform, dispatch or Authorization Context, and a
+// managed session rejects it.
+message StandaloneAssignmentAuthorization {
+  string runtime_instance_id = 1;
+  string assignment_id = 2;
+  // Project id local to this Runtime.
+  string local_project_id = 3;
+  string execution_id = 4;
+  string step_id = 5;
+  string attempt_id = 6;
+  string lease_id = 7;
+  uint64 fencing_token = 8;
+  string capability = 9;
+  string operation = 10;
+  repeated Resource resources = 11;
+  string configuration_snapshot_digest = 12;
+  string idempotency_key = 13;
+  // Revision of the LocalHostRecord this decision was made with.
+  uint64 local_authorization_revision = 14;
+  LocalInitiator initiated_by = 15;
+  // Reference to the local request, schedule or intake record.
+  string initiator_ref = 16;
+  google.protobuf.Timestamp expires_at = 17;
+  optional uint64 revocation_epoch = 18;
+  // Must equal the Host identity authenticated on this session.
+  string audience_worker_id = 19;
+}
+
 message Resource {
   string type = 1;
   string id = 2;

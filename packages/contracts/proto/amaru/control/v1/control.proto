@@ -1,0 +1,305 @@
+syntax = "proto3";
+
+package amaru.control.v1;
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+
+// Platform and managed Runtime (ADR-0113). Runtime opens every connection. A
+// standalone Runtime never uses this package.
+//
+// Signed or fingerprinted documents travel as the exact UTF-8 bytes of their
+// JSON form, so there is one definition of each. Receivers validate them against
+// schemas/ and check signature and scope before any effect.
+//
+// Both peers reject unknown fields and unset or unknown enum values (ADR-0132).
+// A frame is at most 4 MiB. Artifact bytes never travel here (ADR-0131).
+
+// Server-authenticated TLS only: the Runtime has no client certificate yet.
+service RuntimeEnrollmentService {
+  // One bidirectional stream, so that challenge and proof share the TLS
+  // connection that the proof is bound to.
+  rpc Enroll(stream EnrollRequest) returns (stream EnrollResponse);
+}
+
+// Mutual TLS. The certificate opens the connection and authorizes nothing.
+service RuntimeControlService {
+  // The long-lived session. The first frames are open, challenge, proof, ready.
+  rpc Connect(stream ConnectRequest) returns (stream ConnectResponse);
+  // A new certificate for the same or, during rotation, the next machine key.
+  rpc RenewCertificate(RenewCertificateRequest) returns (RenewCertificateResponse);
+  // A complete, signed trust snapshot: at start and after a gap.
+  rpc GetTrustProjection(GetTrustProjectionRequest) returns (GetTrustProjectionResponse);
+  // A signed ArtifactUploadGrant for one output of one attempt.
+  rpc RequestArtifactUpload(RequestArtifactUploadRequest) returns (RequestArtifactUploadResponse);
+}
+
+// One JSON document defined in schemas/.
+message Document {
+  // The document's envelopeType, for example "execution_dispatch".
+  string type = 1;
+  uint32 schema_version = 2;
+  bytes json = 3;
+}
+
+message EnrollRequest {
+  oneof body {
+    EnrollmentOpen open = 1;
+    EnrollmentProof proof = 2;
+  }
+}
+
+message EnrollmentOpen {
+  string runtime_id = 1;
+  repeated string protocol_versions = 2;
+}
+
+message EnrollmentProof {
+  // MachineProof with purpose runtime_enrollment.
+  bytes proof_json = 1;
+  // Never logged.
+  string one_time_code = 2;
+}
+
+message EnrollResponse {
+  oneof body {
+    // MachineChallenge.
+    bytes challenge_json = 1;
+    // EnrollmentResult.
+    bytes result_json = 2;
+  }
+}
+
+message ConnectRequest {
+  // Starts at 1 in each session and has no gaps.
+  uint64 message_id = 1;
+  // Highest message_id processed from the peer. It acknowledges transport only:
+  // CommandResult and Receipt acknowledge effects.
+  uint64 ack_id = 2;
+  oneof body {
+    SessionOpen open = 10;
+    SessionProof proof = 11;
+    CommandResult command_result = 20;
+    Report report = 30;
+    TrustStatus trust_status = 40;
+    ConnectRequestHeartbeat heartbeat = 50;
+  }
+}
+
+message ConnectResponse {
+  uint64 message_id = 1;
+  uint64 ack_id = 2;
+  oneof body {
+    SessionChallenge challenge = 10;
+    SessionReady ready = 11;
+    Command command = 20;
+    ReportReceipt receipt = 30;
+    ReportRejected report_rejected = 31;
+    ReportResync report_resync = 32;
+    // Signed RuntimeTrustChange, in stream order.
+    Document trust_change = 40;
+    ConnectResponseHeartbeat heartbeat = 50;
+    SessionEnd end = 60;
+  }
+}
+
+message SessionOpen {
+  string runtime_id = 1;
+  repeated string protocol_versions = 2;
+  string runtime_version = 3;
+  // Last trust stream position applied. The Platform continues after it.
+  string trust_stream_id = 4;
+  uint64 trust_sequence = 5;
+}
+
+message SessionChallenge {
+  string selected_protocol_version = 1;
+  bytes challenge_json = 2;
+  string session_id = 3;
+}
+
+message SessionProof {
+  // MachineProof with purpose runtime_platform_session.
+  bytes proof_json = 1;
+}
+
+message SessionReady {
+  string session_id = 1;
+  google.protobuf.Duration heartbeat_period = 2;
+  google.protobuf.Timestamp session_expires_at = 3;
+  // Most commands and most reports that may wait for an answer.
+  uint32 max_unanswered_commands = 4;
+  uint32 max_unanswered_reports = 5;
+}
+
+message ConnectRequestHeartbeat {
+  uint32 pending_reports = 1;
+  uint32 running_executions = 2;
+}
+
+message ConnectResponseHeartbeat {}
+
+// Durable on the Platform until it has a CommandResult or has expired. The same
+// command_id may arrive again in any later session.
+message Command {
+  string command_id = 1;
+  google.protobuf.Timestamp expires_at = 2;
+  oneof body {
+    // Signed ExecutionDispatch: the only way to start work (ADR-0097).
+    Document dispatch = 10;
+    // Signed ApprovalDecisionReference.
+    Document approval_decision = 11;
+    // Signed RevocationEvent.
+    Document revocation = 12;
+    CancelExecution cancel = 13;
+  }
+}
+
+message CancelExecution {
+  string execution_id = 1;
+  // The dispatch that created the Execution.
+  string dispatch_id = 2;
+  CancelReason reason = 3;
+}
+
+enum CancelReason {
+  CANCEL_REASON_UNSPECIFIED = 0;
+  CANCEL_REASON_REQUESTED = 1;
+  CANCEL_REASON_AUTHORITY_REVOKED = 2;
+  CANCEL_REASON_SUPERSEDED = 3;
+}
+
+// Sent only after Runtime committed the outcome. ACCEPTED means recorded, not
+// finished: progress arrives in reports.
+message CommandResult {
+  string command_id = 1;
+  CommandOutcome outcome = 2;
+  CommandRejection rejection = 3;
+  // Set for an accepted dispatch.
+  string execution_id = 4;
+}
+
+enum CommandOutcome {
+  COMMAND_OUTCOME_UNSPECIFIED = 0;
+  COMMAND_OUTCOME_ACCEPTED = 1;
+  // The same command was accepted before. execution_id is the first one.
+  COMMAND_OUTCOME_DUPLICATE = 2;
+  COMMAND_OUTCOME_REJECTED = 3;
+}
+
+enum CommandRejection {
+  COMMAND_REJECTION_UNSPECIFIED = 0;
+  COMMAND_REJECTION_INVALID_DOCUMENT = 1;
+  COMMAND_REJECTION_SIGNATURE_INVALID = 2;
+  COMMAND_REJECTION_WRONG_AUDIENCE = 3;
+  COMMAND_REJECTION_EXPIRED = 4;
+  COMMAND_REJECTION_REVOKED = 5;
+  COMMAND_REJECTION_TRUST_STALE = 6;
+  // The same identity with other content.
+  COMMAND_REJECTION_CONFLICT = 7;
+  COMMAND_REJECTION_UNKNOWN_EXECUTION = 8;
+  COMMAND_REJECTION_CAPABILITY_UNAVAILABLE = 9;
+  COMMAND_REJECTION_OVERLOADED = 10;
+}
+
+// One ExecutionResultReport from the outbox. The fields repeat its identity so
+// that order can be checked before the body is parsed.
+message Report {
+  string source_stream_id = 1;
+  uint64 source_sequence = 2;
+  string report_id = 3;
+  string payload_fingerprint = 4;
+  Document document = 5;
+}
+
+// Runtime deletes the report from its outbox after it stored the receipt.
+message ReportReceipt {
+  string report_id = 1;
+  // PlatformIngestionReceipt.
+  Document document = 2;
+}
+
+// The Platform will not accept this report. Runtime keeps it and shows it to an
+// operator. Later reports of the same stream wait.
+message ReportRejected {
+  string report_id = 1;
+  ReportRejection rejection = 2;
+}
+
+enum ReportRejection {
+  REPORT_REJECTION_UNSPECIFIED = 0;
+  REPORT_REJECTION_INVALID_DOCUMENT = 1;
+  REPORT_REJECTION_FINGERPRINT_MISMATCH = 2;
+  // The report id or sequence was used with other content.
+  REPORT_REJECTION_CONFLICT = 3;
+  REPORT_REJECTION_OUT_OF_SCOPE = 4;
+  REPORT_REJECTION_UNSUPPORTED_VERSION = 5;
+}
+
+// The Platform is missing reports of one stream. Runtime sends again from here.
+message ReportResync {
+  string source_stream_id = 1;
+  uint64 next_source_sequence = 2;
+}
+
+// What Runtime applied. A gap makes it ask for a new projection.
+message TrustStatus {
+  string trust_stream_id = 1;
+  uint64 applied_sequence = 2;
+  bool resync_needed = 3;
+}
+
+message SessionEnd {
+  SessionEndReason reason = 1;
+  google.protobuf.Duration retry_after = 2;
+}
+
+enum SessionEndReason {
+  SESSION_END_REASON_UNSPECIFIED = 0;
+  SESSION_END_REASON_DRAIN = 1;
+  SESSION_END_REASON_EXPIRED = 2;
+  SESSION_END_REASON_REVOKED = 3;
+  SESSION_END_REASON_PROOF_INVALID = 4;
+  SESSION_END_REASON_UNSUPPORTED_VERSION = 5;
+  SESSION_END_REASON_PROTOCOL_ERROR = 6;
+  // Another session of the same Runtime took over.
+  SESSION_END_REASON_REPLACED = 7;
+}
+
+message RenewCertificateRequest {
+  string session_id = 1;
+  // MachineKeyIdentity of the key to certify.
+  bytes machine_key_json = 2;
+}
+
+message RenewCertificateResponse {
+  string certificate_chain_pem = 1;
+  google.protobuf.Timestamp expires_at = 2;
+}
+
+message GetTrustProjectionRequest {
+  string session_id = 1;
+}
+
+message GetTrustProjectionResponse {
+  // Signed RuntimeTrustProjection.
+  Document projection = 1;
+}
+
+message RequestArtifactUploadRequest {
+  string session_id = 1;
+  string execution_id = 2;
+  string step_execution_id = 3;
+  string attempt_id = 4;
+  string assignment_id = 5;
+  // Runtime-chosen and stable: the same request gets the same grant.
+  string upload_id = 6;
+  string expected_digest = 7;
+  uint64 expected_size = 8;
+  string media_type = 9;
+}
+
+message RequestArtifactUploadResponse {
+  // Signed ArtifactUploadGrant.
+  Document grant = 1;
+}

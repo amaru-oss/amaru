@@ -674,6 +674,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/artifact-transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open a transfer, or find the one with this uploadId. */
+        post: operations["openArtifactTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/artifact-transfers/{transferId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** State and offset, to resume. */
+        get: operations["getArtifactTransfer"];
+        put?: never;
+        post?: never;
+        /** Abandon the transfer and delete its bytes. */
+        delete: operations["abandonArtifactTransfer"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/artifact-transfers/{transferId}/chunks/{offset}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Send the next chunk. A repeated chunk with the same digest has no effect. */
+        put: operations["putArtifactChunk"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/artifact-transfers/{transferId}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify size and digest of the whole object and store it. */
+        post: operations["completeArtifactTransfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/artifact-reads/{grantId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the object that the grant names. */
+        get: operations["readArtifact"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2459,6 +2545,41 @@ export interface components {
             idempotencyKey: string;
         };
         /**
+         * OpenTransfer
+         * @description Every field must equal the grant. The same `uploadId` returns the transfer that exists.
+         */
+        OpenTransfer: {
+            uploadId: components["schemas"]["Ulid"];
+            grantId: components["schemas"]["Ulid"];
+            digest: components["schemas"]["Digest"];
+            size: number;
+            mediaType: string;
+        };
+        /**
+         * Transfer
+         * @description `receivedBytes` is the offset of the next chunk.
+         */
+        Transfer: {
+            transferId: components["schemas"]["Ulid"];
+            uploadId: components["schemas"]["Ulid"];
+            /** @enum {unknown} */
+            state: "open" | "complete" | "abandoned" | "expired";
+            receivedBytes: number;
+            size: number;
+            maxChunkBytes: number;
+            expiresAt: components["schemas"]["Timestamp"];
+            /** @description Verified digest of the whole object. */
+            digest?: components["schemas"]["Digest"];
+        } & unknown;
+        /**
+         * CompleteTransfer
+         * @description The receiver hashes what it stored and compares. A difference is a conflict and the bytes are deleted.
+         */
+        CompleteTransfer: {
+            digest: components["schemas"]["Digest"];
+            size: number;
+        };
+        /**
          * Hello
          * @description First frame on every stream connection. Not part of the seq stream. `lastSeq` is the highest seq emitted so far (0 if none); a client whose cursor is above it must resync.
          */
@@ -3762,6 +3883,167 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Approval"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    openArtifactTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenTransfer"];
+            };
+        };
+        responses: {
+            /** @description Open */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transfer"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getArtifactTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transferId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transfer"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    abandonArtifactTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transferId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Done */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    putArtifactChunk: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description SHA-256 of this chunk as in RFC 9530, `sha-256=:<base64>:`. */
+                "Content-Digest": string;
+            };
+            path: {
+                transferId: string;
+                offset: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": unknown;
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transfer"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    completeArtifactTransfer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transferId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompleteTransfer"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Transfer"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    readArtifact: {
+        parameters: {
+            query?: never;
+            header?: {
+                Range?: string;
+            };
+            path: {
+                grantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All bytes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": unknown;
+                };
+            };
+            /** @description The requested range */
+            206: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": unknown;
                 };
             };
             default: components["responses"]["Error"];

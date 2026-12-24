@@ -11,7 +11,7 @@ License: Apache-2.0 for contract packages is decided in [ADR-0026](../../docs/ar
 | Path | Content |
 |---|---|
 | `openapi/openapi.yaml` | OpenAPI 3.1, routes under `/v1` (29 paths, 44 operations). Shapes are `$ref`s into `schemas/`. |
-| `openapi/runtime.yaml` | Draft Runtime operator API, 102 operations. Shapes in `schemas/runtime/`. Nothing serves it yet. |
+| `openapi/runtime.yaml` | Draft Runtime operator API, 113 operations. Shapes in `schemas/runtime/`. Nothing serves it yet. |
 | `openapi/brain.yaml` | Draft Brain advisory API: health and one advice operation. Shapes in `schemas/brain/`. Nothing serves it yet. The Environment Host has no HTTP API. |
 | `schemas/*.json` | JSON Schema 2020-12, one file per type: resources, requests, Approval, Policy, Grant, Principal, usage, signed Platform trust/authorization envelopes, unified Execution Dispatch, immutable input/Workflow/configuration snapshots and revocation facts. |
 | `schemas/identity/*.json` | Enrollment bundle, challenge, proof of possession, enrollment result and the standalone Runtime's Host record. Managed and standalone purposes are separate values. |
@@ -20,6 +20,10 @@ License: Apache-2.0 for contract packages is decided in [ADR-0026](../../docs/ar
 | `schemas/events/*.json` | Event stream frames (`Hello`, `ResyncRequired`, `Event` and each event type). |
 | `schemas/provider/*.json` | External Provider protocol `amaru.provider/v1` (stdio, one JSON object per line). |
 | `proto/amaru/worker/v1/worker.proto` | Worker protocol `amaru.worker.v1` (WebSocket + Protobuf, [ADR-0029](../../docs/architecture/adr/0029-worker-protocol-over-websocket-and-protobuf.md)); design in [WORKER_PROTOCOL](../../docs/architecture/WORKER_PROTOCOL.md). |
+| `proto/amaru/worker/v2/worker.proto` | Worker protocol `amaru.worker.v2`: purpose-bound session proof, managed or standalone Assignment authority, isolation requirements and what was applied. |
+| `proto/amaru/control/v1/control.proto` | Platform and managed Runtime over gRPC with mutual TLS. Runtime connects; signed documents travel as their exact JSON bytes. |
+| `proto/required.json` | Fields that must be set, which proto3 cannot say. Both validators read it. |
+| `schemas/artifact/*.json` | Resumable artifact transfer over HTTPS, the same operations in the Platform and Runtime APIs. |
 | `baseline/worker-v1.binpb` | Buf image that `buf breaking` compares against (see below). |
 | `routeguard/` | Reusable route-drift guard for the Platform's tests (M3). |
 | `fixtures/` | Shared fixture corpus (`manifest.json` and `<group>/v1/<Type>/<name>.json`), see [Fixtures](#fixtures). |
