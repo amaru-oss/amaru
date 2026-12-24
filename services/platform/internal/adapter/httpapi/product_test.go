@@ -152,6 +152,10 @@ func TestProductHandlerInventoryMatchesOpenAPI(t *testing.T) {
 		"GET /v1/projects/{projectId}/artifacts", "GET /v1/projects/{projectId}/artifacts/{id}",
 		"GET /v1/projects/{projectId}/work-packages/{id}/delivery-loop",
 		"GET /v1/providers", "GET /v1/capabilities",
+		// The Rust Platform serves artifact transfer (ADR-0131); this service does not.
+		"POST /v1/artifact-transfers", "GET /v1/artifact-transfers/{transferId}", "DELETE /v1/artifact-transfers/{transferId}",
+		"PUT /v1/artifact-transfers/{transferId}/chunks/{offset}", "POST /v1/artifact-transfers/{transferId}/complete",
+		"GET /v1/artifact-reads/{grantId}",
 	}
 	for path, ops := range doc.Paths {
 		for method := range ops {
