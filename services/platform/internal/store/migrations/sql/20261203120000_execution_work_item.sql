@@ -1,6 +1,6 @@
 -- +goose Up
 -- The Work Item an Execution was started for (ULID; '' when none). It keys the Worktree of the
--- Execution's agent Steps (ADR-0126 decision 4). Set when the Execution is created; Commit never
+-- Execution's agent Steps (ADR-0082 decision 4). Set when the Execution is created; Commit never
 -- updates it, and the trigger refuses an update that tries.
 ALTER TABLE executions
     ADD COLUMN work_item_id text NOT NULL DEFAULT '';
