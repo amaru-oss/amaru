@@ -1,5 +1,5 @@
 -- +goose Up
--- ADR-0077 item 2: a Grant records why the human made it, and the reason never changes. There is
+-- ADR-0127 item 2: a Grant records why the human made it, and the reason never changes. There is
 -- no default: before v1.0 nothing is backfilled, so a database that already holds Grants must be
 -- recreated (AGENTS.md rule 10).
 ALTER TABLE grants ADD COLUMN reason text NOT NULL CHECK (btrim(reason) <> '');

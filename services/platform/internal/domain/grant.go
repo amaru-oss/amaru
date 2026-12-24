@@ -113,7 +113,7 @@ type Grant struct {
 	DefinitionHash string `json:"definitionHash,omitempty"`
 	// GrantedBy is the human Owner or Admin who made the Grant.
 	GrantedBy string `json:"grantedBy"`
-	// Reason is why the human made the Grant (ADR-0077). It is set at creation and never changes.
+	// Reason is why the human made the Grant (ADR-0127). It is set at creation and never changes.
 	Reason    string      `json:"reason"`
 	CreatedAt time.Time   `json:"createdAt"`
 	ExpiresAt *time.Time  `json:"expiresAt,omitempty"`

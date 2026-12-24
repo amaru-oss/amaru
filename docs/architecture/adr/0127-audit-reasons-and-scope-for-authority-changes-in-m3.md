@@ -5,7 +5,7 @@ date: 2026-12-01
 deciders: Claude Code under the product owner's standing delegation
 ---
 
-# 0077. Audit reasons and scope for authority changes in M3
+# 0127. Audit reasons and scope for authority changes in M3
 
 ## Context
 

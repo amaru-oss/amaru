@@ -86,7 +86,7 @@ func render(t *testing.T, v any, err error) string {
 // TestAuthorityChangesAndAuditEventsCommitTogether forces the audit write of each authority change
 // to fail, at the insert and at commit, and checks that the change, its audit event, its command
 // outcome and the audit sequence are all left as they were; the same change then succeeds with
-// the next sequence number, an actor and a reason (FEAT-POL-003, ADR-0077 items 1 and 8).
+// the next sequence number, an actor and a reason (FEAT-POL-003, ADR-0127 items 1 and 8).
 func TestAuthorityChangesAndAuditEventsCommitTogether(t *testing.T) {
 	ctx := context.Background()
 	t0 := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)

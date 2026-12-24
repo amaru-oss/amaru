@@ -1,10 +1,10 @@
 # Linux: POL-003 audit trail atomicity and reasons (2026-12-01)
 
-Refs #188, #16. This record follows the [POL-003 continuation assessment](2026-11-14-linux-pol-003-assessment.md). That assessment was blocked because the #135 event stream was missing from #16. #512 merged `main` into #16, which brought in #135, and [ADR-0077](../../architecture/adr/0077-audit-reasons-and-scope-for-authority-changes-in-m3.md) decides the cases the assessment left open.
+Refs #188, #16. This record follows the [POL-003 continuation assessment](2026-11-14-linux-pol-003-assessment.md). That assessment was blocked because the #135 event stream was missing from #16. #512 merged `main` into #16, which brought in #135, and [ADR-0127](../../architecture/adr/0127-audit-reasons-and-scope-for-authority-changes-in-m3.md) decides the cases the assessment left open.
 
 ## What changed
 
-- **Reasons (ADR-0077 items 1–4):**
+- **Reasons (ADR-0127 items 1–4):**
   - `domain.Grant` gains a required `Reason`, which is set at creation and never changed:
     - migration `20261201130000_grant_reason.sql` adds the column and extends the append-only trigger to it;
     - the `CreateGrant` fingerprint includes it;
@@ -21,11 +21,11 @@ Refs #188, #16. This record follows the [POL-003 continuation assessment](2026-1
 | Grant create, revoke | Forced-failure test; `porttest.AuditTrail` on the fake and PostgreSQL | integration-tested (PostgreSQL) |
 | Grant update | A Grant is never edited: only status and revocation change, and a trigger refuses the rest, now including `reason`. Lapse and expiry are the updates (`porttest.AuditTrail`); expiry is in the forced-failure test. | integration-tested |
 | Approval request, decide, void | Forced-failure test (request, approval without rationale, void); `porttest.ApprovalStore`, `coordtest.ApprovalSuite` | integration-tested (PostgreSQL) |
-| Approval expire | No producer: nothing sets an Approval deadline before FEAT-REV-008 (ADR-0077 item 5) | not applicable in M3 |
-| Policy changes | No Policy mutation: rules are fixed at construction. Grants and Project trust, the persisted Policy inputs, are covered above (ADR-0077 item 6). | not applicable in M3 |
+| Approval expire | No producer: nothing sets an Approval deadline before FEAT-REV-008 (ADR-0127 item 5) | not applicable in M3 |
+| Policy changes | No Policy mutation: rules are fixed at construction. Grants and Project trust, the persisted Policy inputs, are covered above (ADR-0127 item 6). | not applicable in M3 |
 | Forced transaction failure | For each of the 8 writes, failure at the audit insert and at commit (a deferred constraint trigger). Afterwards the authority rows, the audit log, `audit_counter` and the command outcome are unchanged. The same write then succeeds with the next `seq` and the expected kind, actor and reason. | integration-tested (PostgreSQL) |
 | Ordered cursor replay | `porttest.AuditTrail` (cursor and limit, gapless `seq` under concurrent writers on PostgreSQL) | integration-tested |
-| No other Organization's history | A local installation has one Organization (ADR-0077 item 7) | not applicable until tenancy (FEAT-POL-009) |
+| No other Organization's history | A local installation has one Organization (ADR-0127 item 7) | not applicable until tenancy (FEAT-POL-009) |
 | Every change has an actor and a reason | `TestAuditEventsCarryAReason` and `TestGrantAuditEvent` (domain); the forced-failure test checks the actor and reason of each event | unit-tested and integration-tested |
 
 **Negative control** (failed as intended, then restored): `GrantStore.create` was changed to insert the Grant outside the transaction (`s.db.ExecContext`). Both `grant created` subtests then fail with "a failed audit write left the change".

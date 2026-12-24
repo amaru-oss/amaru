@@ -58,7 +58,7 @@ func TestGrantAuditEvent(t *testing.T) {
 	}
 }
 
-// ADR-0077 items 1–4: every audit event has an actor and a reason.
+// ADR-0127 items 1–4: every audit event has an actor and a reason.
 func TestAuditEventsCarryAReason(t *testing.T) {
 	owner := Principal{Kind: PrincipalHuman, ID: "u1", Role: RoleOwner}
 	base := Grant{ID: "g1", Level: GrantOrganization, Subject: Subject{Kind: SubjectAgent, ID: "a"}, Capabilities: []Capability{"mcp.call"}}
