@@ -17,4 +17,8 @@ Local evidence is not CI. Link the issue's acceptance evidence; do not tick unve
 <!-- State the intended base, dependencies, owner gates, scope changes and outstanding acceptance.
 For a partial merge, list what remains and use Refs rather than closing the parent.
 For an integration PR, link child merges and verify the combined result.
-Update affected documentation and keep milestone-exit conditions visible. -->
+Keep milestone-exit conditions visible. -->
+
+## Knowledge base
+
+<!-- Link the amaru-docs pull request, or say why none is needed. -->

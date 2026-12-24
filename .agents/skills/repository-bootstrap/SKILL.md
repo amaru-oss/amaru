@@ -14,7 +14,7 @@ Grow the monorepo one real component at a time, without empty scaffolds, fake co
 - Moving or renaming top-level files.
 
 ## Preconditions (stop and ask if any fails)
-- The component has real content now and a documented purpose ([repository-layout](../../../docs/engineering/repository-layout.md) "introduced when" column is satisfied).
+- The component has real content now and a documented purpose ([repository-layout](https://github.com/amaru-oss/amaru-docs/blob/main/08%20Engineering/amaru/repository-layout.md) "introduced when" column is satisfied).
 - Any infrastructure dependency has an accepted ADR (ADR-0008).
 - Migrating prototype code requires an approved migration ADR (ADR-0007). Otherwise do not copy it.
 
@@ -23,7 +23,7 @@ Grow the monorepo one real component at a time, without empty scaffolds, fake co
 2. **Verify tooling** you will use (`go version`, `pnpm --version`, `cargo --version`, official docs for generators). Do not invent CLI flags.
 3. **Create the minimum**: the code, a `README.md` (purpose, owner, how to build/test), and tests.
 4. **Wire validation**: add Makefile targets and include them in `make check`. A component without a validation target is not done.
-5. **Dependencies**: justify each, pin via lockfile, verify license ([CONVENTIONS](../../../docs/engineering/CONVENTIONS.md#dependencies)).
+5. **Dependencies**: justify each, pin via lockfile, verify license ([CONVENTIONS](https://github.com/amaru-oss/amaru-docs/blob/main/08%20Engineering/amaru/CONVENTIONS.md#dependencies)).
 6. **Ignore rules**: add build outputs to `.gitignore`; never ignore source or lockfiles.
 7. **Workspaces** only with the second module of a language.
 8. **Docs**: update the layout table in repository-layout, README layout section, and AGENTS/CLAUDE commands if new commands exist.

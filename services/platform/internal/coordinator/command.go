@@ -20,7 +20,7 @@ import (
 // the first request produced, not the state the Execution has reached since. A key presented with
 // a different request is refused (domain.ErrKeyReused), because the key names one request.
 //
-// The inventory and normalization rules are in docs/engineering/command-idempotency.md.
+// The inventory and normalization rules are in amaru-docs/08 Engineering/amaru/command-idempotency.md.
 // Worker messages use attempt/fencing semantics, separately from caller command keys.
 
 // CmdSubmit is the name of Submit in command records.
