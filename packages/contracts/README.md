@@ -14,6 +14,9 @@ License: Apache-2.0 for contract packages is decided in [ADR-0026](../../docs/ar
 | `openapi/runtime.yaml` | Draft Runtime operator API, 102 operations. Shapes in `schemas/runtime/`. Nothing serves it yet. |
 | `openapi/brain.yaml` | Draft Brain advisory API: health and one advice operation. Shapes in `schemas/brain/`. Nothing serves it yet. The Environment Host has no HTTP API. |
 | `schemas/*.json` | JSON Schema 2020-12, one file per type: resources, requests, Approval, Policy, Grant, Principal, usage, signed Platform trust/authorization envelopes, unified Execution Dispatch, immutable input/Workflow/configuration snapshots and revocation facts. |
+| `schemas/identity/*.json` | Enrollment bundle, challenge, proof of possession, enrollment result and the standalone Runtime's Host record. Managed and standalone purposes are separate values. |
+| `vectors/signatures.json` | The exact bytes an Amaru signature covers, with cases that must fail. Checked in Go and TypeScript. |
+| `conformance.json` | Behavior a schema cannot prove, by stable id and implementer. Services turn these into tests. |
 | `schemas/events/*.json` | Event stream frames (`Hello`, `ResyncRequired`, `Event` and each event type). |
 | `schemas/provider/*.json` | External Provider protocol `amaru.provider/v1` (stdio, one JSON object per line). |
 | `proto/amaru/worker/v1/worker.proto` | Worker protocol `amaru.worker.v1` (WebSocket + Protobuf, [ADR-0029](../../docs/architecture/adr/0029-worker-protocol-over-websocket-and-protobuf.md)); design in [WORKER_PROTOCOL](../../docs/architecture/WORKER_PROTOCOL.md). |

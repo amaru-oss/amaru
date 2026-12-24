@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "purpose": "standalone_host_session",
+  "mode": "standalone",
+  "authorityInstanceId": "01ARZ3NDEKTSV4RRFFQ69G5FA0",
+  "subjectKind": "host",
+  "subjectId": "01ARZ3NDEKTSV4RRFFQ69G5FA1",
+  "endpoint": "wss://runtime.local:7443/v2/hosts",
+  "oneTimeCode": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "codeExpiresAt": "2026-12-24T13:00:00Z",
+  "trustAnchors": [
+    {
+      "kind": "spki_sha256",
+      "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ]
+}

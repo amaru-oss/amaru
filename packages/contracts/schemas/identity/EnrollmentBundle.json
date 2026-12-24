@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/identity/EnrollmentBundle.json",
+  "title": "EnrollmentBundle",
+  "description": "What an operator hands to a machine, shown once. It is a secret until it is used or expires. The one-time code is sent only after the server passed the trust anchor check.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "purpose",
+    "mode",
+    "authorityInstanceId",
+    "subjectKind",
+    "subjectId",
+    "endpoint",
+    "oneTimeCode",
+    "codeExpiresAt",
+    "trustAnchors"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "purpose": {
+      "allOf": [
+        {
+          "$ref": "MachinePurpose.json"
+        },
+        {
+          "enum": [
+            "runtime_enrollment",
+            "host_enrollment",
+            "standalone_host_enrollment"
+          ]
+        }
+      ]
+    },
+    "mode": {
+      "enum": [
+        "managed",
+        "standalone"
+      ]
+    },
+    "authorityInstanceId": {
+      "$ref": "../Ulid.json"
+    },
+    "subjectKind": {
+      "enum": [
+        "runtime",
+        "host"
+      ]
+    },
+    "subjectId": {
+      "$ref": "../Ulid.json"
+    },
+    "endpoint": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "pattern": "^(https|wss)://"
+    },
+    "oneTimeCode": {
+      "type": "string",
+      "minLength": 43,
+      "maxLength": 43,
+      "pattern": "^[A-Za-z0-9_-]{43}$",
+      "description": "256 random bits. The authority keeps only its hash and accepts it once."
+    },
+    "codeExpiresAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "trustAnchors": {
+      "type": "array",
+      "items": {
+        "$ref": "TrustAnchor.json"
+      },
+      "minItems": 1,
+      "maxItems": 4
+    },
+    "platformInstanceId": {
+      "$ref": "../Ulid.json"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "purpose": {
+            "enum": [
+              "runtime_enrollment",
+              "runtime_platform_session"
+            ]
+          }
+        },
+        "required": [
+          "purpose"
+        ]
+      },
+      "then": {
+        "properties": {
+          "mode": {
+            "const": "managed"
+          },
+          "subjectKind": {
+            "const": "runtime"
+          }
+        },
+        "required": [
+          "platformInstanceId"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "purpose": {
+            "enum": [
+              "host_enrollment",
+              "host_runtime_session"
+            ]
+          }
+        },
+        "required": [
+          "purpose"
+        ]
+      },
+      "then": {
+        "properties": {
+          "mode": {
+            "const": "managed"
+          },
+          "subjectKind": {
+            "const": "host"
+          }
+        },
+        "required": [
+          "platformInstanceId"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "purpose": {
+            "enum": [
+              "standalone_host_enrollment",
+              "standalone_host_session"
+            ]
+          }
+        },
+        "required": [
+          "purpose"
+        ]
+      },
+      "then": {
+        "properties": {
+          "mode": {
+            "const": "standalone"
+          },
+          "subjectKind": {
+            "const": "host"
+          }
+        },
+        "not": {
+          "required": [
+            "platformInstanceId"
+          ]
+        }
+      }
+    }
+  ]
+}

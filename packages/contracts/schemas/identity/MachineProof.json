@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/identity/MachineProof.json",
+  "title": "MachineProof",
+  "description": "Proof that a machine holds its private key. It repeats every field of the challenge it answers. A schema checks only the shape. The verifier must also check the signature, that each repeated field equals the stored challenge, the fingerprint, the audience, the connection binding, the times, and that key and subject are active.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "envelopeType",
+    "payload",
+    "signature"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "envelopeType": {
+      "const": "machine_proof"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "challengeId",
+        "purpose",
+        "mode",
+        "authorityInstanceId",
+        "subjectKind",
+        "subjectId",
+        "audience",
+        "nonce",
+        "issuedAt",
+        "expiresAt",
+        "keyId",
+        "publicKeyFingerprint",
+        "connectionBinding"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "challengeId": {
+          "$ref": "../Ulid.json"
+        },
+        "purpose": {
+          "$ref": "MachinePurpose.json"
+        },
+        "mode": {
+          "enum": [
+            "managed",
+            "standalone"
+          ]
+        },
+        "authorityInstanceId": {
+          "$ref": "../Ulid.json"
+        },
+        "subjectKind": {
+          "enum": [
+            "runtime",
+            "host"
+          ]
+        },
+        "subjectId": {
+          "$ref": "../Ulid.json"
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^*]+$"
+        },
+        "nonce": {
+          "type": "string",
+          "minLength": 43,
+          "maxLength": 43,
+          "pattern": "^[A-Za-z0-9_-]{43}$",
+          "description": "256 random bits, base64url."
+        },
+        "issuedAt": {
+          "$ref": "../Timestamp.json"
+        },
+        "expiresAt": {
+          "$ref": "../Timestamp.json"
+        },
+        "keyId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        },
+        "publicKeyFingerprint": {
+          "$ref": "../Digest.json"
+        },
+        "connectionBinding": {
+          "type": "string",
+          "minLength": 43,
+          "maxLength": 43,
+          "pattern": "^[A-Za-z0-9_-]{43}$",
+          "description": "The 32-byte `tls-exporter` value (RFC 9266) of this connection, base64url."
+        },
+        "platformInstanceId": {
+          "$ref": "../Ulid.json"
+        },
+        "publicKey": {
+          "type": "string",
+          "minLength": 43,
+          "maxLength": 43,
+          "pattern": "^[A-Za-z0-9_-]{43}$",
+          "description": "Raw Ed25519 public key. Only in an enrollment proof, where the verifier does not know it yet."
+        },
+        "sessionId": {
+          "$ref": "../Ulid.json"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "purpose": {
+                "enum": [
+                  "runtime_enrollment",
+                  "runtime_platform_session"
+                ]
+              }
+            },
+            "required": [
+              "purpose"
+            ]
+          },
+          "then": {
+            "properties": {
+              "mode": {
+                "const": "managed"
+              },
+              "subjectKind": {
+                "const": "runtime"
+              }
+            },
+            "required": [
+              "platformInstanceId"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "purpose": {
+                "enum": [
+                  "host_enrollment",
+                  "host_runtime_session"
+                ]
+              }
+            },
+            "required": [
+              "purpose"
+            ]
+          },
+          "then": {
+            "properties": {
+              "mode": {
+                "const": "managed"
+              },
+              "subjectKind": {
+                "const": "host"
+              }
+            },
+            "required": [
+              "platformInstanceId"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "purpose": {
+                "enum": [
+                  "standalone_host_enrollment",
+                  "standalone_host_session"
+                ]
+              }
+            },
+            "required": [
+              "purpose"
+            ]
+          },
+          "then": {
+            "properties": {
+              "mode": {
+                "const": "standalone"
+              },
+              "subjectKind": {
+                "const": "host"
+              }
+            },
+            "not": {
+              "required": [
+                "platformInstanceId"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "purpose": {
+                "enum": [
+                  "runtime_enrollment",
+                  "host_enrollment",
+                  "standalone_host_enrollment"
+                ]
+              }
+            },
+            "required": [
+              "purpose"
+            ]
+          },
+          "then": {
+            "required": [
+              "publicKey"
+            ],
+            "not": {
+              "required": [
+                "sessionId"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "purpose": {
+                "enum": [
+                  "runtime_platform_session",
+                  "host_runtime_session",
+                  "standalone_host_session"
+                ]
+              }
+            },
+            "required": [
+              "purpose"
+            ]
+          },
+          "then": {
+            "required": [
+              "sessionId"
+            ],
+            "not": {
+              "required": [
+                "publicKey"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "signature": {
+      "$ref": "../PlatformSignature.json",
+      "description": "Signed with the machine key named by `payload.keyId`, never with a Platform key."
+    }
+  }
+}

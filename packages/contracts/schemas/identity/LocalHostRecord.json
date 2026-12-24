@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/identity/LocalHostRecord.json",
+  "title": "LocalHostRecord",
+  "description": "A Host that a standalone Runtime trusts, kept in Runtime's own store. It is a different record from HostTrustRecord, which the Platform owns. One is never converted to the other: a Host that changes mode enrolls again. Empty `projectIds` or `capabilities` allow nothing.",
+  "type": "object",
+  "required": [
+    "hostId",
+    "runtimeInstanceId",
+    "displayName",
+    "status",
+    "keys",
+    "approvedBy",
+    "projectIds",
+    "capabilities",
+    "revision",
+    "revocationEpoch",
+    "updatedAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "hostId": {
+      "$ref": "../Ulid.json"
+    },
+    "runtimeInstanceId": {
+      "$ref": "../Ulid.json"
+    },
+    "displayName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "active",
+        "suspended",
+        "revoked"
+      ]
+    },
+    "keys": {
+      "type": "array",
+      "items": {
+        "$ref": "../MachineKeyIdentity.json"
+      },
+      "maxItems": 4,
+      "uniqueItems": true
+    },
+    "approvedBy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Local operator who approved the Host."
+    },
+    "projectIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "maxItems": 1000,
+      "uniqueItems": true
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "$ref": "../CapabilityId.json"
+      },
+      "maxItems": 200,
+      "uniqueItems": true
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "revocationEpoch": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "updatedAt": {
+      "$ref": "../Timestamp.json"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "active"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "keys": {
+            "contains": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "const": "active"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "minContains": 1
+          }
+        }
+      }
+    }
+  ]
+}

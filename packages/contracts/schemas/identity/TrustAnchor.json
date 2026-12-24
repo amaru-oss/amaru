@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/identity/TrustAnchor.json",
+  "title": "TrustAnchor",
+  "description": "The SHA-256 digest of the public key (SPKI) of the certificate authority that signs the server's certificate. The machine checks the chain and the endpoint name against it before it sends anything.",
+  "type": "object",
+  "required": [
+    "kind",
+    "digest"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "spki_sha256"
+    },
+    "digest": {
+      "$ref": "../Digest.json"
+    },
+    "notAfter": {
+      "$ref": "../Timestamp.json"
+    }
+  }
+}

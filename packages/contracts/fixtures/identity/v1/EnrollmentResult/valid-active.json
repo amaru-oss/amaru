@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "outcome": "active",
+  "subjectId": "01ARZ3NDEKTSV4RRFFQ69G5FA1",
+  "keyId": "host-key-1",
+  "activatedAt": "2026-12-24T12:00:01Z",
+  "trustAnchors": [
+    {
+      "kind": "spki_sha256",
+      "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ]
+}

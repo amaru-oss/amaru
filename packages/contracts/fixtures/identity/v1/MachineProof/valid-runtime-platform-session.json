@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "envelopeType": "machine_proof",
+  "payload": {
+    "challengeId": "01ARZ3NDEKTSV4RRFFQ69G5FA3",
+    "purpose": "runtime_platform_session",
+    "mode": "managed",
+    "authorityInstanceId": "01ARZ3NDEKTSV4RRFFQ69G5FA0",
+    "subjectKind": "runtime",
+    "subjectId": "01ARZ3NDEKTSV4RRFFQ69G5FA1",
+    "audience": "01ARZ3NDEKTSV4RRFFQ69G5FA0",
+    "nonce": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "issuedAt": "2026-12-24T12:00:00Z",
+    "expiresAt": "2026-12-24T12:01:00Z",
+    "keyId": "host-key-1",
+    "publicKeyFingerprint": "sha256:56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c",
+    "connectionBinding": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+    "platformInstanceId": "01ARZ3NDEKTSV4RRFFQ69G5FA2",
+    "sessionId": "01ARZ3NDEKTSV4RRFFQ69G5FA4"
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "canonicalization": "RFC8785",
+    "keyId": "host-key-1",
+    "value": "Md21YHT6BWhUq_jIhZfhFpWa5PjEa-XpLWDqk7XdaNxmodAoY51oLGg0Zw5O3VfT7m6ZweEAHgUqjB_yo_oIDg"
+  }
+}
