@@ -57,7 +57,7 @@ type Execution struct {
 	Definition *DefinitionPin `json:"definition,omitempty"`
 	// WorkItemID is the Work Item the Execution was started for (ULID), set when the Execution
 	// is created and never changed; empty when it has none. It keys the agent Worktree
-	// (ADR-0082 decision 4, AgentWorktree).
+	// (ADR-0126 decision 4, AgentWorktree).
 	WorkItemID string     `json:"workItemId,omitempty"`
 	CreatedAt  time.Time  `json:"createdAt"`
 	StartedAt  *time.Time `json:"startedAt,omitempty"`

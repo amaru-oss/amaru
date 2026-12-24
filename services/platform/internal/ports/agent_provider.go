@@ -8,8 +8,8 @@ import (
 	"github.com/rluders/amaru/services/platform/internal/domain"
 )
 
-// This file is the agent Provider port of the Worker (FEAT-CAP-002, ADR-0078, ADR-0079,
-// ADR-0080). An agent Provider adapts one agent CLI: it owns the vendor's executable name, flags
+// This file is the agent Provider port of the Worker (FEAT-CAP-002, ADR-0122, ADR-0123,
+// ADR-0124). An agent Provider adapts one agent CLI: it owns the vendor's executable name, flags
 // and stream format, and starts the CLI through a ProcessRunner. What a Step may do is decided
 // before start: every restriction the request asks for is either enforced (by the Worker's OS
 // confinement or a proven vendor mechanism) or the Step is refused with an AgentRefusal and no
@@ -24,14 +24,14 @@ var ErrUnenforceable = errors.New("requested restriction cannot be enforced")
 // the API; Detail carries the human text.
 const (
 	// RefusalWorktreeWrite: the Provider cannot let the agent write the Worktree under the
-	// Worker's confinement (ADR-0079: Codex).
+	// Worker's confinement (ADR-0123: Codex).
 	RefusalWorktreeWrite = "confinement.worktree_write"
 	// RefusalWorktreeCommands: no proven command sandbox for the requested commands (#189).
 	RefusalWorktreeCommands = "confinement.worktree_commands"
 	// RefusalMCP: MCP servers need the Worker-side gateway (ADR-0035), which does not exist yet.
 	RefusalMCP = "confinement.mcp"
 	// RefusalCommandSandbox: the CLI's own command sandbox cannot run inside the Worker's
-	// confinement, so the agent could not use its tools (ADR-0081: Codex).
+	// confinement, so the agent could not use its tools (ADR-0125: Codex).
 	RefusalCommandSandbox = "confinement.command_sandbox"
 	// RefusalConfinementUnavailable: the ProcessRunner cannot enforce write confinement on this
 	// host (ErrConfinementUnavailable, ADR-0057). No process was started.
@@ -67,7 +67,7 @@ type AgentRequest struct {
 	// ScratchDir is an absolute, existing, per-attempt directory the Worker owns and removes with
 	// the attempt. It is writable in every run: the only writable root of a read-only run (so the
 	// Worktree is not writable at OS level, ADR-0057 item 5) and beside the Worktree in a write
-	// run. A Provider points its CLI's state, cache and data directories into it (ADR-0081).
+	// run. A Provider points its CLI's state, cache and data directories into it (ADR-0125).
 	ScratchDir string
 	// WorktreeWrite lets the agent edit files in the Worktree; the run is then confined to it.
 	WorktreeWrite bool
@@ -120,7 +120,7 @@ type AgentProvider interface {
 	// Isolation says whether a run sees only the tools the Platform provisioned.
 	Isolation() domain.ToolIsolation
 	// Limits declares, before any run, what Start refuses. The Coordinator checks it when a Step
-	// is submitted (ADR-0082 decision 6), so a refusal is on record before the Step is queued.
+	// is submitted (ADR-0126 decision 6), so a refusal is on record before the Step is queued.
 	// It must agree with Start: Start refuses exactly what Limits declares unsupported.
 	Limits() AgentLimits
 	// Start checks the request, refuses what it cannot enforce (an *AgentRefusal, nothing

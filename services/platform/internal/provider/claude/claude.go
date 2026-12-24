@@ -1,14 +1,14 @@
 // Package claude adapts the headless Claude Code CLI (`claude -p`) to ports.AgentProvider
-// (FEAT-CAP-002, ADR-0078). It is the only place that knows Claude's flags and stream-json format.
+// (FEAT-CAP-002, ADR-0122). It is the only place that knows Claude's flags and stream-json format.
 //
-// Security (ADR-0078, ADR-0057):
+// Security (ADR-0122, ADR-0057):
 //   - The run is always started with a non-nil write confinement: the Worktree for a write Step,
 //     the per-attempt scratch directory alone for a read-only Step. The Worker's OS layer enforces
 //     it; a host that cannot is a refusal and no process starts. Claude's permission mode is a
 //     tool permission, not the guarantee.
 //   - The prompt and the Agent's instructions go on stdin, never on argv. Only a validated
 //     --model value is added to argv. No approval bypass flag is ever passed.
-//   - Repository Claude settings are not loaded (ADR-0078 item 8): a repository must not change an
+//   - Repository Claude settings are not loaded (ADR-0122 item 8): a repository must not change an
 //     agent's tools without a recorded Agent change.
 //   - Worktree commands and MCP servers are refused before start until #189 and the ADR-0035
 //     gateway provide their enforcement.
@@ -18,7 +18,7 @@
 // only the Worktree or the scratch directory writable.
 //
 // Adapted from the earlier internal implementation's provider/claude at commit c8a2f6e
-// (ADR-0078); see PROVENANCE.md.
+// (ADR-0122); see PROVENANCE.md.
 package claude
 
 import (
@@ -68,7 +68,7 @@ func New(res ports.ExecutableResolver, run ports.ProcessRunner, red domain.Redac
 func (*Provider) Name() string { return Name }
 
 // Isolation is ambient until a recorded real run shows that no user MCP server, connector or
-// native Skill reaches a run (ADR-0078 item 4).
+// native Skill reaches a run (ADR-0122 item 4).
 func (*Provider) Isolation() domain.ToolIsolation { return domain.IsolationAmbient }
 
 // Args returns the argv of a request, without the executable. It is exported for tests and the

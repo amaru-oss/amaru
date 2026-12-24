@@ -27,7 +27,7 @@ var (
 // a new Capability is a new CapabilitySpec, never a new type or interface.
 type Capability string
 
-// CapabilityAgentRun runs a Step's Agent through its agent Provider (ADR-0082 decision 1). The
+// CapabilityAgentRun runs a Step's Agent through its agent Provider (ADR-0126 decision 1). The
 // Coordinator sets it on agent Workflow steps; a Workflow never names it. Its one input is the
 // step's prompt, under AgentRunPromptInput.
 const (

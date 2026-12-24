@@ -17,7 +17,7 @@ import (
 //
 // Submit builds the context of an agent Step with domain.AssembleContext and stores it with the
 // Step (agent_bind.go); this call returns that record for the same inputs. Not implemented: no
-// Provider is handed the document yet (the Worker Runner, ADR-0082 decision 5). Knowledge is
+// Provider is handed the document yet (the Worker Runner, ADR-0126 decision 5). Knowledge is
 // passed in by the caller; the Platform does not read Project files or search an index
 // (FEAT-PRJ-007). The token budget is FEAT-SKL-004.
 

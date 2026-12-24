@@ -48,14 +48,14 @@ func (p Providers) Resolve(_ context.Context, pref []string) (ports.ProviderChoi
 }
 
 // TestProviders mirror what the real Providers declare: Claude and OpenCode confine writes and
-// refuse commands and MCP; Codex is unusable until its command sandbox nests (ADR-0081).
+// refuse commands and MCP; Codex is unusable until its command sandbox nests (ADR-0125).
 var TestProviders = Providers{
 	{ID: "claude", Isolation: domain.IsolationAmbient, Limits: ports.AgentLimits{WorktreeWrite: true}},
 	{ID: "codex", Isolation: domain.IsolationAmbient, Limits: ports.AgentLimits{Unusable: ports.RefusalCommandSandbox}},
 	{ID: "opencode", Isolation: domain.IsolationAmbient, Limits: ports.AgentLimits{WorktreeWrite: true}},
 }
 
-// AgentBindingSuite checks agent Steps at Submit (ADR-0082 decisions 1, 2 and 6): an agent
+// AgentBindingSuite checks agent Steps at Submit (ADR-0126 decisions 1, 2 and 6): an agent
 // Workflow step becomes an agent.run Step with its prompt as input; its Agent snapshot, Provider
 // choice and context are recorded before it is queued; and an Agent or Provider that cannot run
 // it ends the Step refused, with a coded reason, no snapshot and no context. It also checks the

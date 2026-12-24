@@ -71,7 +71,7 @@ type Assignment struct {
 	// RemoteJob is set when the Step already has a remote job recorded: the Worker re-attaches
 	// to it and does not submit the work again (FEAT-CAP-004, ADR-0042 rule 2).
 	RemoteJob *RemoteJob `proto:"remote_job"`
-	// AgentTask is set only for the agent.run Capability (ADR-0082 decision 3).
+	// AgentTask is set only for the agent.run Capability (ADR-0126 decision 3).
 	AgentTask *AgentTask `proto:"agent_task"`
 }
 
@@ -89,7 +89,7 @@ type AgentTask struct {
 	ContextHash      string   `proto:"context_hash"`
 	WorktreeWrite    bool     `proto:"worktree_write"`
 	WorktreeCommands []string `proto:"worktree_commands"`
-	// MCPServers is empty until tool scope exists (ADR-0082 decision 7, #113).
+	// MCPServers is empty until tool scope exists (ADR-0126 decision 7, #113).
 	MCPServers []string `proto:"mcp_servers"`
 	// WorktreeKey and WorktreeBranch name the Worktree (domain.AgentWorktree).
 	WorktreeKey    string `proto:"worktree_key"`

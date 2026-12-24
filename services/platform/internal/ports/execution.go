@@ -38,7 +38,7 @@ type ExecutionStore interface {
 	// CreateOnce is Create plus the command record, in one write. It returns
 	// domain.ErrDuplicateCommand, and writes nothing, when the record's Name and Key are stored.
 	//
-	// contexts are the assembled contexts of Steps in steps (ADR-0082 decision 2), recorded in the
+	// contexts are the assembled contexts of Steps in steps (ADR-0126 decision 2), recorded in the
 	// same write so a Step is never queued without the context it will run with; each must be
 	// valid (domain.StepContext.Validate) and name a Step in steps at most once. The ContextStore
 	// of the same backend reads them.

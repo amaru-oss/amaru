@@ -11,7 +11,7 @@ import (
 	"github.com/rluders/amaru/services/platform/internal/ports"
 )
 
-// Lease grant of an agent.run Step (ADR-0082 decisions 3 and 4). The Assignment carries an
+// Lease grant of an agent.run Step (ADR-0126 decisions 3 and 4). The Assignment carries an
 // AgentTask built from the Step's Agent snapshot, its prompt input and its stored context, with
 // the Worktree named by domain.AgentWorktree. A Step that writes to its Worktree is not leased
 // while another agent.run Step on the same Worktree is leased or running, and no agent Step is
@@ -19,7 +19,7 @@ import (
 // rest of the lease decision, so two sessions cannot both pass it.
 //
 // Not implemented: the Worker does not yet report the agent's output or the Confinement it
-// applied (ADR-0082 decisions 5.5 and 5.6; follow-up of #127).
+// applied (ADR-0126 decisions 5.5 and 5.6; follow-up of #127).
 
 // agentTask returns the AgentTask of the queued Step ref, nil for a Step that is not agent.run, or
 // the reason it must wait.
@@ -60,7 +60,7 @@ func (c *Coordinator) agentTask(ctx context.Context, ref ports.StepRef, active [
 		ProviderID: a.ProviderID, Model: a.Model, Prompt: in[domain.AgentRunPromptInput],
 		ContextDocument: sc.Document, ContextHash: sc.Hash,
 		WorktreeWrite: a.WorktreeWrite, WorktreeCommands: slices.Clone(a.WorktreeCommands),
-		// No MCP servers until tool scope exists (ADR-0082 decision 7, #113).
+		// No MCP servers until tool scope exists (ADR-0126 decision 7, #113).
 		WorktreeKey: key, WorktreeBranch: branch,
 	}, "", nil
 }

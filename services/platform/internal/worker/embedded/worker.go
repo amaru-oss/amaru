@@ -41,7 +41,7 @@ func (f RunnerFunc) Run(ctx context.Context, a ports.Assignment) Outcome { retur
 
 // Worker is the embedded Worker. The zero value of Slots means one slot and of HeartbeatPeriod ten
 // seconds. An Assignment runs on the Runner of its Capability in Runners, else on Runner; with
-// neither, the attempt fails with CodeCapabilityUnsupported (ADR-0082 decision 5). At least one
+// neither, the attempt fails with CodeCapabilityUnsupported (ADR-0126 decision 5). At least one
 // Runner is required.
 type Worker struct {
 	Slots           int

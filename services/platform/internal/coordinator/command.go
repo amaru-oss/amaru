@@ -74,7 +74,7 @@ type SubmitRequest struct {
 	// Without a Workflow it must be empty.
 	Variables map[string]string
 	// WorkItemID is the Work Item the Execution is started for, a ULID, or empty. It keys the
-	// Worktree of the agent Steps (ADR-0082 decision 4) and is recorded on the Execution. Submit
+	// Worktree of the agent Steps (ADR-0126 decision 4) and is recorded on the Execution. Submit
 	// checks only its form: the caller must have checked that the Work Item exists in the Project
 	// (ADR-0076 linking sets it; no public request carries it yet).
 	WorkItemID string
