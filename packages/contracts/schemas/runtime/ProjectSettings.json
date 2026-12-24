@@ -1,0 +1,341 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/ProjectSettings.json",
+  "title": "ProjectSettings",
+  "description": "Settings of one local Project. An absent field has the documented default.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "tracker": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "github"
+            },
+            "repository": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+            },
+            "work": {
+              "enum": [
+                "implement",
+                "tests"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "url",
+            "projectKey",
+            "credentialRef"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "jira"
+            },
+            "url": {
+              "type": "string",
+              "format": "uri",
+              "maxLength": 2000
+            },
+            "projectKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20,
+              "pattern": "^[A-Z][A-Z0-9_]*$"
+            },
+            "credentialRef": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+            },
+            "user": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "query": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "comment": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    },
+    "baseBranch": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "fork": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+    },
+    "branchPrefix": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "deleteMergedBranches": {
+      "type": "boolean"
+    },
+    "intake": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "maxItems": 50
+        },
+        "assignee": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "skipLabels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "maxItems": 50
+        },
+        "priorityLabels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "maxItems": 50
+        },
+        "analyzeLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        }
+      }
+    },
+    "defaultProfileId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "stepTimeout": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16,
+      "pattern": "^[0-9]+(s|m|h|d)$"
+    },
+    "idleTimeout": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16,
+      "pattern": "^[0-9]+(s|m|h|d)$"
+    },
+    "projectAccountsOnly": {
+      "type": "boolean"
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "run",
+          "timeout"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "run": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8000
+          },
+          "timeout": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16,
+            "pattern": "^[0-9]+(s|m|h|d)$"
+          },
+          "remote": {
+            "type": "boolean"
+          }
+        }
+      },
+      "maxItems": 50
+    },
+    "maxFixRounds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "selfReview": {
+          "enum": [
+            "off",
+            "same_agent",
+            "other_agent",
+            "adaptive"
+          ]
+        },
+        "reviewerProfileId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "respond": {
+          "type": "boolean"
+        },
+        "reviewers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "maxItems": 50
+        },
+        "maxRounds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "fixCi": {
+          "type": "boolean"
+        },
+        "resolveThreads": {
+          "type": "boolean"
+        },
+        "reaction": {
+          "enum": [
+            "off",
+            "thumbs_up",
+            "eyes",
+            "heart",
+            "rocket",
+            "hooray",
+            "laugh"
+          ]
+        },
+        "requestReviewAgain": {
+          "type": "boolean"
+        }
+      }
+    },
+    "keepBlockedWorkspace": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16,
+      "pattern": "^[0-9]+(s|m|h|d)$"
+    },
+    "plan": {
+      "enum": [
+        "off",
+        "on",
+        "adaptive"
+      ]
+    },
+    "effort": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "default": {
+          "enum": [
+            "lite",
+            "balanced",
+            "max"
+          ]
+        },
+        "max": {
+          "enum": [
+            "lite",
+            "balanced",
+            "max"
+          ]
+        },
+        "riskPaths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "maxItems": 200
+        },
+        "triageProfileId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "profiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "phase",
+              "level",
+              "profileId"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "phase": {
+                "enum": [
+                  "plan",
+                  "implement",
+                  "review"
+                ]
+              },
+              "level": {
+                "enum": [
+                  "lite",
+                  "balanced",
+                  "max"
+                ]
+              },
+              "profileId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            }
+          },
+          "maxItems": 9
+        }
+      }
+    }
+  }
+}

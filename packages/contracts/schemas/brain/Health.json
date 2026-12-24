@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/brain/Health.json",
+  "title": "Health",
+  "description": "Unauthenticated liveness.",
+  "type": "object",
+  "required": [
+    "status",
+    "brainVersion",
+    "startedAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "status": {
+      "enum": [
+        "ok",
+        "degraded"
+      ]
+    },
+    "brainVersion": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "startedAt": {
+      "$ref": "../Timestamp.json"
+    }
+  }
+}

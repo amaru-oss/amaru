@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "start": "implement",
+  "nodes": [
+    {
+      "id": "implement",
+      "name": "Implement",
+      "kind": "system",
+      "action": "implement"
+    },
+    {
+      "id": "split",
+      "name": "Split",
+      "kind": "fork"
+    },
+    {
+      "id": "docs",
+      "name": "Docs",
+      "kind": "agent",
+      "contract": {
+        "objective": "Update the documents"
+      },
+      "outputs": [
+        {
+          "name": "changed",
+          "type": "boolean",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "checks",
+      "name": "Checks",
+      "kind": "system",
+      "action": "run_checks"
+    },
+    {
+      "id": "merge",
+      "name": "Join",
+      "kind": "join",
+      "policy": "all"
+    },
+    {
+      "id": "ok",
+      "name": "OK?",
+      "kind": "human",
+      "request": "approval"
+    },
+    {
+      "id": "end",
+      "name": "End",
+      "kind": "terminal",
+      "result": "success"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "implement",
+      "to": "split",
+      "on": "completed",
+      "cel": "implement.ok",
+      "when": {
+        "test": {
+          "path": "implement.ok",
+          "op": "exists"
+        }
+      }
+    },
+    {
+      "id": "e2",
+      "from": "split",
+      "to": "docs"
+    },
+    {
+      "id": "e3",
+      "from": "split",
+      "to": "checks"
+    },
+    {
+      "id": "e4",
+      "from": "docs",
+      "to": "merge"
+    },
+    {
+      "id": "e5",
+      "from": "checks",
+      "to": "merge"
+    },
+    {
+      "id": "e6",
+      "from": "merge",
+      "to": "ok"
+    },
+    {
+      "id": "e7",
+      "from": "ok",
+      "to": "end",
+      "on": "completed"
+    }
+  ]
+}

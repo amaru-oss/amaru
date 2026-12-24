@@ -1,0 +1,13 @@
+{
+  "runtimeVersion": "0.2.0",
+  "build": "db1ac39",
+  "mode": "standalone",
+  "apiVersion": "v1",
+  "maxParallel": 2,
+  "setupNeeded": false,
+  "containerEngine": {
+    "state": "ready",
+    "engine": "podman",
+    "version": "5.6.0"
+  }
+}

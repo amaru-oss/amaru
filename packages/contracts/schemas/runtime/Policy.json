@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/Policy.json",
+  "title": "Policy",
+  "description": "Local operating policy of this Runtime. It is not Platform Policy.",
+  "type": "object",
+  "required": [
+    "revision",
+    "effective",
+    "readOnlyKeys"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "effective": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pollInterval": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16,
+          "pattern": "^[0-9]+(s|m|h|d)$"
+        },
+        "maxParallel": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "botLogin": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "guard": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "inputs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "maxItems": 50,
+              "uniqueItems": true
+            },
+            "onError": {
+              "enum": [
+                "block",
+                "allow"
+              ]
+            },
+            "timeout": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16,
+              "pattern": "^[0-9]+(s|m|h|d)$"
+            }
+          }
+        }
+      }
+    },
+    "readOnlyKeys": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+      }
+    }
+  }
+}

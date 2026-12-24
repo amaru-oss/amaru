@@ -3294,6 +3294,278 @@
       "kind": "invalid",
       "expect": "invalid",
       "error": "required@/payload/sourceEvents/0"
+    },
+    {
+      "file": "api/v1/WorkflowGraph/valid-fork-join-approval.json",
+      "schema": "WorkflowGraph.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/WorkflowGraph/invalid-unknown-node-kind.json",
+      "schema": "WorkflowGraph.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/nodes/0"
+    },
+    {
+      "file": "api/v1/WorkflowGraph/invalid-edge-with-predicate-and-cel.json",
+      "schema": "WorkflowGraph.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/edges/0"
+    },
+    {
+      "file": "api/v1/WorkflowGraph/invalid-system-node-unknown-action.json",
+      "schema": "WorkflowGraph.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/nodes/0"
+    },
+    {
+      "file": "runtime/v1/Ticket/valid-checking.json",
+      "schema": "runtime/Ticket.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "runtime/v1/Ticket/invalid-unknown-state.json",
+      "schema": "runtime/Ticket.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "enum@/state"
+    },
+    {
+      "file": "runtime/v1/Ticket/invalid-exposes-worktree-path.json",
+      "schema": "runtime/Ticket.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/"
+    },
+    {
+      "file": "runtime/v1/ClaimTicket/valid-babysit.json",
+      "schema": "runtime/ClaimTicket.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "runtime/v1/ClaimTicket/invalid-analyze-with-adoption.json",
+      "schema": "runtime/ClaimTicket.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "runtime/v1/CreateProject/valid-jira.json",
+      "schema": "runtime/CreateProject.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "runtime/v1/CreateProject/invalid-repository.json",
+      "schema": "runtime/CreateProject.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/repository"
+    },
+    {
+      "file": "runtime/v1/CreateProject/invalid-missing-idempotency-key.json",
+      "schema": "runtime/CreateProject.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/"
+    },
+    {
+      "file": "runtime/v1/Secret/valid.json",
+      "schema": "runtime/Secret.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "runtime/v1/Secret/invalid-returns-value.json",
+      "schema": "runtime/Secret.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/"
+    },
+    {
+      "file": "runtime/v1/CreateAgentDriver/valid-secret-reference.json",
+      "schema": "runtime/CreateAgentDriver.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "runtime/v1/CreateAgentDriver/invalid-value-and-secret.json",
+      "schema": "runtime/CreateAgentDriver.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/environment/ANTHROPIC_API_KEY"
+    },
+    {
+      "file": "runtime/v1/CreateMcpServer/valid-http.json",
+      "schema": "runtime/CreateMcpServer.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "runtime/v1/CreateMcpServer/invalid-http-with-command.json",
+      "schema": "runtime/CreateMcpServer.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "runtime/v1/Info/valid-standalone.json",
+      "schema": "runtime/Info.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "runtime/v1/Info/invalid-standalone-with-platform.json",
+      "schema": "runtime/Info.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "runtime/v1/Info/invalid-managed-without-platform.json",
+      "schema": "runtime/Info.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/"
+    },
+    {
+      "file": "runtime/v1/WorkflowVersion/valid-published.json",
+      "schema": "runtime/WorkflowVersion.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "runtime/v1/WorkflowVersion/invalid-published-without-digest.json",
+      "schema": "runtime/WorkflowVersion.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/"
+    },
+    {
+      "file": "runtime/v1/AnswerIntervention/valid-approve.json",
+      "schema": "runtime/AnswerIntervention.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "runtime/v1/AnswerIntervention/invalid-empty.json",
+      "schema": "runtime/AnswerIntervention.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "runtime/v1/Host/valid-local-authority.json",
+      "schema": "runtime/Host.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "runtime/v1/Host/invalid-authority.json",
+      "schema": "runtime/Host.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "enum@/authority"
+    },
+    {
+      "file": "runtime/v1/LocalEvent/valid.json",
+      "schema": "runtime/LocalEvent.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "runtime/v1/LocalEvent/invalid-type.json",
+      "schema": "runtime/LocalEvent.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/type"
+    },
+    {
+      "file": "brain/v1/AdviceRequest/valid-effort.json",
+      "schema": "brain/AdviceRequest.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "brain/v1/AdviceRequest/invalid-authority-field.json",
+      "schema": "brain/AdviceRequest.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/"
+    },
+    {
+      "file": "brain/v1/AdviceRequest/invalid-provider-specific.json",
+      "schema": "brain/AdviceRequest.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/"
+    },
+    {
+      "file": "brain/v1/AdviceRequest/invalid-effort-without-options.json",
+      "schema": "brain/AdviceRequest.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "minItems@/options"
+    },
+    {
+      "file": "brain/v1/AdviceRequest/invalid-oversized-context.json",
+      "schema": "brain/AdviceRequest.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "maxLength@/context/0/text"
+    },
+    {
+      "file": "brain/v1/Advice/valid-effort.json",
+      "schema": "brain/Advice.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "brain/v1/Advice/valid-declined.json",
+      "schema": "brain/Advice.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "brain/v1/Advice/invalid-dispatch-field.json",
+      "schema": "brain/Advice.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/"
+    },
+    {
+      "file": "brain/v1/Advice/invalid-recommendation-without-confidence.json",
+      "schema": "brain/Advice.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/"
+    },
+    {
+      "file": "brain/v1/Advice/invalid-confidence-range.json",
+      "schema": "brain/Advice.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "maximum@/confidence"
+    },
+    {
+      "file": "brain/v1/Advice/invalid-unknown-recommendation.json",
+      "schema": "brain/Advice.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/recommendation"
+    },
+    {
+      "file": "brain/v1/Advice/invalid-declined-with-recommendation.json",
+      "schema": "brain/Advice.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
     }
   ]
 }

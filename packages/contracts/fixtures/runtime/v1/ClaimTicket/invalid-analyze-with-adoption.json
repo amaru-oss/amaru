@@ -1,0 +1,7 @@
+{
+  "idempotencyKey": "claim-1",
+  "projectId": "project-1",
+  "reference": "https://github.com/acme/app/pull/9",
+  "adoption": "babysit",
+  "goal": "analyze"
+}

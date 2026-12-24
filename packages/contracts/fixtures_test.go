@@ -491,6 +491,8 @@ func TestEveryAreaIsCovered(t *testing.T) {
 		"PlatformSignature.json", "PlatformSigningKey.json", "PlatformTrustKeySet.json", "RuntimeTrustProjection.json", "RuntimeTrustChange.json", "RuntimeTrustRecord.json", "HostTrustRecord.json", "MachineKeyIdentity.json", "TrustRevocation.json", "AuthorizationContext.json", "RevocationEvent.json",
 		"ProjectRevisionProvenance.json", "SecretReference.json", "ExecutionConfigValue.json", "WorkflowSnapshot.json", "ExecutionConfigurationSnapshot.json", "ExecutionDispatch.json", "ExecutionInputSnapshot.json", "ArtifactReadGrant.json", "ExecutionResultReport.json", "PlatformIngestionReceipt.json", "ArtifactUploadGrant.json", "ApprovalRequest.json", "ApprovalDecisionReference.json",
 		"UsageReport.json", "UsageRecord.json", "StepExecution.json",
+		"WorkflowGraph.json", "runtime/Info.json", "runtime/CreateProject.json", "runtime/Ticket.json", "runtime/ClaimTicket.json", "runtime/WorkflowVersion.json", "runtime/AnswerIntervention.json", "runtime/Secret.json", "runtime/CreateAgentDriver.json", "runtime/CreateMcpServer.json", "runtime/Host.json", "runtime/LocalEvent.json",
+		"brain/AdviceRequest.json", "brain/Advice.json",
 		"events/Event.json", "events/EventList.json", "events/Frame.json", "events/ResyncRequired.json",
 		"events/ApprovalEvent.json", "events/PolicyEvaluated.json", "events/GrantChanged.json", "events/UsageRecorded.json", "events/ResultRejectedStale.json",
 		"provider/Message.json", "provider/Request.json", protoPrefix + "amaru.worker.v1.Envelope", protoPrefix + "amaru.worker.v2.Envelope",

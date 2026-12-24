@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/Workspace.json",
+  "title": "Workspace",
+  "description": "A working copy. Its absolute path is not part of the contract.",
+  "type": "object",
+  "required": [
+    "workspaceId",
+    "projectId",
+    "usage"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "workspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "usage": {
+      "enum": [
+        "active",
+        "blocked",
+        "leftover"
+      ]
+    },
+    "ticketId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "hostId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    }
+  }
+}

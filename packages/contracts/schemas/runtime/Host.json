@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/Host.json",
+  "title": "Host",
+  "description": "An Execution Host. With `authority: platform` its trust is read-only here.",
+  "type": "object",
+  "required": [
+    "hostId",
+    "name",
+    "status",
+    "connection",
+    "embedded",
+    "authority"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "hostId": {
+      "$ref": "../Ulid.json"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "active",
+        "suspended",
+        "revoked"
+      ]
+    },
+    "connection": {
+      "enum": [
+        "connected",
+        "disconnected"
+      ]
+    },
+    "embedded": {
+      "type": "boolean"
+    },
+    "authority": {
+      "enum": [
+        "platform",
+        "local"
+      ]
+    },
+    "os": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 50
+    },
+    "architecture": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 50
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "$ref": "../CapabilityId.json"
+      },
+      "maxItems": 200
+    },
+    "slots": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "lastSeenAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "projectIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "maxItems": 1000,
+      "uniqueItems": true
+    }
+  }
+}

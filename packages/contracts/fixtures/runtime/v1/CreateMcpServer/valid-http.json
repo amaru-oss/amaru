@@ -1,0 +1,11 @@
+{
+  "idempotencyKey": "m-1",
+  "name": "docs",
+  "transport": "http",
+  "url": "https://mcp.example.com/mcp",
+  "headers": {
+    "Authorization": {
+      "secretRef": "MCP_KEY"
+    }
+  }
+}

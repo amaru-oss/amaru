@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/Health.json",
+  "title": "Health",
+  "description": "Unauthenticated liveness. It names no Project, path or credential.",
+  "type": "object",
+  "required": [
+    "status",
+    "runtimeVersion",
+    "startedAt",
+    "uptimeSeconds"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "status": {
+      "enum": [
+        "ok",
+        "starting",
+        "stopping"
+      ]
+    },
+    "runtimeVersion": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "startedAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "uptimeSeconds": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

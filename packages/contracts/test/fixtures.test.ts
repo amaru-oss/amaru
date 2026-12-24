@@ -238,3 +238,10 @@ test("manifest and directory describe the same files", () => {
     .filter((f) => f !== "manifest.json");
   assert.deepEqual(new Set(onDisk), listed);
 });
+
+test("every schema compiles in strict mode", () => {
+  for (const p of walk(join(root, "schemas")).filter((f) => f.endsWith(".json"))) {
+    const id = (JSON.parse(readFileSync(p, "utf8")) as { $id: string }).$id;
+    assert.ok(ajv.getSchema(id), `${id} does not compile`);
+  }
+});

@@ -1,0 +1,4 @@
+{
+  "idempotencyKey": "a-1",
+  "decision": "approve"
+}

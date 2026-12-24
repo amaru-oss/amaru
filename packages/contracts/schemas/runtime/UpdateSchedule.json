@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/UpdateSchedule.json",
+  "title": "UpdateSchedule",
+  "type": "object",
+  "required": [
+    "expectedRevision",
+    "name",
+    "cron",
+    "job",
+    "enabled"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "expectedRevision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The revision the caller read. A newer stored revision is a conflict."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "cron": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "job": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "run"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "command"
+            },
+            "run": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8000
+            },
+            "projectId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "timeout": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16,
+              "pattern": "^[0-9]+(s|m|h|d)$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "projectId",
+            "profileId",
+            "prompt"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "agent"
+            },
+            "projectId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "profileId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "prompt": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            },
+            "timeout": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16,
+              "pattern": "^[0-9]+(s|m|h|d)$"
+            }
+          }
+        }
+      ]
+    },
+    "enabled": {
+      "type": "boolean"
+    }
+  }
+}

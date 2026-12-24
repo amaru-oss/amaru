@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/Feedback.json",
+  "title": "Feedback",
+  "type": "object",
+  "required": [
+    "feedbackId",
+    "kind",
+    "author",
+    "handled"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "feedbackId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "kind": {
+      "enum": [
+        "review",
+        "line_comment",
+        "comment",
+        "failed_check",
+        "conflict"
+      ]
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "handled": {
+      "type": "boolean"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "line": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "text": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 65536
+    }
+  }
+}

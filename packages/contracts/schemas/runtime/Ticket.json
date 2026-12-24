@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/Ticket.json",
+  "title": "Ticket",
+  "description": "One piece of tracked work in the standalone Runtime. In managed mode the Platform owns Work and Runtime has no tickets.",
+  "type": "object",
+  "required": [
+    "id",
+    "revision",
+    "createdAt",
+    "updatedAt",
+    "projectId",
+    "subject",
+    "goal",
+    "origin",
+    "state",
+    "labels",
+    "dependsOn"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "createdAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "updatedAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "subject": {
+      "type": "object",
+      "required": [
+        "kind",
+        "reference",
+        "title",
+        "url"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "github_issue",
+            "jira_issue",
+            "external_issue",
+            "pull_request"
+          ]
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2000
+        }
+      }
+    },
+    "goal": {
+      "enum": [
+        "implement",
+        "analyze"
+      ]
+    },
+    "origin": {
+      "enum": [
+        "manual",
+        "intake",
+        "adopted"
+      ]
+    },
+    "state": {
+      "enum": [
+        "queued",
+        "waiting",
+        "preparing",
+        "analyzing",
+        "planning",
+        "implementing",
+        "checking",
+        "self_review",
+        "publishing",
+        "awaiting_review",
+        "addressing_review",
+        "done",
+        "blocked",
+        "cancelled"
+      ]
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+      },
+      "maxItems": 100
+    },
+    "dependsOn": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "adoption": {
+      "enum": [
+        "babysit",
+        "takeover"
+      ]
+    },
+    "adoptionChoiceFor": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Pull request number that waits for a choice between babysit and takeover."
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 2000,
+      "description": "Why the ticket is blocked, for people."
+    },
+    "effort": {
+      "enum": [
+        "lite",
+        "balanced",
+        "max"
+      ]
+    },
+    "profileId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "branch": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "baseBranch": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "pullRequest": {
+      "type": "object",
+      "required": [
+        "number",
+        "url"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "executionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "fixRounds": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "reviewRounds": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "waitingForSlot": {
+      "type": "boolean"
+    }
+  }
+}

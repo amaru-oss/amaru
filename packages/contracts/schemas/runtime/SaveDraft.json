@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/SaveDraft.json",
+  "title": "SaveDraft",
+  "type": "object",
+  "required": [
+    "expectedRevision",
+    "graph"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "expectedRevision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The revision the caller read. A newer stored revision is a conflict."
+    },
+    "graph": {
+      "$ref": "../WorkflowGraph.json"
+    },
+    "note": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 2000
+    }
+  }
+}

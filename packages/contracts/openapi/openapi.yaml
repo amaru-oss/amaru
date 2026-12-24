@@ -1,4 +1,7 @@
 openapi: 3.1.0
+x-audience: user
+x-stability: experimental
+x-milestone: P1
 info:
   title: Amaru Public API
   version: 0.1.0

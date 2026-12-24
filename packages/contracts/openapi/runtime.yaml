@@ -1,0 +1,2121 @@
+openapi: 3.1.0
+info:
+  title: Amaru Runtime API
+  version: 0.1.0
+  description: 'Local operator API of one Amaru Runtime. The Runtime Console and local tools use it, with or without a Platform.
+    Shapes are JSON Schema 2020-12 files under `../schemas/`. Status: DRAFT, nothing serves it yet. It is not the `/api`
+    of Amaru Light. `x-milestone` names the delivery milestone that serves an operation, `x-audience` who may call it, and
+    `x-stability` applies to every operation unless it says otherwise.'
+servers:
+  - url: http://127.0.0.1:{port}/v1
+    variables:
+      port:
+        default: '8080'
+        description: Configured by the operator.
+x-stability: experimental
+x-audience: operator
+security:
+  - operatorToken: []
+  - browserSession: []
+    csrf: []
+paths:
+  /health:
+    get:
+      operationId: getRuntimeHealth
+      summary: Liveness.
+      x-milestone: R1
+      x-audience: anyone
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Health.json
+        default:
+          $ref: '#/components/responses/Error'
+  /info:
+    get:
+      operationId: getRuntimeInfo
+      summary: Version, mode and container engine.
+      x-milestone: R1
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Info.json
+        default:
+          $ref: '#/components/responses/Error'
+  /diagnostics:
+    get:
+      operationId: getDiagnostics
+      summary: Run the environment checks.
+      x-milestone: R1
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Diagnostics.json
+        default:
+          $ref: '#/components/responses/Error'
+  /setup:
+    get:
+      operationId: getSetup
+      summary: Is first-time setup still needed?
+      x-milestone: R1
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Setup.json
+        default:
+          $ref: '#/components/responses/Error'
+  /setup/complete:
+    post:
+      operationId: completeSetup
+      summary: Finish or skip first-time setup.
+      x-milestone: R1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/CompleteSetup.json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Setup.json
+        default:
+          $ref: '#/components/responses/Error'
+  /policy:
+    get:
+      operationId: getPolicy
+      summary: Read the local operating policy.
+      x-milestone: R1
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Policy.json
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: updatePolicy
+      summary: Change the local operating policy.
+      x-milestone: R1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/UpdatePolicy.json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Policy.json
+        default:
+          $ref: '#/components/responses/Error'
+  /secrets:
+    get:
+      operationId: listSecrets
+      summary: List secret names.
+      x-milestone: R1
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/SecretList.json
+        default:
+          $ref: '#/components/responses/Error'
+  /secrets/{secretName}:
+    put:
+      operationId: setSecret
+      summary: Set a secret.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/secretName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/SetSecret.json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Secret.json
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteSecret
+      summary: Delete a secret.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/secretName'
+      responses:
+        '204':
+          description: Done
+        default:
+          $ref: '#/components/responses/Error'
+  /projects:
+    get:
+      operationId: listProjects
+      summary: List projects.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/ProjectList.json
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createProject
+      summary: Create a project.
+      x-milestone: R1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/CreateProject.json
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Project.json
+        default:
+          $ref: '#/components/responses/Error'
+  /projects/{projectId}:
+    get:
+      operationId: getProject
+      summary: Read one project.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/projectId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Project.json
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: updateProject
+      summary: Change one project.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/projectId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/UpdateProject.json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Project.json
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteProject
+      summary: Delete one project. One that is in use is a conflict.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/projectId'
+        - $ref: '#/components/parameters/expectedRevision'
+      responses:
+        '204':
+          description: Done
+        default:
+          $ref: '#/components/responses/Error'
+  /projects/{projectId}/access-check:
+    post:
+      operationId: checkProjectAccess
+      summary: Check repository and tracker access.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/projectId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/Command.json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Diagnostics.json
+        default:
+          $ref: '#/components/responses/Error'
+  /projects/{projectId}/workflow-mappings:
+    get:
+      operationId: getWorkflowMappings
+      summary: Which workflow a ticket gets.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/projectId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/WorkflowMappings.json
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: setWorkflowMappings
+      summary: Replace the mappings.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/projectId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/SetWorkflowMappings.json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/WorkflowMappings.json
+        default:
+          $ref: '#/components/responses/Error'
+  /references/resolve:
+    post:
+      operationId: resolveReference
+      summary: Look up an issue or pull request before claiming it.
+      x-milestone: R2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/ResolveReference.json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/ResolvedReference.json
+        default:
+          $ref: '#/components/responses/Error'
+  /tickets:
+    get:
+      operationId: listTickets
+      summary: List tickets with counts by state.
+      x-milestone: R2
+      parameters:
+        - $ref: '#/components/parameters/projectFilter'
+        - $ref: '#/components/parameters/stateFilter'
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/TicketList.json
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: claimTicket
+      summary: Claim an issue or pull request.
+      x-milestone: R2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/ClaimTicket.json
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Ticket.json
+        default:
+          $ref: '#/components/responses/Error'
+  /tickets/{ticketId}:
+    get:
+      operationId: getTicket
+      summary: Read one ticket.
+      x-milestone: R2
+      parameters:
+        - $ref: '#/components/parameters/ticketId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Ticket.json
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateTicket
+      summary: Choose the profile, effort or adoption mode.
+      x-milestone: R2
+      parameters:
+        - $ref: '#/components/parameters/ticketId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/UpdateTicket.json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Ticket.json
+        default:
+          $ref: '#/components/responses/Error'
+  /tickets/{ticketId}/feedback:
+    get:
+      operationId: listTicketFeedback
+      summary: Review feedback and whether it is handled.
+      x-milestone: R2
+      parameters:
+        - $ref: '#/components/parameters/ticketId'
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/FeedbackList.json
+        default:
+          $ref: '#/components/responses/Error'
+  /tickets/{ticketId}/guidance:
+    post:
+      operationId: guideTicket
+      summary: Give direction for the next turn.
+      x-milestone: R2
+      parameters:
+        - $ref: '#/components/parameters/ticketId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/GuideTicket.json
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Ticket.json
+        default:
+          $ref: '#/components/responses/Error'
+  /tickets/{ticketId}/unblock:
+    post:
+      operationId: unblockTicket
+      summary: Let a blocked ticket go on. Open approvals stay open.
+      x-milestone: R2
+      parameters:
+        - $ref: '#/components/parameters/ticketId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/Command.json
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Ticket.json
+        default:
+          $ref: '#/components/responses/Error'
+  /tickets/{ticketId}/retry:
+    post:
+      operationId: retryTicket
+      summary: Take up a failed or cancelled ticket again.
+      x-milestone: R2
+      parameters:
+        - $ref: '#/components/parameters/ticketId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/Command.json
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Ticket.json
+        default:
+          $ref: '#/components/responses/Error'
+  /tickets/{ticketId}/cancel:
+    post:
+      operationId: cancelTicket
+      summary: Cancel the ticket and its Execution.
+      x-milestone: R2
+      parameters:
+        - $ref: '#/components/parameters/ticketId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/Command.json
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Ticket.json
+        default:
+          $ref: '#/components/responses/Error'
+  /tickets/{ticketId}/publish:
+    post:
+      operationId: publishTicket
+      summary: Publish the work of a blocked ticket. Checks still run.
+      x-milestone: R2
+      parameters:
+        - $ref: '#/components/parameters/ticketId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/Command.json
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Ticket.json
+        default:
+          $ref: '#/components/responses/Error'
+  /tickets/{ticketId}/skip-checks:
+    post:
+      operationId: skipTicketChecks
+      summary: Let one check round pass. Recorded with the person's reason.
+      x-milestone: R2
+      parameters:
+        - $ref: '#/components/parameters/ticketId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/Command.json
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Ticket.json
+        default:
+          $ref: '#/components/responses/Error'
+  /executions:
+    get:
+      operationId: listExecutions
+      summary: List Executions.
+      x-milestone: R2
+      parameters:
+        - $ref: '#/components/parameters/projectFilter'
+        - $ref: '#/components/parameters/ticketFilter'
+        - $ref: '#/components/parameters/stateFilter'
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/ExecutionList.json
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: startExecution
+      summary: Start a workflow on a ticket.
+      x-milestone: R2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/StartExecution.json
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/Execution.json
+        default:
+          $ref: '#/components/responses/Error'
+  /executions/{executionId}:
+    get:
+      operationId: getExecution
+      summary: Read one Execution with its Steps.
+      x-milestone: R2
+      parameters:
+        - $ref: '#/components/parameters/executionId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/Execution.json
+        default:
+          $ref: '#/components/responses/Error'
+  /executions/{executionId}/workflow:
+    get:
+      operationId: getExecutionWorkflow
+      summary: The workflow version this Execution runs.
+      x-milestone: R2
+      parameters:
+        - $ref: '#/components/parameters/executionId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/WorkflowVersion.json
+        default:
+          $ref: '#/components/responses/Error'
+  /executions/{executionId}/cancel:
+    post:
+      operationId: cancelExecution
+      summary: Cancel. The state changes when the running Step has stopped.
+      x-milestone: R2
+      parameters:
+        - $ref: '#/components/parameters/executionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/Command.json
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/Execution.json
+        default:
+          $ref: '#/components/responses/Error'
+  /executions/{executionId}/steps/{stepId}/attempts:
+    get:
+      operationId: listStepAttempts
+      summary: Attempts of one Step with outcome and usage.
+      x-milestone: R2
+      parameters:
+        - $ref: '#/components/parameters/executionId'
+        - $ref: '#/components/parameters/stepId'
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/StepAttemptList.json
+        default:
+          $ref: '#/components/responses/Error'
+  /executions/{executionId}/steps/{stepId}/retry:
+    post:
+      operationId: retryStep
+      summary: Run a stopped Step again as a new attempt.
+      x-milestone: R2
+      parameters:
+        - $ref: '#/components/parameters/executionId'
+        - $ref: '#/components/parameters/stepId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/Command.json
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/Execution.json
+        default:
+          $ref: '#/components/responses/Error'
+  /interventions:
+    get:
+      operationId: listInterventions
+      summary: What waits for a person.
+      x-milestone: R2
+      parameters:
+        - $ref: '#/components/parameters/openOnly'
+        - $ref: '#/components/parameters/ticketFilter'
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/InterventionList.json
+        default:
+          $ref: '#/components/responses/Error'
+  /interventions/{interventionId}/answer:
+    post:
+      operationId: answerIntervention
+      summary: Answer an approval, form or question.
+      x-milestone: R2
+      parameters:
+        - $ref: '#/components/parameters/interventionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/AnswerIntervention.json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Intervention.json
+        default:
+          $ref: '#/components/responses/Error'
+  /events:
+    get:
+      operationId: listEvents
+      summary: Operational events, oldest first.
+      x-milestone: R2
+      parameters:
+        - $ref: '#/components/parameters/after'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/projectFilter'
+        - $ref: '#/components/parameters/ticketFilter'
+        - $ref: '#/components/parameters/executionFilter'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/LocalEventList.json
+        default:
+          $ref: '#/components/responses/Error'
+  /events/stream:
+    get:
+      operationId: streamEvents
+      summary: Live operational events.
+      x-milestone: R2
+      description: Upgrades to a WebSocket. When `after` is no longer kept the upgrade answers `conflict`, and the client
+        reads the current state first.
+      parameters:
+        - $ref: '#/components/parameters/after'
+      responses:
+        '101':
+          description: WebSocket upgrade. Each text frame is one LocalEvent.
+        default:
+          $ref: '#/components/responses/Error'
+  /workflows:
+    get:
+      operationId: listWorkflows
+      summary: List workflows.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/WorkflowList.json
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createWorkflow
+      summary: Create a workflow.
+      x-milestone: R1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/CreateWorkflow.json
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Workflow.json
+        default:
+          $ref: '#/components/responses/Error'
+  /workflows/{workflowId}:
+    get:
+      operationId: getWorkflow
+      summary: Read one workflow.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/workflowId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Workflow.json
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: updateWorkflow
+      summary: Change one workflow.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/workflowId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/UpdateWorkflow.json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Workflow.json
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteWorkflow
+      summary: Delete one workflow. One that is in use is a conflict.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/workflowId'
+        - $ref: '#/components/parameters/expectedRevision'
+      responses:
+        '204':
+          description: Done
+        default:
+          $ref: '#/components/responses/Error'
+  /workflows/{workflowId}/versions:
+    get:
+      operationId: listWorkflowVersions
+      summary: All versions.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/workflowId'
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/WorkflowVersionList.json
+        default:
+          $ref: '#/components/responses/Error'
+  /workflows/{workflowId}/versions/{version}:
+    get:
+      operationId: getWorkflowVersion
+      summary: One version with its graph.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/workflowId'
+        - $ref: '#/components/parameters/version'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/WorkflowVersion.json
+        default:
+          $ref: '#/components/responses/Error'
+  /workflows/{workflowId}/draft:
+    put:
+      operationId: saveWorkflowDraft
+      summary: Save the draft. An invalid draft is saved with its issues.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/workflowId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/SaveDraft.json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/WorkflowVersion.json
+        default:
+          $ref: '#/components/responses/Error'
+  /workflows/{workflowId}/versions/{version}/publish:
+    post:
+      operationId: publishWorkflowVersion
+      summary: Publish a valid draft. It never changes again.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/workflowId'
+        - $ref: '#/components/parameters/version'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/Command.json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/WorkflowVersion.json
+        default:
+          $ref: '#/components/responses/Error'
+  /workflow-graphs/validate:
+    post:
+      operationId: validateWorkflowGraph
+      summary: Check a graph without saving it.
+      x-milestone: R1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/ValidateGraph.json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/GraphIssues.json
+        default:
+          $ref: '#/components/responses/Error'
+  /agent-drivers:
+    get:
+      operationId: listAgentDrivers
+      summary: List agent drivers.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/AgentDriverList.json
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createAgentDriver
+      summary: Create an agent driver.
+      x-milestone: R1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/CreateAgentDriver.json
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/AgentDriver.json
+        default:
+          $ref: '#/components/responses/Error'
+  /agent-drivers/{driverId}:
+    get:
+      operationId: getAgentDriver
+      summary: Read one agent driver.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/driverId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/AgentDriver.json
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: updateAgentDriver
+      summary: Change one agent driver.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/driverId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/UpdateAgentDriver.json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/AgentDriver.json
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteAgentDriver
+      summary: Delete one agent driver. One that is in use is a conflict.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/driverId'
+        - $ref: '#/components/parameters/expectedRevision'
+      responses:
+        '204':
+          description: Done
+        default:
+          $ref: '#/components/responses/Error'
+  /agent-drivers/{driverId}/install:
+    post:
+      operationId: installAgentDriver
+      summary: Install the CLI.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/driverId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/Command.json
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Operation.json
+        default:
+          $ref: '#/components/responses/Error'
+  /agent-drivers/{driverId}/uninstall:
+    post:
+      operationId: uninstallAgentDriver
+      summary: Uninstall the CLI.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/driverId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/Command.json
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Operation.json
+        default:
+          $ref: '#/components/responses/Error'
+  /accounts:
+    get:
+      operationId: listAccounts
+      summary: List accounts.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/AccountList.json
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createAccount
+      summary: Create an account.
+      x-milestone: R1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/CreateAccount.json
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Account.json
+        default:
+          $ref: '#/components/responses/Error'
+  /accounts/{accountId}:
+    get:
+      operationId: getAccount
+      summary: Read one account.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/accountId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Account.json
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: updateAccount
+      summary: Change one account.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/accountId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/UpdateAccount.json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Account.json
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteAccount
+      summary: Delete one account. One that is in use is a conflict.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/accountId'
+        - $ref: '#/components/parameters/expectedRevision'
+      responses:
+        '204':
+          description: Done
+        default:
+          $ref: '#/components/responses/Error'
+  /accounts/{accountId}/sign-in:
+    post:
+      operationId: signInAccount
+      summary: Start the CLI's sign-in.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/accountId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/Command.json
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Operation.json
+        default:
+          $ref: '#/components/responses/Error'
+  /accounts/{accountId}/sign-out:
+    post:
+      operationId: signOutAccount
+      summary: Sign out.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/accountId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/Command.json
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Operation.json
+        default:
+          $ref: '#/components/responses/Error'
+  /operations/{operationId}:
+    get:
+      operationId: getOperation
+      summary: Progress of a long-running action.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/operationId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Operation.json
+        default:
+          $ref: '#/components/responses/Error'
+  /operations/{operationId}/input:
+    post:
+      operationId: sendOperationInput
+      summary: Answer the program's prompt.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/operationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/OperationInput.json
+      responses:
+        '204':
+          description: Done
+        default:
+          $ref: '#/components/responses/Error'
+  /operations/{operationId}/cancel:
+    post:
+      operationId: cancelOperation
+      summary: Stop the action.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/operationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/Command.json
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Operation.json
+        default:
+          $ref: '#/components/responses/Error'
+  /roles:
+    get:
+      operationId: listRoles
+      summary: List roles.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/RoleList.json
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createRole
+      summary: Create a role.
+      x-milestone: R1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/CreateRole.json
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Role.json
+        default:
+          $ref: '#/components/responses/Error'
+  /roles/{roleId}:
+    get:
+      operationId: getRole
+      summary: Read one role.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/roleId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Role.json
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: updateRole
+      summary: Change one role.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/roleId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/UpdateRole.json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Role.json
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteRole
+      summary: Delete one role. One that is in use is a conflict.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/roleId'
+        - $ref: '#/components/parameters/expectedRevision'
+      responses:
+        '204':
+          description: Done
+        default:
+          $ref: '#/components/responses/Error'
+  /profiles:
+    get:
+      operationId: listProfiles
+      summary: List profiles.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/ProfileList.json
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createProfile
+      summary: Create a profile.
+      x-milestone: R1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/CreateProfile.json
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Profile.json
+        default:
+          $ref: '#/components/responses/Error'
+  /profiles/{profileId}:
+    get:
+      operationId: getProfile
+      summary: Read one profile.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/profileId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Profile.json
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: updateProfile
+      summary: Change one profile.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/profileId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/UpdateProfile.json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Profile.json
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteProfile
+      summary: Delete one profile. One that is in use is a conflict.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/profileId'
+        - $ref: '#/components/parameters/expectedRevision'
+      responses:
+        '204':
+          description: Done
+        default:
+          $ref: '#/components/responses/Error'
+  /resources:
+    get:
+      operationId: listResources
+      summary: List resources.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/ResourceList.json
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createResource
+      summary: Create a resource.
+      x-milestone: R1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/CreateResource.json
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Resource.json
+        default:
+          $ref: '#/components/responses/Error'
+  /resources/{resourceId}:
+    get:
+      operationId: getResource
+      summary: Read one resource.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/resourceId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Resource.json
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: updateResource
+      summary: Change one resource.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/resourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/UpdateResource.json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Resource.json
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteResource
+      summary: Delete one resource. One that is in use is a conflict.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/resourceId'
+        - $ref: '#/components/parameters/expectedRevision'
+      responses:
+        '204':
+          description: Done
+        default:
+          $ref: '#/components/responses/Error'
+  /resources/{resourceId}/versions:
+    get:
+      operationId: listResourceVersions
+      summary: Earlier contents.
+      x-milestone: R1
+      parameters:
+        - $ref: '#/components/parameters/resourceId'
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/ResourceVersionList.json
+        default:
+          $ref: '#/components/responses/Error'
+  /mcp-servers:
+    get:
+      operationId: listMcpServers
+      summary: List MCP servers.
+      x-milestone: R3
+      parameters:
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/McpServerList.json
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createMcpServer
+      summary: Create a MCP server.
+      x-milestone: R3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/CreateMcpServer.json
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/McpServer.json
+        default:
+          $ref: '#/components/responses/Error'
+  /mcp-servers/{serverId}:
+    get:
+      operationId: getMcpServer
+      summary: Read one MCP server.
+      x-milestone: R3
+      parameters:
+        - $ref: '#/components/parameters/serverId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/McpServer.json
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: updateMcpServer
+      summary: Change one MCP server.
+      x-milestone: R3
+      parameters:
+        - $ref: '#/components/parameters/serverId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/UpdateMcpServer.json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/McpServer.json
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteMcpServer
+      summary: Delete one MCP server. One that is in use is a conflict.
+      x-milestone: R3
+      parameters:
+        - $ref: '#/components/parameters/serverId'
+        - $ref: '#/components/parameters/expectedRevision'
+      responses:
+        '204':
+          description: Done
+        default:
+          $ref: '#/components/responses/Error'
+  /mcp-servers/{serverId}/test:
+    post:
+      operationId: testMcpServer
+      summary: Connect and list the tools.
+      x-milestone: R3
+      parameters:
+        - $ref: '#/components/parameters/serverId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/Command.json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/McpTestResult.json
+        default:
+          $ref: '#/components/responses/Error'
+  /schedules:
+    get:
+      operationId: listSchedules
+      summary: List schedules.
+      x-milestone: R2
+      parameters:
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/ScheduleList.json
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createSchedule
+      summary: Create a schedule.
+      x-milestone: R2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/CreateSchedule.json
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Schedule.json
+        default:
+          $ref: '#/components/responses/Error'
+  /schedules/{scheduleId}:
+    get:
+      operationId: getSchedule
+      summary: Read one schedule.
+      x-milestone: R2
+      parameters:
+        - $ref: '#/components/parameters/scheduleId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Schedule.json
+        default:
+          $ref: '#/components/responses/Error'
+    put:
+      operationId: updateSchedule
+      summary: Change one schedule.
+      x-milestone: R2
+      parameters:
+        - $ref: '#/components/parameters/scheduleId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/UpdateSchedule.json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Schedule.json
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteSchedule
+      summary: Delete one schedule. One that is in use is a conflict.
+      x-milestone: R2
+      parameters:
+        - $ref: '#/components/parameters/scheduleId'
+        - $ref: '#/components/parameters/expectedRevision'
+      responses:
+        '204':
+          description: Done
+        default:
+          $ref: '#/components/responses/Error'
+  /schedules/{scheduleId}/run:
+    post:
+      operationId: runSchedule
+      summary: Run now.
+      x-milestone: R2
+      parameters:
+        - $ref: '#/components/parameters/scheduleId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/Command.json
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/ScheduleRun.json
+        default:
+          $ref: '#/components/responses/Error'
+  /schedules/{scheduleId}/runs:
+    get:
+      operationId: listScheduleRuns
+      summary: Past runs.
+      x-milestone: R2
+      parameters:
+        - $ref: '#/components/parameters/scheduleId'
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/ScheduleRunList.json
+        default:
+          $ref: '#/components/responses/Error'
+  /workspaces:
+    get:
+      operationId: listWorkspaces
+      summary: Working copies and their size.
+      x-milestone: R3
+      parameters:
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/WorkspaceList.json
+        default:
+          $ref: '#/components/responses/Error'
+  /workspaces/clean:
+    post:
+      operationId: cleanWorkspaces
+      summary: Remove leftover workspaces.
+      x-milestone: R3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/CleanWorkspaces.json
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Operation.json
+        default:
+          $ref: '#/components/responses/Error'
+  /usage:
+    get:
+      operationId: getUsage
+      summary: Tokens and cost.
+      x-milestone: R2
+      parameters:
+        - $ref: '#/components/parameters/projectFilter'
+        - $ref: '#/components/parameters/ticketFilter'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/UsageSummary.json
+        default:
+          $ref: '#/components/responses/Error'
+  /hosts:
+    get:
+      operationId: listHosts
+      summary: Execution Hosts, the embedded one included.
+      x-milestone: R3
+      parameters:
+        - $ref: '#/components/parameters/cursor'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/HostList.json
+        default:
+          $ref: '#/components/responses/Error'
+  /hosts/{hostId}:
+    get:
+      operationId: getHost
+      summary: One Host.
+      x-milestone: R3
+      parameters:
+        - $ref: '#/components/parameters/hostId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Host.json
+        default:
+          $ref: '#/components/responses/Error'
+components:
+  schemas:
+    LocalEvent:
+      $ref: ../schemas/runtime/LocalEvent.json
+  securitySchemes:
+    operatorToken:
+      type: http
+      scheme: bearer
+      description: Local operator token of this Runtime. A Platform token is never accepted.
+    browserSession:
+      type: apiKey
+      in: cookie
+      name: amaru_runtime_session
+    csrf:
+      type: apiKey
+      in: header
+      name: X-Amaru-CSRF
+      description: Required with the cookie on every request that is not a GET.
+  parameters:
+    projectId:
+      name: projectId
+      in: path
+      required: true
+      description: Local Project id.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 200
+    ticketId:
+      name: ticketId
+      in: path
+      required: true
+      description: Ticket id.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 200
+    executionId:
+      name: executionId
+      in: path
+      required: true
+      description: Execution id.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 200
+    stepId:
+      name: stepId
+      in: path
+      required: true
+      description: Step id in the workflow graph.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 200
+    interventionId:
+      name: interventionId
+      in: path
+      required: true
+      description: Intervention id.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 200
+    workflowId:
+      name: workflowId
+      in: path
+      required: true
+      description: Workflow id.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 200
+    driverId:
+      name: driverId
+      in: path
+      required: true
+      description: Agent driver id.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 200
+    accountId:
+      name: accountId
+      in: path
+      required: true
+      description: Account id.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 200
+    roleId:
+      name: roleId
+      in: path
+      required: true
+      description: Role id.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 200
+    profileId:
+      name: profileId
+      in: path
+      required: true
+      description: Profile id.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 200
+    resourceId:
+      name: resourceId
+      in: path
+      required: true
+      description: Resource id.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 200
+    serverId:
+      name: serverId
+      in: path
+      required: true
+      description: MCP server id.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 200
+    scheduleId:
+      name: scheduleId
+      in: path
+      required: true
+      description: Schedule id.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 200
+    operationId:
+      name: operationId
+      in: path
+      required: true
+      description: Operation id.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 200
+    hostId:
+      name: hostId
+      in: path
+      required: true
+      description: Host id.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 200
+    version:
+      name: version
+      in: path
+      required: true
+      description: Workflow version.
+      schema:
+        type: integer
+        minimum: 1
+    secretName:
+      name: secretName
+      in: path
+      required: true
+      description: Secret name.
+      schema:
+        type: string
+        pattern: ^[A-Za-z_][A-Za-z0-9_]*$
+        maxLength: 128
+    cursor:
+      name: cursor
+      in: query
+      required: false
+      description: '`nextCursor` of the previous page.'
+      schema:
+        type: string
+        maxLength: 400
+    limit:
+      name: limit
+      in: query
+      required: false
+      description: Page size.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+    after:
+      name: after
+      in: query
+      required: false
+      description: Return events with a higher `seq`.
+      schema:
+        type: integer
+        minimum: 0
+    projectFilter:
+      name: projectId
+      in: query
+      required: false
+      description: Only this Project.
+      schema:
+        type: string
+    ticketFilter:
+      name: ticketId
+      in: query
+      required: false
+      description: Only this ticket.
+      schema:
+        type: string
+    executionFilter:
+      name: executionId
+      in: query
+      required: false
+      description: Only this Execution.
+      schema:
+        type: string
+    stateFilter:
+      name: state
+      in: query
+      required: false
+      description: Only these states.
+      schema:
+        type: array
+        items:
+          type: string
+        maxItems: 20
+    openOnly:
+      name: openOnly
+      in: query
+      required: false
+      description: Only interventions that still wait for an answer.
+      schema:
+        type: boolean
+        default: false
+    expectedRevision:
+      name: expectedRevision
+      in: query
+      required: true
+      description: The revision the caller read.
+      schema:
+        type: integer
+        minimum: 1
+  responses:
+    Error:
+      description: 'Error. Status mapping as in the Platform API: invalid_request 400, unauthorized 401, forbidden and forbidden_origin
+        403, not_found 404, conflict 409, rate_limited 429, provider_unavailable 422, internal 500.'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/Error.json

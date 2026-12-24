@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/Workflow.json",
+  "title": "Workflow",
+  "type": "object",
+  "required": [
+    "id",
+    "revision",
+    "createdAt",
+    "updatedAt",
+    "name",
+    "builtin",
+    "archived"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "createdAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "updatedAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "builtin": {
+      "type": "boolean"
+    },
+    "archived": {
+      "type": "boolean"
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "description": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 2000
+    },
+    "publishedVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "draftVersion": {
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}

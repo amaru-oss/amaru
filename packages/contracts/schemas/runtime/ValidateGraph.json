@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/ValidateGraph.json",
+  "title": "ValidateGraph",
+  "type": "object",
+  "required": [
+    "graph"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "graph": {
+      "$ref": "../WorkflowGraph.json"
+    }
+  }
+}

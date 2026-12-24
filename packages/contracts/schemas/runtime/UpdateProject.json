@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/UpdateProject.json",
+  "title": "UpdateProject",
+  "type": "object",
+  "required": [
+    "expectedRevision",
+    "settings"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "expectedRevision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The revision the caller read. A newer stored revision is a conflict."
+    },
+    "settings": {
+      "$ref": "ProjectSettings.json"
+    }
+  }
+}

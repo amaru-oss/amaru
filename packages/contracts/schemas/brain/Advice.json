@@ -1,0 +1,290 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/brain/Advice.json",
+  "title": "Advice",
+  "description": "Advice, never a decision. The caller must check that `requestId` matches, that `expiresAt` has not passed, that every option or item was in its request, and its own policy. When any check fails it uses its deterministic fallback. There is no field to authorize, dispatch, approve or change a state.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "requestId",
+    "adviceId",
+    "outcome",
+    "issuedAt",
+    "expiresAt",
+    "provenance"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "requestId": {
+      "$ref": "../Ulid.json"
+    },
+    "adviceId": {
+      "$ref": "../Ulid.json"
+    },
+    "outcome": {
+      "enum": [
+        "recommendation",
+        "declined"
+      ]
+    },
+    "issuedAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "expiresAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "producer",
+        "name",
+        "version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "producer": {
+          "enum": [
+            "rules",
+            "model",
+            "external"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "contextItemIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "maxItems": 64,
+          "uniqueItems": true
+        },
+        "usage": {
+          "$ref": "../UsageReport.json"
+        }
+      }
+    },
+    "recommendation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "optionId"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "effort"
+            },
+            "optionId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "optionId"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "role"
+            },
+            "optionId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "scores"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "context_relevance"
+            },
+            "scores": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "itemId",
+                  "score"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "itemId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "score": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                }
+              },
+              "minItems": 1,
+              "maxItems": 64
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "complete"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "result_completeness"
+            },
+            "complete": {
+              "type": "boolean"
+            },
+            "missing": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "maxItems": 20
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "text"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "plan"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32768
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "maxItems": 50
+            }
+          }
+        }
+      ]
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Not calibrated across producers. The caller sets its own threshold."
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "declined": {
+      "type": "object",
+      "required": [
+        "reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "enum": [
+            "insufficient_context",
+            "low_confidence",
+            "unsupported_kind",
+            "provider_unavailable",
+            "budget_exceeded",
+            "unsafe_context"
+          ]
+        },
+        "retryAfterSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "recommendation"
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "required": [
+          "recommendation",
+          "confidence"
+        ],
+        "not": {
+          "required": [
+            "declined"
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "declined"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "recommendation"
+              ]
+            },
+            {
+              "required": [
+                "confidence"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "hostId": "01ARZ3NDEKTSV4RRFFQ69G5FD0",
+  "name": "gpu-box",
+  "status": "active",
+  "connection": "connected",
+  "embedded": false,
+  "authority": "self",
+  "capabilities": [
+    "agent.run"
+  ],
+  "slots": 2
+}

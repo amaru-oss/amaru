@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/Project.json",
+  "title": "Project",
+  "description": "A Project known to this Runtime. It is not a Platform Project, and the ids are not related.",
+  "type": "object",
+  "required": [
+    "id",
+    "revision",
+    "createdAt",
+    "updatedAt",
+    "repository",
+    "source",
+    "settings",
+    "signInNeeded"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "createdAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "updatedAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "repository": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+    },
+    "source": {
+      "enum": [
+        "file",
+        "stored",
+        "none"
+      ],
+      "description": "Where the value is declared. A value from the daemon file is read-only in the API."
+    },
+    "settings": {
+      "$ref": "ProjectSettings.json"
+    },
+    "signInNeeded": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "access": {
+      "$ref": "Diagnostics.json"
+    }
+  }
+}

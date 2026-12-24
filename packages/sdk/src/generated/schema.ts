@@ -2409,7 +2409,7 @@ export interface components {
             excluded?: components["schemas"]["ExcludedFile"][];
             /** @description Scratch-looking files committed because the policy's commitInclude names them. */
             allowed?: string[];
-            /** @description Runs of the current attempt a Platform restart interrupted; they spend no attempt, bounded at 3. */
+            /** @description Runtime controller restarts that interrupted the current attempt; they spend no attempt. Any recovery ceiling comes from the effective Platform-owned Delivery Loop policy, not a hard-coded schema constant. */
             restartRecoveries?: number;
             /** @description Index into runs from which review runs count toward the review budget; a person's unblock moves it. */
             reviewFloor?: number;
@@ -2431,7 +2431,7 @@ export interface components {
         };
         /**
          * DeliveryLoopLedger
-         * @description GET /v1/projects/{projectId}/work-packages/{id}/delivery-loop. Platform state; Work Items and Executions stay authoritative.
+         * @description GET /v1/projects/{projectId}/work-packages/{id}/delivery-loop. Platform-owned governance projection; Work Items are Platform-authoritative and Execution records remain Runtime-authoritative.
          */
         DeliveryLoopLedger: {
             packageId: components["schemas"]["WorkPackageId"];
