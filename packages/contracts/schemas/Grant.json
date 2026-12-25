@@ -97,7 +97,7 @@
       "minLength": 1
     },
     "reason": {
-      "description": "Why the human made the Grant (ADR-0077). Set at creation and never changed.",
+      "description": "Why the human made the Grant (ADR-0127). Set at creation and never changed.",
       "type": "string",
       "minLength": 1,
       "maxLength": 1000,

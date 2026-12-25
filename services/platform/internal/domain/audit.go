@@ -7,7 +7,7 @@ import (
 )
 
 // Kinds of AuditEvent. Each is recorded in the same transaction as the change it describes
-// (FEAT-POL-003) and has an actor and a reason (ADR-0077). No Approval expires and no Policy
+// (FEAT-POL-003) and has an actor and a reason (ADR-0127). No Approval expires and no Policy
 // rule changes in M3, so neither has a kind yet.
 const (
 	AuditGrantCreated = "grant.created"
@@ -91,7 +91,7 @@ func GrantAuditEvent(prev *Grant, next Grant, now time.Time) (AuditEvent, error)
 	return attributed(ev)
 }
 
-// attributed refuses an AuditEvent without an actor or a reason (ADR-0077 item 1), so the change
+// attributed refuses an AuditEvent without an actor or a reason (ADR-0127 item 1), so the change
 // it records cannot be stored without them either.
 func attributed(ev AuditEvent) (AuditEvent, error) {
 	if ev.Actor == "" || strings.TrimSpace(ev.Reason) == "" {
