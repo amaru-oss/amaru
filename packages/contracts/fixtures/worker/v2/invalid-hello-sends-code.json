@@ -1,0 +1,18 @@
+{
+  "messageId": "1",
+  "hello": {
+    "protocolVersions": [
+      "amaru.worker.v2"
+    ],
+    "mode": "AUTHORITY_MODE_STANDALONE",
+    "purpose": "standalone_host_session",
+    "hostId": "01ARZ3NDEKTSV4RRFFQ69G5FA1",
+    "hostVersion": "0.1.0",
+    "manifest": {
+      "os": "linux",
+      "architecture": "amd64",
+      "slots": 2
+    },
+    "oneTimeCode": "x"
+  }
+}

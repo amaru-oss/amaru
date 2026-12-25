@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/artifact/CompleteTransfer.json",
+  "title": "CompleteTransfer",
+  "description": "The receiver hashes what it stored and compares. A difference is a conflict and the bytes are deleted.",
+  "type": "object",
+  "required": [
+    "digest",
+    "size"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "digest": {
+      "$ref": "../Digest.json"
+    },
+    "size": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

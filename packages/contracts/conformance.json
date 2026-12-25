@@ -259,6 +259,374 @@
         "0096",
         "0130"
       ]
+    },
+    {
+      "id": "LK-01",
+      "implementers": [
+        "runtime",
+        "host"
+      ],
+      "case": "A stored Assignment is delivered twice: the attempt runs once",
+      "expected": "once",
+      "adr": [
+        "0094"
+      ]
+    },
+    {
+      "id": "LK-02",
+      "implementers": [
+        "runtime"
+      ],
+      "case": "A result arrives with an old fencing token: it is recorded as stale and changes nothing",
+      "expected": "reject",
+      "adr": [
+        "0044",
+        "0094"
+      ]
+    },
+    {
+      "id": "LK-03",
+      "implementers": [
+        "host"
+      ],
+      "case": "An Assignment names another Host, or any repeated identity differs",
+      "expected": "reject",
+      "adr": [
+        "0094",
+        "0110"
+      ]
+    },
+    {
+      "id": "LK-04",
+      "implementers": [
+        "host"
+      ],
+      "case": "The authority variant does not match the session's mode",
+      "expected": "reject",
+      "adr": [
+        "0110"
+      ]
+    },
+    {
+      "id": "LK-05",
+      "implementers": [
+        "runtime"
+      ],
+      "case": "A Platform dispatch would go to a Host that speaks only v1: choose another Host or fail",
+      "expected": "fail_closed",
+      "adr": [
+        "0094"
+      ]
+    },
+    {
+      "id": "LK-06",
+      "implementers": [
+        "host"
+      ],
+      "case": "inputs_digest does not match the exact inputs_json bytes",
+      "expected": "reject",
+      "adr": [
+        "0094",
+        "0132"
+      ]
+    },
+    {
+      "id": "LK-07",
+      "implementers": [
+        "host",
+        "runtime"
+      ],
+      "case": "The binary message holds an unknown field at any depth",
+      "expected": "reject",
+      "adr": [
+        "0132"
+      ]
+    },
+    {
+      "id": "LK-08",
+      "implementers": [
+        "host",
+        "runtime"
+      ],
+      "case": "The message holds an enum number that is not known",
+      "expected": "reject",
+      "adr": [
+        "0132"
+      ]
+    },
+    {
+      "id": "LK-09",
+      "implementers": [
+        "host",
+        "runtime"
+      ],
+      "case": "An unknown body arrives: answer ProtocolError and go on",
+      "expected": "reject",
+      "adr": [
+        "0132"
+      ]
+    },
+    {
+      "id": "LK-10",
+      "implementers": [
+        "host",
+        "runtime"
+      ],
+      "case": "The connection drops during a Step and returns before the Lease ends: the attempt goes on",
+      "expected": "recover",
+      "adr": [
+        "0029",
+        "0044"
+      ]
+    },
+    {
+      "id": "LK-11",
+      "implementers": [
+        "host"
+      ],
+      "case": "The Lease ends while disconnected: stop the workload and its children, then drop its secrets",
+      "expected": "fail_closed",
+      "adr": [
+        "0044"
+      ]
+    },
+    {
+      "id": "LK-12",
+      "implementers": [
+        "host"
+      ],
+      "case": "The Host cannot enforce the requested isolation: it refuses and never runs natively instead",
+      "expected": "reject",
+      "adr": [
+        "0057",
+        "0109"
+      ]
+    },
+    {
+      "id": "LK-13",
+      "implementers": [
+        "runtime"
+      ],
+      "case": "AttemptStarted reports weaker isolation than required: Runtime ends the attempt",
+      "expected": "fail_closed",
+      "adr": [
+        "0109"
+      ]
+    },
+    {
+      "id": "LK-14",
+      "implementers": [
+        "host"
+      ],
+      "case": "A workload looks for the container engine's socket or a host path that was not mounted: neither is there",
+      "expected": "reject",
+      "adr": [
+        "0109"
+      ]
+    },
+    {
+      "id": "LK-15",
+      "implementers": [
+        "runtime",
+        "host"
+      ],
+      "case": "Runtime or Host restarts with containers still running: each is taken over or removed, none is left",
+      "expected": "recover",
+      "adr": [
+        "0044",
+        "0109"
+      ]
+    },
+    {
+      "id": "LK-16",
+      "implementers": [
+        "host",
+        "runtime"
+      ],
+      "case": "Secret values do not appear in logs, results, events or files after the Lease",
+      "expected": "accept",
+      "adr": [
+        "0024"
+      ]
+    },
+    {
+      "id": "LK-17",
+      "implementers": [
+        "platform",
+        "runtime"
+      ],
+      "case": "The same dispatch arrives twice, also at the same moment: one Execution, the same answer",
+      "expected": "once",
+      "adr": [
+        "0093",
+        "0097"
+      ]
+    },
+    {
+      "id": "LK-18",
+      "implementers": [
+        "runtime"
+      ],
+      "case": "A dispatch id returns with other content",
+      "expected": "reject",
+      "adr": [
+        "0093"
+      ]
+    },
+    {
+      "id": "LK-19",
+      "implementers": [
+        "runtime"
+      ],
+      "case": "A dispatch is revoked before it is used, or arrives after it expired",
+      "expected": "reject",
+      "adr": [
+        "0092",
+        "0093"
+      ]
+    },
+    {
+      "id": "LK-20",
+      "implementers": [
+        "platform",
+        "runtime"
+      ],
+      "case": "The session drops after the effect and before the acknowledgement: the retry has no second effect",
+      "expected": "once",
+      "adr": [
+        "0113"
+      ]
+    },
+    {
+      "id": "LK-21",
+      "implementers": [
+        "runtime"
+      ],
+      "case": "A revocation arrives during an Execution: no new Assignment starts",
+      "expected": "fail_closed",
+      "adr": [
+        "0092",
+        "0095"
+      ]
+    },
+    {
+      "id": "LK-22",
+      "implementers": [
+        "platform",
+        "runtime"
+      ],
+      "case": "A second session of the same Runtime opens: the first ends",
+      "expected": "accept",
+      "adr": [
+        "0113"
+      ]
+    },
+    {
+      "id": "LK-23",
+      "implementers": [
+        "platform",
+        "runtime"
+      ],
+      "case": "The peer sends faster than the agreed limit: it is slowed, and memory stays bounded",
+      "expected": "accept",
+      "adr": [
+        "0113"
+      ]
+    },
+    {
+      "id": "AR-01",
+      "implementers": [
+        "platform",
+        "runtime"
+      ],
+      "case": "A chunk is sent twice with the same bytes",
+      "expected": "once",
+      "adr": [
+        "0131"
+      ]
+    },
+    {
+      "id": "AR-02",
+      "implementers": [
+        "platform",
+        "runtime"
+      ],
+      "case": "A chunk leaves a gap, overlaps with other bytes or is larger than allowed",
+      "expected": "reject",
+      "adr": [
+        "0131"
+      ]
+    },
+    {
+      "id": "AR-03",
+      "implementers": [
+        "platform",
+        "runtime"
+      ],
+      "case": "The whole object's digest or size is wrong: nothing becomes visible",
+      "expected": "reject",
+      "adr": [
+        "0131"
+      ]
+    },
+    {
+      "id": "AR-04",
+      "implementers": [
+        "platform",
+        "runtime"
+      ],
+      "case": "The transfer stops and goes on from receivedBytes, also after a restart",
+      "expected": "recover",
+      "adr": [
+        "0131"
+      ]
+    },
+    {
+      "id": "AR-05",
+      "implementers": [
+        "platform",
+        "runtime"
+      ],
+      "case": "The grant expired, was revoked or belongs to another machine or attempt",
+      "expected": "reject",
+      "adr": [
+        "0131"
+      ]
+    },
+    {
+      "id": "AR-06",
+      "implementers": [
+        "runtime"
+      ],
+      "case": "The attempt lost its Lease before complete",
+      "expected": "reject",
+      "adr": [
+        "0131"
+      ]
+    },
+    {
+      "id": "AR-07",
+      "implementers": [
+        "platform",
+        "runtime"
+      ],
+      "case": "Unfinished bytes and objects that no report names are deleted in time",
+      "expected": "accept",
+      "adr": [
+        "0131"
+      ]
+    },
+    {
+      "id": "AR-08",
+      "implementers": [
+        "platform",
+        "runtime"
+      ],
+      "case": "A credential, grant or storage address does not appear in a log, URL, result or event",
+      "expected": "accept",
+      "adr": [
+        "0131"
+      ]
     }
   ]
 }

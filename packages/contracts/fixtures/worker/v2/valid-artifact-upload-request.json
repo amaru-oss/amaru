@@ -1,0 +1,12 @@
+{
+  "messageId": "5",
+  "artifactUploadRequest": {
+    "attemptId": "attempt-01",
+    "fencingToken": "1",
+    "requestId": "out-1",
+    "claimedSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "size": "1024",
+    "mediaType": "application/zip",
+    "role": "artifact"
+  }
+}

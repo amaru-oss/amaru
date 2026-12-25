@@ -3771,6 +3771,339 @@
       "kind": "invalid",
       "expect": "invalid",
       "error": "additionalProperties@/"
+    },
+    {
+      "file": "artifact/v1/OpenTransfer/valid.json",
+      "schema": "artifact/OpenTransfer.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "artifact/v1/OpenTransfer/invalid-storage-url.json",
+      "schema": "artifact/OpenTransfer.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/"
+    },
+    {
+      "file": "artifact/v1/Transfer/valid-partial.json",
+      "schema": "artifact/Transfer.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "artifact/v1/Transfer/valid-complete.json",
+      "schema": "artifact/Transfer.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "artifact/v1/Transfer/invalid-complete-without-digest.json",
+      "schema": "artifact/Transfer.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/"
+    },
+    {
+      "file": "artifact/v1/Transfer/invalid-partial-with-digest.json",
+      "schema": "artifact/Transfer.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "artifact/v1/Transfer/invalid-chunk-limit.json",
+      "schema": "artifact/Transfer.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "maximum@/maxChunkBytes"
+    },
+    {
+      "file": "artifact/v1/CompleteTransfer/valid.json",
+      "schema": "artifact/CompleteTransfer.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "artifact/v1/CompleteTransfer/invalid-digest.json",
+      "schema": "artifact/CompleteTransfer.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/digest"
+    },
+    {
+      "file": "worker/v2/valid-standalone-assignment.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "valid",
+      "expect": "valid",
+      "authenticatedHostId": "worker-01"
+    },
+    {
+      "file": "worker/v2/invalid-standalone-wrong-host.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "binding@/assignment/standaloneAuthorization/audienceWorkerId",
+      "authenticatedHostId": "worker-01"
+    },
+    {
+      "file": "worker/v2/invalid-standalone-stale-fencing.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "binding@/assignment/standaloneAuthorization/fencingToken",
+      "authenticatedHostId": "worker-01"
+    },
+    {
+      "file": "worker/v2/invalid-standalone-other-configuration.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "binding@/assignment/standaloneAuthorization/configurationSnapshotDigest",
+      "authenticatedHostId": "worker-01"
+    },
+    {
+      "file": "worker/v2/invalid-standalone-expires-after-lease.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "bound@/assignment/standaloneAuthorization/expiresAt",
+      "authenticatedHostId": "worker-01"
+    },
+    {
+      "file": "worker/v2/invalid-standalone-with-dispatch.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "mode@/assignment/dispatchId",
+      "authenticatedHostId": "worker-01"
+    },
+    {
+      "file": "worker/v2/invalid-standalone-without-initiator.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/assignment/standaloneAuthorization/initiatedBy",
+      "authenticatedHostId": "worker-01"
+    },
+    {
+      "file": "worker/v2/invalid-standalone-without-revocation-epoch.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/assignment/standaloneAuthorization/revocationEpoch",
+      "authenticatedHostId": "worker-01"
+    },
+    {
+      "file": "worker/v2/invalid-standalone-without-resources.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/assignment/standaloneAuthorization/resources",
+      "authenticatedHostId": "worker-01"
+    },
+    {
+      "file": "worker/v2/invalid-both-authorities.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "decode@/",
+      "authenticatedHostId": "worker-01"
+    },
+    {
+      "file": "worker/v2/invalid-unset-isolation.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/assignment/requirements/isolation",
+      "authenticatedHostId": "worker-01"
+    },
+    {
+      "file": "worker/v2/invalid-unknown-authority-field.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "decode@/",
+      "authenticatedHostId": "worker-01"
+    },
+    {
+      "file": "worker/v2/valid-hello.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "worker/v2/invalid-hello-unset-mode.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/hello/mode"
+    },
+    {
+      "file": "worker/v2/invalid-hello-unknown-mode.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "decode@/"
+    },
+    {
+      "file": "worker/v2/invalid-hello-sends-code.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "decode@/"
+    },
+    {
+      "file": "worker/v2/valid-session-proof.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "worker/v2/invalid-empty-proof.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/proof/proofJson"
+    },
+    {
+      "file": "worker/v2/invalid-no-body.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/body"
+    },
+    {
+      "file": "worker/v2/invalid-unknown-body.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "decode@/"
+    },
+    {
+      "file": "worker/v2/valid-attempt-started.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "worker/v2/invalid-attempt-started-hides-isolation.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/attemptStarted/isolation"
+    },
+    {
+      "file": "worker/v2/valid-artifact-upload-request.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "worker/v2/invalid-artifact-upload-without-fencing.json",
+      "schema": "proto:amaru.worker.v2.Envelope",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/artifactUploadRequest/fencingToken"
+    },
+    {
+      "file": "control-stream/v1/EnrollRequest/valid-proof.json",
+      "schema": "proto:amaru.control.v1.EnrollRequest",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control-stream/v1/EnrollRequest/invalid-proof-without-code.json",
+      "schema": "proto:amaru.control.v1.EnrollRequest",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/proof/oneTimeCode"
+    },
+    {
+      "file": "control-stream/v1/ConnectRequest/valid-report.json",
+      "schema": "proto:amaru.control.v1.ConnectRequest",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control-stream/v1/ConnectRequest/invalid-report-sequence-zero.json",
+      "schema": "proto:amaru.control.v1.ConnectRequest",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/report/sourceSequence"
+    },
+    {
+      "file": "control-stream/v1/ConnectRequest/invalid-report-without-fingerprint.json",
+      "schema": "proto:amaru.control.v1.ConnectRequest",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/report/payloadFingerprint"
+    },
+    {
+      "file": "control-stream/v1/ConnectRequest/valid-command-duplicate.json",
+      "schema": "proto:amaru.control.v1.ConnectRequest",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control-stream/v1/ConnectRequest/invalid-command-result-unset-outcome.json",
+      "schema": "proto:amaru.control.v1.ConnectRequest",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/commandResult/outcome"
+    },
+    {
+      "file": "control-stream/v1/ConnectRequest/invalid-runtime-sends-command.json",
+      "schema": "proto:amaru.control.v1.ConnectRequest",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "decode@/"
+    },
+    {
+      "file": "control-stream/v1/ConnectResponse/valid-dispatch.json",
+      "schema": "proto:amaru.control.v1.ConnectResponse",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control-stream/v1/ConnectResponse/invalid-command-without-expiry.json",
+      "schema": "proto:amaru.control.v1.ConnectResponse",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/command/expiresAt"
+    },
+    {
+      "file": "control-stream/v1/ConnectResponse/invalid-command-without-body.json",
+      "schema": "proto:amaru.control.v1.ConnectResponse",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/command/body"
+    },
+    {
+      "file": "control-stream/v1/ConnectResponse/invalid-unsigned-start.json",
+      "schema": "proto:amaru.control.v1.ConnectResponse",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "decode@/"
+    },
+    {
+      "file": "control-stream/v1/ConnectResponse/valid-cancel.json",
+      "schema": "proto:amaru.control.v1.ConnectResponse",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control-stream/v1/ConnectResponse/valid-resync.json",
+      "schema": "proto:amaru.control.v1.ConnectResponse",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "control-stream/v1/ConnectResponse/invalid-session-end-unknown-reason.json",
+      "schema": "proto:amaru.control.v1.ConnectResponse",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "decode@/"
     }
   ]
 }

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/artifact/OpenTransfer.json",
+  "title": "OpenTransfer",
+  "description": "Every field must equal the grant. The same `uploadId` returns the transfer that exists.",
+  "type": "object",
+  "required": [
+    "uploadId",
+    "grantId",
+    "digest",
+    "size",
+    "mediaType"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "uploadId": {
+      "$ref": "../Ulid.json"
+    },
+    "grantId": {
+      "$ref": "../Ulid.json"
+    },
+    "digest": {
+      "$ref": "../Digest.json"
+    },
+    "size": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "mediaType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    }
+  }
+}

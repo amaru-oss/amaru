@@ -7,17 +7,17 @@ info:
     of Amaru Light. `x-milestone` names the delivery milestone that serves an operation, `x-audience` who may call it, and
     `x-stability` applies to every operation unless it says otherwise.'
 servers:
-  - url: http://127.0.0.1:{port}/v1
-    variables:
-      port:
-        default: '8080'
-        description: Configured by the operator.
+- url: http://127.0.0.1:{port}/v1
+  variables:
+    port:
+      default: '8080'
+      description: Configured by the operator.
 x-stability: experimental
 x-audience: operator
 security:
-  - operatorToken: []
-  - browserSession: []
-    csrf: []
+- operatorToken: []
+- browserSession: []
+  csrf: []
 paths:
   /health:
     get:
@@ -150,7 +150,7 @@ paths:
       summary: Set a secret.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/secretName'
+      - $ref: '#/components/parameters/secretName'
       requestBody:
         required: true
         content:
@@ -171,7 +171,7 @@ paths:
       summary: Delete a secret.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/secretName'
+      - $ref: '#/components/parameters/secretName'
       responses:
         '204':
           description: Done
@@ -183,8 +183,8 @@ paths:
       summary: List projects.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/cursor'
-        - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/cursor'
+      - $ref: '#/components/parameters/limit'
       responses:
         '200':
           description: OK
@@ -219,7 +219,7 @@ paths:
       summary: Read one project.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/projectId'
+      - $ref: '#/components/parameters/projectId'
       responses:
         '200':
           description: OK
@@ -234,7 +234,7 @@ paths:
       summary: Change one project.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/projectId'
+      - $ref: '#/components/parameters/projectId'
       requestBody:
         required: true
         content:
@@ -255,8 +255,8 @@ paths:
       summary: Delete one project. One that is in use is a conflict.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/projectId'
-        - $ref: '#/components/parameters/expectedRevision'
+      - $ref: '#/components/parameters/projectId'
+      - $ref: '#/components/parameters/expectedRevision'
       responses:
         '204':
           description: Done
@@ -268,7 +268,7 @@ paths:
       summary: Check repository and tracker access.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/projectId'
+      - $ref: '#/components/parameters/projectId'
       requestBody:
         required: true
         content:
@@ -290,7 +290,7 @@ paths:
       summary: Which workflow a ticket gets.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/projectId'
+      - $ref: '#/components/parameters/projectId'
       responses:
         '200':
           description: OK
@@ -305,7 +305,7 @@ paths:
       summary: Replace the mappings.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/projectId'
+      - $ref: '#/components/parameters/projectId'
       requestBody:
         required: true
         content:
@@ -347,10 +347,10 @@ paths:
       summary: List tickets with counts by state.
       x-milestone: R2
       parameters:
-        - $ref: '#/components/parameters/projectFilter'
-        - $ref: '#/components/parameters/stateFilter'
-        - $ref: '#/components/parameters/cursor'
-        - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/projectFilter'
+      - $ref: '#/components/parameters/stateFilter'
+      - $ref: '#/components/parameters/cursor'
+      - $ref: '#/components/parameters/limit'
       responses:
         '200':
           description: OK
@@ -385,7 +385,7 @@ paths:
       summary: Read one ticket.
       x-milestone: R2
       parameters:
-        - $ref: '#/components/parameters/ticketId'
+      - $ref: '#/components/parameters/ticketId'
       responses:
         '200':
           description: OK
@@ -400,7 +400,7 @@ paths:
       summary: Choose the profile, effort or adoption mode.
       x-milestone: R2
       parameters:
-        - $ref: '#/components/parameters/ticketId'
+      - $ref: '#/components/parameters/ticketId'
       requestBody:
         required: true
         content:
@@ -422,9 +422,9 @@ paths:
       summary: Review feedback and whether it is handled.
       x-milestone: R2
       parameters:
-        - $ref: '#/components/parameters/ticketId'
-        - $ref: '#/components/parameters/cursor'
-        - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/ticketId'
+      - $ref: '#/components/parameters/cursor'
+      - $ref: '#/components/parameters/limit'
       responses:
         '200':
           description: OK
@@ -440,7 +440,7 @@ paths:
       summary: Give direction for the next turn.
       x-milestone: R2
       parameters:
-        - $ref: '#/components/parameters/ticketId'
+      - $ref: '#/components/parameters/ticketId'
       requestBody:
         required: true
         content:
@@ -462,7 +462,7 @@ paths:
       summary: Let a blocked ticket go on. Open approvals stay open.
       x-milestone: R2
       parameters:
-        - $ref: '#/components/parameters/ticketId'
+      - $ref: '#/components/parameters/ticketId'
       requestBody:
         required: true
         content:
@@ -484,7 +484,7 @@ paths:
       summary: Take up a failed or cancelled ticket again.
       x-milestone: R2
       parameters:
-        - $ref: '#/components/parameters/ticketId'
+      - $ref: '#/components/parameters/ticketId'
       requestBody:
         required: true
         content:
@@ -506,7 +506,7 @@ paths:
       summary: Cancel the ticket and its Execution.
       x-milestone: R2
       parameters:
-        - $ref: '#/components/parameters/ticketId'
+      - $ref: '#/components/parameters/ticketId'
       requestBody:
         required: true
         content:
@@ -528,7 +528,7 @@ paths:
       summary: Publish the work of a blocked ticket. Checks still run.
       x-milestone: R2
       parameters:
-        - $ref: '#/components/parameters/ticketId'
+      - $ref: '#/components/parameters/ticketId'
       requestBody:
         required: true
         content:
@@ -550,7 +550,7 @@ paths:
       summary: Let one check round pass. Recorded with the person's reason.
       x-milestone: R2
       parameters:
-        - $ref: '#/components/parameters/ticketId'
+      - $ref: '#/components/parameters/ticketId'
       requestBody:
         required: true
         content:
@@ -572,11 +572,11 @@ paths:
       summary: List Executions.
       x-milestone: R2
       parameters:
-        - $ref: '#/components/parameters/projectFilter'
-        - $ref: '#/components/parameters/ticketFilter'
-        - $ref: '#/components/parameters/stateFilter'
-        - $ref: '#/components/parameters/cursor'
-        - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/projectFilter'
+      - $ref: '#/components/parameters/ticketFilter'
+      - $ref: '#/components/parameters/stateFilter'
+      - $ref: '#/components/parameters/cursor'
+      - $ref: '#/components/parameters/limit'
       responses:
         '200':
           description: OK
@@ -611,7 +611,7 @@ paths:
       summary: Read one Execution with its Steps.
       x-milestone: R2
       parameters:
-        - $ref: '#/components/parameters/executionId'
+      - $ref: '#/components/parameters/executionId'
       responses:
         '200':
           description: OK
@@ -627,7 +627,7 @@ paths:
       summary: The workflow version this Execution runs.
       x-milestone: R2
       parameters:
-        - $ref: '#/components/parameters/executionId'
+      - $ref: '#/components/parameters/executionId'
       responses:
         '200':
           description: OK
@@ -643,7 +643,7 @@ paths:
       summary: Cancel. The state changes when the running Step has stopped.
       x-milestone: R2
       parameters:
-        - $ref: '#/components/parameters/executionId'
+      - $ref: '#/components/parameters/executionId'
       requestBody:
         required: true
         content:
@@ -665,10 +665,10 @@ paths:
       summary: Attempts of one Step with outcome and usage.
       x-milestone: R2
       parameters:
-        - $ref: '#/components/parameters/executionId'
-        - $ref: '#/components/parameters/stepId'
-        - $ref: '#/components/parameters/cursor'
-        - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/executionId'
+      - $ref: '#/components/parameters/stepId'
+      - $ref: '#/components/parameters/cursor'
+      - $ref: '#/components/parameters/limit'
       responses:
         '200':
           description: OK
@@ -684,8 +684,8 @@ paths:
       summary: Run a stopped Step again as a new attempt.
       x-milestone: R2
       parameters:
-        - $ref: '#/components/parameters/executionId'
-        - $ref: '#/components/parameters/stepId'
+      - $ref: '#/components/parameters/executionId'
+      - $ref: '#/components/parameters/stepId'
       requestBody:
         required: true
         content:
@@ -707,10 +707,10 @@ paths:
       summary: What waits for a person.
       x-milestone: R2
       parameters:
-        - $ref: '#/components/parameters/openOnly'
-        - $ref: '#/components/parameters/ticketFilter'
-        - $ref: '#/components/parameters/cursor'
-        - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/openOnly'
+      - $ref: '#/components/parameters/ticketFilter'
+      - $ref: '#/components/parameters/cursor'
+      - $ref: '#/components/parameters/limit'
       responses:
         '200':
           description: OK
@@ -726,7 +726,7 @@ paths:
       summary: Answer an approval, form or question.
       x-milestone: R2
       parameters:
-        - $ref: '#/components/parameters/interventionId'
+      - $ref: '#/components/parameters/interventionId'
       requestBody:
         required: true
         content:
@@ -748,11 +748,11 @@ paths:
       summary: Operational events, oldest first.
       x-milestone: R2
       parameters:
-        - $ref: '#/components/parameters/after'
-        - $ref: '#/components/parameters/limit'
-        - $ref: '#/components/parameters/projectFilter'
-        - $ref: '#/components/parameters/ticketFilter'
-        - $ref: '#/components/parameters/executionFilter'
+      - $ref: '#/components/parameters/after'
+      - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/projectFilter'
+      - $ref: '#/components/parameters/ticketFilter'
+      - $ref: '#/components/parameters/executionFilter'
       responses:
         '200':
           description: OK
@@ -770,7 +770,7 @@ paths:
       description: Upgrades to a WebSocket. When `after` is no longer kept the upgrade answers `conflict`, and the client
         reads the current state first.
       parameters:
-        - $ref: '#/components/parameters/after'
+      - $ref: '#/components/parameters/after'
       responses:
         '101':
           description: WebSocket upgrade. Each text frame is one LocalEvent.
@@ -782,8 +782,8 @@ paths:
       summary: List workflows.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/cursor'
-        - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/cursor'
+      - $ref: '#/components/parameters/limit'
       responses:
         '200':
           description: OK
@@ -818,7 +818,7 @@ paths:
       summary: Read one workflow.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/workflowId'
+      - $ref: '#/components/parameters/workflowId'
       responses:
         '200':
           description: OK
@@ -833,7 +833,7 @@ paths:
       summary: Change one workflow.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/workflowId'
+      - $ref: '#/components/parameters/workflowId'
       requestBody:
         required: true
         content:
@@ -854,8 +854,8 @@ paths:
       summary: Delete one workflow. One that is in use is a conflict.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/workflowId'
-        - $ref: '#/components/parameters/expectedRevision'
+      - $ref: '#/components/parameters/workflowId'
+      - $ref: '#/components/parameters/expectedRevision'
       responses:
         '204':
           description: Done
@@ -867,9 +867,9 @@ paths:
       summary: All versions.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/workflowId'
-        - $ref: '#/components/parameters/cursor'
-        - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/workflowId'
+      - $ref: '#/components/parameters/cursor'
+      - $ref: '#/components/parameters/limit'
       responses:
         '200':
           description: OK
@@ -885,8 +885,8 @@ paths:
       summary: One version with its graph.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/workflowId'
-        - $ref: '#/components/parameters/version'
+      - $ref: '#/components/parameters/workflowId'
+      - $ref: '#/components/parameters/version'
       responses:
         '200':
           description: OK
@@ -902,7 +902,7 @@ paths:
       summary: Save the draft. An invalid draft is saved with its issues.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/workflowId'
+      - $ref: '#/components/parameters/workflowId'
       requestBody:
         required: true
         content:
@@ -924,8 +924,8 @@ paths:
       summary: Publish a valid draft. It never changes again.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/workflowId'
-        - $ref: '#/components/parameters/version'
+      - $ref: '#/components/parameters/workflowId'
+      - $ref: '#/components/parameters/version'
       requestBody:
         required: true
         content:
@@ -967,8 +967,8 @@ paths:
       summary: List agent drivers.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/cursor'
-        - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/cursor'
+      - $ref: '#/components/parameters/limit'
       responses:
         '200':
           description: OK
@@ -1003,7 +1003,7 @@ paths:
       summary: Read one agent driver.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/driverId'
+      - $ref: '#/components/parameters/driverId'
       responses:
         '200':
           description: OK
@@ -1018,7 +1018,7 @@ paths:
       summary: Change one agent driver.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/driverId'
+      - $ref: '#/components/parameters/driverId'
       requestBody:
         required: true
         content:
@@ -1039,8 +1039,8 @@ paths:
       summary: Delete one agent driver. One that is in use is a conflict.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/driverId'
-        - $ref: '#/components/parameters/expectedRevision'
+      - $ref: '#/components/parameters/driverId'
+      - $ref: '#/components/parameters/expectedRevision'
       responses:
         '204':
           description: Done
@@ -1052,7 +1052,7 @@ paths:
       summary: Install the CLI.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/driverId'
+      - $ref: '#/components/parameters/driverId'
       requestBody:
         required: true
         content:
@@ -1074,7 +1074,7 @@ paths:
       summary: Uninstall the CLI.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/driverId'
+      - $ref: '#/components/parameters/driverId'
       requestBody:
         required: true
         content:
@@ -1096,8 +1096,8 @@ paths:
       summary: List accounts.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/cursor'
-        - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/cursor'
+      - $ref: '#/components/parameters/limit'
       responses:
         '200':
           description: OK
@@ -1132,7 +1132,7 @@ paths:
       summary: Read one account.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/accountId'
+      - $ref: '#/components/parameters/accountId'
       responses:
         '200':
           description: OK
@@ -1147,7 +1147,7 @@ paths:
       summary: Change one account.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/accountId'
+      - $ref: '#/components/parameters/accountId'
       requestBody:
         required: true
         content:
@@ -1168,8 +1168,8 @@ paths:
       summary: Delete one account. One that is in use is a conflict.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/accountId'
-        - $ref: '#/components/parameters/expectedRevision'
+      - $ref: '#/components/parameters/accountId'
+      - $ref: '#/components/parameters/expectedRevision'
       responses:
         '204':
           description: Done
@@ -1181,7 +1181,7 @@ paths:
       summary: Start the CLI's sign-in.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/accountId'
+      - $ref: '#/components/parameters/accountId'
       requestBody:
         required: true
         content:
@@ -1203,7 +1203,7 @@ paths:
       summary: Sign out.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/accountId'
+      - $ref: '#/components/parameters/accountId'
       requestBody:
         required: true
         content:
@@ -1225,7 +1225,7 @@ paths:
       summary: Progress of a long-running action.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/operationId'
+      - $ref: '#/components/parameters/operationId'
       responses:
         '200':
           description: OK
@@ -1241,7 +1241,7 @@ paths:
       summary: Answer the program's prompt.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/operationId'
+      - $ref: '#/components/parameters/operationId'
       requestBody:
         required: true
         content:
@@ -1259,7 +1259,7 @@ paths:
       summary: Stop the action.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/operationId'
+      - $ref: '#/components/parameters/operationId'
       requestBody:
         required: true
         content:
@@ -1281,8 +1281,8 @@ paths:
       summary: List roles.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/cursor'
-        - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/cursor'
+      - $ref: '#/components/parameters/limit'
       responses:
         '200':
           description: OK
@@ -1317,7 +1317,7 @@ paths:
       summary: Read one role.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/roleId'
+      - $ref: '#/components/parameters/roleId'
       responses:
         '200':
           description: OK
@@ -1332,7 +1332,7 @@ paths:
       summary: Change one role.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/roleId'
+      - $ref: '#/components/parameters/roleId'
       requestBody:
         required: true
         content:
@@ -1353,8 +1353,8 @@ paths:
       summary: Delete one role. One that is in use is a conflict.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/roleId'
-        - $ref: '#/components/parameters/expectedRevision'
+      - $ref: '#/components/parameters/roleId'
+      - $ref: '#/components/parameters/expectedRevision'
       responses:
         '204':
           description: Done
@@ -1366,8 +1366,8 @@ paths:
       summary: List profiles.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/cursor'
-        - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/cursor'
+      - $ref: '#/components/parameters/limit'
       responses:
         '200':
           description: OK
@@ -1402,7 +1402,7 @@ paths:
       summary: Read one profile.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/profileId'
+      - $ref: '#/components/parameters/profileId'
       responses:
         '200':
           description: OK
@@ -1417,7 +1417,7 @@ paths:
       summary: Change one profile.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/profileId'
+      - $ref: '#/components/parameters/profileId'
       requestBody:
         required: true
         content:
@@ -1438,8 +1438,8 @@ paths:
       summary: Delete one profile. One that is in use is a conflict.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/profileId'
-        - $ref: '#/components/parameters/expectedRevision'
+      - $ref: '#/components/parameters/profileId'
+      - $ref: '#/components/parameters/expectedRevision'
       responses:
         '204':
           description: Done
@@ -1451,8 +1451,8 @@ paths:
       summary: List resources.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/cursor'
-        - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/cursor'
+      - $ref: '#/components/parameters/limit'
       responses:
         '200':
           description: OK
@@ -1487,7 +1487,7 @@ paths:
       summary: Read one resource.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/resourceId'
+      - $ref: '#/components/parameters/resourceId'
       responses:
         '200':
           description: OK
@@ -1502,7 +1502,7 @@ paths:
       summary: Change one resource.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/resourceId'
+      - $ref: '#/components/parameters/resourceId'
       requestBody:
         required: true
         content:
@@ -1523,8 +1523,8 @@ paths:
       summary: Delete one resource. One that is in use is a conflict.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/resourceId'
-        - $ref: '#/components/parameters/expectedRevision'
+      - $ref: '#/components/parameters/resourceId'
+      - $ref: '#/components/parameters/expectedRevision'
       responses:
         '204':
           description: Done
@@ -1536,9 +1536,9 @@ paths:
       summary: Earlier contents.
       x-milestone: R1
       parameters:
-        - $ref: '#/components/parameters/resourceId'
-        - $ref: '#/components/parameters/cursor'
-        - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/resourceId'
+      - $ref: '#/components/parameters/cursor'
+      - $ref: '#/components/parameters/limit'
       responses:
         '200':
           description: OK
@@ -1554,8 +1554,8 @@ paths:
       summary: List MCP servers.
       x-milestone: R3
       parameters:
-        - $ref: '#/components/parameters/cursor'
-        - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/cursor'
+      - $ref: '#/components/parameters/limit'
       responses:
         '200':
           description: OK
@@ -1590,7 +1590,7 @@ paths:
       summary: Read one MCP server.
       x-milestone: R3
       parameters:
-        - $ref: '#/components/parameters/serverId'
+      - $ref: '#/components/parameters/serverId'
       responses:
         '200':
           description: OK
@@ -1605,7 +1605,7 @@ paths:
       summary: Change one MCP server.
       x-milestone: R3
       parameters:
-        - $ref: '#/components/parameters/serverId'
+      - $ref: '#/components/parameters/serverId'
       requestBody:
         required: true
         content:
@@ -1626,8 +1626,8 @@ paths:
       summary: Delete one MCP server. One that is in use is a conflict.
       x-milestone: R3
       parameters:
-        - $ref: '#/components/parameters/serverId'
-        - $ref: '#/components/parameters/expectedRevision'
+      - $ref: '#/components/parameters/serverId'
+      - $ref: '#/components/parameters/expectedRevision'
       responses:
         '204':
           description: Done
@@ -1639,7 +1639,7 @@ paths:
       summary: Connect and list the tools.
       x-milestone: R3
       parameters:
-        - $ref: '#/components/parameters/serverId'
+      - $ref: '#/components/parameters/serverId'
       requestBody:
         required: true
         content:
@@ -1661,8 +1661,8 @@ paths:
       summary: List schedules.
       x-milestone: R2
       parameters:
-        - $ref: '#/components/parameters/cursor'
-        - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/cursor'
+      - $ref: '#/components/parameters/limit'
       responses:
         '200':
           description: OK
@@ -1697,7 +1697,7 @@ paths:
       summary: Read one schedule.
       x-milestone: R2
       parameters:
-        - $ref: '#/components/parameters/scheduleId'
+      - $ref: '#/components/parameters/scheduleId'
       responses:
         '200':
           description: OK
@@ -1712,7 +1712,7 @@ paths:
       summary: Change one schedule.
       x-milestone: R2
       parameters:
-        - $ref: '#/components/parameters/scheduleId'
+      - $ref: '#/components/parameters/scheduleId'
       requestBody:
         required: true
         content:
@@ -1733,8 +1733,8 @@ paths:
       summary: Delete one schedule. One that is in use is a conflict.
       x-milestone: R2
       parameters:
-        - $ref: '#/components/parameters/scheduleId'
-        - $ref: '#/components/parameters/expectedRevision'
+      - $ref: '#/components/parameters/scheduleId'
+      - $ref: '#/components/parameters/expectedRevision'
       responses:
         '204':
           description: Done
@@ -1746,7 +1746,7 @@ paths:
       summary: Run now.
       x-milestone: R2
       parameters:
-        - $ref: '#/components/parameters/scheduleId'
+      - $ref: '#/components/parameters/scheduleId'
       requestBody:
         required: true
         content:
@@ -1768,9 +1768,9 @@ paths:
       summary: Past runs.
       x-milestone: R2
       parameters:
-        - $ref: '#/components/parameters/scheduleId'
-        - $ref: '#/components/parameters/cursor'
-        - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/scheduleId'
+      - $ref: '#/components/parameters/cursor'
+      - $ref: '#/components/parameters/limit'
       responses:
         '200':
           description: OK
@@ -1786,8 +1786,8 @@ paths:
       summary: Working copies and their size.
       x-milestone: R3
       parameters:
-        - $ref: '#/components/parameters/cursor'
-        - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/cursor'
+      - $ref: '#/components/parameters/limit'
       responses:
         '200':
           description: OK
@@ -1823,8 +1823,8 @@ paths:
       summary: Tokens and cost.
       x-milestone: R2
       parameters:
-        - $ref: '#/components/parameters/projectFilter'
-        - $ref: '#/components/parameters/ticketFilter'
+      - $ref: '#/components/parameters/projectFilter'
+      - $ref: '#/components/parameters/ticketFilter'
       responses:
         '200':
           description: OK
@@ -1840,8 +1840,8 @@ paths:
       summary: Execution Hosts, the embedded one included.
       x-milestone: R3
       parameters:
-        - $ref: '#/components/parameters/cursor'
-        - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/cursor'
+      - $ref: '#/components/parameters/limit'
       responses:
         '200':
           description: OK
@@ -1857,7 +1857,7 @@ paths:
       summary: One Host.
       x-milestone: R3
       parameters:
-        - $ref: '#/components/parameters/hostId'
+      - $ref: '#/components/parameters/hostId'
       responses:
         '200':
           description: OK
@@ -1865,6 +1865,268 @@ paths:
             application/json:
               schema:
                 $ref: ../schemas/runtime/Host.json
+        default:
+          $ref: '#/components/responses/Error'
+  /artifact-transfers:
+    post:
+      operationId: openArtifactTransfer
+      summary: Open a transfer, or find the one with this uploadId.
+      security:
+      - hostTransferCredential: []
+      x-audience: machine
+      x-milestone: H2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/artifact/OpenTransfer.json
+      responses:
+        '201':
+          description: Open
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/artifact/Transfer.json
+        default:
+          $ref: '#/components/responses/Error'
+  /artifact-transfers/{transferId}:
+    get:
+      operationId: getArtifactTransfer
+      summary: State and offset, to resume.
+      security:
+      - hostTransferCredential: []
+      x-audience: machine
+      x-milestone: H2
+      parameters:
+      - name: transferId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/artifact/Transfer.json
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: abandonArtifactTransfer
+      summary: Abandon the transfer and delete its bytes.
+      security:
+      - hostTransferCredential: []
+      x-audience: machine
+      x-milestone: H2
+      parameters:
+      - name: transferId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '204':
+          description: Done
+        default:
+          $ref: '#/components/responses/Error'
+  /artifact-transfers/{transferId}/chunks/{offset}:
+    put:
+      operationId: putArtifactChunk
+      summary: Send the next chunk. A repeated chunk with the same digest has no effect.
+      security:
+      - hostTransferCredential: []
+      x-audience: machine
+      x-milestone: H2
+      parameters:
+      - name: transferId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: offset
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 0
+      - name: Content-Digest
+        in: header
+        required: true
+        description: SHA-256 of this chunk as in RFC 9530, `sha-256=:<base64>:`.
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/octet-stream: {}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/artifact/Transfer.json
+        default:
+          $ref: '#/components/responses/Error'
+  /artifact-transfers/{transferId}/complete:
+    post:
+      operationId: completeArtifactTransfer
+      summary: Verify size and digest of the whole object and store it.
+      security:
+      - hostTransferCredential: []
+      x-audience: machine
+      x-milestone: H2
+      parameters:
+      - name: transferId
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/artifact/CompleteTransfer.json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/artifact/Transfer.json
+        default:
+          $ref: '#/components/responses/Error'
+  /artifact-reads/{grantId}:
+    get:
+      operationId: readArtifact
+      summary: Read the object that the grant names.
+      security:
+      - hostTransferCredential: []
+      x-audience: machine
+      x-milestone: H2
+      parameters:
+      - name: grantId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: Range
+        in: header
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: All bytes
+          content:
+            application/octet-stream: {}
+        '206':
+          description: The requested range
+          content:
+            application/octet-stream: {}
+        default:
+          $ref: '#/components/responses/Error'
+  /hosts/enrollments:
+    post:
+      operationId: createHostEnrollment
+      summary: Approve a new Host and get its enrollment bundle, shown once.
+      x-milestone: H1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/CreateHostEnrollment.json
+      responses:
+        '201':
+          description: The bundle. It is a secret; the response is not cached or logged.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/identity/EnrollmentBundle.json
+        default:
+          $ref: '#/components/responses/Error'
+  /hosts/{hostId}/suspend:
+    post:
+      operationId: suspendHost
+      summary: Stop new Assignments to a Host.
+      x-milestone: H1
+      parameters:
+      - $ref: '#/components/parameters/hostId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/Command.json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Host.json
+        default:
+          $ref: '#/components/responses/Error'
+  /hosts/{hostId}/resume:
+    post:
+      operationId: resumeHost
+      summary: Let a suspended Host work again.
+      x-milestone: H1
+      parameters:
+      - $ref: '#/components/parameters/hostId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/Command.json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Host.json
+        default:
+          $ref: '#/components/responses/Error'
+  /hosts/{hostId}/revoke:
+    post:
+      operationId: revokeHost
+      summary: Revoke a Host for good and end its session.
+      x-milestone: H1
+      parameters:
+      - $ref: '#/components/parameters/hostId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/Command.json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/Host.json
+        default:
+          $ref: '#/components/responses/Error'
+  /hosts/session:
+    get:
+      operationId: openHostSession
+      summary: 'WebSocket for Hosts: amaru.worker.v2, binary Protobuf.'
+      description: Not for people. The Host proves its identity in the first frames, so the request carries no credential.
+        Subprotocol `amaru.worker.v2`.
+      x-audience: machine
+      x-milestone: H1
+      security: []
+      responses:
+        '101':
+          description: WebSocket upgrade
         default:
           $ref: '#/components/responses/Error'
 components:
@@ -1885,6 +2147,10 @@ components:
       in: header
       name: X-Amaru-CSRF
       description: Required with the cookie on every request that is not a GET.
+    hostTransferCredential:
+      type: http
+      scheme: bearer
+      description: The transfer credential of one ArtifactTransferPermit. It works for one grant, for a short time.
   parameters:
     projectId:
       name: projectId

@@ -1,0 +1,12 @@
+{
+  "messageId": "5",
+  "command": {
+    "commandId": "01ARZ3NDEKTSV4RRFFQ69G5FC8",
+    "expiresAt": "2026-12-24T12:15:00Z",
+    "cancel": {
+      "executionId": "execution-01",
+      "dispatchId": "01ARZ3NDEKTSV4RRFFQ69G5FC7",
+      "reason": "CANCEL_REASON_REQUESTED"
+    }
+  }
+}

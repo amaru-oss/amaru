@@ -14,6 +14,7 @@ import addFormats from "ajv-formats";
 import type { ErrorObject } from "ajv";
 import { createFileRegistry, fromBinary, fromJson, type DescMessage, type JsonValue } from "@bufbuild/protobuf";
 import { FileDescriptorSetSchema } from "@bufbuild/protobuf/wkt";
+import { requiredFieldErrors, standaloneAuthorityErrors } from "./protocol.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const idBase = "https://amaru.invalid/contracts/v1/schemas/";
@@ -91,7 +92,8 @@ function workerV2AssignmentErrors(document: unknown, authenticatedHostId?: strin
     return nested;
   };
 
-  for (const field of ["executionId", "stepId", "attemptId", "capability", "idempotencyKey", "assignmentId", "projectId", "dispatchId", "configurationSnapshotDigest", "inputsDigest"]) {
+  const standalone = standaloneAuthorityErrors(assignment, authenticatedHostId, ids);
+  for (const field of ["executionId", "stepId", "attemptId", "capability", "idempotencyKey", "assignmentId", ...(standalone ? [] : ["projectId", "dispatchId"]), "configurationSnapshotDigest", "inputsDigest"]) {
     addString(assignment, field, "assignment");
   }
   if (typeof assignment.inputsJson !== "string" || assignment.inputsJson.length === 0) {
@@ -113,6 +115,7 @@ function workerV2AssignmentErrors(document: unknown, authenticatedHostId?: strin
     if (lease.expiresAt == null) ids.add("required@/assignment/lease/expiresAt");
   }
 
+  if (standalone) return ids;
   const authorization = addMessage(assignment, "authorization", "assignment");
   if (authorization) {
     for (const field of ["assignmentId", "projectId", "dispatchId", "executionId", "stepId", "attemptId", "leaseId", "capability", "authorizationContextId", "authorizationContextDigest", "policyRevision", "operation", "audienceWorkerId"]) {
@@ -172,17 +175,18 @@ function run(e: Entry): { outcome: Outcome; ids: Set<string> } {
   }
   if (e.schema.startsWith(protoPrefix)) {
     try {
-      fromJson(protoMessage(e.schema.slice(protoPrefix.length)), doc as JsonValue);
+      const message = protoMessage(e.schema.slice(protoPrefix.length));
+      fromJson(message, doc as JsonValue);
+      const ids = requiredFieldErrors(message, doc);
       if (e.schema === "proto:amaru.worker.v2.Envelope") {
-        const ids = workerV2AssignmentErrors(doc, e.authenticatedHostId);
+        for (const id of workerV2AssignmentErrors(doc, e.authenticatedHostId)) ids.add(id);
         const envelope = jsonObject(doc);
         const assignment = jsonObject(envelope?.assignment);
         if (assignment && Object.prototype.hasOwnProperty.call(assignment, "grantIds")) {
           ids.add("deprecated@/assignment/grantIds");
         }
-        if (ids.size > 0) return { outcome: "invalid", ids };
       }
-      return { outcome: "valid", ids: new Set() };
+      return { outcome: ids.size > 0 ? "invalid" : "valid", ids };
     } catch {
       return { outcome: "invalid", ids: new Set(["decode@/"]) };
     }

@@ -1,0 +1,11 @@
+{
+  "messageId": "4",
+  "ackId": "7",
+  "command": {
+    "commandId": "01ARZ3NDEKTSV4RRFFQ69G5FC8",
+    "expiresAt": "2026-12-24T12:15:00Z",
+    "startExecution": {
+      "workflowId": "build"
+    }
+  }
+}
