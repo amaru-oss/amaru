@@ -1,0 +1,134 @@
+{
+  "description": "Public test vector for the Amaru signing input. The seed is bytes 0 to 31 and protects nothing. Signing input: the fields domain, envelopeType, schemaVersion, canonicalization, keyId and the RFC 8785 form of payload, joined by one newline (0x0A), UTF-8.",
+  "domain": "amaru-signature-v1",
+  "seedHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "publicKey": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+  "publicKeyFingerprint": "sha256:56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c",
+  "cases": [
+    {
+      "name": "valid",
+      "envelope": {
+        "schemaVersion": 1,
+        "envelopeType": "machine_proof",
+        "payload": {
+          "challengeId": "01ARZ3NDEKTSV4RRFFQ69G5FA3",
+          "purpose": "host_runtime_session",
+          "mode": "managed",
+          "authorityInstanceId": "01ARZ3NDEKTSV4RRFFQ69G5FA0",
+          "subjectKind": "host",
+          "subjectId": "01ARZ3NDEKTSV4RRFFQ69G5FA1",
+          "audience": "01ARZ3NDEKTSV4RRFFQ69G5FA0",
+          "nonce": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "issuedAt": "2026-12-24T12:00:00Z",
+          "expiresAt": "2026-12-24T12:01:00Z",
+          "keyId": "host-key-1",
+          "publicKeyFingerprint": "sha256:56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c",
+          "connectionBinding": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "platformInstanceId": "01ARZ3NDEKTSV4RRFFQ69G5FA2",
+          "sessionId": "01ARZ3NDEKTSV4RRFFQ69G5FA4"
+        },
+        "signature": {
+          "algorithm": "Ed25519",
+          "canonicalization": "RFC8785",
+          "keyId": "host-key-1",
+          "value": "5jEbZi07m1Mm1GOQTLYQTv3b80uxqj5Q-bVj0UG_VOpPuCyZGOafHT3kF5R1jwn5M76ImQ_qylfeLikgRT_rCg"
+        }
+      },
+      "signingInputBase64url": "YW1hcnUtc2lnbmF0dXJlLXYxCm1hY2hpbmVfcHJvb2YKMQpSRkM4Nzg1Cmhvc3Qta2V5LTEKeyJhdWRpZW5jZSI6IjAxQVJaM05ERUtUU1Y0UlJGRlE2OUc1RkEwIiwiYXV0aG9yaXR5SW5zdGFuY2VJZCI6IjAxQVJaM05ERUtUU1Y0UlJGRlE2OUc1RkEwIiwiY2hhbGxlbmdlSWQiOiIwMUFSWjNOREVLVFNWNFJSRkZRNjlHNUZBMyIsImNvbm5lY3Rpb25CaW5kaW5nIjoiQVFFQkFRRUJBUUVCQVFFQkFRRUJBUUVCQVFFQkFRRUJBUUVCQVFFQkFRRSIsImV4cGlyZXNBdCI6IjIwMjYtMTItMjRUMTI6MDE6MDBaIiwiaXNzdWVkQXQiOiIyMDI2LTEyLTI0VDEyOjAwOjAwWiIsImtleUlkIjoiaG9zdC1rZXktMSIsIm1vZGUiOiJtYW5hZ2VkIiwibm9uY2UiOiJBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBIiwicGxhdGZvcm1JbnN0YW5jZUlkIjoiMDFBUlozTkRFS1RTVjRSUkZGUTY5RzVGQTIiLCJwdWJsaWNLZXlGaW5nZXJwcmludCI6InNoYTI1Njo1NjQ3NWFhNzU0NjM0NzRjMDI4NWRmNWRiZjJiY2FiNzNkYTY1MTM1ODgzOWU5Yjc3NDgxYjJlYWIxMDc3MDhjIiwicHVycG9zZSI6Imhvc3RfcnVudGltZV9zZXNzaW9uIiwic2Vzc2lvbklkIjoiMDFBUlozTkRFS1RTVjRSUkZGUTY5RzVGQTQiLCJzdWJqZWN0SWQiOiIwMUFSWjNOREVLVFNWNFJSRkZRNjlHNUZBMSIsInN1YmplY3RLaW5kIjoiaG9zdCJ9",
+      "verifies": true
+    },
+    {
+      "name": "purpose changed after signing",
+      "envelope": {
+        "schemaVersion": 1,
+        "envelopeType": "machine_proof",
+        "payload": {
+          "challengeId": "01ARZ3NDEKTSV4RRFFQ69G5FA3",
+          "purpose": "standalone_host_session",
+          "mode": "managed",
+          "authorityInstanceId": "01ARZ3NDEKTSV4RRFFQ69G5FA0",
+          "subjectKind": "host",
+          "subjectId": "01ARZ3NDEKTSV4RRFFQ69G5FA1",
+          "audience": "01ARZ3NDEKTSV4RRFFQ69G5FA0",
+          "nonce": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "issuedAt": "2026-12-24T12:00:00Z",
+          "expiresAt": "2026-12-24T12:01:00Z",
+          "keyId": "host-key-1",
+          "publicKeyFingerprint": "sha256:56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c",
+          "connectionBinding": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "platformInstanceId": "01ARZ3NDEKTSV4RRFFQ69G5FA2",
+          "sessionId": "01ARZ3NDEKTSV4RRFFQ69G5FA4"
+        },
+        "signature": {
+          "algorithm": "Ed25519",
+          "canonicalization": "RFC8785",
+          "keyId": "host-key-1",
+          "value": "5jEbZi07m1Mm1GOQTLYQTv3b80uxqj5Q-bVj0UG_VOpPuCyZGOafHT3kF5R1jwn5M76ImQ_qylfeLikgRT_rCg"
+        }
+      },
+      "verifies": false
+    },
+    {
+      "name": "signed for another envelope type",
+      "envelope": {
+        "schemaVersion": 1,
+        "envelopeType": "machine_proof",
+        "payload": {
+          "challengeId": "01ARZ3NDEKTSV4RRFFQ69G5FA3",
+          "purpose": "host_runtime_session",
+          "mode": "managed",
+          "authorityInstanceId": "01ARZ3NDEKTSV4RRFFQ69G5FA0",
+          "subjectKind": "host",
+          "subjectId": "01ARZ3NDEKTSV4RRFFQ69G5FA1",
+          "audience": "01ARZ3NDEKTSV4RRFFQ69G5FA0",
+          "nonce": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "issuedAt": "2026-12-24T12:00:00Z",
+          "expiresAt": "2026-12-24T12:01:00Z",
+          "keyId": "host-key-1",
+          "publicKeyFingerprint": "sha256:56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c",
+          "connectionBinding": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "platformInstanceId": "01ARZ3NDEKTSV4RRFFQ69G5FA2",
+          "sessionId": "01ARZ3NDEKTSV4RRFFQ69G5FA4"
+        },
+        "signature": {
+          "algorithm": "Ed25519",
+          "canonicalization": "RFC8785",
+          "keyId": "host-key-1",
+          "value": "psXTcs9wK0unfwyXpnEXHbvYWgf0T0ePf4lDr_xuYWlwOTkdvDMxZaRPhVwRUN4CtcoXvKm3BP7pTCM-mPLrDw"
+        }
+      },
+      "verifies": false
+    },
+    {
+      "name": "payload signed without domain separation",
+      "envelope": {
+        "schemaVersion": 1,
+        "envelopeType": "machine_proof",
+        "payload": {
+          "challengeId": "01ARZ3NDEKTSV4RRFFQ69G5FA3",
+          "purpose": "host_runtime_session",
+          "mode": "managed",
+          "authorityInstanceId": "01ARZ3NDEKTSV4RRFFQ69G5FA0",
+          "subjectKind": "host",
+          "subjectId": "01ARZ3NDEKTSV4RRFFQ69G5FA1",
+          "audience": "01ARZ3NDEKTSV4RRFFQ69G5FA0",
+          "nonce": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "issuedAt": "2026-12-24T12:00:00Z",
+          "expiresAt": "2026-12-24T12:01:00Z",
+          "keyId": "host-key-1",
+          "publicKeyFingerprint": "sha256:56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c",
+          "connectionBinding": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+          "platformInstanceId": "01ARZ3NDEKTSV4RRFFQ69G5FA2",
+          "sessionId": "01ARZ3NDEKTSV4RRFFQ69G5FA4"
+        },
+        "signature": {
+          "algorithm": "Ed25519",
+          "canonicalization": "RFC8785",
+          "keyId": "host-key-1",
+          "value": "6DLdHLtqB83bBZaBL-LibwO6a2J8t8JJmyOvJY13uWdfs3zt7TDXnn_2dRKP4gpazfhCUS-pnJEKXBEcFzc5AA"
+        }
+      },
+      "verifies": false
+    }
+  ]
+}

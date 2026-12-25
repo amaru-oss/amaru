@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/identity/EnrollmentResult.json",
+  "title": "EnrollmentResult",
+  "description": "Sent after token, challenge and key activation were committed in one transaction. A rejection does not say whether a subject exists: an unknown subject is `not_accepted`.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "outcome"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "outcome": {
+      "enum": [
+        "active",
+        "rejected"
+      ]
+    },
+    "subjectId": {
+      "$ref": "../Ulid.json"
+    },
+    "keyId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+    },
+    "activatedAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "trustAnchors": {
+      "type": "array",
+      "items": {
+        "$ref": "TrustAnchor.json"
+      },
+      "minItems": 1,
+      "maxItems": 4
+    },
+    "clientCertificate": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16384,
+      "pattern": "^-----BEGIN CERTIFICATE-----",
+      "description": "Managed Runtime only: PEM certificate chain for the enrolled key."
+    },
+    "clientCertificateExpiresAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "rejection": {
+      "enum": [
+        "expired",
+        "already_used",
+        "proof_invalid",
+        "subject_mismatch",
+        "suspended",
+        "not_accepted"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "active"
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "then": {
+        "required": [
+          "subjectId",
+          "keyId",
+          "activatedAt",
+          "trustAnchors"
+        ],
+        "not": {
+          "required": [
+            "rejection"
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "rejection"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "subjectId"
+              ]
+            },
+            {
+              "required": [
+                "keyId"
+              ]
+            },
+            {
+              "required": [
+                "clientCertificate"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "dependentRequired": {
+    "clientCertificate": [
+      "clientCertificateExpiresAt"
+    ]
+  }
+}

@@ -3566,6 +3566,211 @@
       "kind": "invalid",
       "expect": "invalid",
       "error": "condition@/"
+    },
+    {
+      "file": "identity/v1/MachineProof/valid-runtime-enrollment.json",
+      "schema": "identity/MachineProof.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "identity/v1/MachineProof/valid-host-enrollment.json",
+      "schema": "identity/MachineProof.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "identity/v1/MachineProof/valid-runtime-platform-session.json",
+      "schema": "identity/MachineProof.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "identity/v1/MachineProof/valid-host-runtime-session.json",
+      "schema": "identity/MachineProof.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "identity/v1/MachineProof/valid-standalone-host-enrollment.json",
+      "schema": "identity/MachineProof.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "identity/v1/MachineProof/valid-standalone-host-session.json",
+      "schema": "identity/MachineProof.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "identity/v1/MachineProof/invalid-unknown-purpose.json",
+      "schema": "identity/MachineProof.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "enum@/payload/purpose"
+    },
+    {
+      "file": "identity/v1/MachineProof/invalid-managed-purpose-in-standalone-mode.json",
+      "schema": "identity/MachineProof.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "const@/payload/mode"
+    },
+    {
+      "file": "identity/v1/MachineProof/invalid-standalone-with-platform-instance.json",
+      "schema": "identity/MachineProof.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/payload"
+    },
+    {
+      "file": "identity/v1/MachineProof/invalid-managed-without-platform-instance.json",
+      "schema": "identity/MachineProof.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/payload"
+    },
+    {
+      "file": "identity/v1/MachineProof/invalid-host-purpose-for-runtime.json",
+      "schema": "identity/MachineProof.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "const@/payload/subjectKind"
+    },
+    {
+      "file": "identity/v1/MachineProof/invalid-session-without-session-id.json",
+      "schema": "identity/MachineProof.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/payload"
+    },
+    {
+      "file": "identity/v1/MachineProof/invalid-session-introduces-public-key.json",
+      "schema": "identity/MachineProof.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/payload"
+    },
+    {
+      "file": "identity/v1/MachineProof/invalid-missing-connection-binding.json",
+      "schema": "identity/MachineProof.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/payload"
+    },
+    {
+      "file": "identity/v1/MachineProof/invalid-wildcard-audience.json",
+      "schema": "identity/MachineProof.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/payload/audience"
+    },
+    {
+      "file": "identity/v1/MachineProof/invalid-short-nonce.json",
+      "schema": "identity/MachineProof.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/payload/nonce"
+    },
+    {
+      "file": "identity/v1/MachineProof/invalid-unknown-field.json",
+      "schema": "identity/MachineProof.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/payload"
+    },
+    {
+      "file": "identity/v1/MachineProof/invalid-algorithm.json",
+      "schema": "identity/MachineProof.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "const@/signature/algorithm"
+    },
+    {
+      "file": "identity/v1/MachineChallenge/valid-host-session.json",
+      "schema": "identity/MachineChallenge.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "identity/v1/MachineChallenge/invalid-missing-expiry.json",
+      "schema": "identity/MachineChallenge.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/"
+    },
+    {
+      "file": "identity/v1/EnrollmentBundle/valid-standalone-host.json",
+      "schema": "identity/EnrollmentBundle.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "identity/v1/EnrollmentBundle/invalid-without-trust-anchor.json",
+      "schema": "identity/EnrollmentBundle.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "minItems@/trustAnchors"
+    },
+    {
+      "file": "identity/v1/EnrollmentBundle/invalid-plaintext-endpoint.json",
+      "schema": "identity/EnrollmentBundle.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/endpoint"
+    },
+    {
+      "file": "identity/v1/EnrollmentBundle/invalid-session-purpose.json",
+      "schema": "identity/EnrollmentBundle.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "enum@/purpose"
+    },
+    {
+      "file": "identity/v1/EnrollmentResult/valid-active.json",
+      "schema": "identity/EnrollmentResult.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "identity/v1/EnrollmentResult/valid-rejected.json",
+      "schema": "identity/EnrollmentResult.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "identity/v1/EnrollmentResult/invalid-rejected-with-key.json",
+      "schema": "identity/EnrollmentResult.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "identity/v1/LocalHostRecord/valid-active.json",
+      "schema": "identity/LocalHostRecord.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "identity/v1/LocalHostRecord/valid-rotation-overlap.json",
+      "schema": "identity/LocalHostRecord.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "identity/v1/LocalHostRecord/invalid-active-with-revoked-key-only.json",
+      "schema": "identity/LocalHostRecord.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "const@/keys/0/status"
+    },
+    {
+      "file": "identity/v1/LocalHostRecord/invalid-carries-organization.json",
+      "schema": "identity/LocalHostRecord.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/"
     }
   ]
 }

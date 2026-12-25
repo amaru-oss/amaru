@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "envelopeType": "machine_proof",
+  "payload": {
+    "challengeId": "01ARZ3NDEKTSV4RRFFQ69G5FA3",
+    "purpose": "host_runtime_session",
+    "mode": "managed",
+    "authorityInstanceId": "01ARZ3NDEKTSV4RRFFQ69G5FA0",
+    "subjectKind": "host",
+    "subjectId": "01ARZ3NDEKTSV4RRFFQ69G5FA1",
+    "audience": "01ARZ3NDEKTSV4RRFFQ69G5FA0",
+    "nonce": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "issuedAt": "2026-12-24T12:00:00Z",
+    "expiresAt": "2026-12-24T12:01:00Z",
+    "keyId": "host-key-1",
+    "publicKeyFingerprint": "sha256:56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c",
+    "connectionBinding": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE",
+    "platformInstanceId": "01ARZ3NDEKTSV4RRFFQ69G5FA2",
+    "sessionId": "01ARZ3NDEKTSV4RRFFQ69G5FA4",
+    "publicKey": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "canonicalization": "RFC8785",
+    "keyId": "host-key-1",
+    "value": "5jEbZi07m1Mm1GOQTLYQTv3b80uxqj5Q-bVj0UG_VOpPuCyZGOafHT3kF5R1jwn5M76ImQ_qylfeLikgRT_rCg"
+  }
+}

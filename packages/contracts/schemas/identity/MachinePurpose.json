@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/identity/MachinePurpose.json",
+  "title": "MachinePurpose",
+  "description": "What a challenge and its proof are for. The first four belong to managed mode, the last two to a standalone Runtime. A proof is valid for exactly one purpose.",
+  "enum": [
+    "runtime_enrollment",
+    "host_enrollment",
+    "runtime_platform_session",
+    "host_runtime_session",
+    "standalone_host_enrollment",
+    "standalone_host_session"
+  ]
+}

@@ -1,0 +1,264 @@
+{
+  "description": "Behavior that a schema cannot prove. Each implementer turns the cases that name it into tests that use the id. Outcomes: reject (no effect), fail_closed (stop new work), accept, once (one effect, same answer), quarantine, recover.",
+  "cases": [
+    {
+      "id": "ID-01",
+      "implementers": [
+        "platform",
+        "runtime",
+        "host"
+      ],
+      "case": "The signature does not verify for the domain-separated input of vectors/signatures.json",
+      "expected": "reject",
+      "adr": [
+        "0092",
+        "0096"
+      ]
+    },
+    {
+      "id": "ID-02",
+      "implementers": [
+        "platform",
+        "runtime"
+      ],
+      "case": "A valid proof is presented for another purpose",
+      "expected": "reject",
+      "adr": [
+        "0096"
+      ]
+    },
+    {
+      "id": "ID-03",
+      "implementers": [
+        "platform",
+        "runtime"
+      ],
+      "case": "A managed proof reaches a standalone Runtime, or the reverse",
+      "expected": "reject",
+      "adr": [
+        "0096",
+        "0110"
+      ]
+    },
+    {
+      "id": "ID-04",
+      "implementers": [
+        "platform",
+        "runtime"
+      ],
+      "case": "The audience, authority instance or subject is not the verifier's own or the stored one",
+      "expected": "reject",
+      "adr": [
+        "0096"
+      ]
+    },
+    {
+      "id": "ID-05",
+      "implementers": [
+        "platform",
+        "runtime"
+      ],
+      "case": "A challenge is used twice, also at the same moment on two connections",
+      "expected": "reject",
+      "adr": [
+        "0096"
+      ]
+    },
+    {
+      "id": "ID-06",
+      "implementers": [
+        "platform",
+        "runtime"
+      ],
+      "case": "The challenge or one-time code has expired",
+      "expected": "reject",
+      "adr": [
+        "0130"
+      ]
+    },
+    {
+      "id": "ID-07",
+      "implementers": [
+        "platform",
+        "runtime"
+      ],
+      "case": "The one-time code is used twice at the same moment",
+      "expected": "once",
+      "adr": [
+        "0096"
+      ]
+    },
+    {
+      "id": "ID-08",
+      "implementers": [
+        "platform",
+        "runtime"
+      ],
+      "case": "The process stops between consuming the challenge and activating the key",
+      "expected": "recover",
+      "adr": [
+        "0096"
+      ]
+    },
+    {
+      "id": "ID-09",
+      "implementers": [
+        "platform",
+        "runtime"
+      ],
+      "case": "The connection binding belongs to another TLS connection",
+      "expected": "reject",
+      "adr": [
+        "0130"
+      ]
+    },
+    {
+      "id": "ID-10",
+      "implementers": [
+        "host",
+        "runtime"
+      ],
+      "case": "The server's chain does not match the trust anchor, or its name is wrong: no code, key or proof is sent",
+      "expected": "reject",
+      "adr": [
+        "0130"
+      ]
+    },
+    {
+      "id": "ID-11",
+      "implementers": [
+        "platform",
+        "runtime"
+      ],
+      "case": "The key fingerprint does not match the key bytes, or the encoding is not canonical",
+      "expected": "reject",
+      "adr": [
+        "0096"
+      ]
+    },
+    {
+      "id": "ID-12",
+      "implementers": [
+        "platform",
+        "runtime"
+      ],
+      "case": "The key is revoked, or the subject is suspended or revoked",
+      "expected": "reject",
+      "adr": [
+        "0095",
+        "0096"
+      ]
+    },
+    {
+      "id": "ID-13",
+      "implementers": [
+        "platform",
+        "runtime",
+        "host"
+      ],
+      "case": "Two keys are active during rotation overlap; after it the old key fails",
+      "expected": "accept",
+      "adr": [
+        "0096",
+        "0130"
+      ]
+    },
+    {
+      "id": "ID-14",
+      "implementers": [
+        "platform",
+        "runtime"
+      ],
+      "case": "A key is revoked while its session is open: the session ends",
+      "expected": "fail_closed",
+      "adr": [
+        "0096"
+      ]
+    },
+    {
+      "id": "ID-15",
+      "implementers": [
+        "runtime"
+      ],
+      "case": "The trust projection is older than its freshness limit",
+      "expected": "fail_closed",
+      "adr": [
+        "0095",
+        "0130"
+      ]
+    },
+    {
+      "id": "ID-16",
+      "implementers": [
+        "runtime"
+      ],
+      "case": "The trust change stream has a gap: read a new snapshot before new work",
+      "expected": "recover",
+      "adr": [
+        "0095"
+      ]
+    },
+    {
+      "id": "ID-17",
+      "implementers": [
+        "runtime"
+      ],
+      "case": "A trust projection with a lower sequence than the stored one arrives",
+      "expected": "reject",
+      "adr": [
+        "0095"
+      ]
+    },
+    {
+      "id": "ID-18",
+      "implementers": [
+        "runtime"
+      ],
+      "case": "The trust projection is signed by an unknown, retired or wrong Platform key",
+      "expected": "reject",
+      "adr": [
+        "0092",
+        "0095"
+      ]
+    },
+    {
+      "id": "ID-19",
+      "implementers": [
+        "platform",
+        "runtime",
+        "host"
+      ],
+      "case": "The clock differs by more than the accepted skew",
+      "expected": "reject",
+      "adr": [
+        "0130"
+      ]
+    },
+    {
+      "id": "ID-20",
+      "implementers": [
+        "host",
+        "runtime"
+      ],
+      "case": "Reconnect with an old proof or session id",
+      "expected": "reject",
+      "adr": [
+        "0096"
+      ]
+    },
+    {
+      "id": "ID-21",
+      "implementers": [
+        "platform",
+        "runtime",
+        "host"
+      ],
+      "case": "Codes, private keys, proofs and nonces do not appear in logs, events or errors",
+      "expected": "accept",
+      "adr": [
+        "0096",
+        "0130"
+      ]
+    }
+  ]
+}
