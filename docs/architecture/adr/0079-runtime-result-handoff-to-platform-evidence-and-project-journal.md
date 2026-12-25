@@ -1,7 +1,8 @@
 ---
 title: Runtime hands execution results to Platform through an idempotent outbox
-status: proposed
+status: accepted
 date: 2026-12-19
+deciders: Ricardo Lüders
 ---
 
 # 0079. Runtime hands execution results to Platform through an idempotent outbox
@@ -19,11 +20,11 @@ Accepted decisions establish important guarantees inside the current Platform bo
 - [ADR-0058](0058-command-idempotency-conflicts-and-retention.md) defines durable command idempotency and conflicting-key behavior.
 - [ADR-0069](0069-durable-evidence-capture-and-authorized-bundle-reads.md) requires attributable, durable Evidence capture and a transactionally consistent Platform metadata view.
 - [ADR-0071](0071-project-scoped-evidence-read-contract.md) defines a bounded, Project-authorized Evidence read.
-- [ADR-0074](0074-project-change-events-for-work-workflows-and-agents.md) and [ADR-0075](0075-serve-the-project-event-stream-over-websocket-from-the-committed-journal.md) define the authoritative per-Project journal, cursor and client stream.
+- [ADR-0074](0074-project-change-events-for-work-workflows-and-agents.md) and [ADR-0075](0075-serve-the-project-event-stream-over-websocket.md) define the authoritative per-Project journal, cursor and client stream.
 
 Those decisions currently assume Execution state, Evidence capture and Project journal writes can share Platform persistence transactions. That assumption cannot cross a Platform–Runtime product boundary. A direct Host-to-Platform write, a shared database, or a claim of one distributed transaction would violate the intended ownership model.
 
-This ADR proposes the handoff semantics only. It does not define public JSON/Protobuf schemas, endpoint paths, cryptographic formats, database technology, retention periods or implementation details.
+This ADR defines the handoff semantics only. It does not define public JSON/Protobuf schemas, endpoint paths, cryptographic formats, database technology, retention periods or implementation details.
 
 ## Decision
 
@@ -169,4 +170,4 @@ No shared database, cross-product transaction, direct cross-product table access
 
 ## Approval
 
-Proposed by: ChatGPT · Approval pending. This ADR remains proposed until explicitly accepted by the product owner.
+Proposed by: ChatGPT. Accepted by: Ricardo Lüders on 2026-12-19, under the product owner's explicit delegation in the architecture continuation: "revise as proposed ADRs, accept them, or make changes and continue". Acceptance covers the authority boundaries and semantics in this ADR; implementation, public schemas and deployment changes remain subject to subsequent reviewed work.

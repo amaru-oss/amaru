@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "envelopeType": "execution_result_report",
+  "payload": {
+    "reportId": "01ARZ3NDEKTSV4RRFFQ69G5FD0",
+    "runtimeId": "runtime-01",
+    "sourceStreamId": "01ARZ3NDEKTSV4RRFFQ69G5FC2",
+    "sourceSequence": 15,
+    "dispatchId": "01ARZ3NDEKTSV4RRFFQ69G5FB6",
+    "executionId": "execution-02",
+    "stepExecutionId": "step-execution-02",
+    "attemptId": "attempt-02",
+    "attemptNumber": 1,
+    "planKind": "single_step",
+    "acceptedDisposition": "accepted",
+    "stepState": "succeeded",
+    "inputSnapshot": {
+      "snapshotId": "01ARZ3NDEKTSV4RRFFQ69G5FB2",
+      "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "configurationSnapshot": {
+      "snapshotId": "01ARZ3NDEKTSV4RRFFQ69G5FB8",
+      "digest": "sha256:8888888888888888888888888888888888888888888888888888888888888888"
+    },
+    "authorizationContext": {
+      "contextId": "01ARZ3NDEKTSV4RRFFQ69G5FB0",
+      "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "executionSnapshot": {
+      "id": "execution-02",
+      "projectId": "project-01",
+      "state": "succeeded",
+      "createdAt": "2026-12-18T12:02:00Z",
+      "startedAt": "2026-12-18T12:02:02Z",
+      "endedAt": "2026-12-18T12:02:10Z",
+      "capability": "repo.read",
+      "steps": [
+        {
+          "stepId": "read",
+          "name": "Read repository",
+          "type": "tool",
+          "capability": "repo.read",
+          "executable": true,
+          "state": "succeeded",
+          "startedAt": "2026-12-18T12:02:02Z",
+          "endedAt": "2026-12-18T12:02:10Z"
+        }
+      ]
+    },
+    "payloadFingerprint": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+    "sourceCommittedAt": "2026-12-18T12:02:11Z",
+    "usageReports": [],
+    "artifactUploads": [],
+    "evidenceInputs": [],
+    "sourceEvents": []
+  }
+}

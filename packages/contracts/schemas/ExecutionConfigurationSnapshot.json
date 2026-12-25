@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/ExecutionConfigurationSnapshot.json",
+  "title": "ExecutionConfigurationSnapshot",
+  "description": "Immutable Platform-resolved execution configuration. Digest is SHA-256 over the JCS-canonicalized payload excluding snapshotDigest. Runtime deployment settings and User preferences are excluded.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "envelopeType",
+    "payload",
+    "snapshotDigest"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "envelopeType": {
+      "const": "execution_configuration_snapshot"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "snapshotId",
+        "audience",
+        "organizationId",
+        "instanceId",
+        "projectId",
+        "authorizationContextId",
+        "authorizationContextDigest",
+        "projectDefinition",
+        "configurationSources",
+        "effectiveValues",
+        "policyRevision",
+        "resolvedAt",
+        "resolverVersion"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "snapshotId": {
+          "$ref": "Ulid.json"
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^*]+$"
+        },
+        "organizationId": {
+          "$ref": "Ulid.json"
+        },
+        "instanceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "authorizationContextId": {
+          "$ref": "Ulid.json"
+        },
+        "authorizationContextDigest": {
+          "$ref": "Digest.json"
+        },
+        "projectDefinition": {
+          "$ref": "ProjectRevisionProvenance.json"
+        },
+        "configurationSources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "scope",
+              "revision",
+              "contentDigest"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "scope": {
+                "enum": [
+                  "deployment",
+                  "organization",
+                  "project"
+                ]
+              },
+              "revision": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "contentDigest": {
+                "$ref": "Digest.json"
+              }
+            }
+          }
+        },
+        "effectiveValues": {
+          "type": "array",
+          "items": {
+            "$ref": "ExecutionConfigValue.json"
+          }
+        },
+        "policyRevision": {
+          "$ref": "Digest.json"
+        },
+        "resolvedAt": {
+          "$ref": "Timestamp.json"
+        },
+        "resolverVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "work": {
+          "type": "object",
+          "required": [
+            "workPackageId",
+            "workItemId",
+            "workItemVersion"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "workPackageId": {
+              "$ref": "WorkPackageId.json"
+            },
+            "workItemId": {
+              "$ref": "WorkItemId.json"
+            },
+            "workItemVersion": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "workflowSnapshot": {
+          "type": "object",
+          "required": [
+            "snapshotId",
+            "workflowId",
+            "revision",
+            "digest"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "snapshotId": {
+              "$ref": "Ulid.json"
+            },
+            "workflowId": {
+              "$ref": "WorkflowId.json"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "digest": {
+              "$ref": "Digest.json"
+            }
+          }
+        }
+      }
+    },
+    "snapshotDigest": {
+      "$ref": "Digest.json"
+    }
+  }
+}

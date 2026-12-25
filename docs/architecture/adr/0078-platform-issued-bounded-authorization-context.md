@@ -1,7 +1,8 @@
 ---
 title: Runtime enforces bounded authorization context issued by Platform
-status: proposed
+status: accepted
 date: 2026-12-19
+deciders: Ricardo Lüders
 ---
 
 # 0078. Runtime enforces bounded authorization context issued by Platform
@@ -12,7 +13,7 @@ The accepted security model assigns authorization authority to the Platform and 
 
 The ecosystem architecture separates Platform governance from Runtime execution. Runtime therefore needs to enforce Platform decisions at execution and capability-use boundaries without becoming an independent source of organizational authority or requiring a synchronous Platform round trip for every internal operation.
 
-The [proposed ecosystem trust model](../ecosystem/ECOSYSTEM_TARGET_ARCHITECTURE.md#5-platform--runtime-trust-model) identifies the required boundary but leaves the authorization envelope, revocation and outage semantics to an explicit decision.
+The [proposed ecosystem trust model](../ecosystem/ECOSYSTEM_TARGET_ARCHITECTURE.md#5-platform-managed-trust-model-and-standalone-local-authority) identifies the required boundary but leaves the authorization envelope, revocation and outage semantics to an explicit decision.
 
 ## Decision
 
@@ -57,4 +58,4 @@ This decision does not select a wire representation, token format, signing algor
 
 ## Approval
 
-Proposed by: ChatGPT · Approval pending. This ADR remains proposed until explicitly accepted by the product owner.
+Proposed by: ChatGPT. Accepted by: Ricardo Lüders on 2026-12-19, under the product owner's explicit delegation in the architecture continuation: "revise as proposed ADRs, accept them, or make changes and continue". Acceptance covers the authority boundaries and semantics in this ADR; implementation, public schemas and deployment changes remain subject to subsequent reviewed work.

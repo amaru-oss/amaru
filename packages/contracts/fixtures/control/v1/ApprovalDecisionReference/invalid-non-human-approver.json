@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "envelopeType": "approval_decision_reference",
+  "payload": {
+    "referenceId": "01ARZ3NDEKTSV4RRFFQ69G5FE2",
+    "issuer": "platform://deployment/primary",
+    "audience": "runtime-01",
+    "organizationId": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+    "instanceId": "instance-01",
+    "projectId": "project-01",
+    "requestId": "01ARZ3NDEKTSV4RRFFQ69G5FE1",
+    "approvalId": "01ARZ3NDEKTSV4RRFFQ69G5FE3",
+    "dispatchId": "01ARZ3NDEKTSV4RRFFQ69G5FB1",
+    "executionId": "execution-01",
+    "gateKind": "step_approval",
+    "occurrence": {
+      "stepExecutionId": "step-execution-01",
+      "capability": "repo.write",
+      "resource": {
+        "type": "repository",
+        "id": "repo-01"
+      }
+    },
+    "evidenceCaptureId": "01ARZ3NDEKTSV4RRFFQ69G5FC5",
+    "evidenceDigest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+    "authorizationContext": {
+      "contextId": "01ARZ3NDEKTSV4RRFFQ69G5FB0",
+      "digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "policyRevision": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+    "decisionRecord": {
+      "outcome": "approved",
+      "approver": {
+        "kind": "plugin",
+        "id": "plugin-01"
+      },
+      "rationale": "Approved for the stated repository scope.",
+      "decidedAt": "2026-12-18T12:04:00Z"
+    },
+    "decisionRecordDigest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+    "issuedAt": "2026-12-18T12:04:01Z",
+    "expiresAt": "2026-12-18T12:10:00Z",
+    "revocationEpoch": 0
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "canonicalization": "RFC8785",
+    "keyId": "platform-2026-01",
+    "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  }
+}

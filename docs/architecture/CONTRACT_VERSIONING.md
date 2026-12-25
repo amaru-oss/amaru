@@ -1,14 +1,24 @@
 # Contract versioning rules
 
-**Status: Proposed; partly applied in [`packages/contracts`](../../packages/contracts/README.md) (WP-M2-01, #68).** Applied there: the `buf` configuration with `FILE` breaking rules and `STANDARD` lint, the `buf breaking` baseline (a committed Buf image, section 2), and the `/v1` URL major. Applied by API-002 (#117): the shared fixture corpus with a manifest, validated in Go and TypeScript with a parity check (section 1, as built). Still not implemented: replay of *released* fixtures (there is no release yet), deprecation headers, TypeScript generation (WP-M2-02). Design for WP-M1-03 ([#4](https://github.com/rluders/amaru/issues/4)); the changelog, deprecation headers and generator sections below are still proposals. This document applies [ADR-0025](adr/0025-api-and-protocol-versioning-policy.md) (accepted) and does not change it. Every code block is an illustrative draft, not a file in the repository.
+**Status: Maintained implementation guide.** Normative compatibility policy is accepted in [ADR-0025](adr/0025-api-and-protocol-versioning-policy.md) and [ADR-0083](adr/0083-contracts-owns-cross-product-schemas-and-governance.md). The `packages/contracts` package, `buf.yaml`, Worker Protobuf source, committed Buf baseline and shared Go/TypeScript fixture corpus exist. Still not implemented or not yet released: replay of released fixtures, a stable contract release, deprecation headers, generated TypeScript SDK and complete composed Platform/Runtime conformance. This guide records the current state and the remaining release work; it does not change the accepted ADRs.
 
 ## Scope
-In: how ADR-0025 is made checkable through shared fixtures, `buf breaking`, deprecation headers, version numbers and TypeScript generation. Out: implementing any of it (M2, [WP-M2-01](WORK_PACKAGES.md#wp-m2-01-contracts-package-from-the-prototype-protocol) [#9](https://github.com/rluders/amaru/issues/9), [WP-M2-02](WORK_PACKAGES.md#wp-m2-02-generated-typescript-sdk) [#10](https://github.com/rluders/amaru/issues/10), [WP-M2-03](WORK_PACKAGES.md#wp-m2-03-contract-drift-guard) [#11](https://github.com/rluders/amaru/issues/11)); changing the ADR-0025 rules; the release process.
+In: how accepted ADR-0025/0083 rules are checked through shared fixtures, `buf breaking`, deprecation headers, package/wire versions and generated consumers. Out: changing the accepted versioning policy, selecting a release automation system or claiming a release that has not occurred.
 
 ## Rule recap (from ADR-0025)
 - Within a major, changes are additive only; a breaking change creates a new major. Public HTTP uses path `/v1`; other contracts use `amaru.<kind>/v<major>`; Protobuf packages use `amaru.<kind>.v<major>`.
 - The previous major stays supported at least 12 months after the next ships.
 - Deprecations use `Deprecation` and `Sunset` headers plus the changelog.
+
+## Worker v1/v2 migration
+
+ADR-0094 introduces `amaru.worker.v2` because v1 Assignment lacks canonical Project scope and attenuated authority. v1 remains unchanged. v2 has its own Envelope/Assignment and reuses unchanged v1 handshake, Lease, event, result and control message types.
+
+- Runtime negotiates the highest common major from `Hello.protocol_versions`.
+- Runtime must not downgrade a new Platform-dispatched Assignment to v1. If the Host lacks v2, Runtime selects another eligible v2 Host or fails closed.
+- v1 remains a legacy compatibility path subject to ADR-0025's previous-major support window.
+- Proto3 cannot mark scalar Assignment fields required. The shared Go fixture harness validates semantic presence of the v2 Project, Dispatch, snapshot digests and AssignmentAuthorization fields in addition to Protobuf parsing.
+- Unknown-field/unknown-oneof receiver behavior remains a separate compatibility decision; a major bump does not silently settle it.
 
 ## 1. Fixture conventions for additive changes
 Fixtures are shared by all consumers (Go and TypeScript) ([ADR-0004](adr/0004-shared-versioned-contracts.md)). Rules (as built by API-002, with the layout differences listed under the table):
@@ -25,31 +35,18 @@ Fixtures are shared by all consumers (Go and TypeScript) ([ADR-0004](adr/0004-sh
 
 Additive change checklist for a PR: new fixture added; old fixtures untouched; replay passes in Go and TypeScript; changelog entry written.
 
-**As built ([`packages/contracts/fixtures`](../../packages/contracts/README.md#fixtures)).** Directories are `fixtures/<group>/v1/<Type>/<name>.json` with `group` one of `api`, `events`, `provider-protocol`, `worker`, plus `fixtures/manifest.json`. Differences from the proposal above, and why:
+**As built ([`packages/contracts/fixtures`](../../packages/contracts/README.md#fixtures)).** Directories are `fixtures/<group>/v1/<Type>/<name>.json` with `group` one of `api`, `events`, `provider-protocol`, `worker`, plus `fixtures/worker/v2/` for the new Worker major and `fixtures/manifest.json`. Differences from the proposal above, and why:
 - `valid/`, `invalid/` and `forward/` are not directories. Each manifest entry has a `kind` (`valid`, `invalid`, `forward-compat`, `malformed`) and an `expect`; one directory per type keeps a type's valid and invalid cases together, and the manifest can carry what a directory cannot (the schema to validate against, the stable error id, a note).
 - The "expected error code" is a stable error id `keyword@/instance/path`; composition failures (`allOf`, `if`/`then`, `not`, `oneOf`, `anyOf`) normalize to the keyword `condition`. Both validators must report the declared id. Worker (Protobuf JSON) fixtures use `decode@/`.
 - Nothing is released yet, so "never edited once released" and "every released fixture is replayed against the current schema" have nothing to act on. They start applying at the first contracts release, when the corpus is frozen as the baseline; until then the corpus describes the current draft of `v1`.
-- Forward-compat is covered only where the schema is open (the event envelope). Consumers ignoring unknown enum values and fields in closed objects, and Worker receivers ignoring unknown `oneof` bodies ([WORKER_PROTOCOL §8](WORKER_PROTOCOL.md#8-open-points-for-the-m2-contract-work)), are runtime behaviors that a schema validator cannot show; they need consumer tests (SDK, Platform) and are not claimed.
+- Forward-compat is covered only where the schema is open (the event envelope). Consumers ignoring unknown enum values and fields in closed objects, and Worker receivers ignoring unknown `oneof` bodies ([WORKER_PROTOCOL §8](WORKER_PROTOCOL.md#8-open-points-for-the-runtimehost-contract-reconciliation)), are runtime behaviors that a schema validator cannot show; they need consumer tests (SDK, Platform) and are not claimed.
 
 ## 2. `buf breaking` for Protobuf packages
 Applies only to contracts that are Protobuf ([ADR-0025](adr/0025-api-and-protocol-versioning-policy.md): packages `amaru.<kind>.v<major>`). Per the buf documentation, `buf breaking` compares the current schema with a past version and reports breaking changes; its rule categories, strictest to most lenient, are `FILE`, `PACKAGE`, `WIRE_JSON` and `WIRE`, with `FILE` the default ([buf docs](https://buf.build/docs/breaking/), [rules](https://buf.build/docs/breaking/rules/), read 2026-10-26).
 
-Proposal: use `FILE`, because generated Go and TypeScript code are consumers; relax only by ADR. Draft, not created:
+Applied: `packages/contracts/buf.yaml` uses `STANDARD` lint and `FILE` breaking rules. The canonical Worker sources are under `packages/contracts/proto/`; `worker/v1/worker.proto` and `worker/v2/worker.proto` are separate negotiated majors. `packages/contracts/baseline/worker-v1.binpb` is committed. The baseline is a draft snapshot until the first stable release; the package README documents how it is frozen at release. Any baseline replacement must be reviewed with the contract change and must not be used to hide a breaking change within the same wire major.
 
-```yaml
-# DRAFT, not in the repository. Key names unverified; check the buf configuration reference at M2.
-version: v2
-breaking:
-  use:
-    - FILE
-```
-
-```text
-# DRAFT CI step (unverified syntax of the --against reference; confirm at M2)
-buf breaking --against '<last released contracts>'
-```
-
-The comparison baseline is the last released contracts, as ADR-0025 states. How that baseline is stored (git tag, archive or registry) is unverified and is decided in WP-M2-01. Before the first release there is no baseline, so the gate starts at the first tagged contracts release.
+The repository configuration is the source of truth: `packages/contracts/buf.yaml` selects Buf v2, STANDARD lint and FILE breaking checks; `make contracts-proto` runs the configured checks. The committed `baseline/worker-v1.binpb` is the current draft v1 compatibility snapshot because no stable contract release has occurred. Worker v2 is a new major and must receive its own generated/frozen baseline before its first stable release; never replace the v1 baseline with a v2 descriptor set. At first stable release each major's baseline becomes its frozen release baseline. Any later baseline change must be tied to a reviewed contract-major release; it cannot be updated simply to make a breaking edit pass.
 
 ## 3. Deprecation headers
 Proposal, aligned with ADR-0025:
@@ -62,11 +59,11 @@ Proposal, aligned with ADR-0025:
 ## 4. Version numbers
 | Item | Rule | When |
 |---|---|---|
-| Contract package | Version `0.x` until the Local MVP release; `1.0.0` at M4. Within `0.x`, breaking changes are allowed but still need a changelog entry and a fixture change. The wire contract major is already `v1`, so `0.x` is a package maturity signal, not a wire version. | Package created at M2 ([ROADMAP](ROADMAP.md)). |
+| Contract package | Version `0.x` while the package is pre-release; move to `1.0.0` at the first stable Contracts release when its release gates pass. Package semver is a maturity signal, not a wire version. Even while the package is `0.x`, wire contracts under `/v1` and `amaru.*.v1` follow ADR-0025: additive-only within the major. A breaking wire change requires a new major; `0.x` is not an exception. | Package created at M2 ([ROADMAP](ROADMAP.md)); package currently exists. |
 | URL major | `/v1` from M2. | M2 |
 | SDK | semver; one SDK major targets one API major (ADR-0025). | M2 |
 
-Open point for review: whether the `0.x` window permits wire-breaking changes while the URL already says `/v1`. This proposal says yes for the package only before any external consumer exists; ADR-0025 does not address it. Requires human confirmation.
+Decision: the pre-release `0.x` package version does not weaken the accepted wire compatibility rule. The `/v1` and `amaru.*.v1` contract families remain additive-only under ADR-0025. If a breaking change is required, introduce a new wire major and document the migration even before the package reaches `1.0.0`.
 
 ## 5. TypeScript generation
 Proposed toolchain, pinned at M2 (WP-M2-02): `openapi-typescript` generates types from the OpenAPI schema and `openapi-fetch` is the typed client.
@@ -78,24 +75,21 @@ Verified from the official docs (read 2026-10-26, [openapi-typescript](https://o
 
 Unverified: CLI flags needed for reproducible output, compatibility between the two packages' versions, and OpenAPI 3.1 feature coverage for Amaru's schemas. WP-M2-02 verifies these and records the pinned versions and the staleness check ([WP-M2-02](WORK_PACKAGES.md#wp-m2-02-generated-typescript-sdk)).
 
-## 6. Where these conventions move at M2
-When `packages/contracts` is created (WP-M2-01, with its Apache-2.0 `LICENSE` added by the product owner per [ADR-0026](adr/0026-fair-code-community-license-with-commercial-licensing.md)):
-- Sections 1 to 4 move to `packages/contracts/README.md` (or a `docs/` file there) and become the package's own rules; this file becomes a short pointer and the rationale.
-- `buf.yaml` is created beside the Protobuf sources only if Protobuf contracts exist then; otherwise section 2 stays proposed.
-- Section 5 moves to the SDK package docs and the generator target in the Makefile ([repository bootstrap](../engineering/repository-layout.md)).
-- The drift guard ([WP-M2-03](WORK_PACKAGES.md#wp-m2-03-contract-drift-guard), #11) enforces that routes match the OpenAPI contract.
+## 6. Current ownership and release boundaries
+`packages/contracts` already exists and remains the canonical source in the Amaru monorepo under ADR-0083. The package README documents its layout, fixtures, tests and dependencies. Platform owns the semantics of Platform API/Project events/Work/Approval/Evidence; Runtime owns Worker/Provider/Execution/Assignment/Lease semantics; Contracts owns schema shape and compatibility. The route guard checks Platform HTTP route drift, while Worker/Provider conformance requires Runtime producer/consumer tests. Independent repository extraction and independent release automation remain deferred.
 
 ## Evidence per acceptance criterion
 Evidence levels per [validation](../engineering/validation.md#evidence-levels).
 
 | Acceptance criterion (#4) | Level | Evidence |
 |---|---|---|
-| Conventions are in `packages/contracts` docs when that package is created (M2) | **Not validated** | Package does not exist; this document is a proposal only. |
-| Generator pipeline is configured | **Not validated** | No generator, `buf` config or Makefile target exists. |
-| Review against the prototype protocol history (verification) | **Not validated** | Not performed in this change; the prototype history is outside this repository. Pending human or follow-up review. |
-| Docs build and links | Local check only | `make docs-check` and `make check` results are recorded in the PR; they do not validate the design. |
+| Canonical package and fixtures exist | **Present** | `packages/contracts/README.md`, `schemas/`, `openapi/`, `proto/`, `fixtures/`, Go and TypeScript fixture consumers. |
+| Protobuf lint/breaking configuration exists | **Present** | `packages/contracts/buf.yaml` and `baseline/worker-v1.binpb`; `make contracts-proto` is documented. Execution was not repeated in this architecture review. |
+| Generated TypeScript SDK pipeline | **Not complete** | Contract package fixture validation exists; generated SDK and staleness gate remain tracked separately. |
+| Stable release and released-fixture replay | **Not complete** | Package remains `0.x`; no stable Contracts release is claimed. |
+| Docs build and links | **Not run in this review** | `make docs-check` and `make check` were not executed for this documentation change. |
 
 ## Open decisions
-- Whether `0.x` permits wire-breaking changes under `/v1` (section 4).
-- Baseline storage for `buf breaking` (section 2): proposed in #68 as a committed Buf image rebuilt only at a contracts release; awaiting review.
-- Whether any contract is Protobuf at M2; if not, section 2 stays dormant.
+- Exact deprecation/Sunset header values and the changelog/release automation.
+- When the first stable Contracts release is ready and how released fixture replay is enforced.
+- Independent package/repository release only when consumer and operational needs justify it.

@@ -1,0 +1,7 @@
+{
+  "sourceKind": "git_commit",
+  "resolutionMethod": "local_checkout",
+  "gitCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "contentDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "path": ".amaru/config.yaml"
+}

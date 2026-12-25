@@ -27,6 +27,7 @@ interface Entry {
   error?: string;
   note?: string;
   source?: string;
+  authenticatedHostId?: string;
 }
 interface Manifest {
   version: number;
@@ -61,6 +62,106 @@ function errorId(e: ErrorObject): string {
   return `${keyword}@${e.instancePath === "" ? "/" : e.instancePath}`;
 }
 
+
+type JsonObject = Record<string, unknown>;
+
+function jsonObject(value: unknown): JsonObject | undefined {
+  return typeof value === "object" && value !== null && !Array.isArray(value) ? value as JsonObject : undefined;
+}
+
+// Proto3 cannot express the required v2 Assignment fields or cross-field bindings.
+// Keep this validator equivalent to workerV2AssignmentErrors in fixtures_test.go.
+function workerV2AssignmentErrors(document: unknown, authenticatedHostId?: string): Set<string> {
+  const ids = new Set<string>();
+  const envelope = jsonObject(document);
+  const assignment = jsonObject(envelope?.assignment);
+  if (!assignment) return ids;
+
+  const addString = (value: JsonObject, field: string, prefix: string) => {
+    if (typeof value[field] !== "string" || value[field] === "") {
+      ids.add(`required@/${prefix}/${field}`);
+    }
+  };
+  const addMessage = (value: JsonObject, field: string, prefix: string): JsonObject | undefined => {
+    const nested = jsonObject(value[field]);
+    if (!nested) {
+      ids.add(`required@/${prefix}/${field}`);
+      return undefined;
+    }
+    return nested;
+  };
+
+  for (const field of ["executionId", "stepId", "attemptId", "capability", "idempotencyKey", "assignmentId", "projectId", "dispatchId", "configurationSnapshotDigest", "inputsDigest"]) {
+    addString(assignment, field, "assignment");
+  }
+  if (typeof assignment.inputsJson !== "string" || assignment.inputsJson.length === 0) {
+    ids.add("required@/assignment/inputsJson");
+  }
+  const planFields = ["workflowSnapshotDigest", "inputSnapshotDigest"];
+  const selectedPlan = planFields.find((field) => Object.prototype.hasOwnProperty.call(assignment, field));
+  if (!selectedPlan || assignment[selectedPlan] === "") {
+    ids.add("required@/assignment/planSnapshot");
+  }
+  if (assignment.deadline == null) ids.add("required@/assignment/deadline");
+
+  const lease = addMessage(assignment, "lease", "assignment");
+  if (lease) {
+    addString(lease, "leaseId", "assignment/lease");
+    if (lease.fencingToken == null || String(lease.fencingToken) === "0") {
+      ids.add("required@/assignment/lease/fencingToken");
+    }
+    if (lease.expiresAt == null) ids.add("required@/assignment/lease/expiresAt");
+  }
+
+  const authorization = addMessage(assignment, "authorization", "assignment");
+  if (authorization) {
+    for (const field of ["assignmentId", "projectId", "dispatchId", "executionId", "stepId", "attemptId", "leaseId", "capability", "authorizationContextId", "authorizationContextDigest", "policyRevision", "operation", "audienceWorkerId"]) {
+      addString(authorization, field, "assignment/authorization");
+    }
+    if (authorization.expiresAt == null) ids.add("required@/assignment/authorization/expiresAt");
+    if (authorization.revocationEpoch == null) ids.add("required@/assignment/authorization/revocationEpoch");
+    if (authenticatedHostId && authorization.audienceWorkerId !== authenticatedHostId) {
+      ids.add("binding@/assignment/authorization/audienceWorkerId");
+    }
+    const resources = authorization.resources;
+    if (!Array.isArray(resources) || resources.length !== 1) {
+      ids.add("cardinality@/assignment/authorization/resources");
+    } else {
+      const resource = jsonObject(resources[0]);
+      if (!resource) {
+        ids.add("required@/assignment/authorization/resources/0");
+      } else {
+        addString(resource, "type", "assignment/authorization/resources/0");
+        addString(resource, "id", "assignment/authorization/resources/0");
+      }
+    }
+    if (lease && typeof authorization.expiresAt === "string" && typeof lease.expiresAt === "string") {
+      const authorizationExpiry = Date.parse(authorization.expiresAt);
+      const leaseExpiry = Date.parse(lease.expiresAt);
+      if (Number.isFinite(authorizationExpiry) && Number.isFinite(leaseExpiry) && authorizationExpiry > leaseExpiry) {
+        ids.add("bound@/assignment/authorization/expiresAt");
+      }
+    }
+
+    for (const field of ["assignmentId", "projectId", "dispatchId", "executionId", "stepId", "attemptId", "capability"]) {
+      const outer = assignment[field];
+      const inner = authorization[field];
+      if (typeof outer === "string" && outer !== "" && typeof inner === "string" && inner !== "" && outer !== inner) {
+        ids.add(`binding@/assignment/authorization/${field}`);
+      }
+    }
+    if (lease) {
+      if (typeof lease.leaseId === "string" && lease.leaseId !== "" && typeof authorization.leaseId === "string" && authorization.leaseId !== "" && lease.leaseId !== authorization.leaseId) {
+        ids.add("binding@/assignment/authorization/leaseId");
+      }
+      if (lease.fencingToken != null && authorization.fencingToken != null && String(lease.fencingToken) !== String(authorization.fencingToken)) {
+        ids.add("binding@/assignment/authorization/fencingToken");
+      }
+    }
+  }
+  return ids;
+}
+
 function run(e: Entry): { outcome: Outcome; ids: Set<string> } {
   const text = readFileSync(join(root, "fixtures", e.file), "utf8");
   let doc: unknown;
@@ -72,6 +173,15 @@ function run(e: Entry): { outcome: Outcome; ids: Set<string> } {
   if (e.schema.startsWith(protoPrefix)) {
     try {
       fromJson(protoMessage(e.schema.slice(protoPrefix.length)), doc as JsonValue);
+      if (e.schema === "proto:amaru.worker.v2.Envelope") {
+        const ids = workerV2AssignmentErrors(doc, e.authenticatedHostId);
+        const envelope = jsonObject(doc);
+        const assignment = jsonObject(envelope?.assignment);
+        if (assignment && Object.prototype.hasOwnProperty.call(assignment, "grantIds")) {
+          ids.add("deprecated@/assignment/grantIds");
+        }
+        if (ids.size > 0) return { outcome: "invalid", ids };
+      }
       return { outcome: "valid", ids: new Set() };
     } catch {
       return { outcome: "invalid", ids: new Set(["decode@/"]) };

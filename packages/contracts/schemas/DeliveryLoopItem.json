@@ -106,7 +106,7 @@
     "restartRecoveries": {
       "type": "integer",
       "minimum": 0,
-      "description": "Runs of the current attempt a Platform restart interrupted; they spend no attempt, bounded at 3."
+      "description": "Runtime controller restarts that interrupted the current attempt; they spend no attempt. Any recovery ceiling comes from the effective Platform-owned Delivery Loop policy, not a hard-coded schema constant."
     },
     "reviewFloor": {
       "type": "integer",

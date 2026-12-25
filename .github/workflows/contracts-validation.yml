@@ -1,0 +1,64 @@
+name: Contract validation (legacy Go, Protobuf and TypeScript)
+
+on:
+  pull_request:
+    paths:
+      - "packages/contracts/**"
+      - "docs/**"
+      - "Makefile"
+      - ".github/workflows/contracts-validation.yml"
+  push:
+    branches:
+      - main
+      - 'contracts/**'
+    paths:
+      - "packages/contracts/**"
+      - "Makefile"
+      - ".github/workflows/contracts-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    name: Legacy Go, Protobuf, TypeScript and fixture parity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up legacy Go validator
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: packages/contracts/go.mod
+          cache-dependency-path: packages/contracts/go.sum
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.5.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.18.0
+          cache: pnpm
+          cache-dependency-path: packages/contracts/pnpm-lock.yaml
+
+      - name: Set up Buf
+        uses: bufbuild/buf-setup-action@v1
+        with:
+          version: 1.69.0
+          github_token: ${{ github.token }}
+
+      - name: Validate architecture documentation
+        run: make docs-check
+
+      - name: Validate legacy Go schemas and shared fixtures (migration-only)
+        run: make contracts-test
+
+      - name: Validate Protobuf format and compatibility
+        run: make contracts-proto
+
+      - name: Validate TypeScript schemas and legacy Go/TypeScript parity
+        run: make contracts-ts

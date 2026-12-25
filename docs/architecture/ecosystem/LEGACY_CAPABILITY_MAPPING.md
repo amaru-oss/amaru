@@ -38,15 +38,16 @@ Where responsibility is shared, the matrix distinguishes authority from operatio
 | Project definitions in Git (.amaru) | Runtime-facing definition model | Platform, Experience | Preserve Git as definition source where accepted; Platform controls trust and org-level constraints |
 | Project configuration and Policy tightening | Platform authority | Runtime | Platform owns Policy ceilings; Runtime validates/applies execution configuration |
 | Work Packages, Work Items and delivery-loop ledger | Platform | Runtime, Experience, Brain | Preserve accepted Project-scoped Work authority under ADR-0043/0070; Runtime executes selected/authorized Work but does not own or independently accept Work state |
-| Workflow definitions and Project configuration | Git-backed Project definitions; Platform governs trust | Runtime consumes exact Platform-authorized revisions; Experience edits through supported APIs |
+| Workflow definitions and Project configuration | Git (Project definitions); Platform governs trust | Runtime, Experience | Runtime consumes exact Platform-authorized revisions; Experience edits through supported APIs |
 | Workflow execution snapshots | Runtime | Platform, Contracts | Platform resolves/authorizes; Runtime persists the exact immutable snapshot per Execution |
 | Execution and Step Execution state machines | Runtime | Contracts, Experience | Move from Platform; preserve explicit state and restart semantics |
 | Durable timers, retries, cancellation, recovery | Runtime | Contracts | Move from Platform; preserve ADR-0042 safety invariants |
 | Execution coordinator / workflow engine | Runtime | Platform, Contracts | Move from services/platform; redesign around target contracts |
 | Assignment creation and dispatch | Runtime | Contracts | Runtime authoritative |
 | Lease lifecycle, expiry and fencing | Runtime | Contracts, Execution Host | Runtime authoritative; Host validates bounded Lease |
-| Containerized task execution and provider lifecycle | Runtime | local/remote Execution Host | Preserve current container-first behavior; Podman preferred, Docker/compatible providers supported; native process only by explicit exception |
-| Worker/Execution Host enrollment and identity | Platform | Runtime, Contracts | Platform registers/trusts identity; Runtime owns live connection and assignment |
+| Containerized task execution and provider lifecycle | Runtime | local/remote Execution Host | Target: container per Assignment, Podman preferred, Docker/compatible providers supported; migrate current agent CLI child-process path. Reconcile existing bot/src/runtime.rs provider code; native process only by explicit exception |
+| Runtime durable persistence and restart | Runtime | SQLite first-class; PostgreSQL optional | Keep SQLite as a first-class target backend; validate both engines against ADR-0042/0044/0087 durability, outbox, idempotency, fencing and recovery semantics. Legacy Lite schema/on-disk compatibility is not guaranteed under ADR-0112; any import path is separately scoped. |
+| Worker/Execution Host enrollment and identity | Platform in managed mode; local operator/Runtime in standalone mode | Runtime, Contracts | Managed mode: Platform registers/trusts Runtime and Host identities. Standalone mode: the local operator explicitly authorizes enrollment and Runtime owns local Worker trust/revocation. In both modes Runtime owns live connection, Assignment, Lease and execution lifecycle. |
 | Worker health, availability and scheduling | Runtime | Platform, Experience | Operational health/scheduling belong to Runtime |
 | Capability definitions and schemas | Contracts | Runtime, Platform | Contracts defines wire shape; Runtime catalogs executable capabilities; Platform governs grants |
 | Provider registry and resolution | Runtime | Contracts, Platform | Runtime resolves available Provider; Platform limits allowed use |
@@ -59,7 +60,7 @@ Where responsibility is shared, the matrix distinguishes authority from operatio
 | Operational event log and replay | Runtime | Platform, Contracts | Runtime owns execution facts; Platform owns governance facts; Contracts defines envelopes |
 | Usage and cost telemetry | Runtime | Platform, Experience, Brain | Runtime records execution usage; Platform applies budgets/quotas; Brain may analyze |
 | Quotas, budgets and organizational limits | Platform | Runtime | Platform sets limits; Runtime meters/enforces at operational boundaries |
-| Delivery loop / reconciliation | Runtime | Platform, Brain, Experience | Operational loop belongs to Runtime; Brain may recommend; Platform authorizes |
+| Delivery loop / reconciliation | Platform (policy, ledger, controls); Runtime (orchestration) | Brain, Experience | Split by ADR-0085: Platform owns the ledger and budgets, Runtime runs the loop, Brain may recommend. Deferred by ADR-0117 |
 | Context assembly | Runtime | Brain, Platform, Contracts | Runtime assembles explicit authorized context; Brain may score relevance; Platform constrains access |
 | Semantic effort estimation | Brain | Runtime, Experience | Recommendation only; Runtime may consume as advisory input |
 | Context relevance scoring | Brain | Runtime | Recommendation only; Runtime decides whether/how to use it |

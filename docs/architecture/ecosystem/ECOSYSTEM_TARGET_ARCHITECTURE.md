@@ -32,19 +32,22 @@ Platform does **not** own the workflow engine, Assignment scheduler, Lease lifec
 ### 2.2 Amaru Runtime — independently operable execution service
 
 Runtime is an independently deployable daemon/service with its own API and an optional Runtime Console UI. It can run alone on a developer workstation, server or VPS without Platform or Environment Workers. Multiple Runtime instances may run independently without Platform; connecting them to Platform enables centralized management but does not combine their execution state. Runtime owns operational coordination and execution:
-- Consumption of Platform-authorized Git-backed Workflow revisions; Runtime persists the exact immutable Workflow/plan snapshot bound by ExecutionDispatch.
-- Consumption of Platform-issued, signed Execution Dispatches and persistence of their exact immutable plan/configuration/input snapshots.
+- In Platform-managed mode, consumption of Platform-authorized Git-backed Workflow revisions and signed Execution Dispatches; Runtime persists the exact immutable Workflow/plan/configuration/input snapshots bound by the dispatch.
+- In standalone mode, acceptance of locally authenticated operator/API/Trigger requests and preservation of Runtime-local Project/workspace context, ticket intake/lifecycle, Forge/Git/PR operations, Workflow definitions/execution, settings and operational state. Runtime uses its local configuration and authority model to construct immutable execution snapshots. These local single-installation records are not Platform Work Packages/Work Items and do not create Organization-wide governance. This mode does not require Platform-issued dispatches, Platform authorization contexts or a Platform connection; it retains the product goal of low-friction standalone operation without guaranteeing compatibility with Amaru Lite's current APIs, data model or implementation.
+- Platform-issued Authorization Context and Execution Dispatch verification applies when Runtime is registered/operated in Platform-managed mode. It does not disable or replace Runtime's local authority and configuration model in standalone mode.
 - Executions, Step Executions, dependency evaluation and state transitions.
 - Scheduling, concurrency, retries, timeouts, cancellation, recovery and durable timers.
 - Assignment creation, dispatch, acceptance, Lease renewal, expiry and fencing.
 - Worker/Execution Host coordination and Provider resolution.
-- Containerized execution is the default for Runtime work on both the local host and remote Environment Workers. Podman is the preferred container provider; Docker and other compatible providers may be supported through the same provider/strategy abstraction. Native-process execution, if retained, is an explicit opt-in/exception and never an automatic fallback.
+- Containerized execution is the default for every Runtime Assignment on the local Host and on any authorized remote Environment Worker. Podman is the preferred container provider; Docker and other compatible providers may be supported through the same provider/strategy abstraction. Remote Workers may be used in either mode. Platform governs enrollment/trust in managed mode; standalone Runtime uses operator-approved local Worker trust under accepted ADR-0096/0109. The current v2 Assignment schema remains managed-mode-only; Accepted ADR-0110 defines standalone Runtime-local Assignment authority; Q76/ADR-0113 settle the protocol families, while exact wire encoding and peer-authentication/bootstrap conformance remain implementation work. Native-process execution, if retained, is an explicit opt-in/exception and never an automatic fallback.
+- Runtime persistence keeps SQLite as a first-class option; PostgreSQL is an optional operator-selected backend. Legacy Amaru Lite schema/data compatibility is not guaranteed under ADR-0112. Both must satisfy the same execution durability, outbox, idempotency, Lease/fencing and recovery semantics; no forced database migration is part of Runtime adoption.
 - Runtime owns the execution strategy/provider lifecycle, container creation, workspace mounts, resource limits, cancellation and cleanup. Workloads/agents never receive the host's container runtime socket/API or unrestricted host filesystem access.
+- Implementation baseline note: current Amaru Light agent turns are spawned as child processes through src/process.rs; the existing Podman/Docker provider code in bot/src/runtime.rs is used by the bot/container runner. Moving each Runtime Assignment into a container is a deliberate target migration, not a claim that the current agent-turn path is already isolated.
 - Environment Workers extend this existing container-based execution model to other machines and capabilities; they do not replace it or make remote execution mandatory.
 - Context assembly for a specific execution, using explicit and versioned inputs.
 - Production of output bytes and execution Evidence facts for submission to Platform's Artifact and Evidence capture boundaries.
 - Runtime-local execution events and durable result outbox; the authoritative Project journal and replay surface remain Platform-owned.
-- Enforcement of Platform-issued authorization context at execution and capability-use boundaries.
+- Enforcement of Platform-issued Authorization Context at execution and Capability-use boundaries in managed mode; Runtime-local operator/configuration authority in standalone mode.
 - Runtime Console, which remains a Runtime-owned UI and can be accessed directly whether or not the Runtime is registered with Platform.
 
 Runtime is authoritative for whether an execution is queued, running, waiting, interrupted, succeeded or failed. A successful result is evidence; it does not itself grant permission or constitute human acceptance.
@@ -93,13 +96,16 @@ The products are not mandatory tiers in one installation:
 - **Standalone Runtime:** one Runtime daemon/API, with its optional Console. No Platform or Environment Worker is required.
 - **Multiple independent Runtimes:** operators may run several isolated Runtime instances without Platform. Each has its own state, API, lifecycle and administration; there is no implied federation or shared control plane.
 - **Platform-managed fleet:** one Platform service/API/frontend can register and manage multiple independent Runtime instances. Platform provides organizational, administrative and fleet-wide visibility; each Runtime continues to own its own execution lifecycle, API and optional Console.
-- **Remote execution capacity:** a Runtime may connect to zero, one or many Environment Workers. Workers are added only when a workload requires a remote OS, GUI, device, tool, MCP server or other capability unavailable in the Runtime's local environment.
+- **Remote execution capacity:** a Platform-managed Runtime may connect to zero, one or many Environment Workers. Workers are added only when a workload requires a remote OS, GUI, device, tool, MCP server or other capability unavailable in the Runtime's local environment. Standalone Runtime local execution and optional remote Worker operation are accepted under ADR-0109. Remote Worker enrollment uses the local operator/Runtime trust authority; accepted ADR-0110 defines the standalone Assignment authority variant, while exact wire encoding and peer-authentication/bootstrap conformance remain implementation work under Q76.
 
-Environment Workers connect to Runtime, not directly to Platform for assignment coordination. Platform may govern their enrollment/trust and administrative identity, but Runtime owns live connectivity, capability availability, Assignment/Lease dispatch and execution coordination. Platform registration does not make Platform the Runtime's scheduler.
+Environment Workers connect to Runtime, not directly to Platform for assignment coordination. In Platform-managed mode, Platform may govern their enrollment/trust and administrative identity, but Runtime owns live connectivity, capability availability, Assignment/Lease dispatch and execution coordination. Standalone Runtime's local Worker enrollment/trust path is accepted under ADR-0096/0109; the mode-specific Assignment wire encoding and peer-authentication bootstrap conformance remain implementation work under Q76. Platform registration does not make Platform the Runtime's scheduler.
 
 The Runtime API and Console remain directly accessible under the Runtime's own authentication and authorization rules. Platform UI is a separate, broader administrative interface; it does not proxy or replace every Runtime-local operation.
 
 ## 3. Authority and state ownership
+
+The matrix below describes the **Platform-managed integration mode**. Standalone Runtime preserves its existing local single-installation Project/workspace, ticket, Workflow, Forge and operational state model; it does not create or emulate Platform Organization/Work governance. Platform-owned Work/Project authority applies when the Runtime is connected to Platform-managed workflows.
+
 
 | Concern | Authority / owner | Operational participant |
 |---|---|---|
@@ -112,7 +118,7 @@ The Runtime API and Console remain directly accessible under the Runtime's own a
 | Work Packages, Work Items and delivery-loop ledger | Platform | Runtime executes Work selected/authorized by Platform; Experience presents |
 | Execution/Step lifecycle | Runtime | Experience observes and issues commands |
 | Assignment and Lease lifecycle | Runtime | Execution Host accepts and performs bounded work |
-| Worker administrative identity and enrollment | Platform | Runtime owns connection health, availability and active assignments |
+| Worker administrative identity and enrollment | Platform in managed mode; local operator/Runtime in standalone mode (ADR-0096/0109) | Runtime owns connection health, availability and active Assignments; Q76 implementation conformance covers standalone Assignment wire encoding and peer authentication |
 | Provider/Capability execution availability | Runtime | Contracts define shape; Platform governs grants |
 | Secret ownership, scopes and grants | Platform | Runtime resolves and delivers only authorized secrets to intended Host |
 | Artifact identity, versions and durable blob storage | Platform | Runtime produces bytes and submits output through the Platform ArtifactStore boundary |
@@ -127,48 +133,55 @@ A cross-product record may reference another product's resource, but must not cr
 
 ### 4.1 Start an execution
 
+Execution entry differs by deployment mode; the Runtime execution lifecycle after acceptance is shared.
+
+**Standalone Runtime:**
+1. A local human, API client or configured Trigger submits an execution request directly to the Runtime API.
+2. Runtime applies its local authentication, operator permissions, Project trust/configuration and existing standalone policy behavior. This is a single-installation/local authority boundary, not Platform organizational governance.
+3. Runtime resolves the locally available Workflow/plan, configuration and immutable inputs, then persists the exact execution snapshot it will run. No Platform-issued `ExecutionDispatch` or Platform Authorization Context is required.
+
+**Platform-managed Runtime:**
 1. A human or approved Trigger submits an execution request to Platform with the intended Project/Work reference and requested operation.
-2. Platform validates the caller's authority, Project trust, Work eligibility (when applicable), Policy/Grant constraints and approval prerequisites.
-3. Platform resolves and pins the exact Workflow or direct single-Step plan, configuration and immutable input references. It issues one signed `ExecutionDispatch` containing that plan, the optional Work association and a dispatch-bound Authorization Context.
-4. Runtime authenticates the Platform issuer, validates the dispatch signature, audience, scope, expiry, revocation and immutable snapshot bindings, then durably accepts the dispatch and creates the Execution. Runtime does not resolve mutable Project/Work state or choose a different Workflow revision.
-5. Runtime creates Assignments only for Capabilities covered by the dispatch-bound authorization and the exact pinned plan.
-6. Execution Host accepts a scoped Assignment and receives only the context and resources required for that attempt.
+2. Platform validates caller authority, Project trust, Work eligibility (when applicable), Policy/Grant constraints and approval prerequisites.
+3. Platform resolves and pins the exact Workflow or direct single-Step plan, configuration and immutable input references. It issues one signed `ExecutionDispatch` containing that plan, optional Work association and dispatch-bound Authorization Context.
+4. Runtime authenticates the Platform issuer, validates dispatch signature, audience, scope, expiry, revocation and immutable snapshot bindings, then durably accepts the dispatch and creates the Execution. Runtime does not resolve mutable Platform Project/Work state or choose a different Workflow revision.
+
+**Shared execution path:**
+5. Runtime creates Assignments only for capabilities authorized by the active mode and the exact pinned plan.
+6. The local Execution Host or a remote Environment Worker accepts a scoped Assignment and receives only the context and resources required for that attempt.
 
 A command is a request, not a fact. Runtime records the accepted command and resulting state transition. Events describe facts that have occurred.
 
 ### 4.2 Consequential action and Approval
 
-1. Runtime identifies the action, principal, resource scope and Evidence digest.
-2. Platform determines whether the actor has standing authority or a human Approval is required.
-3. If approval is required, Platform records the authorized human decision and its Evidence binding.
-4. Runtime persists the wait state and does not dispatch the gated action before a valid decision is available.
-5. Before use, Runtime verifies that the decision still applies to the same occurrence and Evidence digest.
-6. A changed digest requires a new decision; the old decision remains immutable history.
+In Platform-managed mode, Platform determines organizational standing authority and human Approval requirements; it records authorized decisions and Evidence bindings. Runtime persists the wait state, does not dispatch a gated action before a valid decision is available, and verifies that the decision applies to the same occurrence and Evidence digest. A changed digest requires a new decision; the old decision remains immutable history.
 
-The exact API choreography, ownership of pending Approval requests, and behavior during Platform unavailability remain open for a dedicated ADR. The ownership principle is proposed here.
+In standalone mode, Runtime applies only the local operator/authentication and approval behavior supported by the standalone product. It must not claim to enforce Platform Organization/Project Policy or Platform-issued human Approval when Platform is absent. The exact local behavior remains governed by the Runtime standalone contract and must not be silently expanded into multi-tenancy/RBAC.
+
+The exact managed-mode API choreography, ownership of pending Approval requests, and behavior during Platform unavailability remain open for a dedicated ADR.
 
 ### 4.3 Secret delivery
 
-1. Platform owns the secret reference, scope, Policy and authorization.
-2. Runtime requests resolution for a specific Assignment and verifies authorization context.
-3. Runtime delivers the secret through a protected channel to the intended Host/Provider.
-4. Host keeps the value only for the required execution lifetime and prevents it from entering Events, logs, Artifacts or ordinary context.
-5. Runtime records safe metadata and outcome, never the secret value.
+In Platform-managed mode, Platform owns secret references, scopes, Policy and authorization. Runtime resolves only the secret authorized for a specific Assignment and delivers it through a protected channel to the intended Host/Provider.
+
+In standalone mode, Runtime uses its local secret/configuration mechanism and local operator authority; no Platform secret service is required.
+
+In both modes, the Host keeps a secret only for the required execution lifetime and prevents it from entering Events, logs, Artifacts or ordinary context. Runtime records safe metadata and outcome, never the secret value.
 
 ### 4.4 Result and acceptance
 
-1. Host returns an Execution Result and Artifact references.
-2. Runtime validates the response against the Assignment/Lease, fences stale attempts and commits the execution transition and durable outbox record within its own state boundary.
-3. Runtime reports the accepted result, Evidence inputs and Artifact content to Platform through the idempotent handoff defined by ADR-0079.
-4. Platform validates attribution and durably captures Evidence and Artifact metadata; its receipt confirms Platform capture, not human acceptance.
-5. Brain may assess completeness or quality and return a recommendation.
-6. A human or deterministic Policy gate decides Work acceptance where required; Execution success alone never completes Work.
+1. The local Host or remote Worker returns an Execution Result and Artifact references.
+2. Runtime validates the response against the Assignment/Lease, fences stale attempts and commits the execution transition and durable local result state.
+3. In Platform-managed mode, Runtime also commits the durable outbox record and reports the accepted result, Evidence inputs and Artifact content to Platform through ADR-0079. Platform validates attribution and captures Evidence/Artifact metadata; its receipt confirms Platform capture, not human acceptance.
+4. In standalone mode, Runtime retains its operational result and local artifacts according to its standalone persistence/storage contract. No Platform ingestion receipt is required.
+5. Brain may optionally assess completeness or quality and return a recommendation where configured.
+6. Platform Work acceptance and organizational Policy gates apply only when Platform-managed Work is in scope. Standalone execution success is governed by Runtime's local workflow/ticket lifecycle; it does not imply a Platform Work acceptance record.
 
 An Execution Result is evidence. It is not a Grant, Approval or acceptance decision.
 
-## 5. Platform ↔ Runtime trust model
+## 5. Platform-managed trust model and standalone local authority
 
-**Proposed direction:** Platform issues bounded, short-lived, audience-restricted authorization context to a registered Runtime. The context should identify organization/instance, Runtime identity, principal, Project/resource scope, permitted Capabilities, relevant Policy/Grant versions, expiry and correlation/provenance metadata.
+**Platform-managed mode:** Platform issues bounded, short-lived, audience-restricted authorization context to a registered Runtime. The context should identify organization/instance, Runtime identity, principal, Project/resource scope, permitted Capabilities, relevant Policy/Grant versions, expiry and correlation/provenance metadata.
 
 Runtime validates the context locally and enforces it at command, Assignment and capability-use boundaries. An agent request or Brain recommendation is never authority.
 
@@ -181,7 +194,9 @@ The design must address:
 - Whether high-risk actions require an online re-check.
 - Audit correlation between Platform decisions and Runtime enforcement.
 
-A long-lived bearer token without bounded scope or revocation semantics is inadequate. A synchronous Platform call for every internal Runtime operation is also not the target.
+A long-lived bearer token without bounded scope or revocation semantics is inadequate in Platform-managed mode. A synchronous Platform call for every internal Runtime operation is also not the target.
+
+**Standalone mode:** Runtime authenticates local operators/API clients using its own supported local authentication and configuration model. It remains a single-installation authority boundary and does not provide Platform's Organization identity, fleet governance, central Policy/Grant or cross-Runtime trust semantics. Absence of Platform is a supported mode, not a degraded Platform-managed mode.
 
 ## 6. Product and deployment topology
 
@@ -204,17 +219,16 @@ Start with explicit modules and ports. Separate services and repositories only w
 - No assumption that all existing Platform Go code belongs in Rust.
 - No independent Experience repository before cross-product UX has stable contracts and release need.
 
-## 8. Open architecture decisions
+## 8. Remaining architecture and contract decisions
 
-1. Must Platform be available for every new Runtime execution, or can Runtime operate with cached bounded authority?
-2. Which actions require online authorization at use time?
-3. Is Approval a Platform-owned resource with Runtime-owned pending-gate state, or is the request/decision split into explicit resources?
-4. How are Policy/Grant revocations propagated to multiple Runtimes?
-5. Is Project identity globally Platform-owned while operational state is Runtime-owned per Runtime/Instance?
-6. What is event ownership and replay across Platform and Runtime?
-7. Can one Platform govern multiple Runtime instances, and what is the tenancy/failure-isolation model?
-8. Which contracts belong in shared Contracts versus product-specific APIs?
-9. What is the minimum independently deployable Runtime boundary, and when does Execution Host become a separate product?
-10. What is the Rust module/workspace strategy for Platform and Runtime?
+The earlier product-boundary questions are resolved by accepted ADR-0077–0109. The remaining work is narrower and tracked in [OPEN_QUESTIONS](../OPEN_QUESTIONS.md):
 
-Resolve these questions in ADRs before turning them into implementation assumptions.
+1. **Q73 — Evidence projection:** field allowlist, redaction, Step identity mapping and immutable snapshot selection.
+2. **Q76 — Transport and peer-authentication conformance:** Platform↔Runtime uses outbound mTLS gRPC under ADR-0113; Runtime↔Host uses WebSocket + Protobuf under ADR-0029. Remaining work is exact peer identity/bootstrap, enrollment handshake, credential lifecycle/freshness and wire encoding/conformance for the standalone authority model accepted by ADR-0110.
+3. **Q78 — Public Event projection:** mapping allowlisted Runtime source facts into Platform Project Events without leaking raw execution inputs.
+4. **Q79–Q82 — Optional plugin and governance integrations:** non-UI plugin identity/contracts, Delivery Loop control/report, Governance Audit reads/retention, and UI plugin activation/sandbox/API sessions.
+5. **Q83 — Client delivery scope:** closed by accepted ADR-0107; Web remains the current client, while Tauri and a general-purpose CLI are deferred product surfaces.
+6. **Q85 — HTTP contract coverage:** complete per-product OpenAPI route inventory and implementation conformance (canonical OpenAPI 3.1 accepted under ADR-0105).
+7. **Q86 — Cross-ecosystem backend language:** closed by accepted ADR-0104; Rust is the target for Platform, Runtime, Brain and Amaru-owned Environment Host backends, with independent product boundaries.
+
+These questions do not block the standalone local Runtime baseline. Q76 implementation conformance blocks claiming standalone remote Worker protocol completion; Q73/Q78 architecture decisions are closed by ADR-0111/0114; Platform-managed Evidence/Event implementation remains gated by schema fixtures and conformance; Q79–Q82 gate the corresponding optional integrations.

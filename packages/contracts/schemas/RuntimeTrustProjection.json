@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/RuntimeTrustProjection.json",
+  "title": "RuntimeTrustProjection",
+  "description": "Platform-signed complete trust snapshot for one registered Runtime audience. It carries complete Runtime and Host trust records and a trust-stream watermark; it is not authorization to perform a specific Work action. Semantic invariants: payload.runtime.runtimeId equals payload.runtimeAudience; payload.platformIssuer.platformInstanceId equals payload.platformInstanceId; every Host organizationId is included in Runtime organizationIds; expiresAt is later than issuedAt; Host identities, key IDs and revocation IDs are unique within their scope; the projection signature is verified using the trusted Platform key set before any record is applied.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "envelopeType",
+    "payload",
+    "signature"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "envelopeType": {
+      "const": "runtime_trust_projection"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "projectionId",
+        "streamId",
+        "sequence",
+        "platformInstanceId",
+        "runtimeAudience",
+        "issuedAt",
+        "expiresAt",
+        "trustPolicyVersion",
+        "platformIssuer",
+        "runtime",
+        "hosts",
+        "revocations"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "projectionId": {
+          "$ref": "Ulid.json"
+        },
+        "streamId": {
+          "$ref": "Ulid.json"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "platformInstanceId": {
+          "$ref": "Ulid.json"
+        },
+        "runtimeAudience": {
+          "$ref": "Ulid.json"
+        },
+        "issuedAt": {
+          "$ref": "Timestamp.json"
+        },
+        "expiresAt": {
+          "$ref": "Timestamp.json"
+        },
+        "trustPolicyVersion": {
+          "$ref": "Digest.json"
+        },
+        "platformIssuer": {
+          "type": "object",
+          "required": [
+            "platformInstanceId",
+            "keyId",
+            "fingerprint"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "platformInstanceId": {
+              "$ref": "Ulid.json"
+            },
+            "keyId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "fingerprint": {
+              "$ref": "Digest.json"
+            }
+          }
+        },
+        "runtime": {
+          "$ref": "RuntimeTrustRecord.json"
+        },
+        "hosts": {
+          "type": "array",
+          "items": {
+            "$ref": "HostTrustRecord.json"
+          },
+          "uniqueItems": true
+        },
+        "revocations": {
+          "type": "array",
+          "items": {
+            "$ref": "TrustRevocation.json"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "signature": {
+      "$ref": "PlatformSignature.json"
+    }
+  }
+}

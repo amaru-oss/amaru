@@ -1,8 +1,8 @@
 # packages/contracts
 
-The versioned, UI-agnostic contract of the Amaru Platform: the public HTTP API, the event stream, the external Provider protocol and the Worker protocol. Clients, Workers and plugins depend on this package; the Platform (M3) must serve exactly what it declares.
+The canonical, versioned, UI-agnostic contract source for Amaru. It currently contains Platform HTTP/Project-event contracts and Runtime-owned Provider and Worker/Execution Host protocols. Platform owns its public API and Project journal contracts; Runtime is the operational peer for Provider and Worker protocols. Clients, Hosts and Providers consume the contract versions owned here.
 
-**Status: 0.x contract package.** Platform core and SDK exist; the compact authentication adapter serves the ADR-0061 auth subset in loopback tests. There is no composed Platform public API yet. What exists and is checked here is the contract files, the route-drift guard and the shared fixture corpus validated in Go and TypeScript. Versioning rules: [CONTRACT_VERSIONING](../../docs/architecture/CONTRACT_VERSIONING.md), [ADR-0025](../../docs/architecture/adr/0025-api-and-protocol-versioning-policy.md). Origin of the files: [PROVENANCE](PROVENANCE.md) ([ADR-0047](../../docs/architecture/adr/0047-migrate-the-prototype-protocol-into-packages-contracts.md)). Owner: the Platform contract owner. Work: WP-M2-01 ([#9](https://github.com/rluders/amaru/issues/9)), API-001 ([#68](https://github.com/rluders/amaru/issues/68)), fixtures API-002 ([#117](https://github.com/rluders/amaru/issues/117)).
+**Status: 0.x contract package.** The contract source, route-drift guard, Protobuf compatibility configuration and shared Go/TypeScript fixture corpus exist. There is not yet a complete composed Platform public API or a validated Runtime Worker/Provider endpoint. Versioning rules: [CONTRACT_VERSIONING](../../docs/architecture/CONTRACT_VERSIONING.md), [ADR-0025](../../docs/architecture/adr/0025-api-and-protocol-versioning-policy.md) and [ADR-0083](../../docs/architecture/adr/0083-contracts-owns-cross-product-schemas-and-governance.md). Origin of migrated files: [PROVENANCE](PROVENANCE.md) ([ADR-0047](../../docs/architecture/adr/0047-migrate-the-prototype-protocol-into-packages-contracts.md)). Logical owner: Contracts; semantic approval remains with Platform and Runtime for their respective domains. Work: WP-M2-01 ([#9](https://github.com/rluders/amaru/issues/9)), API-001 ([#68](https://github.com/rluders/amaru/issues/68)), fixtures API-002 ([#117](https://github.com/rluders/amaru/issues/117)).
 
 License: Apache-2.0 for contract packages is decided in [ADR-0026](../../docs/architecture/adr/0026-fair-code-community-license-with-commercial-licensing.md). The package [`LICENSE`](LICENSE) is the unmodified Apache License 2.0 text from <https://www.apache.org/licenses/LICENSE-2.0.txt>, added at the product owner's explicit instruction on 2026-10-26.
 
@@ -11,7 +11,7 @@ License: Apache-2.0 for contract packages is decided in [ADR-0026](../../docs/ar
 | Path | Content |
 |---|---|
 | `openapi/openapi.yaml` | OpenAPI 3.1, routes under `/v1` (29 paths, 44 operations). Shapes are `$ref`s into `schemas/`. |
-| `schemas/*.json` | JSON Schema 2020-12, one file per type: resources, requests, Approval, Policy, Grant, Principal, usage. |
+| `schemas/*.json` | JSON Schema 2020-12, one file per type: resources, requests, Approval, Policy, Grant, Principal, usage, signed Platform trust/authorization envelopes, unified Execution Dispatch, immutable input/Workflow/configuration snapshots and revocation facts. |
 | `schemas/events/*.json` | Event stream frames (`Hello`, `ResyncRequired`, `Event` and each event type). |
 | `schemas/provider/*.json` | External Provider protocol `amaru.provider/v1` (stdio, one JSON object per line). |
 | `proto/amaru/worker/v1/worker.proto` | Worker protocol `amaru.worker.v1` (WebSocket + Protobuf, [ADR-0029](../../docs/architecture/adr/0029-worker-protocol-over-websocket-and-protobuf.md)); design in [WORKER_PROTOCOL](../../docs/architecture/WORKER_PROTOCOL.md). |
@@ -24,11 +24,11 @@ License: Apache-2.0 for contract packages is decided in [ADR-0026](../../docs/ar
 
 ## Decisions made in this package
 
-- **Delivery-loop route:** `GET /v1/projects/{projectId}/work-packages/{id}/delivery-loop` returns `DeliveryLoopLedger`. The prototype registered `/work-packages/{id}/autoloop` without declaring it; the name follows the glossary (Autoloop → Delivery loop) and the kebab-case of the other path segments.
+- **Delivery-loop route:** `GET /v1/projects/{projectId}/work-packages/{id}/delivery-loop` returns the Platform-owned `DeliveryLoopLedger` read model. Per-item phases and Execution references are projections/captured facts from Runtime; Work Items remain Platform-owned and live Execution state remains Runtime-owned (ADR-0085). The route is declared in OpenAPI but has not been validated against a composed public Platform router.
 - **Events (WRK-003):** every event has `id` (deduplication), `seq` (the per-Project cursor, also the resume point), `resource`, optional `correlationId`. A cursor that cannot be served yields a `ResyncRequired` frame, not a socket close code.
 - **Usage (OBS-002, ADR-0033):** `UsageRecord` and the Protobuf `UsageReport` carry each number with a `source` (`reported`, `estimated`, `unknown`); unknown has no value, never zero. Cost is a decimal string plus currency.
-- **No merge anywhere:** the delivery-loop policy has no merge switch and the ledger no merge phase (baseline rule 2).
-- **`buf breaking` baseline:** a committed Buf image, `baseline/worker-v1.binpb`, built with `buf build -o baseline/worker-v1.binpb` from the proto sources. It is the frozen state of the last released contract and is rebuilt only at a contracts release; until the first release it equals the current sources, so the gate is real (it fails on a breaking edit, shown below) but compares against the draft. This answers the open point in [CONTRACT_VERSIONING](../../docs/architecture/CONTRACT_VERSIONING.md#2-buf-breaking-for-protobuf-packages); the choice is proposed for review.
+- **No automated Amaru merge:** the Delivery Loop policy has no merge switch or merge phase. Runtime may create a draft PR and observe checks; a human promotes and merges it. Amaru does not invoke merge in the MVP (ADR-0048/0085).
+- **`buf breaking` baseline:** a committed Buf image, `baseline/worker-v1.binpb`, built with `buf build -o baseline/worker-v1.binpb` from the proto sources. Before the first stable release it is the reviewed draft compatibility snapshot; at first release it becomes the frozen release baseline. A baseline replacement must accompany a reviewed contract-major change and must never be used to hide a breaking edit within the same wire major. See [CONTRACT_VERSIONING](../../docs/architecture/CONTRACT_VERSIONING.md#2-buf-breaking-for-protobuf-packages).
 
 ### Pieces decided by ADR-0048
 
@@ -38,7 +38,49 @@ License: Apache-2.0 for contract packages is decided in [ADR-0026](../../docs/ar
 - reason codes `policy.explicit_deny` and `policy.uncovered`, and `Principal` kind `trigger` requiring a `sponsor` (Q57). The reason `code` is an open string pattern;
 - no merge Capability and the `scm.pr.create` default (Q58) are defaults in configuration, not contract shapes. The delivery-loop policy has no merge switch.
 
-These shapes are decided and have fixtures (an Approval and its decision, a replacement after a changed digest, a Trigger with and without a sponsor, explicit-deny and uncovered decisions, `needs_grant` rejected as a Policy decision), but no Platform implements them yet; the M3 crash tests are still to come.
+These shapes are decided and have fixtures (an Approval and its decision, a replacement after a changed digest, a Trigger with and without a sponsor, explicit-deny and uncovered decisions, `needs_grant` rejected as a Policy decision). The complete Platform API and Runtime enforcement paths remain to be implemented and validated.
+
+### Platform/Runtime trust and Execution Dispatch envelopes (ADR-0091/0092/0093/0095)
+
+The initial control-plane schemas are canonical JSON Schema 2020-12 contracts:
+
+- `PlatformSignature` and `PlatformSigningKey` define detached JCS/Ed25519 signature metadata and public-key shape.
+- `PlatformTrustKeySet` defines the versioned public signing-key set.
+- `RuntimeTrustProjection` is a signed complete snapshot containing the Runtime registration, per-Host trust records, key identities, Project restrictions, trust-stream watermark and revocation tombstones.
+- `RuntimeTrustChange` is a signed, ordered, idempotent replacement-record update. `RuntimeTrustRecord`, `HostTrustRecord`, `MachineKeyIdentity` and `TrustRevocation` define the scoped identity and revocation payloads. `MachineKeyIdentity` carries the Ed25519 algorithm, raw 32-byte public key (canonical unpadded base64url) and SHA-256 fingerprint; consumers must strictly decode/re-encode the key, verify it is exactly 32 bytes and verify that the fingerprint matches those bytes. Valid trust fixtures use matching public-key/fingerprint pairs; schema fixtures test shape, while cryptographic binding remains a semantic consumer check. The fixture public keys are public RFC 8032 test vectors whose corresponding private keys are publicly known; they are test-only and must never be used as deployment credentials.
+- `AuthorizationContext` defines a short-lived, audience-bound scope with Capabilities, resources, Grant/Approval references and revocation epoch.
+- `RevocationEvent` defines monotonic Platform revocation facts, including unconsumed Execution Dispatch and Artifact Read Grant revocation.
+- `ProjectRevisionProvenance` preserves committed-Git versus dirty-worktree provenance.
+- `WorkflowSnapshot` carries an active, immutable Workflow definition and source provenance.
+- `ExecutionConfigurationSnapshot` binds effective configuration values, provenance, locked-key origin, secret references, Project, optional Work/Workflow identity and Authorization Context.
+- `ExecutionInputSnapshot` carries either prompt content or an exact Artifact version/digest for direct single-Step execution.
+- `ArtifactReadGrant` is a separate Platform-signed, Runtime-audience-bound grant for one immutable Artifact version.
+- `ExecutionDispatch` is one Platform-signed authorization with mutually exclusive Workflow or single-Step plan variants and an optional Work association.
+- `ExecutionResultReport` separates report-stream `sourceStreamId/sourceSequence` from each nested Event's per-Execution `executionSequence`; Platform Project cursors remain a third, independent ordering domain. Evidence preserves `executionSequence` as its public `seq` without renumbering.
+
+The associated fixtures use synthetic key/signature bytes and validate shape only. JSON Schema cannot verify cryptographic signatures, audience binding, time ordering or revocation freshness; Runtime conformance must perform those checks. No trust-key endpoint, machine-identity enrollment challenge/proof envelopes, revocation transport, Artifact transfer transport, Runtime verifier or dispatch-consumption implementation is implemented by these schema additions. The proposed machine-identity proof purposes are `runtime_enrollment`, `host_enrollment`, `runtime_platform_session` and `host_runtime_session`; their wire schemas remain follow-up work. Schema shape does not prove signature verification, audience equality, contiguous sequence application, freshness or fail-closed behavior.
+
+### Implementation readiness boundary
+
+Passing `make contracts-test`, `make contracts-proto` and `make contracts-ts` proves schema/fixture/tooling consistency only; it does not prove that Platform or Runtime implements the authority and failure semantics. Use the Cross-Product Contract Boundary Catalog and Contract Design as the canonical inventory for deferred families; do not add a parallel schema without reconciling the existing family. The catalog also records the Platform/Runtime Delivery Loop ownership and Policy-bound restart-recovery semantics; its reconciliation section distinguishes resolved drift from open contract work. These contracts govern the Amaru ecosystem boundaries in ADR-0077; they do not merge Amaru Light's separate product charter or architecture into this scope.
+
+Before enabling each corresponding cross-product integration, close or explicitly defer the relevant architecture gates Q72–Q82 and add semantic conformance tests for:
+- machine-identity enrollment/session proof, purpose separation, key binding, rotation, revocation and trust freshness;
+- mutual peer authentication and exact Runtime audience binding for Platform↔Runtime and Runtime↔Host transports;
+- Platform Runtime-audience selection before signing (static Organization/Project placement proposed under ADR-0101, Q77) and signed Execution Dispatch one-time consumption;
+- Worker v2 Assignment semantic binding: authenticated Host identity must equal the Assignment audience; repeated Assignment/Project/Dispatch/Execution/Step/attempt/Lease/fencing/Capability fields and snapshot digests must agree; Authorization expiry must not exceed Lease expiry; Project restrictions and attenuated Capability/resource scope must be enforced; new dispatches must not downgrade to v1;
+- report-stream ordering/replay separately from per-Execution Event sequence, with per-Execution gap isolation proposed under ADR-0100 (Q75);
+- Runtime outbox, Platform receipt idempotency, Project cursor assignment and source-to-public Event projection;
+- scoped Artifact transfer and durable capture acknowledgement;
+- immutable Platform-captured Evidence snapshots, field-level redaction, completeness and retry/attempt selection; Evidence reads must not query live Runtime state (Q73);
+- per-`logic`-plugin-instance identity (distinct from the per-Organization plugin-host process and Runtime/Execution Host keys; proposed ADR-0103), desired-state activation, key lifecycle/revocation, bounded host-function calls and Project Event subscription/replay;
+- Delivery Loop WorkPackage opt-in (the current WorkPackage/UpdateWorkPackage contracts still lack this field/write path), command/ack/report idempotency and governance-ledger projection, with Runtime recovery counters and effective attempt/restart ceilings bound to an auditable Platform Policy revision rather than hard-coded schema limits;
+- separately authorized Governance Audit reads, retention and integrity, with an audit cursor independent from Project and Runtime source ordering;
+- immutable UI plugin activation and Experience-mediated, component-scoped Platform API authority across Web/Desktop (Q82).
+
+Engine-specific workflows additionally require Q70 to be closed or explicitly deferred; code-only workflows must pin Git source revisions and declared immutable inputs without assuming authored-asset ownership.
+
+A passing JSON Schema validator cannot establish cryptographic validity, cross-envelope identity equality, contiguous source history, revocation freshness, transaction atomicity or correct redaction. These remain consumer-level acceptance criteria.
 
 ## Not in this package yet
 
@@ -47,11 +89,12 @@ These shapes are decided and have fixtures (an Approval and its decision, a repl
 | Replay of *released* fixtures against the current schema (the additive-only check) | The first contracts release; until then the corpus describes the draft |
 | Consumer behavior with unknown fields, unknown enum values and unknown Worker `oneof` bodies | SDK (WP-M2-02), Platform (M3); a schema validator cannot show it |
 | Generated TypeScript SDK | WP-M2-02 ([#10](https://github.com/rluders/amaru/issues/10)) |
-| The guard wired to a real router (the Platform does not exist) | WP-M2-03 ([#11](https://github.com/rluders/amaru/issues/11)), M3 |
+| The guard wired to a complete composed Platform router | WP-M2-03 ([#11](https://github.com/rluders/amaru/issues/11)), M3; a complete public API is not yet composed |
+
 | Plugin manifest schema | M6 |
-| Identity endpoints | M7 |
+| Identity endpoints and Platform signing-key/trust distribution endpoints | M7 and ADR-0092/0095 security implementation; the logical trust and revocation schemas now exist |
 | Routes for Grants, Policy evaluation, usage roll-ups, Skills, templates, hooks, intake | later features; shapes for Grant, Policy and usage exist, routes do not |
-| Receiver behavior for unknown Worker `oneof` bodies across minor versions; `bytes` vs `Struct` for `inputs_json` | open points of [WORKER_PROTOCOL §8](../../docs/architecture/WORKER_PROTOCOL.md#8-open-points-for-the-m2-contract-work) |
+| Receiver behavior for unknown Worker `oneof` bodies across minor versions; `bytes` vs `Struct` for `inputs_json` | open points of [WORKER_PROTOCOL §8](../../docs/architecture/WORKER_PROTOCOL.md#8-open-points-for-the-runtimehost-contract-reconciliation) |
 
 ## Commands
 
@@ -97,24 +140,24 @@ Docs read for the APIs used: [Ajv](https://ajv.js.org/) (`Ajv2020`, `addSchema`,
 
 ## Fixtures
 
-One corpus, two consumers: `fixtures_test.go` (Go) and `test/fixtures.test.ts` (TypeScript) read the same `fixtures/manifest.json`. Layout: `fixtures/<group>/v1/<Type>/<name>.json`, `group` being `api`, `events`, `provider-protocol` or `worker`. Each manifest entry:
+One corpus, two consumers: `fixtures_test.go` (Go) and `test/fixtures.test.ts` (TypeScript) read the same `fixtures/manifest.json`. Layout: `fixtures/<group>/v1/<Type>/<name>.json`, `group` being `api`, `control`, `events`, `provider-protocol` or `worker`. Each manifest entry:
 
 | Field | Meaning |
 |---|---|
 | `file` | Path under `fixtures/`. The manifest and the directory must list the same files; a file missing from either fails. |
-| `schema` | File under `schemas/` (for example `Approval.json`, `events/Event.json`), or `proto:amaru.worker.v1.Envelope` for Worker fixtures. |
+| `schema` | File under `schemas/` (for example `Approval.json`, `events/Event.json`), or `proto:amaru.worker.v1.Envelope` / `proto:amaru.worker.v2.Envelope` for Worker fixtures. |
 | `kind` / `expect` | `valid` and `forward-compat` expect `valid`; `invalid` expects `invalid`; `malformed` (not one JSON document: truncated, trailing comma, empty, two documents) expects both parsers to refuse it. |
 | `error` | Required for `invalid`: the stable error id `keyword@/instance/path`. Both validators must report it. Composition failures (`allOf`, `if`/`then`, `not`, `oneOf`, `anyOf`) normalize to `condition`; Worker fixtures use `decode@/`. |
 | `note` | Required for `forward-compat`; used where the reason is a decision (ADR-0033, ADR-0044, ADR-0048). |
 | `source` | For imported fixtures, the prototype path (see [PROVENANCE](PROVENANCE.md)). |
 
-Counts at this commit: 315 fixtures (154 valid, 154 invalid, 1 forward-compat, 6 malformed); 208 re-validated from the prototype, 107 new. The new ones cover Approval (states, decision, voiding and replacement, mismatched outcome, bad digest, agent requester without sponsor), `DecideApproval`, Principal (Trigger with and without sponsor), `PolicyRequest`, `PolicyDecision` (allow, `require_approval`, `policy.explicit_deny`, `policy.uncovered`, `needs_grant` rejected as a decision), `Grant`, usage (each number with its source, unknown never zero, cost as a decimal string with currency), Step Execution `timed_out`, `interrupted` and `refused`, the events added in WRK-003 and ADR-0033/0036/0044/0048, `ResyncRequired` and the `Frame`, and the Worker envelope (assignment with Lease and fencing token, renew, revoke, reject, result with usage, result failed on timeout, two bodies set, bad enum, bad number, bad timestamp, truncated JSON).
+Counts at this commit: 464 fixtures (209 valid, 248 invalid, 1 forward-compat, 6 malformed). The corpus covers API v1, Events v1, Provider protocol v1, Worker protocols v1/v2 and Control-plane trust/authorization, Approval and Runtime handoff envelopes. The control-plane fixtures cover PlatformSignature, PlatformSigningKey, PlatformTrustKeySet, RuntimeTrustProjection, RuntimeTrustChange, RuntimeTrustRecord, HostTrustRecord, MachineKeyIdentity, TrustRevocation, AuthorizationContext, RevocationEvent, ProjectRevisionProvenance, SecretReference, ExecutionConfigValue, WorkflowSnapshot, ExecutionInputSnapshot, ExecutionConfigurationSnapshot, ArtifactReadGrant, ExecutionDispatch, ExecutionResultReport, PlatformIngestionReceipt and ArtifactUploadGrant, ApprovalRequest and ApprovalDecisionReference. Signature/key values in signed-envelope fixtures are synthetic shape examples only; JSON Schema does not perform cryptographic verification, audience/expiry checks, cross-envelope digest binding, dispatch/report replay, Artifact transfer or revocation processing.
 
 Checks beyond validation: every area in the list in `TestEveryAreaIsCovered` has at least one valid and one invalid fixture; no file name differs only by case (the corpus must check out on macOS and Windows); a scan rejects secret-like values (private keys, common token prefixes, `password`/`token` assignments) and the prototype names.
 
 `make contracts-ts` runs both suites with `CONTRACTS_OUTCOMES_OUT`, each writing one `fixture<TAB>outcome` line per fixture, and fails on any difference: the parity check. It was shown to catch a broken fixture (changing a valid Approval's `state` to an invalid value fails both suites).
 
-What the corpus does not show: the unknown-field behavior of Worker receivers (open point of [WORKER_PROTOCOL §8](../../docs/architecture/WORKER_PROTOCOL.md#8-open-points-for-the-m2-contract-work), so no fixture settles it); that a Platform produces these payloads; and `format` assertions beyond `date-time` (the only format the schemas use). Ajv runs with strict mode on except `strictRequired` and `strictTypes`, which reject the `if`/`then` and `unevaluatedProperties` idioms used here (valid Draft 2020-12). Worker fixtures are checked against descriptors built by `buf build` from the current sources, not the baseline image.
+What the corpus does not show: cryptographic signature verification, trust bootstrap/key rotation, revocation freshness or authorization enforcement (these require security conformance tests beyond JSON Schema); the unknown-field behavior of Worker receivers (open point of [WORKER_PROTOCOL §8](../../docs/architecture/WORKER_PROTOCOL.md#8-open-points-for-the-runtimehost-contract-reconciliation), so no fixture settles it); that a Platform produces these payloads; and `format` assertions beyond `date-time` (the only format the schemas use). Ajv runs with strict mode on except `strictRequired` and `strictTypes`, which reject the `if`/`then` and `unevaluatedProperties` idioms used here (valid Draft 2020-12). Worker v1 and v2 fixtures are checked against descriptors built by `buf build` from the current sources, not the baseline image; v2 Assignment fixtures also enforce required scope/authorization field presence.
 
 Rules for changes: a fixture file is not edited to make it pass; fix the schema or delete the fixture with a reason in the PR. A new field adds a fixture. Fixtures contain placeholder values only.
 

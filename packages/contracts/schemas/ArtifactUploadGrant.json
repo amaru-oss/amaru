@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/ArtifactUploadGrant.json",
+  "title": "ArtifactUploadGrant",
+  "description": "Platform-signed, short-lived permission for one Runtime to upload one exact output blob for one Execution attempt. It is not a storage URL, Host credential or general Artifact write permission.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "envelopeType",
+    "payload",
+    "signature"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "envelopeType": {
+      "const": "artifact_upload_grant"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "grantId",
+        "uploadId",
+        "issuer",
+        "audience",
+        "organizationId",
+        "instanceId",
+        "projectId",
+        "dispatchId",
+        "executionId",
+        "stepExecutionId",
+        "attemptId",
+        "assignmentId",
+        "expectedDigest",
+        "expectedSize",
+        "mediaType",
+        "issuedAt",
+        "expiresAt",
+        "revocationEpoch"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "grantId": {
+          "$ref": "Ulid.json"
+        },
+        "uploadId": {
+          "$ref": "Ulid.json"
+        },
+        "issuer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^*]+$"
+        },
+        "organizationId": {
+          "$ref": "Ulid.json"
+        },
+        "instanceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "dispatchId": {
+          "$ref": "Ulid.json"
+        },
+        "executionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "stepExecutionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "attemptId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "assignmentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "expectedDigest": {
+          "$ref": "Digest.json"
+        },
+        "expectedSize": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mediaType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "targetArtifactId": {
+          "$ref": "ArtifactId.json"
+        },
+        "issuedAt": {
+          "$ref": "Timestamp.json"
+        },
+        "expiresAt": {
+          "$ref": "Timestamp.json"
+        },
+        "revocationEpoch": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "signature": {
+      "$ref": "PlatformSignature.json"
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "envelopeType": "runtime_trust_projection",
+  "payload": {
+    "projectionId": "01ARZ3NDEKTSV4RRFFQ69G5FB3",
+    "streamId": "01ARZ3NDEKTSV4RRFFQ69G5FAZ",
+    "sequence": 12,
+    "platformInstanceId": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+    "runtimeAudience": "*",
+    "issuedAt": "2026-12-19T10:02:00Z",
+    "expiresAt": "2026-12-19T10:07:00Z",
+    "trustPolicyVersion": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "platformIssuer": {
+      "platformInstanceId": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+      "keyId": "platform-2026-01",
+      "fingerprint": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    },
+    "runtime": {
+      "kind": "runtime",
+      "runtimeId": "01ARZ3NDEKTSV4RRFFQ69G5FAW",
+      "status": "active",
+      "organizationIds": [
+        "01ARZ3NDEKTSV4RRFFQ69G5FAY"
+      ],
+      "keys": [
+        {
+          "keyId": "runtime-key-2026-01",
+          "fingerprint": "sha256:21fe31dfa154a261626bf854046fd2271b7bed4b6abe45aa58877ef47f9721b9",
+          "status": "active",
+          "activatedAt": "2026-12-19T10:00:00Z",
+          "algorithm": "Ed25519",
+          "publicKey": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo"
+        }
+      ],
+      "registrationRevision": 1,
+      "updatedAt": "2026-12-19T10:00:00Z"
+    },
+    "hosts": [
+      {
+        "kind": "host",
+        "hostId": "01ARZ3NDEKTSV4RRFFQ69G5FAX",
+        "organizationId": "01ARZ3NDEKTSV4RRFFQ69G5FAY",
+        "status": "active",
+        "keys": [
+          {
+            "keyId": "host-key-2026-01",
+            "fingerprint": "sha256:39f713d0a644253f04529421b9f51b9b08979d08295959c4f3990ee617f5139f",
+            "status": "active",
+            "activatedAt": "2026-12-19T10:00:00Z",
+            "algorithm": "Ed25519",
+            "publicKey": "PUAXw-hDiVqStwqnTRt-vJyYLM8uxJaMwM1V8Sr0Zgw"
+          }
+        ],
+        "projectAccess": {
+          "mode": "allowlist",
+          "projectIds": [
+            "project-alpha"
+          ]
+        },
+        "labels": {
+          "pool": "linux"
+        },
+        "registrationRevision": 1,
+        "updatedAt": "2026-12-19T10:00:00Z"
+      }
+    ],
+    "revocations": []
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "canonicalization": "RFC8785",
+    "keyId": "platform-2026-01",
+    "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  }
+}

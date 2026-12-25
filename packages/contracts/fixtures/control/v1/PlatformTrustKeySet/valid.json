@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "envelopeType": "platform_trust_key_set",
+  "payload": {
+    "issuer": "platform://deployment/primary",
+    "keySetVersion": 1,
+    "issuedAt": "2026-12-01T00:00:00Z",
+    "expiresAt": "2027-01-01T00:00:00Z",
+    "keys": [
+      {
+        "keyId": "platform-2026-01",
+        "algorithm": "Ed25519",
+        "publicKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "status": "active",
+        "notBefore": "2026-12-01T00:00:00Z",
+        "notAfter": "2027-12-01T00:00:00Z"
+      }
+    ]
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "canonicalization": "RFC8785",
+    "keyId": "platform-2026-01",
+    "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  }
+}

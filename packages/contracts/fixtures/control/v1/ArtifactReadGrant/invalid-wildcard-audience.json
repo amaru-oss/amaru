@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "envelopeType": "artifact_read_grant",
+  "payload": {
+    "grantId": "01ARZ3NDEKTSV4RRFFQ69G5FB4",
+    "issuer": "platform://deployment/primary",
+    "audience": "*",
+    "organizationId": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+    "instanceId": "instance-01",
+    "projectId": "project-01",
+    "artifactId": "Assets/Player.md",
+    "artifactVersion": 2,
+    "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "mediaType": "text/markdown",
+    "size": 1024,
+    "inputSnapshotId": "01ARZ3NDEKTSV4RRFFQ69G5FB3",
+    "issuedAt": "2026-12-18T12:00:00Z",
+    "expiresAt": "2026-12-18T12:05:00Z",
+    "revocationEpoch": 0
+  },
+  "signature": {
+    "algorithm": "Ed25519",
+    "canonicalization": "RFC8785",
+    "keyId": "platform-2026-01",
+    "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  }
+}
