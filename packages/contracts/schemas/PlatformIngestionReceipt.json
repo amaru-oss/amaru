@@ -251,6 +251,14 @@
         },
         "committedAt": {
           "$ref": "Timestamp.json"
+        },
+        "quarantinedEvents": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "report/QuarantinedEvent.json"
+          },
+          "description": "Source Events that were kept back. Every source Event of the report is either here or in `projectEvents`, never in both."
         }
       }
     }

@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "envelopeType": "platform_ingestion_receipt",
+  "payload": {
+    "receiptId": "01ARZ3NDEKTSV4RRFFQ69G5FC4",
+    "issuer": "platform://deployment/primary",
+    "audience": "runtime-01",
+    "runtimeId": "runtime-01",
+    "organizationId": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+    "instanceId": "instance-01",
+    "projectId": "project-01",
+    "reportId": "01ARZ3NDEKTSV4RRFFQ69G5FC1",
+    "reportFingerprint": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "evidenceCapture": {
+      "captureId": "01ARZ3NDEKTSV4RRFFQ69G5FC5",
+      "metadataDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    "usageRecordIds": [],
+    "artifactVersions": [
+      {
+        "uploadId": "01ARZ3NDEKTSV4RRFFQ69G5FC8",
+        "grantId": "01ARZ3NDEKTSV4RRFFQ69G5FC7",
+        "artifactId": "Assets/output.bin",
+        "version": 1,
+        "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "size": 1024,
+        "mediaType": "application/octet-stream",
+        "createdAt": "2026-12-18T12:01:02Z"
+      }
+    ],
+    "projectEvents": [
+      {
+        "sourceEventId": "01ARZ3NDEKTSV4RRFFQ69G5FC3",
+        "projectEventId": "01ARZ3NDEKTSV4RRFFQ69G5FC6",
+        "projectCursor": 45
+      }
+    ],
+    "evidenceCompleteness": [
+      {
+        "kind": "usage",
+        "status": "captured"
+      }
+    ],
+    "committedAt": "2026-12-18T12:01:02Z",
+    "quarantinedEvents": [
+      {
+        "sourceEventId": "01ARZ3NDEKTSV4RRFFQ69G5FE9",
+        "executionSequence": 2,
+        "reason": "unknown_type",
+        "encodedBytes": 512,
+        "data": {
+          "prompt": "x"
+        }
+      }
+    ]
+  }
+}

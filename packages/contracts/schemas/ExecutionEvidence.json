@@ -41,7 +41,7 @@
       "additionalProperties": false,
       "properties": {
         "execution": {
-          "$ref": "Execution.json"
+          "$ref": "EvidenceExecutionSnapshot.json"
         },
         "terminal": {
           "description": "The Execution was in a terminal state at the snapshot. Terminal does not mean complete.",
@@ -58,7 +58,7 @@
           }
         },
         "events": {
-          "description": "Every Execution Event in its per-Execution sequence, contiguous from 1: what happened and when, without payload. A Step's outcome and error are in `execution.steps`.",
+          "description": "Every Execution Event in its per-Execution sequence, contiguous from 1: what happened and when, without payload. A Step's state is in `steps`.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/EvidenceEvent"
@@ -98,6 +98,18 @@
         "stepId": {
           "type": "string",
           "minLength": 1
+        },
+        "state": {
+          "$ref": "StepState.json"
+        },
+        "startedAt": {
+          "$ref": "Timestamp.json"
+        },
+        "endedAt": {
+          "$ref": "Timestamp.json"
+        },
+        "failureCode": {
+          "$ref": "report/FailureCode.json"
         },
         "attemptId": {
           "description": "The Step's current attempt, when it was leased.",

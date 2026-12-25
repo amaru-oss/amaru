@@ -1,0 +1,15 @@
+{
+  "eventId": "01ARZ3NDEKTSV4RRFFQ69G5FE3",
+  "executionSequence": 3,
+  "schemaVersion": 1,
+  "type": "approval.requested",
+  "occurredAt": "2026-12-24T12:00:00Z",
+  "resource": {
+    "type": "approval_request",
+    "id": "id-1"
+  },
+  "data": {
+    "evidenceDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "stepExecutionId": "step-execution-01"
+}

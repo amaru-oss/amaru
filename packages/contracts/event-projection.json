@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "description": "How the Platform turns a Runtime source Event into a public Project Event (ADR-0114). `public` is null when nothing is published. A field that is not listed is not copied. A change of meaning or disclosure needs a new version.",
+  "projections": [
+    {
+      "source": "execution.created",
+      "sourceVersion": 1,
+      "public": [
+        "execution.created"
+      ],
+      "fields": {
+        "state": "queued"
+      }
+    },
+    {
+      "source": "execution.started",
+      "sourceVersion": 1,
+      "public": [
+        "execution.started"
+      ],
+      "fields": {
+        "state": "running"
+      }
+    },
+    {
+      "source": "execution.waiting",
+      "sourceVersion": 1,
+      "public": [
+        "execution.waiting"
+      ],
+      "fields": {
+        "state": "waiting"
+      }
+    },
+    {
+      "source": "execution.recovered",
+      "sourceVersion": 1,
+      "public": null,
+      "reason": "Evidence only"
+    },
+    {
+      "source": "execution.ended",
+      "sourceVersion": 1,
+      "public": [
+        "execution.completed",
+        "execution.failed",
+        "execution.cancelled"
+      ],
+      "fields": {
+        "state": "data.state",
+        "error.code": "data.failureCode",
+        "error.message": "a fixed sentence per failureCode"
+      }
+    },
+    {
+      "source": "step.state_changed",
+      "sourceVersion": 1,
+      "public": [
+        "execution.step"
+      ],
+      "fields": {
+        "stepId": "the snapshot's stepId of stepExecutionId",
+        "state": "data.state",
+        "error.code": "data.failureCode",
+        "error.message": "a fixed sentence per failureCode",
+        "reason": "a fixed sentence per state"
+      }
+    },
+    {
+      "source": "attempt.started",
+      "sourceVersion": 1,
+      "public": null,
+      "reason": "Evidence only"
+    },
+    {
+      "source": "attempt.ended",
+      "sourceVersion": 1,
+      "public": null,
+      "reason": "Evidence only"
+    },
+    {
+      "source": "attempt.result_rejected",
+      "sourceVersion": 1,
+      "public": [
+        "result.rejected_stale"
+      ],
+      "fields": {
+        "stepId": "the snapshot's stepId of stepExecutionId",
+        "tokens": "data"
+      }
+    },
+    {
+      "source": "approval.requested",
+      "sourceVersion": 1,
+      "public": null,
+      "reason": "The Platform publishes approval events from its own record"
+    },
+    {
+      "source": "approval.applied",
+      "sourceVersion": 1,
+      "public": null,
+      "reason": "The Platform publishes approval events from its own record"
+    },
+    {
+      "source": "check.ended",
+      "sourceVersion": 1,
+      "public": null,
+      "reason": "Evidence only"
+    },
+    {
+      "source": "artifact.produced",
+      "sourceVersion": 1,
+      "public": null,
+      "reason": "The Platform publishes artifact.generated when it creates the version"
+    },
+    {
+      "source": "pull_request.changed",
+      "sourceVersion": 1,
+      "public": [
+        "pr.opened",
+        "pr.updated",
+        "pr.closed",
+        "pr.merged"
+      ],
+      "fields": {
+        "number": "data.number",
+        "headSha": "data.headSha"
+      }
+    },
+    {
+      "source": "authority.refused",
+      "sourceVersion": 1,
+      "public": null,
+      "reason": "Evidence and governance audit only"
+    }
+  ]
+}

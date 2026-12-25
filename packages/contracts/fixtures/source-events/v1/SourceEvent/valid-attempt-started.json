@@ -1,0 +1,17 @@
+{
+  "eventId": "01ARZ3NDEKTSV4RRFFQ69G5FE3",
+  "executionSequence": 3,
+  "schemaVersion": 1,
+  "type": "attempt.started",
+  "occurredAt": "2026-12-24T12:00:00Z",
+  "resource": {
+    "type": "attempt",
+    "id": "id-1"
+  },
+  "data": {
+    "attemptNumber": 1,
+    "isolation": "container",
+    "hostKind": "embedded"
+  },
+  "stepExecutionId": "step-execution-01"
+}

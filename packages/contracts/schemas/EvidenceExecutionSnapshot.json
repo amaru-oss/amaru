@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/EvidenceExecutionSnapshot.json",
+  "title": "EvidenceExecutionSnapshot",
+  "description": "The captured Execution in an Evidence response: identity, state and times (ADR-0111). It is not Execution.json, which may hold prompts, inputs and answers. Per-Step facts are in `metadata.steps`.",
+  "type": "object",
+  "required": [
+    "id",
+    "projectId",
+    "state",
+    "createdAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "state": {
+      "$ref": "ExecutionState.json"
+    },
+    "createdAt": {
+      "$ref": "Timestamp.json"
+    },
+    "startedAt": {
+      "$ref": "Timestamp.json"
+    },
+    "endedAt": {
+      "$ref": "Timestamp.json"
+    },
+    "workItemId": {
+      "$ref": "WorkItemId.json"
+    },
+    "workflowId": {
+      "$ref": "WorkflowId.json"
+    },
+    "failureCode": {
+      "$ref": "report/FailureCode.json"
+    }
+  }
+}

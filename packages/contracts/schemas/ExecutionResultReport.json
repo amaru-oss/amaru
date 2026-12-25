@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://amaru.invalid/contracts/v1/schemas/ExecutionResultReport.json",
   "title": "ExecutionResultReport",
-  "description": "Authenticated Runtime-to-Platform report emitted only after Runtime commits the accepted attempt, Execution transition and durable outbox entry. The payload fingerprint is SHA-256 over the JCS-canonicalized payload excluding payloadFingerprint.",
+  "description": "Authenticated Runtime-to-Platform report, written to the outbox in the transaction that commits the accepted attempt and the Execution's new state. `payloadFingerprint` is SHA-256 over the RFC 8785 form of the payload without that field. A receiver also checks what a schema cannot: the fingerprint, contiguous sequences, that the snapshot is of this Execution and that every `stepExecutionId` is in the snapshot.",
   "type": "object",
   "required": [
     "schemaVersion",
@@ -198,7 +198,7 @@
           }
         },
         "executionSnapshot": {
-          "$ref": "Execution.json"
+          "$ref": "report/ExecutionReportSnapshot.json"
         },
         "payloadFingerprint": {
           "$ref": "Digest.json"
@@ -210,7 +210,8 @@
           "type": "array",
           "items": {
             "$ref": "UsageReport.json"
-          }
+          },
+          "maxItems": 1000
         },
         "artifactUploads": {
           "type": "array",
@@ -246,97 +247,34 @@
               "displayName": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 256
+                "maxLength": 256,
+                "pattern": "^[^/\\\\\\x00-\\x1f]+$",
+                "description": "File name only, never a path."
               },
               "role": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 128
+                "maxLength": 64,
+                "pattern": "^[a-z][a-z0-9_-]*$"
               }
             }
-          }
+          },
+          "maxItems": 1000
         },
         "evidenceInputs": {
           "type": "array",
           "items": {
             "$ref": "EvidenceItem.json"
-          }
+          },
+          "maxItems": 1000
         },
         "sourceEvents": {
           "type": "array",
-          "description": "Runtime-produced Event facts for this Execution, ordered by executionSequence. Across reports, executionSequence is contiguous from 1 for the Execution; gaps or conflicting identities are ingestion failures, not values to renumber.",
+          "maxItems": 1000,
           "items": {
-            "type": "object",
-            "required": [
-              "eventId",
-              "executionSequence",
-              "type",
-              "occurredAt",
-              "resource",
-              "data"
-            ],
-            "additionalProperties": false,
-            "properties": {
-              "eventId": {
-                "$ref": "Ulid.json"
-              },
-              "executionSequence": {
-                "type": "integer",
-                "minimum": 1,
-                "description": "Runtime-assigned source sequence for this Event within the enclosing Execution; never a Host-local ordinal or report batch position."
-              },
-              "type": {
-                "type": "string",
-                "minLength": 3,
-                "maxLength": 128,
-                "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
-              },
-              "occurredAt": {
-                "$ref": "Timestamp.json"
-              },
-              "stepExecutionId": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 200
-              },
-              "resource": {
-                "type": "object",
-                "required": [
-                  "type",
-                  "id"
-                ],
-                "additionalProperties": false,
-                "properties": {
-                  "type": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 64,
-                    "pattern": "^[a-z][a-z0-9_]*$"
-                  },
-                  "id": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 200
-                  }
-                }
-              },
-              "correlationId": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 200
-              },
-              "causationId": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 200
-              },
-              "data": {
-                "type": "object",
-                "description": "Redacted, bounded operational facts only. Never include secrets, credentials, raw authorization contexts or unredacted sensitive content.",
-                "maxProperties": 64
-              }
-            }
-          }
+            "$ref": "report/SourceEvent.json"
+          },
+          "description": "Source Events of this Execution in order of `executionSequence`. Within a report and across reports of one Execution the sequence is contiguous from 1. More than 1000 waiting events are split over reports."
         }
       },
       "allOf": [

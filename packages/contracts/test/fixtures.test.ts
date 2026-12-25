@@ -14,6 +14,7 @@ import addFormats from "ajv-formats";
 import type { ErrorObject } from "ajv";
 import { createFileRegistry, fromBinary, fromJson, type DescMessage, type JsonValue } from "@bufbuild/protobuf";
 import { FileDescriptorSetSchema } from "@bufbuild/protobuf/wkt";
+import { reportErrors } from "./report.ts";
 import { requiredFieldErrors, standaloneAuthorityErrors } from "./protocol.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -193,7 +194,10 @@ function run(e: Entry): { outcome: Outcome; ids: Set<string> } {
   }
   const validate = ajv.getSchema(idBase + e.schema);
   assert.ok(validate, `schema ${e.schema} not found`);
-  if (validate(doc)) return { outcome: "valid", ids: new Set() };
+  if (validate(doc)) {
+    const ids = e.schema === "ExecutionResultReport.json" ? reportErrors(doc) : new Set<string>();
+    return { outcome: ids.size > 0 ? "invalid" : "valid", ids };
+  }
   return { outcome: "invalid", ids: new Set((validate.errors ?? []).map(errorId)) };
 }
 

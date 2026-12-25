@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/report/FailureCode.json",
+  "title": "FailureCode",
+  "description": "Why something failed, as a closed set. The text of an error stays in Runtime, because it can hold paths, prompts or secrets.",
+  "enum": [
+    "timed_out",
+    "idle_timed_out",
+    "agent_failed",
+    "check_failed",
+    "process_failed",
+    "output_invalid",
+    "input_rejected",
+    "capability_unavailable",
+    "isolation_unavailable",
+    "lease_lost",
+    "authority_expired",
+    "authority_revoked",
+    "budget_exceeded",
+    "provider_unavailable",
+    "interrupted",
+    "internal"
+  ]
+}

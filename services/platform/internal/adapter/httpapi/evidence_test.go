@@ -36,7 +36,10 @@ func evidencePath(key domain.ProjectKey, id string) string {
 	return executionPath(key, id) + "/evidence"
 }
 
-func TestEvidenceMatchesSharedFixture(t *testing.T) {
+// This service keeps the response it had before ADR-0111. The contract no longer carries the whole
+// Execution, and the Rust Platform implements that shape.
+func TestEvidenceMatchesRecordedResponse(t *testing.T) {
+	const recorded = "testdata/evidence-before-adr-0111.json"
 	_, h := evidenceSetup(t, nil)
 	w := call(h, nil, "GET", evidencePath(projectB, "exec-b"), "", nil)
 	if w.Code != 401 {
@@ -49,11 +52,11 @@ func TestEvidenceMatchesSharedFixture(t *testing.T) {
 		var out bytes.Buffer
 		_ = json.Indent(&out, w.Body.Bytes(), "", "  ")
 		out.WriteByte('\n')
-		if err := os.WriteFile("../../../../../packages/contracts/fixtures/api/v1/ExecutionEvidence/valid-platform-waiting.json", out.Bytes(), 0o644); err != nil {
+		if err := os.WriteFile(recorded, out.Bytes(), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
-	sameFixture(t, w.Body.Bytes(), "ExecutionEvidence/valid-platform-waiting.json")
+	sameJSON(t, w.Body.Bytes(), recorded)
 }
 
 func TestEvidenceForeignMissingAndMalformedAreIdentical(t *testing.T) {
