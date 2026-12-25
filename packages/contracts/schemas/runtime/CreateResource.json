@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/CreateResource.json",
+  "title": "CreateResource",
+  "type": "object",
+  "required": [
+    "idempotencyKey",
+    "kind",
+    "name",
+    "content"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "idempotencyKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Caller-chosen. The same key and request returns the first outcome; the same key with another request is a conflict."
+    },
+    "kind": {
+      "enum": [
+        "skill",
+        "instructions",
+        "playbook",
+        "knowledge"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "content": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 65536
+    },
+    "description": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 2000
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    }
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/Intervention.json",
+  "title": "Intervention",
+  "description": "Something a workflow asks a person. An approval here is a local operator decision, never a Platform Approval.",
+  "type": "object",
+  "required": [
+    "interventionId",
+    "ticketId",
+    "executionId",
+    "stepId",
+    "kind",
+    "status",
+    "createdAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "interventionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "ticketId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "executionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "stepId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "kind": {
+      "enum": [
+        "approval",
+        "input",
+        "question",
+        "unblock"
+      ]
+    },
+    "status": {
+      "enum": [
+        "open",
+        "answered",
+        "cancelled"
+      ]
+    },
+    "createdAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 20000
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "type"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "type": {
+            "enum": [
+              "text",
+              "number",
+              "boolean",
+              "choice"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 2000
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "minItems": 1,
+            "maxItems": 50,
+            "uniqueItems": true
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "choice"
+                }
+              },
+              "required": [
+                "type"
+              ]
+            },
+            "then": {
+              "required": [
+                "options"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "options"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "maxItems": 50
+    },
+    "answeredAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "answeredBy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    }
+  }
+}

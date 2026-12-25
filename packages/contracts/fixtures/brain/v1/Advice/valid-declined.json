@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "requestId": "01ARZ3NDEKTSV4RRFFQ69G5FD0",
+  "adviceId": "01ARZ3NDEKTSV4RRFFQ69G5FD1",
+  "issuedAt": "2026-12-24T12:00:00Z",
+  "expiresAt": "2026-12-24T12:05:00Z",
+  "provenance": {
+    "producer": "model",
+    "name": "effort-classifier",
+    "version": "3",
+    "contextItemIds": [
+      "issue"
+    ]
+  },
+  "outcome": "declined",
+  "declined": {
+    "reason": "low_confidence"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/UpdateTicket.json",
+  "title": "UpdateTicket",
+  "type": "object",
+  "required": [
+    "expectedRevision"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "expectedRevision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The revision the caller read. A newer stored revision is a conflict."
+    },
+    "profileId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "effort": {
+      "enum": [
+        "lite",
+        "balanced",
+        "max"
+      ]
+    },
+    "adoption": {
+      "enum": [
+        "babysit",
+        "takeover"
+      ]
+    }
+  },
+  "minProperties": 2
+}

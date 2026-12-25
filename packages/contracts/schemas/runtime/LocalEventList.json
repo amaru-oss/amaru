@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/LocalEventList.json",
+  "title": "LocalEventList",
+  "type": "object",
+  "required": [
+    "items",
+    "nextCursor",
+    "resync"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "LocalEvent.json"
+      }
+    },
+    "nextCursor": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "resync": {
+      "type": "boolean",
+      "description": "The requested cursor is no longer kept. Read the current state, then continue from `nextCursor`."
+    }
+  }
+}

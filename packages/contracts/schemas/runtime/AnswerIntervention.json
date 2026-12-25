@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/AnswerIntervention.json",
+  "title": "AnswerIntervention",
+  "type": "object",
+  "required": [
+    "idempotencyKey"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "idempotencyKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Caller-chosen. The same key and request returns the first outcome; the same key with another request is a conflict."
+    },
+    "decision": {
+      "enum": [
+        "approve",
+        "reject"
+      ]
+    },
+    "answers": {
+      "type": "object",
+      "maxProperties": 50,
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean"
+        ]
+      }
+    },
+    "comment": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8000
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "decision"
+      ]
+    },
+    {
+      "required": [
+        "answers"
+      ]
+    },
+    {
+      "required": [
+        "comment"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/Info.json",
+  "title": "Info",
+  "type": "object",
+  "required": [
+    "runtimeVersion",
+    "build",
+    "mode",
+    "apiVersion",
+    "maxParallel",
+    "setupNeeded",
+    "containerEngine"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "runtimeVersion": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "build": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "mode": {
+      "enum": [
+        "standalone",
+        "managed"
+      ]
+    },
+    "apiVersion": {
+      "const": "v1"
+    },
+    "maxParallel": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "setupNeeded": {
+      "type": "boolean"
+    },
+    "containerEngine": {
+      "type": "object",
+      "required": [
+        "state"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "ready",
+            "missing",
+            "unsupported"
+          ]
+        },
+        "engine": {
+          "enum": [
+            "podman",
+            "docker"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        }
+      }
+    },
+    "platform": {
+      "type": "object",
+      "required": [
+        "platformInstanceId",
+        "connection"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "platformInstanceId": {
+          "$ref": "../Ulid.json"
+        },
+        "connection": {
+          "enum": [
+            "connected",
+            "reconnecting",
+            "suspended",
+            "revoked"
+          ]
+        },
+        "trustExpiresAt": {
+          "$ref": "../Timestamp.json"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "managed"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "required": [
+          "platform"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "platform"
+          ]
+        }
+      }
+    }
+  ]
+}

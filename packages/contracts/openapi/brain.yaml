@@ -1,0 +1,70 @@
+openapi: 3.1.0
+info:
+  title: Amaru Brain API
+  version: 0.1.0
+  description: 'Advice for other Amaru products. Brain cannot start, approve or change work, and no operation here does.
+    It takes no provider name: which provider answers is Brain''s own configuration. Status: DRAFT, nothing serves it yet.'
+servers:
+  - url: http://127.0.0.1:{port}/v1
+    variables:
+      port:
+        default: '8090'
+        description: Configured by the operator.
+x-stability: experimental
+x-audience: operator
+security:
+  - serviceToken: []
+paths:
+  /health:
+    get:
+      operationId: getBrainHealth
+      summary: Liveness.
+      x-milestone: B1
+      x-audience: anyone
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/brain/Health.json
+        default:
+          $ref: '#/components/responses/Error'
+  /advice:
+    post:
+      operationId: requestAdvice
+      summary: Ask for one recommendation.
+      x-milestone: B1
+      x-audience: service
+      description: Synchronous, bounded by `deadline`. `requestId` makes a retry return the same advice while it is valid.
+        A `declined` outcome is a normal answer with status 200.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/brain/AdviceRequest.json
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/brain/Advice.json
+        default:
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    serviceToken:
+      type: http
+      scheme: bearer
+      description: Short-lived credential of the calling service. It gives access to Brain only.
+  parameters: {}
+  responses:
+    Error:
+      description: 'Error. Callers treat every error, timeout and invalid body alike: they use their fallback.'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/Error.json

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/Setup.json",
+  "title": "Setup",
+  "type": "object",
+  "required": [
+    "needed",
+    "problems"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "needed": {
+      "type": "boolean"
+    },
+    "problems": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 0,
+        "maxLength": 2000
+      }
+    },
+    "completedAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "outcome": {
+      "enum": [
+        "finished",
+        "skipped",
+        "existing"
+      ]
+    }
+  }
+}

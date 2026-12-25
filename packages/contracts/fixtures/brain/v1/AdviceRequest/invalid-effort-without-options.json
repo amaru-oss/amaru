@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "requestId": "01ARZ3NDEKTSV4RRFFQ69G5FD0",
+  "kind": "effort",
+  "caller": {
+    "product": "runtime",
+    "instanceId": "runtime-01"
+  },
+  "deadline": "2026-12-24T12:00:00Z",
+  "context": [
+    {
+      "itemId": "issue",
+      "class": "work_text",
+      "trust": "untrusted",
+      "text": "The login page fails after an upgrade.",
+      "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ],
+  "options": []
+}

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/Operation.json",
+  "title": "Operation",
+  "description": "A long-running local action, read until it ends.",
+  "type": "object",
+  "required": [
+    "operationId",
+    "kind",
+    "state",
+    "startedAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "operationId": {
+      "$ref": "../Ulid.json"
+    },
+    "kind": {
+      "enum": [
+        "driver_install",
+        "driver_uninstall",
+        "account_sign_in",
+        "account_sign_out",
+        "workspace_cleanup"
+      ]
+    },
+    "state": {
+      "enum": [
+        "running",
+        "succeeded",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "startedAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "endedAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "output": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 65536,
+      "description": "Redacted terminal output, last part only."
+    },
+    "error": {
+      "$ref": "../ExecutionError.json"
+    },
+    "awaitingInput": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "running"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "endedAt"
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "endedAt"
+        ]
+      }
+    }
+  ]
+}

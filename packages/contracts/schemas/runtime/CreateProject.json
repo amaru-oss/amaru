@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/CreateProject.json",
+  "title": "CreateProject",
+  "type": "object",
+  "required": [
+    "idempotencyKey",
+    "repository",
+    "settings"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "idempotencyKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Caller-chosen. The same key and request returns the first outcome; the same key with another request is a conflict."
+    },
+    "repository": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+    },
+    "settings": {
+      "$ref": "ProjectSettings.json"
+    }
+  }
+}

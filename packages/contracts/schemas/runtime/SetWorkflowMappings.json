@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/SetWorkflowMappings.json",
+  "title": "SetWorkflowMappings",
+  "type": "object",
+  "required": [
+    "expectedRevision",
+    "items"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "expectedRevision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The revision the caller read. A newer stored revision is a conflict."
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "workflowId"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "workflowId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        }
+      },
+      "maxItems": 100
+    }
+  }
+}

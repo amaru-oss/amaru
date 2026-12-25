@@ -1,0 +1,9 @@
+{
+  "seq": 1,
+  "at": "2026-12-24T12:00:00Z",
+  "type": "STATE_CHANGED",
+  "ticketId": "ticket-1",
+  "detail": {
+    "state": "checking"
+  }
+}

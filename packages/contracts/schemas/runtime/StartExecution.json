@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/StartExecution.json",
+  "title": "StartExecution",
+  "description": "Start a workflow on a ticket. Runtime takes an immutable snapshot of the workflow, inputs and configuration.",
+  "type": "object",
+  "required": [
+    "idempotencyKey",
+    "ticketId",
+    "workflowId"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "idempotencyKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Caller-chosen. The same key and request returns the first outcome; the same key with another request is a conflict."
+    },
+    "ticketId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "workflowId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "workflowVersion": {
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}

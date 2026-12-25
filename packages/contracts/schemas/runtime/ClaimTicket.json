@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/ClaimTicket.json",
+  "title": "ClaimTicket",
+  "type": "object",
+  "required": [
+    "idempotencyKey",
+    "projectId",
+    "reference"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "idempotencyKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Caller-chosen. The same key and request returns the first outcome; the same key with another request is a conflict."
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "reference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "goal": {
+      "enum": [
+        "implement",
+        "analyze"
+      ]
+    },
+    "adoption": {
+      "enum": [
+        "babysit",
+        "takeover"
+      ]
+    },
+    "profileId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "effort": {
+      "enum": [
+        "lite",
+        "balanced",
+        "max"
+      ]
+    },
+    "plan": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "not": {
+        "properties": {
+          "goal": {
+            "const": "analyze"
+          }
+        },
+        "required": [
+          "goal",
+          "adoption"
+        ]
+      }
+    }
+  ]
+}

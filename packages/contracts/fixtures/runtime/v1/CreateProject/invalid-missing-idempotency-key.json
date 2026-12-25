@@ -1,0 +1,18 @@
+{
+  "repository": "acme/app",
+  "settings": {
+    "tracker": {
+      "kind": "jira",
+      "url": "https://acme.atlassian.net",
+      "projectKey": "APP",
+      "credentialRef": "JIRA_TOKEN"
+    },
+    "checks": [
+      {
+        "name": "test",
+        "run": "make test",
+        "timeout": "20m"
+      }
+    ]
+  }
+}

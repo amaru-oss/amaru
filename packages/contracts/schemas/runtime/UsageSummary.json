@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/UsageSummary.json",
+  "title": "UsageSummary",
+  "type": "object",
+  "required": [
+    "total",
+    "groups"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "total": {
+      "type": "object",
+      "required": [
+        "turns",
+        "unknownCostTurns"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "turns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unknownCostTurns": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Turns whose cost is unknown. They are not counted as zero."
+        },
+        "inputTokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "outputTokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cacheTokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cost": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "currency",
+              "amount"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "currency": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 3,
+                "pattern": "^[A-Z]{3}$"
+              },
+              "amount": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "^[0-9]+(\\.[0-9]+)?$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "by",
+          "key",
+          "usage"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "by": {
+            "enum": [
+              "project",
+              "profile",
+              "model",
+              "driver",
+              "ticket"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "usage": {
+            "type": "object",
+            "required": [
+              "turns",
+              "unknownCostTurns"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "turns": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unknownCostTurns": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Turns whose cost is unknown. They are not counted as zero."
+              },
+              "inputTokens": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "outputTokens": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "cacheTokens": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "cost": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "currency",
+                    "amount"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "currency": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 3,
+                      "pattern": "^[A-Z]{3}$"
+                    },
+                    "amount": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40,
+                      "pattern": "^[0-9]+(\\.[0-9]+)?$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

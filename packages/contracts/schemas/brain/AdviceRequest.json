@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/brain/AdviceRequest.json",
+  "title": "AdviceRequest",
+  "description": "A bounded question to Brain. The caller has already redacted the context. It carries no credential, authority, grant or identifier that Brain could act on.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "requestId",
+    "kind",
+    "caller",
+    "deadline",
+    "context",
+    "options"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "requestId": {
+      "$ref": "../Ulid.json"
+    },
+    "kind": {
+      "enum": [
+        "effort",
+        "role",
+        "context_relevance",
+        "result_completeness",
+        "plan"
+      ]
+    },
+    "caller": {
+      "type": "object",
+      "required": [
+        "product",
+        "instanceId"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "product": {
+          "enum": [
+            "runtime",
+            "platform",
+            "experience"
+          ]
+        },
+        "instanceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "deadline": {
+      "$ref": "../Timestamp.json"
+    },
+    "context": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "itemId",
+          "class",
+          "trust",
+          "text",
+          "digest"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "class": {
+            "enum": [
+              "work_text",
+              "agent_result",
+              "metadata",
+              "document"
+            ]
+          },
+          "trust": {
+            "enum": [
+              "operator",
+              "untrusted"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32768
+          },
+          "digest": {
+            "$ref": "../Digest.json"
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 64
+    },
+    "options": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "optionId"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "optionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "itemIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 64,
+            "uniqueItems": true
+          }
+        }
+      },
+      "maxItems": 64,
+      "description": "The closed set the caller already allows. Brain may only choose from it."
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "projectRef"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "projectRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Opaque to Brain. Used for grouping only."
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "effort",
+              "role",
+              "context_relevance"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "options"
+        ],
+        "properties": {
+          "options": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}

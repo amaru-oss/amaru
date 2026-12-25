@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/UpdateResource.json",
+  "title": "UpdateResource",
+  "description": "New content makes a new version. Earlier versions stay readable.",
+  "type": "object",
+  "required": [
+    "expectedRevision",
+    "content"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "expectedRevision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The revision the caller read. A newer stored revision is a conflict."
+    },
+    "content": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 65536
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "description": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 2000
+    },
+    "note": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 2000
+    }
+  }
+}

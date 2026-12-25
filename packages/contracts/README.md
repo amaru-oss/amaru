@@ -11,6 +11,8 @@ License: Apache-2.0 for contract packages is decided in [ADR-0026](../../docs/ar
 | Path | Content |
 |---|---|
 | `openapi/openapi.yaml` | OpenAPI 3.1, routes under `/v1` (29 paths, 44 operations). Shapes are `$ref`s into `schemas/`. |
+| `openapi/runtime.yaml` | Draft Runtime operator API, 102 operations. Shapes in `schemas/runtime/`. Nothing serves it yet. |
+| `openapi/brain.yaml` | Draft Brain advisory API: health and one advice operation. Shapes in `schemas/brain/`. Nothing serves it yet. The Environment Host has no HTTP API. |
 | `schemas/*.json` | JSON Schema 2020-12, one file per type: resources, requests, Approval, Policy, Grant, Principal, usage, signed Platform trust/authorization envelopes, unified Execution Dispatch, immutable input/Workflow/configuration snapshots and revocation facts. |
 | `schemas/events/*.json` | Event stream frames (`Hello`, `ResyncRequired`, `Event` and each event type). |
 | `schemas/provider/*.json` | External Provider protocol `amaru.provider/v1` (stdio, one JSON object per line). |

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/LocalEvent.json",
+  "title": "LocalEvent",
+  "description": "One operational event for the local operator. It never leaves this Runtime: what the Platform receives is the closed set of source events.",
+  "type": "object",
+  "required": [
+    "seq",
+    "at",
+    "type"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "at": {
+      "$ref": "../Timestamp.json"
+    },
+    "type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$"
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "ticketId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "executionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "stepId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 2000
+    },
+    "detail": {
+      "type": "object",
+      "maxProperties": 64
+    }
+  }
+}

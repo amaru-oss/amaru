@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/StepAttempt.json",
+  "title": "StepAttempt",
+  "description": "One attempt of one Step. `isolation` is what was applied, not what was asked for.",
+  "type": "object",
+  "required": [
+    "attemptId",
+    "executionId",
+    "stepId",
+    "visit",
+    "attempt",
+    "state"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "attemptId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "executionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "stepId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "visit": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "state": {
+      "$ref": "../StepState.json"
+    },
+    "startedAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "endedAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "hostId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "profileId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "isolation": {
+      "enum": [
+        "container",
+        "native"
+      ]
+    },
+    "outcome": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "completed",
+            "needs_input",
+            "blocked",
+            "failed",
+            "handover",
+            "cancelled"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 20000
+        },
+        "outputs": {
+          "type": "object",
+          "maxProperties": 50
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "maxItems": 1000
+        },
+        "questions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "text",
+              "essential"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "essential": {
+                "type": "boolean"
+              }
+            }
+          },
+          "maxItems": 20
+        }
+      }
+    },
+    "error": {
+      "$ref": "../ExecutionError.json"
+    },
+    "usage": {
+      "type": "array",
+      "items": {
+        "$ref": "../UsageReport.json"
+      }
+    }
+  }
+}

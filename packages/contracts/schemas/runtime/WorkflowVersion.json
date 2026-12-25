@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/WorkflowVersion.json",
+  "title": "WorkflowVersion",
+  "type": "object",
+  "required": [
+    "workflowId",
+    "version",
+    "state",
+    "graph",
+    "issues"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "workflowId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "state": {
+      "enum": [
+        "draft",
+        "published"
+      ]
+    },
+    "graph": {
+      "$ref": "../WorkflowGraph.json"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 2000
+          },
+          "nodeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "edgeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        }
+      }
+    },
+    "note": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 2000
+    },
+    "publishedAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "digest": {
+      "$ref": "../Digest.json"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "published"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "required": [
+          "publishedAt",
+          "digest"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "publishedAt"
+          ]
+        }
+      }
+    }
+  ]
+}
