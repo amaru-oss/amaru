@@ -22,7 +22,7 @@ type ProviderChoice struct {
 	Limits     AgentLimits
 }
 
-// ProviderResolver chooses the agent Provider of a Step when it is submitted (ADR-0082 decision
+// ProviderResolver chooses the agent Provider of a Step when it is submitted (ADR-0126 decision
 // 2). The Coordinator records the choice on the Step's Agent snapshot. Preference and fallback
 // rules beyond the first available preferred Provider are FEAT-AGT-002 (#112).
 type ProviderResolver interface {

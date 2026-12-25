@@ -48,12 +48,12 @@ func request() ports.AgentRequest {
 	return ports.AgentRequest{Instructions: "Be brief. INSTRUCTION-TEXT", Prompt: "-secret prompt", Worktree: "/wt", ScratchDir: "/scratch"}
 }
 
-// provider is the adapter with the ADR-0081 refusal lifted, to test what it would run.
+// provider is the adapter with the ADR-0125 refusal lifted, to test what it would run.
 func provider(runner *fakes.ProcessRunner) *codex.Provider {
 	return codex.New(fakes.Resolver{"codex": "/bin/codex"}, runner, domain.DefaultRedactor()).WithVerifiedCommandSandbox()
 }
 
-// ADR-0081: by default every Codex Step is refused before start, whatever it asks for.
+// ADR-0125: by default every Codex Step is refused before start, whatever it asks for.
 func TestRefusedByDefault(t *testing.T) {
 	for _, write := range []bool{false, true} {
 		req := request()

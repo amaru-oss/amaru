@@ -1,10 +1,10 @@
 // Package cliagent runs a headless agent CLI that prints one JSON event per line and maps it to a
 // ports.AgentRun. Vendor packages own their flags and event shapes and pass a Parser; this package
 // owns the process lifecycle, cancellation, failure classification, stderr redaction and the
-// completion of usage reports (ADR-0079 item 4, shared with ADR-0078 and ADR-0080).
+// completion of usage reports (ADR-0123 item 4, shared with ADR-0122 and ADR-0124).
 //
 // Adapted from the earlier internal implementation's provider/cliagent at commit c8a2f6e
-// (ADR-0079); see PROVENANCE.md.
+// (ADR-0123); see PROVENANCE.md.
 package cliagent
 
 import (
@@ -95,7 +95,7 @@ func Check(req ports.AgentRequest) error {
 
 func absClean(p string) bool { return p != "" && filepath.IsAbs(p) && filepath.Clean(p) == p }
 
-// Confinement is the write confinement of a run (ADR-0057, ADR-0081): the scratch directory
+// Confinement is the write confinement of a run (ADR-0057, ADR-0125): the scratch directory
 // always, and the Worktree too for a write run. No CLI home is ever a root.
 func Confinement(req ports.AgentRequest) *ports.Confinement {
 	if req.WorktreeWrite {

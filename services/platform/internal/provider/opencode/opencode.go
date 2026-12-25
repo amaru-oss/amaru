@@ -1,8 +1,8 @@
 // Package opencode adapts the headless OpenCode CLI (`opencode run --format json`) to
-// ports.AgentProvider (FEAT-CAP-002, ADR-0080). It is the only place that knows OpenCode's flags
+// ports.AgentProvider (FEAT-CAP-002, ADR-0124). It is the only place that knows OpenCode's flags
 // and event format.
 //
-// Every restriction is enforced by the Worker or refused (ADR-0080 item 4): a write Step is
+// Every restriction is enforced by the Worker or refused (ADR-0124 item 4): a write Step is
 // confined to the Worktree and a read-only Step to the per-attempt scratch directory by the
 // Worker's OS layer; worktree commands and MCP servers are refused before start. It never passes
 // --auto or another approval bypass. Instructions and task go on stdin; only a validated --model
@@ -14,7 +14,7 @@
 // and cost; the run's usage is their sum, reported once a step reported it (field names from the
 // recorded run of 2026-12-01). OpenCode reports cost in US dollars. Wall duration stays unknown.
 //
-// State and tools (ADR-0081, see Env): OpenCode's data, state and cache directories are redirected
+// State and tools (ADR-0125, see Env): OpenCode's data, state and cache directories are redirected
 // into the attempt's scratch directory, so nothing an agent writes there reaches a later run; the
 // user's configuration stays read-only, repository configuration is not loaded, and an inline
 // configuration denies the shell and the network tools.
@@ -24,7 +24,7 @@
 // Recorded runs (2026-12-01, opencode 1.18.32, docs/validation/m3/2026-12-01-linux-cap-002-real-cli.md).
 //
 // Adapted from the earlier internal implementation's provider/opencode at commit c8a2f6e
-// (ADR-0080); see PROVENANCE.md.
+// (ADR-0124); see PROVENANCE.md.
 package opencode
 
 import (
@@ -94,7 +94,7 @@ func (p *Provider) Start(ctx context.Context, req ports.AgentRequest, sink ports
 	return cliagent.Start(ctx, p.run, spec, sink, cliagent.Spec{Name: Name, Model: req.Model, Parse: newParser(), Redactor: p.red})
 }
 
-// Env is the environment of a run (ADR-0081):
+// Env is the environment of a run (ADR-0125):
 //   - data, state and cache directories in the scratch directory;
 //   - an inline configuration that denies the shell, web fetch and search, and paths outside
 //     the working directory (and edits in a read-only Step), so the agent has no network-capable

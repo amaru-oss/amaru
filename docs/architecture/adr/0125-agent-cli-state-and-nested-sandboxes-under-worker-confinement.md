@@ -5,10 +5,10 @@ date: 2026-12-01
 deciders: Claude Code under the product owner's explicit delegation
 ---
 
-# 0081. Agent CLI state lives in the attempt's scratch directory, and a CLI whose own sandbox cannot nest in Worker confinement is refused
+# 0125. Agent CLI state lives in the attempt's scratch directory, and a CLI whose own sandbox cannot nest in Worker confinement is refused
 
 ## Context
-- **Accepted decisions.** [ADR-0057](0057-confine-agent-writes-to-the-worktree-with-landlock-in-a-launch-helper.md) confines every agent process tree with Landlock to its writable roots: the Worktree, plus roots the Provider declares, which are "a Policy matter, not a default". [ADR-0078](0078-adapt-the-prototype-claude-agent-provider-into-the-worker-providers.md), [ADR-0079](0079-adapt-the-prototype-codex-agent-provider-into-the-worker-providers.md) and [ADR-0080](0080-adapt-the-prototype-opencode-agent-provider-into-the-worker-providers.md) adapted the three agent CLIs on top of it. ADR-0079 forbids `--sandbox danger-full-access` and any wider Codex sandbox.
+- **Accepted decisions.** [ADR-0057](0057-confine-agent-writes-to-the-worktree-with-landlock-in-a-launch-helper.md) confines every agent process tree with Landlock to its writable roots: the Worktree, plus roots the Provider declares, which are "a Policy matter, not a default". [ADR-0122](0122-adapt-the-prototype-claude-agent-provider-into-the-worker-providers.md), [ADR-0123](0123-adapt-the-prototype-codex-agent-provider-into-the-worker-providers.md) and [ADR-0124](0124-adapt-the-prototype-opencode-agent-provider-into-the-worker-providers.md) adapted the three agent CLIs on top of it. ADR-0123 forbids `--sandbox danger-full-access` and any wider Codex sandbox.
 - **The recorded real run** ([2026-12-01 record](../../validation/m3/2026-12-01-linux-cap-002-real-cli.md); Fedora 43, kernel 7.3.6, Landlock ABI 11) found:
   1. **Claude 2.1.333** works with only the Worktree or the scratch directory writable.
   2. **Codex 0.172.0** needs its whole home `~/.codex` writable. Narrower subdirectories fail.
@@ -33,7 +33,7 @@ deciders: Claude Code under the product owner's explicit delegation
 2. **OpenCode** gets `XDG_DATA_HOME`, `XDG_STATE_HOME` and `XDG_CACHE_HOME` under the scratch directory.
    - Its configuration (`XDG_CONFIG_HOME`) stays the user's and is read-only.
    - An inline configuration (`OPENCODE_CONFIG_CONTENT`) denies `bash`, `webfetch`, `websearch` and `external_directory`, and `edit` in a read-only Step. Without this, OpenCode's shell, which has network access, was available to read-only Steps: the recorded run showed a read-only Step calling `bash`. That is the same egress item 4 rejects for Codex.
-   - Repository configuration is not loaded (`OPENCODE_DISABLE_PROJECT_CONFIG`), for the reason of ADR-0078 item 8.
+   - Repository configuration is not loaded (`OPENCODE_DISABLE_PROJECT_CONFIG`), for the reason of ADR-0122 item 8.
    - Session sharing (an upload) and self-update are disabled.
    - A permission OpenCode rejects is reported as a `denial` output item.
    - Credentials stored in the data directory are therefore not available. A model that needs none works (`opencode/*-free`). A credentialed model waits for #163 and fails with OpenCode's own error until then.

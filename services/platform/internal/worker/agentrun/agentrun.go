@@ -1,12 +1,12 @@
-// Package agentrun runs agent.run attempts on the embedded Worker (ADR-0082 decision 5). For each
+// Package agentrun runs agent.run attempts on the embedded Worker (ADR-0126 decision 5). For each
 // Assignment it prepares the Step's Worktree, creates a scratch directory for the attempt and
-// removes it when the attempt ends (ADR-0081), and starts the Provider the Platform chose with
+// removes it when the attempt ends (ADR-0125), and starts the Provider the Platform chose with
 // the AgentTask the Assignment carries. The Worktree stays when the attempt ends: consecutive
 // agent Steps of one Work Item share it.
 //
 // Not implemented: the agent's output is passed to the configured sink only (none by default);
 // it is not reported to the Platform, and neither is the Confinement the Provider applied,
-// because no Result field or event carries them yet (ADR-0082 decisions 5.5 and 5.6). A Provider
+// because no Result field or event carries them yet (ADR-0126 decisions 5.5 and 5.6). A Provider
 // refusal is reported as failed with the refusal reason as error code until #190 adds the
 // refused outcome.
 package agentrun

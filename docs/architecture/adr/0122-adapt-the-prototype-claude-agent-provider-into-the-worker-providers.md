@@ -5,7 +5,7 @@ date: 2026-12-01
 deciders: Ricardo Lüders
 ---
 
-# 0078. Adapt the prototype Claude agent provider into the Worker providers, with Worker-enforced confinement and usage parsing
+# 0122. Adapt the prototype Claude agent provider into the Worker providers, with Worker-enforced confinement and usage parsing
 
 ## Context
 - [ADR-0007](0007-reuse-of-earlier-internal-code-is-a-separate-activity.md) bars moving code from the earlier internal implementation until a human approves a migration ADR for that component. This is the draft migration ADR for the `provider/claude` package of its Runtime (`runtime/internal/provider/claude`; `MADR-provider-claude`, issue #80, sub-issue of WP-M3-05 / #17). The features that move this code are CAP-002 (#127), AGT-003 (#113), POL-005 (#189) and POL-006 (#190); each is gated on this ADR ([delivery §8](../../engineering/delivery.md#8-human-approval-gates)).

@@ -1,5 +1,5 @@
-// Package realcli_test is the recorded real-run harness of the agent Providers (ADR-0078,
-// ADR-0079, ADR-0080 item 7). It starts the real claude, codex and opencode CLIs through the
+// Package realcli_test is the recorded real-run harness of the agent Providers (ADR-0122,
+// ADR-0123, ADR-0124 item 7). It starts the real claude, codex and opencode CLIs through the
 // Worker OS layer with Landlock write confinement, so it uses the operator's agent subscriptions
 // and does nothing in `make check` (it skips unless AMARU_REAL_CLI names Providers). Run it explicitly:
 //
@@ -91,7 +91,7 @@ func TestRealProviders(t *testing.T) {
 	}
 	runner := osproc.Runner{Self: self}
 	red := domain.DefaultRedactor()
-	// Codex is refused before start (ADR-0081); the run records that refusal.
+	// Codex is refused before start (ADR-0125); the run records that refusal.
 	providers := map[string]ports.AgentProvider{
 		"claude":   claude.New(osproc.Resolver{}, runner, red),
 		"codex":    codex.New(osproc.Resolver{}, runner, red),

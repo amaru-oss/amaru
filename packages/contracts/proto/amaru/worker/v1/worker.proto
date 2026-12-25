@@ -113,7 +113,7 @@ message Assignment {
   // Set when the Step already has a remote job recorded (FEAT-CAP-004): the Worker
   // re-attaches to it and must not submit the work again.
   RemoteJob remote_job = 12;
-  // Set only for the agent.run Capability (ADR-0082 decision 3): the Agent
+  // Set only for the agent.run Capability (ADR-0126 decision 3): the Agent
   // snapshot and stored context of the Step, copied when the Lease is granted.
   AgentTask agent_task = 13;
 }

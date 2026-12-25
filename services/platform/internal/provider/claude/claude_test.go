@@ -34,7 +34,7 @@ func (r *rec) all() string {
 }
 
 // Stream shapes as the prototype captured them from claude 2.1.287; the usage fields of the
-// result line are not from a recorded run (ADR-0078 item 7).
+// result line are not from a recorded run (ADR-0122 item 7).
 const okStream = `{"type":"system","subtype":"hook_started","hook_id":"x"}
 {"type":"system","subtype":"init","model":"claude-sonnet-5-5","permissionMode":"default"}
 not json at all
@@ -112,7 +112,7 @@ func TestArgvCarriesNoPromptAndNoBypass(t *testing.T) {
 	}
 }
 
-// (c) a write Step is confined to the Worktree and the scratch directory (ADR-0081); acceptEdits
+// (c) a write Step is confined to the Worktree and the scratch directory (ADR-0125); acceptEdits
 // allows only the file tools.
 func TestWriteRunIsConfinedToTheWorktree(t *testing.T) {
 	req := request()

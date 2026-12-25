@@ -1,11 +1,11 @@
 # Linux: recorded real runs of the agent Providers (2026-12-01)
 
-Refs #127, #17. The recorded real run that [ADR-0078](../../architecture/adr/0078-adapt-the-prototype-claude-agent-provider-into-the-worker-providers.md), [ADR-0079](../../architecture/adr/0079-adapt-the-prototype-codex-agent-provider-into-the-worker-providers.md) and [ADR-0080](../../architecture/adr/0080-adapt-the-prototype-opencode-agent-provider-into-the-worker-providers.md) item 7 require. The product owner authorized using the host's agent subscriptions on 2026-12-01 ("You can do it all").
+Refs #127, #17. The recorded real run that [ADR-0122](../../architecture/adr/0122-adapt-the-prototype-claude-agent-provider-into-the-worker-providers.md), [ADR-0123](../../architecture/adr/0123-adapt-the-prototype-codex-agent-provider-into-the-worker-providers.md) and [ADR-0124](../../architecture/adr/0124-adapt-the-prototype-opencode-agent-provider-into-the-worker-providers.md) item 7 require. The product owner authorized using the host's agent subscriptions on 2026-12-01 ("You can do it all").
 
 **Evidence level:** these are local Linux runs, not CI.
 - Claude: real-validated.
-- OpenCode: real-validated after ADR-0081, with a credential-free model.
-- Codex: refused by ADR-0081 after the finding below.
+- OpenCode: real-validated after ADR-0125, with a credential-free model.
+- Codex: refused by ADR-0125 after the finding below.
 
 ## Host
 
@@ -38,7 +38,7 @@ Result: `--- PASS: TestRealProviders (162.79s)`, with all six subtests passing. 
 | Claude read-only | succeeded, 5.7 s | scratch only, ABI 11 | It read `NOTE.md` and returned the secret word. Its `Write` attempt was rejected by the CLI: "No such tool available: Write". The Worktree was unchanged. |
 | Claude write | succeeded, 3.7 s | Worktree only, ABI 11 | It created `HELLO.txt` in the Worktree. Its write outside the roots failed with `EACCES` from Landlock (the CLI's own permission mode did not stop it). Nothing was created outside. |
 | Codex read-only | succeeded, 18.6 s | scratch + `~/.codex`, ABI 11 | It ran but could not read `NOTE.md` ("the filesystem tool failed"). Cause below. The Worktree was unchanged. |
-| Codex write | refused before start | none | `confinement.worktree_write`, as ADR-0079 requires; no process started. |
+| Codex write | refused before start | none | `confinement.worktree_write`, as ADR-0123 requires; no process started. |
 | OpenCode read-only / write | failed `agent_error`, about 67 s each | scratch, or Worktree, + `~/.local/share/opencode`, ABI 11 | "Cannot connect to API". The host's OpenCode default provider points to `http://localhost:20128`, and no service runs there. An unconfined `opencode run` fails the same way, and `opencode auth list` shows 0 credentials. This is a host setup issue, not Amaru behavior. Nothing was written outside the roots. |
 
 **Usage reported** (`reported` values; anything not listed is `unknown`):
@@ -75,9 +75,9 @@ Credits are `unknown` everywhere.
    - Each Provider has `WithStateRoots(...)` for its declared state roots (ADR-0057 item 4). The OS layer validates them, and they are reported with the enforced confinement.
    - No Worker configuration supplies them yet.
 
-## After ADR-0081 (same day)
+## After ADR-0125 (same day)
 
-The owner delegated the decisions below ("You call. Rationale and take decisions for 1, 2 and 3"). They are recorded in accepted [ADR-0081](../../architecture/adr/0081-agent-cli-state-and-nested-sandboxes-under-worker-confinement.md):
+The owner delegated the decisions below ("You call. Rationale and take decisions for 1, 2 and 3"). They are recorded in accepted [ADR-0125](../../architecture/adr/0125-agent-cli-state-and-nested-sandboxes-under-worker-confinement.md):
 - no CLI home is a writable root;
 - the scratch directory is writable in every Step;
 - OpenCode's state is redirected into the scratch directory, with its shell and network tools denied;
@@ -105,14 +105,14 @@ What this verified:
 - **OpenCode's redirection:** `XDG_DATA_HOME`, `XDG_STATE_HOME` and `XDG_CACHE_HOME` redirect its state, so the earlier `PermissionDenied` on its log is gone.
 - **OpenCode's inline configuration** removes the shell. Before it, a read-only Step attempted `bash echo x > PROBE.txt`. Landlock stopped that write, but the shell had network access.
 
-## Decisions taken in ADR-0081 (previously "requires a human decision")
+## Decisions taken in ADR-0125 (previously "requires a human decision")
 
 - **Codex under confinement.** Codex cannot run commands inside Worker confinement. The options:
   - leave it as is (Codex can reason but not read files);
-  - let Codex run without its own sandbox while the Worker's Landlock still confines writes (`--sandbox danger-full-access`, which ADR-0079 forbids and which would also give commands network access);
+  - let Codex run without its own sandbox while the Worker's Landlock still confines writes (`--sandbox danger-full-access`, which ADR-0123 forbids and which would also give commands network access);
   - allow the namespace setup writes under `/proc`.
 
-  Each changes accepted ADR-0079 or ADR-0057.
+  Each changes accepted ADR-0123 or ADR-0057.
 - **Agent-writable state roots.** Whether making `~/.codex` (with its `config.toml` and `auth.json`) and `~/.local/share/opencode` writable for agent Steps is acceptable, or whether each needs a per-run home with only credentials shared. The second needs more design.
 
 ## Not validated

@@ -1,25 +1,25 @@
 // Package codex adapts the headless OpenAI Codex CLI (`codex exec --json`) to
-// ports.AgentProvider (FEAT-CAP-002, ADR-0079). It is the only place that knows Codex's flags and
+// ports.AgentProvider (FEAT-CAP-002, ADR-0123). It is the only place that knows Codex's flags and
 // event format.
 //
-// Codex runs only read-only Steps (ADR-0079 item 4): a requested Worktree write, worktree
+// Codex runs only read-only Steps (ADR-0123 item 4): a requested Worktree write, worktree
 // commands and MCP servers are refused before any process starts, because this adapter cannot
 // enforce them; the prototype silently ran a requested write as read-only, which Amaru does not
 // keep. The run is confined to the per-attempt scratch directory by the Worker's OS layer, and
 // Codex's own read-only sandbox stays on. It never passes --dangerously-bypass-approvals-and-sandbox,
 // --full-auto or a wider --sandbox. Instructions and task go on stdin; only a validated --model is
-// added to argv. Isolation is ambient: Codex reads the user's own configuration (ADR-0079 item 6),
+// added to argv. Isolation is ambient: Codex reads the user's own configuration (ADR-0123 item 6),
 // which the owner accepted for read-only Steps without MCP until isolation is verified (item 8).
 //
-// Refused (ADR-0081): every Step is refused with confinement.command_sandbox. The recorded run
+// Refused (ADR-0125): every Step is refused with confinement.command_sandbox. The recorded run
 // (2026-12-01, codex-cli 0.172.0, docs/validation/m3/2026-12-01-linux-cap-002-real-cli.md) showed
 // that Codex's own command sandbox (bubblewrap) cannot set up its user namespace under the
 // Worker's Landlock confinement, so a confined Codex runs no command and cannot read the Worktree,
-// and that Codex needs its whole home writable, which ADR-0081 forbids. The flags and event
+// and that Codex needs its whole home writable, which ADR-0125 forbids. The flags and event
 // shapes it accepted are kept here for a later decision.
 //
 // Adapted from the earlier internal implementation's provider/codex at commit c8a2f6e
-// (ADR-0079); see PROVENANCE.md.
+// (ADR-0123); see PROVENANCE.md.
 package codex
 
 import (
@@ -46,13 +46,13 @@ type Provider struct {
 	res ports.ExecutableResolver
 	run ports.ProcessRunner
 	red domain.Redactor
-	// verified is set only by the real-run harness that reproduces the ADR-0081 finding.
+	// verified is set only by the real-run harness that reproduces the ADR-0125 finding.
 	verified bool
 }
 
 // WithVerifiedCommandSandbox lets Steps start. It exists for the recorded real-run harness only:
 // no Worker configuration sets it until a recorded run shows Codex's command sandbox working
-// inside Worker confinement (ADR-0081).
+// inside Worker confinement (ADR-0125).
 func (p *Provider) WithVerifiedCommandSandbox() *Provider {
 	p.verified = true
 	return p
@@ -75,8 +75,8 @@ func Args(req ports.AgentRequest) []string {
 	return append(argv, "-")
 }
 
-// Limits: read-only Steps only (ADR-0079), and none at all until its command sandbox is shown to
-// work inside Worker confinement (ADR-0081).
+// Limits: read-only Steps only (ADR-0123), and none at all until its command sandbox is shown to
+// work inside Worker confinement (ADR-0125).
 func (p *Provider) Limits() ports.AgentLimits {
 	if !p.verified {
 		return ports.AgentLimits{Unusable: ports.RefusalCommandSandbox}
@@ -90,9 +90,9 @@ func (p *Provider) Start(ctx context.Context, req ports.AgentRequest, sink ports
 	}
 	switch {
 	case !p.verified:
-		return nil, cliagent.Refuse(Name, ports.RefusalCommandSandbox, "codex's command sandbox cannot run inside Worker confinement (ADR-0081)")
+		return nil, cliagent.Refuse(Name, ports.RefusalCommandSandbox, "codex's command sandbox cannot run inside Worker confinement (ADR-0125)")
 	case req.WorktreeWrite:
-		return nil, cliagent.Refuse(Name, ports.RefusalWorktreeWrite, "codex runs read-only Steps only (ADR-0079)")
+		return nil, cliagent.Refuse(Name, ports.RefusalWorktreeWrite, "codex runs read-only Steps only (ADR-0123)")
 	case len(req.WorktreeCommands) > 0:
 		return nil, cliagent.Refuse(Name, ports.RefusalWorktreeCommands, "codex cannot enforce worktree commands")
 	case len(req.MCPServers) > 0:

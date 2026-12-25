@@ -1,5 +1,5 @@
 // Package agentresolve chooses the agent Provider of a Step from the Providers a Platform
-// registers (ADR-0082 decision 2). It implements ports.ProviderResolver.
+// registers (ADR-0126 decision 2). It implements ports.ProviderResolver.
 //
 // Implemented: the first registered Provider in the Agent's preference order (resolution
 // "preference"); with no preference, the first registered Provider (resolution "default", the

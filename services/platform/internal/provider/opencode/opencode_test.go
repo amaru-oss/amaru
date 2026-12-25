@@ -86,7 +86,7 @@ func TestSuccessWithoutAutoApproval(t *testing.T) {
 	if !strings.HasSuffix(spec.Stdin, "Task:\nsecret task") {
 		t.Fatalf("stdin %q", spec.Stdin)
 	}
-	// ADR-0081: OpenCode's data, state and cache live in the scratch directory; its configuration
+	// ADR-0125: OpenCode's data, state and cache live in the scratch directory; its configuration
 	// stays the user's and is not redirected.
 	env := strings.Join(spec.Env, "\n")
 	for _, want := range []string{"XDG_DATA_HOME=/scratch/opencode/data", "XDG_STATE_HOME=/scratch/opencode/state", "XDG_CACHE_HOME=/scratch/opencode/cache",
@@ -131,7 +131,7 @@ func TestUsageIsSummedOverSteps(t *testing.T) {
 	}
 }
 
-// (a) a write Step is confined to the Worktree and the scratch directory (ADR-0081).
+// (a) a write Step is confined to the Worktree and the scratch directory (ADR-0125).
 func TestWriteIsConfinedToTheWorktree(t *testing.T) {
 	req := request()
 	req.WorktreeWrite = true

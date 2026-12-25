@@ -10,7 +10,7 @@ import (
 	"github.com/rluders/amaru/services/platform/internal/ports"
 )
 
-// Agent Steps (ADR-0082 decisions 1, 2 and 6). An agent Workflow step becomes a Step with the
+// Agent Steps (ADR-0126 decisions 1, 2 and 6). An agent Workflow step becomes a Step with the
 // agent.run Capability and its prompt as the "prompt" input. At Submit, before Policy, the
 // Coordinator resolves the step's Agent to its latest recorded revision, chooses the agent
 // Provider through the ProviderResolver, checks the Agent's scope against what that Provider can
@@ -24,7 +24,7 @@ import (
 // fallback and availability checks (#112, #131), the Work Item intent in the context (the
 // Execution records its WorkItemID, but no Work Item text is read), and an Event for a refused
 // Step (#190). The Lease grant hands a bound Step to a Worker (agent_lease.go); amaru serve does
-// not compose a Worker that runs agent.run yet (ADR-0082 slice 3), so there a queued agent Step
+// not compose a Worker that runs agent.run yet (ADR-0126 slice 3), so there a queued agent Step
 // waits for one.
 
 // Refusal codes of agent Steps, recorded at the start of the Step's reason.
@@ -92,7 +92,7 @@ func (c *Coordinator) bindAgent(ctx context.Context, projectID string, st *domai
 	if err != nil {
 		return nil, nil, fmt.Errorf("agent %s: %w", a.AgentID, err)
 	}
-	// MCP servers are never passed to agent Steps yet (ADR-0082 decision 7).
+	// MCP servers are never passed to agent Steps yet (ADR-0126 decision 7).
 	if code := choice.Limits.Refusal(head.Definition.WorktreeWrite, len(head.Definition.WorktreeCommands), 0); code != "" {
 		return nil, &refused{code, fmt.Sprintf("agent %s: provider %s cannot enforce what the agent asks for", a.AgentID, choice.ID)}, nil
 	}
