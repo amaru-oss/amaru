@@ -6,15 +6,15 @@ Status: **proposed**. This is a target to review, not an accepted ADR.
 
 Separate the ecosystem by **authority, responsibility and lifecycle**, not by extracting every module into a service.
 
-> Brain recommends. Platform governs and authorizes. Runtime coordinates and executes. Experience lets humans observe and direct. Contracts define how products interoperate.
+> Brain recommends. Platform governs Project authority and durable records. Runtime coordinates and executes. Experience lets humans observe and direct. Contracts define how products interoperate.
 
 Humans remain the ultimate authority for decisions that require human approval.
 
 ## 2. Product responsibilities
 
-### 2.1 Amaru Platform — governance control plane
+### 2.1 Amaru Platform — optional centralized management and governance service
 
-Platform owns organizational authority and administrative governance:
+Platform is an independently deployable service with its own API and frontend. It is optional for Runtime operation and provides centralized, enterprise-oriented management when an operator chooses to register multiple Runtime instances. Platform owns organizational authority and administrative governance:
 - Organizations, Instances, human identities, memberships, roles and Teams.
 - Authentication, federation, machine-principal registration and revocation.
 - Policies, Grants, authorization decisions and administrative trust.
@@ -29,20 +29,23 @@ Platform owns organizational authority and administrative governance:
 
 Platform does **not** own the workflow engine, Assignment scheduler, Lease lifecycle, Worker health loop, retry/recovery engine or operational execution history.
 
-### 2.2 Amaru Runtime — execution control plane
+### 2.2 Amaru Runtime — independently operable execution service
 
-Runtime owns operational coordination and execution:
+Runtime is an independently deployable daemon/service with its own API and an optional Runtime Console UI. It can run alone on a developer workstation, server or VPS without Platform or Environment Workers. Multiple Runtime instances may run independently without Platform; connecting them to Platform enables centralized management but does not combine their execution state. Runtime owns operational coordination and execution:
 - Consumption of Platform-authorized Git-backed Workflow revisions; Runtime persists the exact immutable Workflow/plan snapshot bound by ExecutionDispatch.
 - Consumption of Platform-issued, signed Execution Dispatches and persistence of their exact immutable plan/configuration/input snapshots.
 - Executions, Step Executions, dependency evaluation and state transitions.
 - Scheduling, concurrency, retries, timeouts, cancellation, recovery and durable timers.
 - Assignment creation, dispatch, acceptance, Lease renewal, expiry and fencing.
 - Worker/Execution Host coordination and Provider resolution.
+- Containerized execution is the default for Runtime work on both the local host and remote Environment Workers. Podman is the preferred container provider; Docker and other compatible providers may be supported through the same provider/strategy abstraction. Native-process execution, if retained, is an explicit opt-in/exception and never an automatic fallback.
+- Runtime owns the execution strategy/provider lifecycle, container creation, workspace mounts, resource limits, cancellation and cleanup. Workloads/agents never receive the host's container runtime socket/API or unrestricted host filesystem access.
+- Environment Workers extend this existing container-based execution model to other machines and capabilities; they do not replace it or make remote execution mandatory.
 - Context assembly for a specific execution, using explicit and versioned inputs.
 - Production of output bytes and execution Evidence facts for submission to Platform's Artifact and Evidence capture boundaries.
 - Runtime-local execution events and durable result outbox; the authoritative Project journal and replay surface remain Platform-owned.
 - Enforcement of Platform-issued authorization context at execution and capability-use boundaries.
-- Runtime Console during the initial transition.
+- Runtime Console, which remains a Runtime-owned UI and can be accessed directly whether or not the Runtime is registered with Platform.
 
 Runtime is authoritative for whether an execution is queued, running, waiting, interrupted, succeeded or failed. A successful result is evidence; it does not itself grant permission or constitute human acceptance.
 
@@ -59,16 +62,16 @@ Brain cannot create Grants, approve actions, change Policy, issue credentials, l
 
 Deterministic gates remain in Runtime or Platform according to the authority being checked. CEL may be used for deterministic expressions and gates; it is not a substitute for semantic reasoning.
 
-### 2.4 Amaru Experience — human interaction layer
+### 2.4 Amaru Experience — cross-product human interaction layer
 
-Experience provides cross-product human interaction:
+Platform's frontend is the enterprise/cross-Runtime interface, while Runtime's optional Console is the direct interface to one Runtime. Experience provides cross-product human interaction:
 - Organization, membership, Policy and Approval administration.
 - Work, Workflow, execution and Evidence views.
 - Approval inboxes and decision interfaces.
 - Notifications, activity views and operator workflows.
 - Consistent interaction across local, self-hosted and managed deployments.
 
-Experience is a client. It does not own authoritative state, Policy evaluation, execution transitions or secrets. Existing Runtime Console remains in Runtime initially; extraction into a standalone Experience product should wait until cross-product interaction and independent release needs justify it.
+Experience is a client. It does not own authoritative state, Policy evaluation, execution transitions or secrets. Platform frontend and Runtime Console are distinct UIs with distinct scopes. Runtime Console remains Runtime-owned and independently usable; it is not replaced by Platform UI. A separate Experience product is not required by this model.
 
 ### 2.5 Amaru Contracts — interoperability layer
 
@@ -82,6 +85,19 @@ Contracts owns versioned schemas and protocols, not their business logic:
 - Brain request/response contracts where a stable boundary is needed.
 
 Contracts needs compatibility policy, fixtures, validation tooling and ownership rules. The current packages/contracts is the starting asset. A separate repository is a distinct decision.
+
+## 2.6 Deployment and connection model
+
+The products are not mandatory tiers in one installation:
+
+- **Standalone Runtime:** one Runtime daemon/API, with its optional Console. No Platform or Environment Worker is required.
+- **Multiple independent Runtimes:** operators may run several isolated Runtime instances without Platform. Each has its own state, API, lifecycle and administration; there is no implied federation or shared control plane.
+- **Platform-managed fleet:** one Platform service/API/frontend can register and manage multiple independent Runtime instances. Platform provides organizational, administrative and fleet-wide visibility; each Runtime continues to own its own execution lifecycle, API and optional Console.
+- **Remote execution capacity:** a Runtime may connect to zero, one or many Environment Workers. Workers are added only when a workload requires a remote OS, GUI, device, tool, MCP server or other capability unavailable in the Runtime's local environment.
+
+Environment Workers connect to Runtime, not directly to Platform for assignment coordination. Platform may govern their enrollment/trust and administrative identity, but Runtime owns live connectivity, capability availability, Assignment/Lease dispatch and execution coordination. Platform registration does not make Platform the Runtime's scheduler.
+
+The Runtime API and Console remain directly accessible under the Runtime's own authentication and authorization rules. Platform UI is a separate, broader administrative interface; it does not proxy or replace every Runtime-local operation.
 
 ## 3. Authority and state ownership
 

@@ -12,6 +12,14 @@ Status: **proposed ownership mapping**. This maps the legacy domain and roadmap 
 
 Where responsibility is shared, the matrix distinguishes authority from operational participation.
 
+## 1.1 Product and deployment topology
+
+- Platform is an optional, independently deployable service with its own API and frontend. It centrally manages multiple Runtime instances when operators need enterprise governance and fleet-wide visibility.
+- Runtime is an independently deployable daemon with its own API and optional Console. It can run as a single standalone instance without Platform. Multiple Runtimes can also run independently without Platform; they are not automatically clustered.
+- Platform-managed Runtimes remain independent execution services. Platform registration does not transfer their scheduler, execution state, API or Console ownership.
+- Environment Workers are optional remote execution endpoints connected to a Runtime. They are used only when tasks need capabilities unavailable locally (for example, a Windows-only tool/MCP server, GUI, OS-specific test environment or dedicated hardware).
+- A Runtime may have zero, one or many Workers. Workers do not connect to Platform for dispatch and do not own workflows, scheduling or execution lifecycle.
+
 ## 2. Capability ownership matrix
 
 | Legacy capability / concept | Proposed owner | Supporting products | Disposition and notes |
@@ -37,6 +45,7 @@ Where responsibility is shared, the matrix distinguishes authority from operatio
 | Execution coordinator / workflow engine | Runtime | Platform, Contracts | Move from services/platform; redesign around target contracts |
 | Assignment creation and dispatch | Runtime | Contracts | Runtime authoritative |
 | Lease lifecycle, expiry and fencing | Runtime | Contracts, Execution Host | Runtime authoritative; Host validates bounded Lease |
+| Containerized task execution and provider lifecycle | Runtime | local/remote Execution Host | Preserve current container-first behavior; Podman preferred, Docker/compatible providers supported; native process only by explicit exception |
 | Worker/Execution Host enrollment and identity | Platform | Runtime, Contracts | Platform registers/trusts identity; Runtime owns live connection and assignment |
 | Worker health, availability and scheduling | Runtime | Platform, Experience | Operational health/scheduling belong to Runtime |
 | Capability definitions and schemas | Contracts | Runtime, Platform | Contracts defines wire shape; Runtime catalogs executable capabilities; Platform governs grants |

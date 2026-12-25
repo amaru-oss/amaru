@@ -8,6 +8,16 @@ Do not start by creating every repository or porting the Go Platform to Rust. Fi
 
 The current amaru repository is the source of product requirements, accepted ADRs, contract assets, migration provenance and partial Go implementation. It should remain the architecture and migration source until product/repository strategy is explicitly accepted.
 
+## 1.1 Deployment topology constraints
+
+The migration must preserve three independent deployment choices:
+
+1. Standalone Runtime: daemon/API and optional Runtime Console, without Platform or Environment Workers.
+2. Platform-managed Runtime fleet: an optional Platform API/frontend manages multiple independently operating Runtime instances; each Runtime retains its own API, optional Console, execution state and lifecycle.
+3. Optional Environment Workers: separately deployed remote execution endpoints attached to a Runtime only when workload capabilities require them. Platform may govern enrollment/trust, but Runtime owns assignment and live execution coordination.
+
+Do not make Platform a prerequisite for starting or operating Runtime. Do not make an Environment Worker mandatory for local execution. Do not make Platform frontend a replacement for the Runtime Console.
+
 ## 2. Phases and gates
 
 ### Phase 0 — Architecture foundation (this PR)
@@ -121,6 +131,8 @@ Actions:
 - Define Runtime-owned Execution/Assignment/Lease persistence and operational outbox; preserve Platform ownership of Project Work state, the authoritative Project journal, Artifact metadata/storage and durable Evidence capture.
 - Implement durable Workflow/Execution lifecycle, Assignment and Lease semantics.
 - Implement local Execution Host using the same contract as remote Hosts.
+- Preserve the current container-first execution path when introducing the local/remote Host abstraction: Podman preferred, Docker and compatible providers supported through one strategy contract; no silent native-process fallback.
+- Reuse or explicitly reconcile the existing `bot/` container runner rather than introducing a second independent container lifecycle implementation.
 - Integrate Platform authorization context and secret delivery.
 - Preserve crash, idempotency, fencing, Evidence and no-unsafe-replay invariants.
 
