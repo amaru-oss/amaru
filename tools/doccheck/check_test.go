@@ -137,64 +137,6 @@ func TestSlugify(t *testing.T) {
 	}
 }
 
-const adrOK = "---\ntitle: Use ADRs\nstatus: accepted\ndate: 2026-10-24\ndeciders: Someone\n---\n# 0001\n"
-
-func TestADRs(t *testing.T) {
-	index := func(rows string) string {
-		return "# Decisions\n| ADR | Title | Status |\n|---|---|---|\n" + rows
-	}
-	tests := []struct {
-		name  string
-		files map[string]string
-		want  []string
-	}{
-		{
-			name: "valid",
-			files: map[string]string{
-				"docs/architecture/DECISIONS.md":         index("| [0001](adr/0001-use-adrs.md) | Use ADRs | accepted |\n"),
-				"docs/architecture/adr/0001-use-adrs.md": adrOK,
-				"docs/architecture/adr/0000-template.md": "---\nstatus: TBD\n---\n",
-				"docs/architecture/adr/README.md":        "# ADRs\n",
-			},
-		},
-		{
-			name: "status mismatch and missing row",
-			files: map[string]string{
-				"docs/architecture/DECISIONS.md":         index("| [0001](adr/0001-use-adrs.md) | Use ADRs | proposed |\n"),
-				"docs/architecture/adr/0001-use-adrs.md": adrOK,
-				"docs/architecture/adr/0002-other.md":    "---\ntitle: Other\nstatus: proposed\ndate: 2026-10-24\n---\n",
-			},
-			want: []string{
-				"docs/architecture/DECISIONS.md: ADR 0002-other.md is not listed in the index table",
-				`docs/architecture/DECISIONS.md:4: index row for 0001-use-adrs.md does not show status "accepted"`,
-			},
-		},
-		{
-			name: "bad frontmatter, name and duplicate number",
-			files: map[string]string{
-				"docs/architecture/adr/0001-a.md":   "---\nstatus: maybe\ndate: today\n---\n",
-				"docs/architecture/adr/0001-b.md":   "---\ntitle: B\nstatus: accepted\ndate: 2026-10-24\n---\n",
-				"docs/architecture/adr/0003-c.md":   "# no frontmatter\n",
-				"docs/architecture/adr/Bad Name.md": "",
-			},
-			want: []string{
-				"docs/architecture/adr/0001-a.md:1: invalid status \"maybe\"",
-				"docs/architecture/adr/0001-a.md:1: date must be YYYY-MM-DD",
-				"docs/architecture/adr/0001-a.md:1: missing title",
-				"docs/architecture/adr/0001-b.md: ADR number 0001 also used by 0001-a.md",
-				"docs/architecture/adr/0001-b.md:1: accepted ADR must name its deciders",
-				"docs/architecture/adr/0003-c.md:1: missing frontmatter",
-				"docs/architecture/adr/Bad Name.md: ADR file name must be NNNN-lowercase-title.md",
-			},
-		},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			assertProblems(t, writeTree(t, tt.files), tt.want)
-		})
-	}
-}
-
 func TestSkills(t *testing.T) {
 	skill := func(name string) string {
 		return "---\nname: " + name + "\ndescription: Does a thing.\n---\n# " + name + "\n"

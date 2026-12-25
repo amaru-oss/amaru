@@ -1,6 +1,6 @@
 # Security policy
 
-Amaru is at the foundation stage: this repository holds documentation, decisions and a documentation checker. There is no released software to patch yet. This policy is in place for the first public release and applies to everything in this repository ([security model](docs/security/SECURITY_MODEL.md)). Approved by the product owner on 2026-10-26 ([#71](https://github.com/rluders/amaru/issues/71)).
+Amaru is at the foundation stage: this repository holds documentation, decisions and a documentation checker. There is no released software to patch yet. This policy is in place for the first public release and applies to everything in this repository ([security model](https://github.com/amaru-oss/amaru-docs/blob/main/90%20Reference/Go%20Platform/Security/SECURITY_MODEL.md)). Approved by the product owner on 2026-10-26 ([#71](https://github.com/rluders/amaru/issues/71)).
 
 ## Reporting a vulnerability
 Do not open a public issue or pull request for a vulnerability.
@@ -22,4 +22,4 @@ We will not pursue action against good-faith research that avoids privacy violat
 None yet. Once releases exist, this section will list the versions that receive security fixes.
 
 ## Out of scope
-Findings that need an already-compromised host or a malicious local administrator are handled by the [security model](docs/security/SECURITY_MODEL.md) residual-risk list, not as vulnerabilities, unless they cross a documented boundary.
+Findings that need an already-compromised host or a malicious local administrator are handled by the [security model](https://github.com/amaru-oss/amaru-docs/blob/main/90%20Reference/Go%20Platform/Security/SECURITY_MODEL.md) residual-risk list, not as vulnerabilities, unless they cross a documented boundary.

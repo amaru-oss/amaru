@@ -14,7 +14,7 @@ Make "done" mean "checked", and make reports say exactly what was and was not pr
 - When a test fails or is flaky.
 
 ## Workflow
-1. **Map the change to checks.** Read [validation.md](../../../docs/engineering/validation.md) and the root `Makefile`. Docs-only change → `make docs-check`. Code in a component → that component's targets. Always finish with `make check`.
+1. **Map the change to checks.** Read [validation.md](https://github.com/amaru-oss/amaru-docs/blob/main/08%20Engineering/amaru/validation.md) and the root `Makefile`. Docs-only change → `make docs-check`. Code in a component → that component's targets. Always finish with `make check`.
 2. **Reproduce first** when fixing a failure: run the failing check, capture the output, then fix.
 3. **Write tests at the right level.**
    - Unit: pure logic with fakes; table-driven; no real agents, paid APIs or specialized tools.

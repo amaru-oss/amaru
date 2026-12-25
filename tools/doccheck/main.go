@@ -1,5 +1,5 @@
 // Command doccheck validates the repository's Markdown documentation offline:
-// relative links and anchors, code fences, the ADR index and the Skill layout.
+// relative links and anchors, code fences and the Skill layout.
 //
 // Usage: doccheck [root]   (root defaults to the current directory)
 //

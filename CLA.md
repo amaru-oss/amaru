@@ -1,6 +1,6 @@
 # Amaru Individual Contributor License Agreement
 
-Version 1.0, adapted from the Apache Software Foundation Individual Contributor License Agreement V2.2 (<https://www.apache.org/licenses/icla.pdf>, read 2026-10-26). Approved by the product owner on 2026-10-26 ([WP-M1-01](docs/architecture/WORK_PACKAGES.md#wp-m1-01-license-texts-in-effect), [#69](https://github.com/rluders/amaru/issues/69)) as the CLA required by [ADR-0026](docs/architecture/adr/0026-fair-code-community-license-with-commercial-licensing.md). It grants a license; it does not assign copyright.
+Version 1.0, adapted from the Apache Software Foundation Individual Contributor License Agreement V2.2 (<https://www.apache.org/licenses/icla.pdf>, read 2026-10-26). Approved by the product owner on 2026-10-26 ([WP-M1-01](https://github.com/amaru-oss/amaru-docs/blob/main/90%20Reference/Go%20Platform/WORK_PACKAGES.md#wp-m1-01-license-texts-in-effect), [#69](https://github.com/rluders/amaru/issues/69)) as the CLA required by [ADR-0026](https://github.com/amaru-oss/amaru-docs/blob/main/03%20Decisions/0026-fair-code-community-license-with-commercial-licensing.md). It grants a license; it does not assign copyright.
 
 **Adaptations from the Apache text** (everything else is unchanged):
 - "the Foundation" is replaced by "the Licensor", defined below.

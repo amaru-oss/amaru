@@ -1,6 +1,6 @@
 # Provenance
 
-Fresh import with provenance ([ADR-0049](../../docs/architecture/adr/0049-adapt-the-prototype-domain-and-ports-into-services-platform.md) item 3). Source: the Runtime repository of the earlier internal implementation (named in the private migration notes), commit `c8a2f6e983beba59edc446f36df2f442edaa9855`. Blob ids are git object ids at that commit.
+Fresh import with provenance ([ADR-0049](https://github.com/amaru-oss/amaru-docs/blob/main/03%20Decisions/0049-adapt-the-prototype-domain-and-ports-into-services-platform.md) item 3). Source: the Runtime repository of the earlier internal implementation (named in the private migration notes), commit `c8a2f6e983beba59edc446f36df2f442edaa9855`. Blob ids are git object ids at that commit.
 
 | Source path | Blob id | Target | Disposition |
 |---|---|---|---|
@@ -78,7 +78,7 @@ Fresh import with provenance ([ADR-0049](../../docs/architecture/adr/0049-adapt-
 
 ## Compact authentication and discovery (#92)
 
-Selective **Adapt**, fresh import with provenance, authorized by accepted [ADR-0060](../../docs/architecture/adr/0060-adapt-the-prototype-auth-and-discovery-for-compact-installs.md). Source `rluders/weave-obsidian` at `c8a2f6e983beba59edc446f36df2f442edaa9855`:
+Selective **Adapt**, fresh import with provenance, authorized by accepted [ADR-0060](https://github.com/amaru-oss/amaru-docs/blob/main/03%20Decisions/0060-adapt-the-prototype-auth-and-discovery-for-compact-installs.md). Source `rluders/weave-obsidian` at `c8a2f6e983beba59edc446f36df2f442edaa9855`:
 
 | Source | Blob | Target and change |
 |---|---|---|
@@ -87,4 +87,4 @@ Selective **Adapt**, fresh import with provenance, authorized by accepted [ADR-0
 | `runtime/internal/discovery/discovery.go` | `8768e5145cbdf5a73e15fcfaedc4c1b864d8e7a8` | `internal/adapter/discovery/`: temp-write/rename and owner cleanup adapted. Anchored paths, strict private file checks, lifetime cross-process lock and bounded credential-free schema/build/protocol probe replace unsafe source behavior. Amaru field/file names, no legacy aliases. |
 | `runtime/internal/discovery/discovery_test.go` | `62424052aca02c5d5296aa61af85c09bb429ef2a` | Behavioral reference for private atomic publication, ownership and liveness. New Linux tests cover active-owner exclusion across processes, stale replacement, unsafe paths, entropy failure and unsafe probes. |
 
-Browser sessions, launch exchange, CSRF, lifetime revocation, contracts and SDK transport are new Amaru work under accepted ADR-0034/0061. No predecessor middleware or unrelated helper was imported. No predecessor repository was changed. No history preservation or extra dependency. Evidence and limits: [IAM-001 Linux record](../../docs/validation/m3/2026-11-12-linux-iam-001.md).
+Browser sessions, launch exchange, CSRF, lifetime revocation, contracts and SDK transport are new Amaru work under accepted ADR-0034/0061. No predecessor middleware or unrelated helper was imported. No predecessor repository was changed. No history preservation or extra dependency. Evidence and limits: [IAM-001 Linux record](https://github.com/amaru-oss/amaru-docs/blob/main/90%20Reference/Validation/m3/2026-11-12-linux-iam-001.md).

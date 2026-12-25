@@ -5,7 +5,7 @@ projects:
 body:
 - type: markdown
   attributes:
-    value: Search existing issues before submitting. Follow [delivery rules](https://github.com/rluders/amaru/blob/main/docs/engineering/delivery.md).
+    value: Search existing issues before submitting. Follow [delivery rules](https://github.com/amaru-oss/amaru-docs/blob/main/08%20Engineering/amaru/delivery.md).
       Maintainers add the hidden planning-ID marker during triage; do not invent a catalog ID or bypass owner approvals.
 - type: input
   id: planning-id

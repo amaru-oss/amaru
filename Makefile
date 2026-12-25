@@ -1,4 +1,4 @@
-# Local validation for what exists in this repository (docs/engineering/validation.md).
+# Local validation for what exists in this repository (amaru-docs/08 Engineering/amaru/validation.md).
 # Only targets for components that are actually present are defined.
 
 DOCCHECK := tools/doccheck
@@ -57,12 +57,12 @@ sdk-ts:
 	cd $(SDK) && pnpm install --frozen-lockfile && pnpm run check:generated && pnpm run typecheck && pnpm run test
 
 # Platform core (WP-M3-01): vet and tests, which include the architecture test. Vet also runs for the two other OSes
-# (early signal only; the OS evidence is a native run on each, see docs/engineering/validation.md).
+# (early signal only; the OS evidence is a native run on each, see amaru-docs/08 Engineering/amaru/validation.md).
 platform-test:
 	cd $(PLATFORM) && go vet ./... && GOOS=windows go vet ./... && GOOS=darwin GOARCH=arm64 go vet ./... && go vet -tags pg ./... && go test -count=1 ./...
 
 # PostgreSQL-backed adapter tests (build tag pg). Not part of `make check`: they need a server whose role may
-# create databases. Linux only so far; see docs/engineering/validation.md.
+# create databases. Linux only so far; see amaru-docs/08 Engineering/amaru/validation.md.
 platform-test-pg:
 	@test -n "$$AMARU_TEST_PG" || { echo "set AMARU_TEST_PG to a PostgreSQL DSN, e.g. postgres://user:pass@127.0.0.1:5432/postgres?sslmode=disable"; exit 2; }
 	# The SDK PostgreSQL fixtures (Project adapters, running `amaru serve`) run Node against the SDK; install its pinned dependencies first.

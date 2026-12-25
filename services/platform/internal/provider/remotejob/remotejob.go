@@ -5,7 +5,7 @@
 //
 // What makes a remote job survive a restart is not here. A Provider records the job with the
 // Worker (embedded.ReportRemoteJob) and re-attaches to Assignment.RemoteJob; see
-// docs/architecture/DOMAIN_MODEL.md.
+// amaru-docs/90 Reference/Go Platform/DOMAIN_MODEL.md.
 //
 // Adapted from the earlier internal implementation's remotejob package at commit c8a2f6e
 // (ADR-0032); see PROVENANCE.md.

@@ -1,8 +1,8 @@
 # Provenance
 
-Fresh import with provenance, as decided in [ADR-0047](../../docs/architecture/adr/0047-migrate-the-prototype-protocol-into-packages-contracts.md) (accepted 2026-10-26). `packages/contracts` is canonical from its first commit; the source is not kept in sync afterwards.
+Fresh import with provenance, as decided in [ADR-0047](https://github.com/amaru-oss/amaru-docs/blob/main/03%20Decisions/0047-migrate-the-prototype-protocol-into-packages-contracts.md) (accepted 2026-10-26). `packages/contracts` is canonical from its first commit; the source is not kept in sync afterwards.
 
-**Source:** the `protocol/` directory of the earlier internal implementation's Runtime repository, at commit **`c8a2f6e`** ([ADR-0032](../../docs/architecture/adr/0032-migration-baseline-is-a-pinned-commit.md)). The source repository is not named in this repository's public documents (owner decision, 2026-10-26). No later commit was used.
+**Source:** the `protocol/` directory of the earlier internal implementation's Runtime repository, at commit **`c8a2f6e`** ([ADR-0032](https://github.com/amaru-oss/amaru-docs/blob/main/03%20Decisions/0032-migration-baseline-is-a-pinned-commit.md)). The source repository is not named in this repository's public documents (owner decision, 2026-10-26). No later commit was used.
 
 ## Files transferred
 
@@ -60,4 +60,4 @@ Transforms applied before validating (the same rename rules as the schemas): `Au
 
 ## Added by Amaru (not migrated)
 
-Approval, Evidence, Policy request/decision, Grant and Principal shapes ([POLICY_AND_APPROVAL_SHAPES](../../docs/architecture/POLICY_AND_APPROVAL_SHAPES.md)); the Worker protocol `proto/amaru/worker/v1/worker.proto` ([WORKER_PROTOCOL](../../docs/architecture/WORKER_PROTOCOL.md), written in M1, not migrated); usage records; approval, policy, grant, usage and stale-result events; `routeguard`; `components.schemas.StreamFrame` in the OpenAPI document (the WebSocket frames, so generated clients take the frame types from the contract; additive, no route changes).
+Approval, Evidence, Policy request/decision, Grant and Principal shapes ([POLICY_AND_APPROVAL_SHAPES](https://github.com/amaru-oss/amaru-docs/blob/main/90%20Reference/Go%20Platform/POLICY_AND_APPROVAL_SHAPES.md)); the Worker protocol `proto/amaru/worker/v1/worker.proto` ([WORKER_PROTOCOL](https://github.com/amaru-oss/amaru-docs/blob/main/04%20Contracts/WORKER_PROTOCOL.md), written in M1, not migrated); usage records; approval, policy, grant, usage and stale-result events; `routeguard`; `components.schemas.StreamFrame` in the OpenAPI document (the WebSocket frames, so generated clients take the frame types from the contract; additive, no route changes).

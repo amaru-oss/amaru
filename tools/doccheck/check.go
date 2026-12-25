@@ -30,28 +30,18 @@ func (p Problem) String() string {
 // Layout names the repository locations the structural checks look at.
 // Paths are relative to the checked root.
 type Layout struct {
-	ADRDir        string // numbered ADR files, NNNN-title.md
-	DecisionsFile string // ADR index that must list every ADR with its status
-	SkillsDir     string // canonical Skills, <name>/SKILL.md
-	ClaudeSkills  string // per-tool adapters: symlinks into SkillsDir
+	SkillsDir    string // canonical Skills, <name>/SKILL.md
+	ClaudeSkills string // per-tool adapters: symlinks into SkillsDir
 }
 
-// DefaultLayout is the Amaru repository layout (docs/architecture/DECISIONS.md).
+// DefaultLayout is the Amaru repository layout.
 var DefaultLayout = Layout{
-	ADRDir:        "docs/architecture/adr",
-	DecisionsFile: "docs/architecture/DECISIONS.md",
-	SkillsDir:     ".agents/skills",
-	ClaudeSkills:  ".claude/skills",
+	SkillsDir:    ".agents/skills",
+	ClaudeSkills: ".claude/skills",
 }
 
 // skippedDirs are never scanned for Markdown. testdata holds deliberately broken fixtures.
 var skippedDirs = map[string]bool{".git": true, "node_modules": true, "testdata": true, "vendor": true}
-
-// ADRStatuses is the closed set of ADR statuses (docs/architecture/DECISIONS.md).
-var ADRStatuses = map[string]bool{
-	"proposed": true, "under-investigation": true, "accepted": true,
-	"rejected": true, "superseded": true, "deprecated": true,
-}
 
 // Check runs every check under root and returns the problems sorted by path and line.
 func Check(root string, layout Layout) ([]Problem, error) {
@@ -73,7 +63,6 @@ func Check(root string, layout Layout) ([]Problem, error) {
 		problems = append(problems, docs[rel].fenceProblems...)
 		problems = append(problems, checkLinks(root, docs[rel], docs)...)
 	}
-	problems = append(problems, checkADRs(root, layout, docs)...)
 	problems = append(problems, checkSkills(root, layout)...)
 
 	sort.SliceStable(problems, func(i, j int) bool {
@@ -280,100 +269,6 @@ func checkLinks(root string, d *document, docs map[string]*document) []Problem {
 
 var adrName = regexp.MustCompile(`^(\d{4})-[a-z0-9-]+\.md$`)
 var isoDate = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}$`)
-
-// checkADRs validates ADR file names and frontmatter, and that the index lists
-// each ADR once with the same status as the file.
-func checkADRs(root string, layout Layout, docs map[string]*document) []Problem {
-	entries, err := os.ReadDir(filepath.Join(root, filepath.FromSlash(layout.ADRDir)))
-	if os.IsNotExist(err) {
-		return nil
-	}
-	if err != nil {
-		return []Problem{{layout.ADRDir, 0, err.Error()}}
-	}
-	index, hasIndex := docs[layout.DecisionsFile]
-	var indexLines []string
-	if hasIndex {
-		data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(layout.DecisionsFile)))
-		if err != nil {
-			return []Problem{{layout.DecisionsFile, 0, err.Error()}}
-		}
-		indexLines = splitLines(data)
-	}
-
-	var problems []Problem
-	seen := map[string]string{}
-	for _, e := range entries {
-		if e.IsDir() || !strings.HasSuffix(e.Name(), ".md") || e.Name() == "README.md" {
-			continue
-		}
-		rel := layout.ADRDir + "/" + e.Name()
-		m := adrName.FindStringSubmatch(e.Name())
-		if m == nil {
-			problems = append(problems, Problem{rel, 0, "ADR file name must be NNNN-lowercase-title.md"})
-			continue
-		}
-		if m[1] == "0000" {
-			continue // template
-		}
-		if other, dup := seen[m[1]]; dup {
-			problems = append(problems, Problem{rel, 0, fmt.Sprintf("ADR number %s also used by %s", m[1], other)})
-		}
-		seen[m[1]] = e.Name()
-
-		d := docs[rel]
-		if d == nil || d.frontmatter == nil {
-			problems = append(problems, Problem{rel, 1, "missing frontmatter"})
-			continue
-		}
-		status := d.frontmatter["status"]
-		if !ADRStatuses[status] {
-			problems = append(problems, Problem{rel, 1, fmt.Sprintf("invalid status %q", status)})
-		}
-		if !isoDate.MatchString(d.frontmatter["date"]) {
-			problems = append(problems, Problem{rel, 1, "date must be YYYY-MM-DD"})
-		}
-		if d.frontmatter["title"] == "" {
-			problems = append(problems, Problem{rel, 1, "missing title"})
-		}
-		if status == "accepted" && d.frontmatter["deciders"] == "" {
-			problems = append(problems, Problem{rel, 1, "accepted ADR must name its deciders"})
-		}
-		if !hasIndex {
-			continue
-		}
-		problems = append(problems, checkIndexRow(layout, index.path, indexLines, e.Name(), status)...)
-	}
-	return problems
-}
-
-func checkIndexRow(layout Layout, indexPath string, lines []string, name, status string) []Problem {
-	rel, err := filepath.Rel(filepath.Dir(layout.DecisionsFile), layout.ADRDir+"/"+name)
-	if err != nil {
-		return []Problem{{indexPath, 0, err.Error()}}
-	}
-	needle := "(" + filepath.ToSlash(rel) + ")"
-	var rows []int
-	for i, l := range lines {
-		if strings.HasPrefix(strings.TrimSpace(l), "|") && strings.Contains(l, needle) {
-			rows = append(rows, i)
-		}
-	}
-	switch len(rows) {
-	case 0:
-		return []Problem{{indexPath, 0, fmt.Sprintf("ADR %s is not listed in the index table", name)}}
-	case 1:
-		cells := strings.Split(lines[rows[0]], "|")
-		for _, c := range cells {
-			if strings.TrimSpace(strings.Trim(c, " `*")) == status {
-				return nil
-			}
-		}
-		return []Problem{{indexPath, rows[0] + 1, fmt.Sprintf("index row for %s does not show status %q", name, status)}}
-	default:
-		return []Problem{{indexPath, rows[1] + 1, fmt.Sprintf("ADR %s is listed more than once", name)}}
-	}
-}
 
 // checkSkills enforces one canonical copy per Skill: SkillsDir/<name>/SKILL.md with
 // matching frontmatter, and ClaudeSkills/<name> as a symlink to that directory.
