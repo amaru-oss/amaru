@@ -7,7 +7,7 @@ CONTRACTS := packages/contracts
 SDK       := packages/sdk
 PLATFORM  := services/platform
 
-.PHONY: check fmt vet test docs-check spike-vet contracts-test contracts-proto contracts-ts sdk-ts spike-m1-02 platform-test platform-test-pg
+.PHONY: check fmt vet test docs-check spike-vet contracts-test contracts-proto contracts-ts contracts-release-check sdk-ts spike-m1-02 platform-test platform-test-pg
 
 check: fmt vet test docs-check spike-vet contracts-test contracts-proto contracts-ts sdk-ts platform-test
 
@@ -43,6 +43,10 @@ contracts-proto:
 # Contract fixtures in TypeScript (Ajv) from the same corpus, plus the Go/TS parity check: both suites write one
 # "fixture<TAB>outcome" line per fixture and the two files must be identical. Needs Node >= 22.18 and pnpm; installs from
 # the committed lockfile only.
+# The archive of a contracts release: two builds of HEAD are the same, and the suite passes on it.
+contracts-release-check:
+	$(CONTRACTS)/release.sh check
+
 contracts-ts:
 	cd $(CONTRACTS) && pnpm install --frozen-lockfile && pnpm run typecheck
 	@d="$$(mktemp -d)" && cd $(CONTRACTS) \

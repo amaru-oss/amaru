@@ -1,0 +1,86 @@
+name: Contracts release
+
+# Pushing the tag contracts-v<version> releases packages/contracts: an archive
+# and its digest, on a GitHub release. The version has to be the one at the top
+# of packages/contracts/CHANGELOG.md. A pull request does the same without the
+# release.
+on:
+  pull_request:
+    paths:
+      - "packages/contracts/**"
+      - ".github/workflows/contracts-*.yml"
+  push:
+    tags:
+      - "contracts-v*"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    uses: ./.github/workflows/contracts-validation.yml
+
+  archive:
+    name: Archive and digest
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: packages/contracts/go.mod
+          cache-dependency-path: packages/contracts/go.sum
+
+      - name: Check that the tag is the version in the changelog, on main
+        if: github.event_name == 'push'
+        run: |
+          test "$GITHUB_REF_NAME" = "contracts-v$(packages/contracts/release.sh version)"
+          git merge-base --is-ancestor HEAD origin/main
+
+      - name: Build it twice and test the result
+        run: make contracts-release-check
+
+      - name: Build the archive
+        run: packages/contracts/release.sh build dist
+
+      - name: Keep the archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: contracts
+          path: dist
+          if-no-files-found: error
+
+  release:
+    name: GitHub release
+    if: github.event_name == 'push'
+    needs: archive
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Get the archive
+        uses: actions/download-artifact@v4
+        with:
+          name: contracts
+          path: dist
+
+      - name: Release it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd dist && sha256sum -c ./*.sha256)
+          version="${GITHUB_REF_NAME#contracts-v}"
+          awk -v v="$version" '/^## /{on = $2 == v; next} on' packages/contracts/CHANGELOG.md > notes.md
+          printf '\nSHA-256: `%s`\n' "$(cut -d' ' -f1 dist/*.sha256)" >> notes.md
+          kind=--latest=false
+          case "$version" in *-*) kind=--prerelease ;; esac
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag "$kind" \
+            --title "Contracts $version" --notes-file notes.md
