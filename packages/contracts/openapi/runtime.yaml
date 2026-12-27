@@ -10,7 +10,7 @@ servers:
 - url: http://127.0.0.1:{port}/v1
   variables:
     port:
-      default: '8080'
+      default: '8775'
       description: Configured by the operator.
 x-stability: experimental
 x-audience: operator
