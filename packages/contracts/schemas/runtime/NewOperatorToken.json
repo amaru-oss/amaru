@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/NewOperatorToken.json",
+  "title": "NewOperatorToken",
+  "description": "The only answer that has the value of the token.",
+  "type": "object",
+  "required": [
+    "token",
+    "value"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "token": {
+      "$ref": "OperatorToken.json"
+    },
+    "value": {
+      "type": "string",
+      "minLength": 32,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    }
+  }
+}

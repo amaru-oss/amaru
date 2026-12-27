@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/CreateOperatorToken.json",
+  "title": "CreateOperatorToken",
+  "description": "Has no idempotencyKey: the answer holds the value, and Runtime does not keep it. After a lost answer, revoke the token and create another.",
+  "type": "object",
+  "required": [
+    "name"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "expiresAt": {
+      "$ref": "../Timestamp.json"
+    }
+  }
+}

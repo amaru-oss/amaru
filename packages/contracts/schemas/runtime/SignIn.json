@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/SignIn.json",
+  "title": "SignIn",
+  "description": "Exchange a sign-in code for a browser session. Runtime shows the code to whoever can read its log or its state folder.",
+  "type": "object",
+  "required": [
+    "code"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "code": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Works once and for a short time. Case, spaces and hyphens do not count."
+    }
+  }
+}
