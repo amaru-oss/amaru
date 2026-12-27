@@ -36,6 +36,12 @@ jobs:
           go-version-file: packages/contracts/go.mod
           cache-dependency-path: packages/contracts/go.sum
 
+      - name: Set up Buf
+        uses: bufbuild/buf-setup-action@v1
+        with:
+          version: 1.69.0
+          github_token: ${{ github.token }}
+
       - name: Check that the tag is the version in the changelog, on main
         if: github.event_name == 'push'
         run: |
