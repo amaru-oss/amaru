@@ -1,4 +1,7 @@
-//! Embeds the schemas and the descriptors of the Protobuf messages.
+//! Embeds the schemas and the descriptors of the Protobuf messages, and
+//! generates types for both.
+
+mod types;
 
 use std::{
     env,
@@ -16,11 +19,17 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     let schemas = files(&package.join("schemas"), "json")?;
     let mut list = String::from("&[\n");
+    let mut documents = Vec::new();
     for file in schemas {
         writeln!(list, "    include_str!({file:?}),")?;
+        documents.push(serde_json::from_str(&fs::read_to_string(&file)?)?);
     }
     list.push(']');
     fs::write(out.join("schemas.rs"), list)?;
+
+    let generated = types::generate(&documents)?;
+    fs::write(out.join("types.rs"), generated.types)?;
+    fs::write(out.join("round_trip.rs"), generated.round_trip)?;
 
     let proto = package.join("proto");
     let mut compiler = protox::Compiler::new([&proto])?;
@@ -30,6 +39,9 @@ fn main() -> Result<(), Box<dyn Error>> {
         out.join("protocols.binpb"),
         compiler.encode_file_descriptor_set(),
     )?;
+    let mut messages = prost_build::Config::new();
+    messages.include_file("messages.rs");
+    messages.compile_fds(compiler.file_descriptor_set())?;
     Ok(())
 }
 

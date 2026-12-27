@@ -13,6 +13,25 @@ mod schema;
 pub mod signature;
 mod worker;
 
+/// A type for each JSON Schema: `runtime/Health.json` is `RuntimeHealth`.
+///
+/// Reading a document into a type proves its shape and nothing more. Check it
+/// with [`Schemas`] first.
+#[allow(clippy::all, clippy::unwrap_used, missing_docs, reason = "generated")]
+pub mod types {
+    include!(concat!(env!("OUT_DIR"), "/types.rs"));
+}
+
+/// A type for each Protobuf message, such as `amaru::worker::v2::Envelope`.
+///
+/// These types drop what they do not know. Read a message with
+/// [`Protocols::decode`], check it, and then turn it into its type with
+/// [`DynamicMessage::transcode_to`].
+#[allow(clippy::all, missing_docs, reason = "generated")]
+pub mod messages {
+    include!(concat!(env!("OUT_DIR"), "/messages.rs"));
+}
+
 pub use prost_reflect::DynamicMessage;
 pub use protocol::Protocols;
 pub use schema::Schemas;
