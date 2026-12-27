@@ -1,6 +1,7 @@
 name: Contract validation (legacy Go, Protobuf and TypeScript)
 
 on:
+  workflow_call:
   pull_request:
     paths:
       - "packages/contracts/**"

@@ -2,7 +2,7 @@
 
 The canonical, versioned, UI-agnostic contract source for Amaru. It currently contains Platform HTTP/Project-event contracts and Runtime-owned Provider and Worker/Execution Host protocols. Platform owns its public API and Project journal contracts; Runtime is the operational peer for Provider and Worker protocols. Clients, Hosts and Providers consume the contract versions owned here.
 
-**Status: 0.x contract package.** The contract source, route-drift guard, Protobuf compatibility configuration and shared Go/TypeScript fixture corpus exist. There is not yet a complete composed Platform public API or a validated Runtime Worker/Provider endpoint. Versioning rules: [CONTRACT_VERSIONING](https://github.com/amaru-oss/amaru-docs/blob/main/04%20Contracts/CONTRACT_VERSIONING.md), [ADR-0025](https://github.com/amaru-oss/amaru-docs/blob/main/03%20Decisions/0025-api-and-protocol-versioning-policy.md) and [ADR-0083](https://github.com/amaru-oss/amaru-docs/blob/main/03%20Decisions/0083-contracts-owns-cross-product-schemas-and-governance.md). Origin of migrated files: [PROVENANCE](PROVENANCE.md) ([ADR-0047](https://github.com/amaru-oss/amaru-docs/blob/main/03%20Decisions/0047-migrate-the-prototype-protocol-into-packages-contracts.md)). Logical owner: Contracts; semantic approval remains with Platform and Runtime for their respective domains. Work: WP-M2-01 ([#9](https://github.com/rluders/amaru/issues/9)), API-001 ([#68](https://github.com/rluders/amaru/issues/68)), fixtures API-002 ([#117](https://github.com/rluders/amaru/issues/117)).
+**Status: release candidate, see [Releases](#releases).** The contract source, route-drift guard, Protobuf compatibility configuration and shared Go/TypeScript fixture corpus exist. There is not yet a complete composed Platform public API or a validated Runtime Worker/Provider endpoint. Versioning rules: [CONTRACT_VERSIONING](https://github.com/amaru-oss/amaru-docs/blob/main/04%20Contracts/CONTRACT_VERSIONING.md), [ADR-0025](https://github.com/amaru-oss/amaru-docs/blob/main/03%20Decisions/0025-api-and-protocol-versioning-policy.md) and [ADR-0083](https://github.com/amaru-oss/amaru-docs/blob/main/03%20Decisions/0083-contracts-owns-cross-product-schemas-and-governance.md). Origin of migrated files: [PROVENANCE](PROVENANCE.md) ([ADR-0047](https://github.com/amaru-oss/amaru-docs/blob/main/03%20Decisions/0047-migrate-the-prototype-protocol-into-packages-contracts.md)). Logical owner: Contracts; semantic approval remains with Platform and Runtime for their respective domains. Work: WP-M2-01 ([#9](https://github.com/rluders/amaru/issues/9)), API-001 ([#68](https://github.com/rluders/amaru/issues/68)), fixtures API-002 ([#117](https://github.com/rluders/amaru/issues/117)).
 
 License: Apache-2.0 for contract packages is decided in [ADR-0026](https://github.com/amaru-oss/amaru-docs/blob/main/03%20Decisions/0026-fair-code-community-license-with-commercial-licensing.md). The package [`LICENSE`](LICENSE) is the unmodified Apache License 2.0 text from <https://www.apache.org/licenses/LICENSE-2.0.txt>, added at the product owner's explicit instruction on 2026-10-26.
 
@@ -27,11 +27,30 @@ License: Apache-2.0 for contract packages is decided in [ADR-0026](https://githu
 | `schemas/report/*.json` | What a managed Runtime reports: the closed list of source Events, the text-free Execution snapshot and quarantine records. |
 | `event-projection.json` | How each source Event becomes a public Project Event, or why it does not. |
 | `baseline/worker-v1.binpb` | Buf image that `buf breaking` compares against (see below). |
+| `CHANGELOG.md`, `release.sh` | The version and what it has; the script that builds its archive. |
 | `routeguard/` | Reusable route-drift guard for the Platform's tests (M3). |
 | `fixtures/` | Shared fixture corpus (`manifest.json` and `<group>/v1/<Type>/<name>.json`), see [Fixtures](#fixtures). |
 | `served_test.go` | Opt-in check of responses captured from a running Platform: each body must match the schema OpenAPI declares for its operation and status, and each recorded stream frame must match `events/Frame.json`. Skips unless `AMARU_CONTRACT_CAPTURES` is set; the PostgreSQL-tagged `amaru serve` test sets it. |
 | `fixtures_test.go`, `test/fixtures.test.ts` | The Go and TypeScript suites that read the corpus. `package.json`, `pnpm-lock.yaml` and `tsconfig.json` are their test tooling only (not published; the SDK is WP-M2-02). |
 | `contract_test.go` | Structural checks: unique `$id`s, every `$ref` resolves, unique `operationId`s, no prototype names. |
+
+## Releases
+
+A tag `contracts-v<version>` releases this package as `contracts-v<version>.tar.gz` with a file for its SHA-256 digest. The archive has the schemas, OpenAPI, Protobuf, fixtures, vectors and conformance cases, and no code. A consumer keeps the digest in its repository and never points at a branch ([ADR-0137](https://github.com/amaru-oss/amaru-docs/blob/main/03%20Decisions/0137-runtime-and-host-are-built-in-the-amaru-light-repository.md)). With both files in one folder, this needs no network:
+
+```sh
+sha256sum -c contracts-v1.0.0-rc.1.tar.gz.sha256
+```
+
+**What a candidate (`-rc.N`) promises**
+
+- It never changes. A tag does not move and an archive is not replaced: a correction is the next candidate.
+- Every check of this package passed on it.
+- The changelog of the next candidate names each incompatible change. There can be some until 1.0.0. `amaru.worker.v1` is the exception: it stays compatible, and `buf breaking` checks it.
+
+It does not promise that a service implements it, or that 1.0.0 will be the same.
+
+**To release:** put the new version and its changes at the top of `CHANGELOG.md`, merge that, and push the tag on `main`. The workflow `contracts-release.yml` refuses a tag that is not that version or not on `main`. `make contracts-release-check` builds the archive twice and runs the suite on it.
 
 ## Decisions made in this package
 
