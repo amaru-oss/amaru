@@ -27,12 +27,12 @@ License: Apache-2.0 for contract packages is decided in [ADR-0026](https://githu
 | `schemas/report/*.json` | What a managed Runtime reports: the closed list of source Events, the text-free Execution snapshot and quarantine records. |
 | `event-projection.json` | How each source Event becomes a public Project Event, or why it does not. |
 | `baseline/worker-v1.binpb` | Buf image that `buf breaking` compares against (see below). |
-| `Cargo.toml`, `rust/` | The crate `amaru-contracts`: the embedded schemas and Protobuf descriptors, the checks that they cannot express, and signatures. It needs no `buf` and no network. |
+| `Cargo.toml`, `rust/` | The crate `amaru-contracts`: the embedded schemas and Protobuf descriptors, the checks that they cannot express, signatures, and a Rust type for each schema and message, generated when it is built. It needs no `buf` and no network. |
 | `CHANGELOG.md`, `release.sh` | The version and what it has; the script that builds its archive. |
 | `routeguard/` | Reusable route-drift guard for the Platform's tests (M3). |
 | `fixtures/` | Shared fixture corpus (`manifest.json` and `<group>/v1/<Type>/<name>.json`), see [Fixtures](#fixtures). |
 | `served_test.go` | Opt-in check of responses captured from a running Platform: each body must match the schema OpenAPI declares for its operation and status, and each recorded stream frame must match `events/Frame.json`. Skips unless `AMARU_CONTRACT_CAPTURES` is set; the PostgreSQL-tagged `amaru serve` test sets it. |
-| `fixtures_test.go`, `test/fixtures.test.ts`, `rust/tests/fixtures.rs` | The Go, TypeScript and Rust suites that read the corpus. `package.json`, `pnpm-lock.yaml` and `tsconfig.json` are their test tooling only (not published; the SDK is WP-M2-02). |
+| `fixtures_test.go`, `test/fixtures.test.ts`, `rust/tests/fixtures.rs` | The Go, TypeScript and Rust suites that read the corpus. `rust/tests/types.rs` sends each valid fixture through its generated type and back. `package.json`, `pnpm-lock.yaml` and `tsconfig.json` are their test tooling only (not published; the SDK is WP-M2-02). |
 | `contract_test.go` | Structural checks: unique `$id`s, every `$ref` resolves, unique `operationId`s, no prototype names. |
 
 ## Releases
