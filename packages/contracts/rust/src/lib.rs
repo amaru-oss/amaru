@@ -7,6 +7,7 @@
 //! A problem has the id `keyword@/path/in/the/document`, the same as in the
 //! shared fixtures. A document is good when no problem is found.
 
+pub mod openapi;
 mod protocol;
 mod report;
 mod schema;
@@ -15,8 +16,8 @@ mod worker;
 
 /// A type for each JSON Schema: `runtime/Health.json` is `RuntimeHealth`.
 ///
-/// Reading a document into a type proves its shape and nothing more. Check it
-/// with [`Schemas`] first.
+/// Reading a document into a type proves its shape and nothing more.
+/// [`Schemas::read`] checks it first.
 #[allow(clippy::all, clippy::unwrap_used, missing_docs, reason = "generated")]
 pub mod types {
     include!(concat!(env!("OUT_DIR"), "/types.rs"));
@@ -37,6 +38,12 @@ pub use protocol::Protocols;
 pub use schema::Schemas;
 use std::collections::BTreeSet;
 
+/// A type with a JSON Schema of its own.
+pub trait Document {
+    /// The name of the schema, such as `runtime/Health.json`.
+    const SCHEMA: &'static str;
+}
+
 /// What is wrong with a document, by id.
 pub type Problems = BTreeSet<String>;
 
@@ -49,6 +56,8 @@ pub enum Error {
     Broken(String),
     #[error("not a message of this type: {0}")]
     Decode(String),
+    #[error("not a valid document: {0:?}")]
+    Invalid(Problems),
 }
 
 fn broken(error: impl std::fmt::Display) -> Error {

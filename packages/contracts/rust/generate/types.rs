@@ -88,16 +88,20 @@ pub fn generate(schemas: &[Value]) -> Result<Generated, Box<dyn Error>> {
         types.push((name, serde_json::from_value(shape)?));
     }
     space.add_ref_types(types)?;
+    let mut documents = String::new();
     let mut round_trip = String::from("match name {\n");
     for (path, name) in names {
         writeln!(
+            documents,
+            "impl crate::Document for {name} {{ const SCHEMA: &'static str = {path:?}; }}"
+        )?;
+        writeln!(
             round_trip,
-            "{path:?} => serde_json::from_value::<amaru_contracts::types::{name}>(document)\
-             .and_then(serde_json::to_value),"
+            "{path:?} => trip::<amaru_contracts::types::{name}>(schemas, document),"
         )?;
     }
     round_trip.push_str("_ => unreachable!(\"{name}\"),\n}");
-    let types = space.to_stream()?.to_string();
+    let types = format!("{}\n{documents}", space.to_stream()?);
     Ok(Generated { types, round_trip })
 }
 

@@ -1,14 +1,23 @@
 #![allow(clippy::unwrap_used)]
 //! The generated types hold every document and message that is valid.
 
-use amaru_contracts::{Protocols, Schemas, messages::amaru::worker::v2::Envelope};
+use amaru_contracts::{Document, Error, Protocols, Schemas, messages::amaru::worker::v2::Envelope};
 use prost_reflect::{ReflectMessage, prost::Message};
-use serde_json::{Error, Value};
+use serde::{Serialize, de::DeserializeOwned};
+use serde_json::{Value, json};
 use std::fmt::Write;
 
 /// `document` after a trip through the type of the schema `name`.
-fn round_trip(name: &str, document: Value) -> Result<Value, Error> {
+fn round_trip(schemas: &Schemas, name: &str, document: Value) -> Result<Value, Error> {
     include!(concat!(env!("OUT_DIR"), "/round_trip.rs"))
+}
+
+fn trip<T: Document + DeserializeOwned + Serialize>(
+    schemas: &Schemas,
+    document: Value,
+) -> Result<Value, Error> {
+    let typed: T = schemas.read(document)?;
+    Ok(serde_json::to_value(typed).unwrap())
 }
 
 fn valid() -> impl Iterator<Item = (String, String, Value)> {
@@ -45,7 +54,7 @@ fn every_valid_document_keeps_its_content() {
     let (mut wrong, mut seen) = (String::new(), 0);
     for (file, schema, document) in valid().filter(|(_, s, _)| !s.starts_with("proto:")) {
         seen += 1;
-        match round_trip(&schema, document.clone()) {
+        match round_trip(&schemas, &schema, document.clone()) {
             Err(e) => writeln!(wrong, "{file}: {e}").unwrap(),
             Ok(after) => {
                 let problems = schemas.check(&schema, &after).unwrap();
@@ -57,6 +66,19 @@ fn every_valid_document_keeps_its_content() {
     }
     assert!(seen > 0);
     assert!(wrong.is_empty(), "\n{wrong}");
+}
+
+#[test]
+fn a_document_is_checked_before_it_is_read() {
+    let schemas = Schemas::new().unwrap();
+    // Its type holds this name, and its schema does not allow it.
+    let secret =
+        json!({"name": "a-b", "updatedAt": "2026-12-27T00:00:00Z", "fromEnvironment": false});
+    let read = schemas.read::<amaru_contracts::types::RuntimeSecret>(secret);
+    let Err(Error::Invalid(problems)) = read else {
+        unreachable!("{read:?}");
+    };
+    assert_eq!(problems.into_iter().collect::<Vec<_>>(), ["pattern@/name"]);
 }
 
 #[test]
