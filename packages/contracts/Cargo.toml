@@ -8,7 +8,7 @@ rust-version = "1.89"
 license = "Apache-2.0"
 description = "The Amaru contracts: embedded schemas, and the checks that a schema cannot express"
 publish = false
-build = "rust/build/main.rs"
+build = "rust/generate/main.rs"
 
 [lib]
 path = "rust/src/lib.rs"
