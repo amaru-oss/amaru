@@ -1,7 +1,8 @@
 //! JSON documents against the embedded JSON Schemas.
 
-use crate::{Error, Problems, broken, report};
+use crate::{Document, Error, Problems, broken, report};
 use jsonschema::{Registry, ValidationError, Validator, error::ValidationErrorKind};
+use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
@@ -55,6 +56,15 @@ impl Schemas {
             report::check(document, &mut problems);
         }
         Ok(problems)
+    }
+
+    /// Check `document` against the schema of `T`, and read it into `T`.
+    pub fn read<T: Document + DeserializeOwned>(&self, document: Value) -> Result<T, Error> {
+        let problems = self.check(T::SCHEMA, &document)?;
+        if !problems.is_empty() {
+            return Err(Error::Invalid(problems));
+        }
+        serde_json::from_value(document).map_err(|e| Error::Decode(e.to_string()))
     }
 }
 

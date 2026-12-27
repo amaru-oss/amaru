@@ -2,6 +2,10 @@
 
 The version at the top is the one that the next tag `contracts-v<version>` releases. What a version promises is in the [README](README.md#releases).
 
+## 1.0.0-rc.2
+
+No schema, protocol or API changes. This version is the first whose tag has the crate `amaru-contracts` for services in Rust: the checks, the signatures, a type for each schema and message, and the texts of the HTTP APIs. A service names the tag as its Git dependency. The archive has no code, as before.
+
 ## 1.0.0-rc.1
 
 The first tagged version, so that Runtime can pin a digest instead of a branch.
