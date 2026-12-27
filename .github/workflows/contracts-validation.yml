@@ -62,3 +62,9 @@ jobs:
 
       - name: Validate TypeScript schemas and legacy Go/TypeScript parity
         run: make contracts-ts
+
+      - name: Set up Rust
+        run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+
+      - name: Validate the Rust crate and legacy Go/Rust parity
+        run: make contracts-rust

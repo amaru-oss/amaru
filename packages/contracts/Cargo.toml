@@ -1,0 +1,48 @@
+# Validator of the contracts for services in Rust. It lives next to the schemas
+# because it embeds them.
+[package]
+name = "amaru-contracts"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.89"
+license = "Apache-2.0"
+description = "The Amaru contracts: embedded schemas, and the checks that a schema cannot express"
+publish = false
+build = "rust/build.rs"
+
+[lib]
+path = "rust/src/lib.rs"
+
+[[test]]
+name = "fixtures"
+path = "rust/tests/fixtures.rs"
+
+[[test]]
+name = "protocol"
+path = "rust/tests/protocol.rs"
+
+[[test]]
+name = "vectors"
+path = "rust/tests/vectors.rs"
+
+[dependencies]
+base64 = "0.22"
+ed25519-dalek = "3"
+# No network and no files: every schema is embedded.
+jsonschema = { version = "0.68", default-features = false }
+# Unlike prost, it keeps unknown fields (ADR-0132).
+prost-reflect = { version = "0.16", features = ["serde"] }
+serde_json = "1"
+serde_json_canonicalizer = "0.4"
+thiserror = "2"
+
+[build-dependencies]
+protox = "0.10"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
