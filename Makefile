@@ -7,9 +7,9 @@ CONTRACTS := packages/contracts
 SDK       := packages/sdk
 PLATFORM  := services/platform
 
-.PHONY: check fmt vet test docs-check spike-vet contracts-test contracts-proto contracts-ts contracts-release-check sdk-ts spike-m1-02 platform-test platform-test-pg
+.PHONY: check fmt vet test docs-check spike-vet contracts-test contracts-proto contracts-ts contracts-rust contracts-release-check sdk-ts spike-m1-02 platform-test platform-test-pg
 
-check: fmt vet test docs-check spike-vet contracts-test contracts-proto contracts-ts sdk-ts platform-test
+check: fmt vet test docs-check spike-vet contracts-test contracts-proto contracts-ts contracts-rust sdk-ts platform-test
 
 # Fails if any Go file is not gofmt-formatted.
 fmt:
@@ -46,6 +46,14 @@ contracts-proto:
 # The archive of a contracts release: two builds of HEAD are the same, and the suite passes on it.
 contracts-release-check:
 	$(CONTRACTS)/release.sh check
+
+# The Rust crate, and the same outcome for every fixture as in Go.
+contracts-rust:
+	cd $(CONTRACTS) && cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings
+	@d="$$(mktemp -d)" && cd $(CONTRACTS) \
+	&& CONTRACTS_OUTCOMES_OUT="$$d/go.tsv" go test -count=1 -run TestFixturesMatchTheirDeclaredOutcome ./ \
+	&& CONTRACTS_OUTCOMES_OUT="$$d/rust.tsv" cargo test --locked \
+	&& diff "$$d/go.tsv" "$$d/rust.tsv" && echo "contracts parity: $$(wc -l < "$$d/go.tsv") fixtures, identical outcomes in Go and Rust"
 
 contracts-ts:
 	cd $(CONTRACTS) && pnpm install --frozen-lockfile && pnpm run typecheck
