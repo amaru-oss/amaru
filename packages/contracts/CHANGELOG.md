@@ -5,6 +5,8 @@ The version at the top is the one that the next tag `contracts-v<version>` relea
 ## 1.0.0-rc.4
 
 - Runtime operator API: only a browser session can call `createOperatorToken`. A token gets `forbidden`, so that a leaked one cannot make another that outlives it.
+- `runtime/ProjectSettings.json` has a place for what Amaru Light can set and this could not: `pullRequestReview`, `attribution`, `backport`, `intake.brokenBuilds`, `effort.escalate`, the self review `on`, and `forever` for `keepBlockedWorkspace`.
+- The settings of a Project and the policy of a Runtime have a `default` for each field that has one. In Rust, `Schemas::complete` fills them in. A document that was valid still is.
 
 ## 1.0.0-rc.3
 

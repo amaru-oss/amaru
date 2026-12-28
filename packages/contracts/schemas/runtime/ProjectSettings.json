@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/ProjectSettings.json",
   "title": "ProjectSettings",
-  "description": "Settings of one local Project. An absent field has the documented default.",
+  "description": "Settings of one local Project. An absent field means its `default` here; without one, it is not set.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -28,7 +28,8 @@
               "enum": [
                 "implement",
                 "tests"
-              ]
+              ],
+              "description": "What to do here with an issue of another `repository`. Without one, an issue is implemented; with one, absent means `tests`."
             }
           }
         },
@@ -73,16 +74,21 @@
               "maxLength": 4000
             },
             "comment": {
-              "type": "boolean"
+              "type": "boolean",
+              "default": true
             }
           }
         }
-      ]
+      ],
+      "default": {
+        "kind": "github"
+      }
     },
     "baseBranch": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 255
+      "maxLength": 255,
+      "default": "main"
     },
     "fork": {
       "type": "string",
@@ -93,10 +99,12 @@
     "branchPrefix": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 100
+      "maxLength": 100,
+      "default": "amaru/"
     },
     "deleteMergedBranches": {
-      "type": "boolean"
+      "type": "boolean",
+      "default": true
     },
     "intake": {
       "type": "object",
@@ -109,7 +117,8 @@
             "minLength": 1,
             "maxLength": 100
           },
-          "maxItems": 50
+          "maxItems": 50,
+          "default": []
         },
         "assignee": {
           "type": "string",
@@ -123,7 +132,11 @@
             "minLength": 1,
             "maxLength": 100
           },
-          "maxItems": 50
+          "maxItems": 50,
+          "default": [
+            "amaru:hold",
+            "needs-human"
+          ]
         },
         "priorityLabels": {
           "type": "array",
@@ -132,14 +145,21 @@
             "minLength": 1,
             "maxLength": 100
           },
-          "maxItems": 50
+          "maxItems": 50,
+          "default": []
         },
         "analyzeLabel": {
           "type": "string",
           "minLength": 1,
           "maxLength": 100
+        },
+        "brokenBuilds": {
+          "type": "boolean",
+          "default": false,
+          "description": "Take the builds that fail on the base branch. Only for a Project that works on its own repository's issues."
         }
-      }
+      },
+      "default": {}
     },
     "defaultProfileId": {
       "type": "string",
@@ -150,16 +170,20 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 16,
-      "pattern": "^[0-9]+(s|m|h|d)$"
+      "pattern": "^[0-9]+(s|m|h|d)$",
+      "default": "45m"
     },
     "idleTimeout": {
       "type": "string",
       "minLength": 1,
       "maxLength": 16,
-      "pattern": "^[0-9]+(s|m|h|d)$"
+      "pattern": "^[0-9]+(s|m|h|d)$",
+      "default": "30m",
+      "description": "Stop a turn that prints nothing for this long. `0s` never does."
     },
     "projectAccountsOnly": {
-      "type": "boolean"
+      "type": "boolean",
+      "default": false
     },
     "checks": {
       "type": "array",
@@ -189,16 +213,19 @@
             "pattern": "^[0-9]+(s|m|h|d)$"
           },
           "remote": {
-            "type": "boolean"
+            "type": "boolean",
+            "default": false
           }
         }
       },
-      "maxItems": 50
+      "maxItems": 50,
+      "default": []
     },
     "maxFixRounds": {
       "type": "integer",
       "minimum": 0,
-      "maximum": 100
+      "maximum": 100,
+      "default": 3
     },
     "review": {
       "type": "object",
@@ -207,10 +234,13 @@
         "selfReview": {
           "enum": [
             "off",
+            "on",
             "same_agent",
             "other_agent",
             "adaptive"
-          ]
+          ],
+          "default": "off",
+          "description": "`on` reviews with the profile that `effort` has for the review, or else the one that did the work."
         },
         "reviewerProfileId": {
           "type": "string",
@@ -218,7 +248,8 @@
           "maxLength": 200
         },
         "respond": {
-          "type": "boolean"
+          "type": "boolean",
+          "default": true
         },
         "reviewers": {
           "type": "array",
@@ -227,18 +258,22 @@
             "minLength": 1,
             "maxLength": 100
           },
-          "maxItems": 50
+          "maxItems": 50,
+          "default": []
         },
         "maxRounds": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 100
+          "maximum": 100,
+          "default": 5
         },
         "fixCi": {
-          "type": "boolean"
+          "type": "boolean",
+          "default": true
         },
         "resolveThreads": {
-          "type": "boolean"
+          "type": "boolean",
+          "default": false
         },
         "reaction": {
           "enum": [
@@ -249,25 +284,30 @@
             "rocket",
             "hooray",
             "laugh"
-          ]
+          ],
+          "default": "thumbs_up"
         },
         "requestReviewAgain": {
-          "type": "boolean"
+          "type": "boolean",
+          "default": true
         }
-      }
+      },
+      "default": {}
     },
     "keepBlockedWorkspace": {
       "type": "string",
       "minLength": 1,
       "maxLength": 16,
-      "pattern": "^[0-9]+(s|m|h|d)$"
+      "pattern": "^([0-9]+(s|m|h|d)|forever)$",
+      "default": "7d"
     },
     "plan": {
       "enum": [
         "off",
         "on",
         "adaptive"
-      ]
+      ],
+      "default": "off"
     },
     "effort": {
       "type": "object",
@@ -278,14 +318,16 @@
             "lite",
             "balanced",
             "max"
-          ]
+          ],
+          "default": "balanced"
         },
         "max": {
           "enum": [
             "lite",
             "balanced",
             "max"
-          ]
+          ],
+          "default": "max"
         },
         "riskPaths": {
           "type": "array",
@@ -294,7 +336,8 @@
             "minLength": 1,
             "maxLength": 500
           },
-          "maxItems": 200
+          "maxItems": 200,
+          "default": []
         },
         "triageProfileId": {
           "type": "string",
@@ -333,9 +376,221 @@
               }
             }
           },
-          "maxItems": 9
+          "maxItems": 9,
+          "default": []
+        },
+        "escalate": {
+          "type": "boolean",
+          "default": false,
+          "description": "Let a Ticket raise its own effort when it struggles, up to `max`."
         }
-      }
+      },
+      "default": {}
+    },
+    "pullRequestReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Take the pull requests that people open. Off, a review starts only when someone asks for one."
+        },
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "maxItems": 50,
+          "default": [],
+          "description": "Take only those with one of these labels."
+        },
+        "requestedFrom": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "maxItems": 50,
+          "default": [],
+          "description": "Take only those that wait for a review from one of these logins."
+        },
+        "reviewerProfileIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "maxItems": 20,
+          "default": [],
+          "description": "Who reviews, one after the other. Empty means the reviewer of the Project."
+        },
+        "maxRounds": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            {
+              "const": "unlimited"
+            }
+          ],
+          "default": 1
+        },
+        "verdict": {
+          "type": "boolean",
+          "default": false,
+          "description": "Let the review approve or request changes. Off, it only comments."
+        },
+        "access": {
+          "enum": [
+            "read_only",
+            "full"
+          ],
+          "default": "read_only"
+        },
+        "footers": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "approve": {
+              "type": "string",
+              "maxLength": 500,
+              "default": ""
+            },
+            "requestChanges": {
+              "type": "string",
+              "maxLength": 500,
+              "default": ""
+            },
+            "comment": {
+              "type": "string",
+              "maxLength": 500,
+              "default": ""
+            }
+          },
+          "default": {},
+          "description": "The end of a review, by its verdict. `{{author}}` stands for the login that opened the pull request."
+        }
+      },
+      "default": {},
+      "description": "The review of pull requests that others open."
+    },
+    "attribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "author": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "login"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "login": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "name",
+                "email"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "email": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 320,
+                  "pattern": "^[^@\\s<>]+@[^@\\s<>]+$"
+                }
+              }
+            }
+          ]
+        },
+        "coAuthors": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "login"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "login": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "name",
+                  "email"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "email": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 320,
+                    "pattern": "^[^@\\s<>]+@[^@\\s<>]+$"
+                  }
+                }
+              }
+            ]
+          },
+          "maxItems": 20,
+          "default": []
+        }
+      },
+      "default": {},
+      "description": "Whose names the commits carry. Without an author, it is that of the machine's Git."
+    },
+    "backport": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Take the pull requests that merge with a backport label. Off, a backport starts only when someone asks for one."
+        },
+        "labelPrefix": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "\\S",
+          "default": "backport/",
+          "description": "What comes before the branch in the label."
+        }
+      },
+      "default": {}
     }
   }
 }
