@@ -2,6 +2,12 @@
 
 The version at the top is the one that the next tag `contracts-v<version>` releases. What a version promises is in the [README](README.md#releases).
 
+## 1.0.0-rc.5
+
+- `WorkflowGraph.json` takes every workflow of Amaru Light: the actions `review`, `post_review`, `cherry_pick`, `retry_build` and `report_build`, a `profileId` for `review` and `labels` for `report_build`. Ids and output names can have capitals and start with a digit, texts can have 65536 characters, and a step 1000 visits.
+- `runtime/WorkflowMappings.json` and `SetWorkflowMappings.json` have an `item`: what comes in. Without one it is an issue, as before. The rows are tried in their order.
+- A document that was valid still is.
+
 ## 1.0.0-rc.4
 
 - Runtime operator API: only a browser session can call `createOperatorToken`. A token gets `forbidden`, so that a leaked one cannot make another that outlives it.

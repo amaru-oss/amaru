@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "start": "a b",
+  "nodes": [
+    {
+      "id": "Review1",
+      "name": "Review",
+      "kind": "system",
+      "action": "review",
+      "profileId": "reviewer",
+      "maxVisits": 1000
+    },
+    {
+      "id": "post",
+      "name": "Post",
+      "kind": "system",
+      "action": "post_review"
+    },
+    {
+      "id": "end",
+      "name": "End",
+      "kind": "terminal",
+      "result": "success"
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "from": "Review1",
+      "to": "post"
+    },
+    {
+      "id": "b",
+      "from": "post",
+      "to": "end"
+    }
+  ]
+}

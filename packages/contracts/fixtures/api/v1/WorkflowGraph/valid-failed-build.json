@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "start": "retry",
+  "nodes": [
+    {
+      "id": "retry",
+      "name": "Retry",
+      "kind": "system",
+      "action": "retry_build"
+    },
+    {
+      "id": "passed",
+      "name": "Passed?",
+      "kind": "condition"
+    },
+    {
+      "id": "report",
+      "name": "Report",
+      "kind": "system",
+      "action": "report_build",
+      "labels": [
+        "ci"
+      ]
+    },
+    {
+      "id": "end",
+      "name": "End",
+      "kind": "terminal",
+      "result": "success"
+    }
+  ],
+  "edges": [
+    {
+      "id": "a",
+      "from": "retry",
+      "to": "passed"
+    },
+    {
+      "id": "b",
+      "from": "passed",
+      "to": "end",
+      "when": {
+        "test": {
+          "path": "retry.passed",
+          "op": "eq",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "c",
+      "from": "passed",
+      "to": "report"
+    },
+    {
+      "id": "d",
+      "from": "report",
+      "to": "end"
+    }
+  ]
+}

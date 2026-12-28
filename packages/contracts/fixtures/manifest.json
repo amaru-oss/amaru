@@ -3323,6 +3323,25 @@
       "error": "condition@/nodes/0"
     },
     {
+      "file": "api/v1/WorkflowGraph/valid-review.json",
+      "schema": "WorkflowGraph.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/WorkflowGraph/valid-failed-build.json",
+      "schema": "WorkflowGraph.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "api/v1/WorkflowGraph/invalid-start-with-space.json",
+      "schema": "WorkflowGraph.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/start"
+    },
+    {
       "file": "runtime/v1/Ticket/valid-checking.json",
       "schema": "runtime/Ticket.json",
       "kind": "valid",
@@ -3480,6 +3499,19 @@
       "kind": "invalid",
       "expect": "invalid",
       "error": "required@/"
+    },
+    {
+      "file": "runtime/v1/SetWorkflowMappings/valid-each-item.json",
+      "schema": "runtime/SetWorkflowMappings.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "runtime/v1/SetWorkflowMappings/invalid-item.json",
+      "schema": "runtime/SetWorkflowMappings.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "enum@/items/0/item"
     },
     {
       "file": "runtime/v1/AnswerIntervention/valid-approve.json",
