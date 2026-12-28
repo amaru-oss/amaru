@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://amaru.invalid/contracts/v1/schemas/WorkflowGraph.json",
   "title": "WorkflowGraph",
-  "description": "One workflow definition as a graph of steps. A receiver must also check what a schema cannot: `start` and every edge end name an existing node, ids are unique, every path reaches a terminal node, a condition has one default edge, a join closes a fork, and a CEL expression compiles against the declared outputs.",
+  "description": "One workflow definition as a graph of steps. A receiver must also check what a schema cannot: `start` and every edge end name an existing node, ids are unique, every path reaches a terminal node, a condition has one default edge, a join closes a fork, a system step has only the fields of its action, and a CEL expression compiles against the declared outputs.",
   "type": "object",
   "required": [
     "schemaVersion",
@@ -19,7 +19,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 64,
-      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+      "pattern": "^[A-Za-z0-9_-]{1,64}$"
     },
     "nodes": {
       "type": "array",
@@ -53,7 +53,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 64,
-              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
             },
             "name": {
               "type": "string",
@@ -66,7 +66,7 @@
             "description": {
               "type": "string",
               "minLength": 0,
-              "maxLength": 2000
+              "maxLength": 65536
             },
             "position": {
               "type": "object",
@@ -96,24 +96,24 @@
                 "objective": {
                   "type": "string",
                   "minLength": 0,
-                  "maxLength": 8000
+                  "maxLength": 65536
                 },
                 "scope": {
                   "type": "string",
                   "minLength": 0,
-                  "maxLength": 8000
+                  "maxLength": 65536
                 },
                 "context": {
                   "type": "string",
                   "minLength": 0,
-                  "maxLength": 8000
+                  "maxLength": 65536
                 },
                 "constraints": {
                   "type": "array",
                   "items": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 2000
+                    "maxLength": 65536
                   },
                   "maxItems": 50
                 },
@@ -122,7 +122,7 @@
                   "items": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 2000
+                    "maxLength": 65536
                   },
                   "maxItems": 50
                 },
@@ -131,7 +131,7 @@
                   "items": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 2000
+                    "maxLength": 65536
                   },
                   "maxItems": 50
                 },
@@ -140,7 +140,7 @@
                   "items": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 2000
+                    "maxLength": 65536
                   },
                   "maxItems": 50
                 },
@@ -149,7 +149,7 @@
                   "items": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 64
+                    "maxLength": 65536
                   },
                   "maxItems": 50
                 }
@@ -169,7 +169,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 64,
-                    "pattern": "^[a-z][a-z0-9_]*$"
+                    "pattern": "^[A-Za-z0-9_-]{1,64}$"
                   },
                   "type": {
                     "enum": [
@@ -182,7 +182,7 @@
                   "description": {
                     "type": "string",
                     "minLength": 0,
-                    "maxLength": 2000
+                    "maxLength": 65536
                   },
                   "required": {
                     "type": "boolean"
@@ -247,7 +247,7 @@
             "maxVisits": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 100
+              "maximum": 1000
             }
           }
         },
@@ -265,7 +265,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 64,
-              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
             },
             "name": {
               "type": "string",
@@ -284,7 +284,7 @@
             "description": {
               "type": "string",
               "minLength": 0,
-              "maxLength": 2000
+              "maxLength": 65536
             },
             "position": {
               "type": "object",
@@ -305,7 +305,7 @@
             "prompt": {
               "type": "string",
               "minLength": 0,
-              "maxLength": 8000
+              "maxLength": 65536
             },
             "fields": {
               "type": "array",
@@ -321,7 +321,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 64,
-                    "pattern": "^[a-z][a-z0-9_]*$"
+                    "pattern": "^[A-Za-z0-9_-]{1,64}$"
                   },
                   "type": {
                     "enum": [
@@ -334,7 +334,7 @@
                   "description": {
                     "type": "string",
                     "minLength": 0,
-                    "maxLength": 2000
+                    "maxLength": 65536
                   },
                   "required": {
                     "type": "boolean"
@@ -396,7 +396,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 64,
-              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
             },
             "name": {
               "type": "string",
@@ -416,13 +416,18 @@
                 "publish",
                 "await_review",
                 "address_review",
-                "post_analysis"
+                "post_analysis",
+                "review",
+                "post_review",
+                "cherry_pick",
+                "retry_build",
+                "report_build"
               ]
             },
             "description": {
               "type": "string",
               "minLength": 0,
-              "maxLength": 2000
+              "maxLength": 65536
             },
             "position": {
               "type": "object",
@@ -447,24 +452,24 @@
                 "objective": {
                   "type": "string",
                   "minLength": 0,
-                  "maxLength": 8000
+                  "maxLength": 65536
                 },
                 "scope": {
                   "type": "string",
                   "minLength": 0,
-                  "maxLength": 8000
+                  "maxLength": 65536
                 },
                 "context": {
                   "type": "string",
                   "minLength": 0,
-                  "maxLength": 8000
+                  "maxLength": 65536
                 },
                 "constraints": {
                   "type": "array",
                   "items": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 2000
+                    "maxLength": 65536
                   },
                   "maxItems": 50
                 },
@@ -473,7 +478,7 @@
                   "items": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 2000
+                    "maxLength": 65536
                   },
                   "maxItems": 50
                 },
@@ -482,7 +487,7 @@
                   "items": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 2000
+                    "maxLength": 65536
                   },
                   "maxItems": 50
                 },
@@ -491,7 +496,7 @@
                   "items": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 2000
+                    "maxLength": 65536
                   },
                   "maxItems": 50
                 },
@@ -500,7 +505,7 @@
                   "items": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 64
+                    "maxLength": 65536
                   },
                   "maxItems": 50
                 }
@@ -509,7 +514,23 @@
             "maxVisits": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 100
+              "maximum": 1000
+            },
+            "profileId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "Who reviews, for `review` only. Absent means the reviewers of the Project."
+            },
+            "labels": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "maxItems": 50,
+              "description": "What the issue of `report_build` gets, and only there."
             }
           }
         },
@@ -526,7 +547,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 64,
-              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
             },
             "name": {
               "type": "string",
@@ -539,7 +560,7 @@
             "description": {
               "type": "string",
               "minLength": 0,
-              "maxLength": 2000
+              "maxLength": 65536
             },
             "position": {
               "type": "object",
@@ -572,7 +593,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 64,
-              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
             },
             "name": {
               "type": "string",
@@ -585,7 +606,7 @@
             "description": {
               "type": "string",
               "minLength": 0,
-              "maxLength": 2000
+              "maxLength": 65536
             },
             "position": {
               "type": "object",
@@ -619,7 +640,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 64,
-              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
             },
             "name": {
               "type": "string",
@@ -638,7 +659,7 @@
             "description": {
               "type": "string",
               "minLength": 0,
-              "maxLength": 2000
+              "maxLength": 65536
             },
             "position": {
               "type": "object",
@@ -672,7 +693,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 64,
-              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
             },
             "name": {
               "type": "string",
@@ -692,7 +713,7 @@
             "description": {
               "type": "string",
               "minLength": 0,
-              "maxLength": 2000
+              "maxLength": 65536
             },
             "position": {
               "type": "object",
@@ -732,13 +753,13 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 64,
-          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
         },
         "to": {
           "type": "string",
           "minLength": 1,
           "maxLength": 64,
-          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
         },
         "on": {
           "enum": [
@@ -837,7 +858,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 200,
-                  "pattern": "^[a-z][a-z0-9_-]*\\.[a-z][a-z0-9_]*$"
+                  "pattern": "^[A-Za-z0-9_-]{1,64}\\.[A-Za-z0-9_-]{1,64}$"
                 },
                 "op": {
                   "enum": [

@@ -23,6 +23,16 @@
         ],
         "additionalProperties": false,
         "properties": {
+          "item": {
+            "enum": [
+              "issue",
+              "pull_request",
+              "backport",
+              "broken_build"
+            ],
+            "default": "issue",
+            "description": "What comes in: an issue, a pull request to review, a merged pull request for another branch, or a failed build of the base branch."
+          },
           "workflowId": {
             "type": "string",
             "minLength": 1,
@@ -31,11 +41,13 @@
           "label": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 100
+            "maxLength": 100,
+            "description": "For `broken_build`, the name of its CI workflow."
           }
         }
       },
       "maxItems": 100
     }
-  }
+  },
+  "description": "The rows replace all others."
 }

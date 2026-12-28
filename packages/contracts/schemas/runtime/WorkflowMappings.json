@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/WorkflowMappings.json",
   "title": "WorkflowMappings",
-  "description": "Which workflow a ticket gets, by label. The item without a label is the default.",
+  "description": "Which workflow each kind of item gets, by label. The rows are tried in their order. A row without a label is for the items of its kind that no other row takes.",
   "type": "object",
   "required": [
     "revision",
@@ -23,6 +23,16 @@
         ],
         "additionalProperties": false,
         "properties": {
+          "item": {
+            "enum": [
+              "issue",
+              "pull_request",
+              "backport",
+              "broken_build"
+            ],
+            "default": "issue",
+            "description": "What comes in: an issue, a pull request to review, a merged pull request for another branch, or a failed build of the base branch."
+          },
           "workflowId": {
             "type": "string",
             "minLength": 1,
@@ -31,7 +41,8 @@
           "label": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 100
+            "maxLength": 100,
+            "description": "For `broken_build`, the name of its CI workflow."
           }
         }
       },

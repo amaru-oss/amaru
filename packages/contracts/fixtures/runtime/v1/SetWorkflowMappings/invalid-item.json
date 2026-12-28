@@ -1,0 +1,17 @@
+{
+  "expectedRevision": 1,
+  "items": [
+    {
+      "item": "build",
+      "label": "CI",
+      "workflowId": "w-1"
+    },
+    {
+      "item": "pull_request",
+      "workflowId": "w-2"
+    },
+    {
+      "workflowId": "w-3"
+    }
+  ]
+}
