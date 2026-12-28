@@ -3362,6 +3362,40 @@
       "expect": "valid"
     },
     {
+      "file": "runtime/v1/CreateProject/valid-every-group.json",
+      "schema": "runtime/CreateProject.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "runtime/v1/CreateProject/invalid-review-rounds-zero.json",
+      "schema": "runtime/CreateProject.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/settings/pullRequestReview/maxRounds"
+    },
+    {
+      "file": "runtime/v1/CreateProject/invalid-author-without-email.json",
+      "schema": "runtime/CreateProject.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/settings/attribution/author"
+    },
+    {
+      "file": "runtime/v1/CreateProject/invalid-backport-prefix-blank.json",
+      "schema": "runtime/CreateProject.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/settings/backport/labelPrefix"
+    },
+    {
+      "file": "runtime/v1/CreateProject/invalid-keep-blocked.json",
+      "schema": "runtime/CreateProject.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/settings/keepBlockedWorkspace"
+    },
+    {
       "file": "runtime/v1/CreateProject/invalid-repository.json",
       "schema": "runtime/CreateProject.json",
       "kind": "invalid",

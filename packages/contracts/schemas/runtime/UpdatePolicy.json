@@ -22,12 +22,14 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 16,
-          "pattern": "^[0-9]+(s|m|h|d)$"
+          "pattern": "^[0-9]+(s|m|h|d)$",
+          "default": "1m"
         },
         "maxParallel": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 64
+          "maximum": 64,
+          "default": 2
         },
         "botLogin": {
           "type": "string",
@@ -39,7 +41,8 @@
           "additionalProperties": false,
           "properties": {
             "enabled": {
-              "type": "boolean"
+              "type": "boolean",
+              "default": true
             },
             "inputs": {
               "type": "array",
@@ -49,23 +52,31 @@
                 "maxLength": 100
               },
               "maxItems": 50,
-              "uniqueItems": true
+              "uniqueItems": true,
+              "default": [
+                "issue",
+                "review"
+              ]
             },
             "onError": {
               "enum": [
                 "block",
                 "allow"
-              ]
+              ],
+              "default": "block"
             },
             "timeout": {
               "type": "string",
               "minLength": 1,
               "maxLength": 16,
-              "pattern": "^[0-9]+(s|m|h|d)$"
+              "pattern": "^[0-9]+(s|m|h|d)$",
+              "default": "15m"
             }
-          }
+          },
+          "default": {}
         }
-      }
+      },
+      "description": "An absent field means its `default` here; without one, it is not set."
     }
   }
 }

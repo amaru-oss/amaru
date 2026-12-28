@@ -1,0 +1,57 @@
+{
+  "idempotencyKey": "p-2",
+  "repository": "acme/app",
+  "settings": {
+    "tracker": {
+      "kind": "github",
+      "repository": "acme/issues",
+      "work": "implement"
+    },
+    "intake": {
+      "labels": [
+        "amaru"
+      ],
+      "brokenBuilds": false
+    },
+    "review": {
+      "selfReview": "on"
+    },
+    "keepBlockedWorkspace": "always",
+    "effort": {
+      "escalate": true
+    },
+    "pullRequestReview": {
+      "enabled": true,
+      "labels": [
+        "needs-review"
+      ],
+      "requestedFrom": [
+        "amaru-bot"
+      ],
+      "reviewerProfileIds": [
+        "architecture"
+      ],
+      "maxRounds": "unlimited",
+      "verdict": true,
+      "access": "read_only",
+      "footers": {
+        "approve": "Approved, @{{author}}."
+      }
+    },
+    "attribution": {
+      "author": {
+        "login": "octocat"
+      },
+      "coAuthors": [
+        {
+          "name": "Ada",
+          "email": "ada@example.org"
+        }
+      ]
+    },
+    "backport": {
+      "enabled": true,
+      "labelPrefix": "backport/"
+    }
+  }
+}
