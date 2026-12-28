@@ -2,6 +2,10 @@
 
 The version at the top is the one that the next tag `contracts-v<version>` releases. What a version promises is in the [README](README.md#releases).
 
+## 1.0.0-rc.4
+
+- Runtime operator API: only a browser session can call `createOperatorToken`. A token gets `forbidden`, so that a leaked one cannot make another that outlives it.
+
 ## 1.0.0-rc.3
 
 - The Runtime operator API can sign in: `signIn`, `getSession` and `signOut` for a browser, and `listOperatorTokens`, `createOperatorToken` and `revokeOperatorToken` for scripts ([ADR-0138](https://github.com/amaru-oss/amaru-docs/blob/main/03%20Decisions/0138-runtime-signs-in-one-local-operator-with-a-one-time-code.md)). Nothing that was there changes.

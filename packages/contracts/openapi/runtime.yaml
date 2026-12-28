@@ -110,7 +110,11 @@ paths:
     post:
       operationId: createOperatorToken
       summary: Create a token for scripts.
+      description: Only for a browser session. A token must not make one that outlives it.
       x-milestone: R1
+      security:
+      - browserSession: []
+        csrf: []
       requestBody:
         required: true
         content:
