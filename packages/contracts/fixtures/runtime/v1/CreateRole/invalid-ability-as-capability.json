@@ -1,0 +1,7 @@
+{
+  "idempotencyKey": "role-1",
+  "name": "QA",
+  "capabilities": [
+    "Read the CI logs"
+  ]
+}

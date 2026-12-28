@@ -51,7 +51,7 @@
     "content": {
       "type": "string",
       "minLength": 0,
-      "maxLength": 65536
+      "maxLength": 262144
     },
     "digest": {
       "$ref": "../Digest.json"
@@ -62,6 +62,7 @@
       "maxLength": 2000
     },
     "source": {
+      "description": "Where a knowledge base comes from: a path in the repository or an https address.",
       "type": "string",
       "minLength": 1,
       "maxLength": 2000

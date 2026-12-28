@@ -1,0 +1,7 @@
+{
+  "idempotencyKey": "k",
+  "kind": "knowledge",
+  "name": "Design",
+  "content": "Read it.",
+  "source": ""
+}

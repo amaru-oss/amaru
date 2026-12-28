@@ -18,7 +18,13 @@
     "content": {
       "type": "string",
       "minLength": 0,
-      "maxLength": 65536
+      "maxLength": 262144
+    },
+    "source": {
+      "description": "Where a knowledge base comes from: a path in the repository or an https address. Without it nothing changes, and an empty one removes it.",
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 2000
     },
     "name": {
       "type": "string",

@@ -1,0 +1,7 @@
+{
+  "idempotencyKey": "role-1",
+  "name": "QA",
+  "evaluation": [
+    "The tests pass"
+  ]
+}

@@ -3618,6 +3618,45 @@
       "error": "required@/"
     },
     {
+      "file": "runtime/v1/CreateRole/valid-every-field.json",
+      "schema": "runtime/CreateRole.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "runtime/v1/CreateRole/invalid-evaluation-list.json",
+      "schema": "runtime/CreateRole.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "type@/evaluation"
+    },
+    {
+      "file": "runtime/v1/CreateRole/invalid-ability-as-capability.json",
+      "schema": "runtime/CreateRole.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "pattern@/capabilities/0"
+    },
+    {
+      "file": "runtime/v1/UpdateResource/valid-new-source.json",
+      "schema": "runtime/UpdateResource.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "runtime/v1/UpdateResource/valid-source-removed.json",
+      "schema": "runtime/UpdateResource.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "runtime/v1/CreateResource/invalid-empty-source.json",
+      "schema": "runtime/CreateResource.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "minLength@/source"
+    },
+    {
       "file": "brain/v1/AdviceRequest/valid-effort.json",
       "schema": "brain/AdviceRequest.json",
       "kind": "valid",
