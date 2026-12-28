@@ -2,6 +2,12 @@
 
 The version at the top is the one that the next tag `contracts-v<version>` releases. What a version promises is in the [README](README.md#releases).
 
+## 1.0.0-rc.6
+
+- A Role of the Runtime operator API has a place for every field of Amaru Light: `guidelines`, `principles`, and `abilities`, which is text for the prompt and not a `capabilities` grant. **Breaking:** `evaluation` is an object with `quality`, `deliverables`, `review` and `success`, no longer one list. Nothing served it yet.
+- `UpdateResource.json` and `ResourceVersion.json` have a `source`.
+- The long texts of a Role and the content of a Resource can have 262144 characters, as in Amaru Light.
+
 ## 1.0.0-rc.5
 
 - `WorkflowGraph.json` takes every workflow of Amaru Light: the actions `review`, `post_review`, `cherry_pick`, `retry_build` and `report_build`, a `profileId` for `review` and `labels` for `report_build`. Ids and output names can have capitals and start with a digit, texts can have 65536 characters, and a step 1000 visits.

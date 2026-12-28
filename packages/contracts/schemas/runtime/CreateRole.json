@@ -55,9 +55,32 @@
     "instructions": {
       "type": "string",
       "minLength": 0,
-      "maxLength": 65536
+      "maxLength": 262144
+    },
+    "guidelines": {
+      "description": "How the agent behaves while it works.",
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 262144
+    },
+    "principles": {
+      "description": "The engineering principles that it follows.",
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 262144
+    },
+    "abilities": {
+      "description": "What the agent is able to do, in words for its prompt. They grant nothing.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "maxItems": 50
     },
     "capabilities": {
+      "description": "What the agent may do. These are enforced.",
       "type": "array",
       "items": {
         "$ref": "../CapabilityId.json"
@@ -96,13 +119,51 @@
       "maxItems": 50
     },
     "evaluation": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 2000
-      },
-      "maxItems": 50
+      "description": "How the work is judged.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "quality": {
+          "description": "Quality criteria.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "maxItems": 50
+        },
+        "deliverables": {
+          "description": "What has to be there at the end.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "maxItems": 50
+        },
+        "review": {
+          "description": "What a reviewer looks at.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "maxItems": 50
+        },
+        "success": {
+          "description": "When the work is a success.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "maxItems": 50
+        }
+      }
     },
     "resourceIds": {
       "type": "array",

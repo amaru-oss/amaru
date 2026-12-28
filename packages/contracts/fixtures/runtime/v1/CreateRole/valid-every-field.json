@@ -1,0 +1,51 @@
+{
+  "idempotencyKey": "role-1",
+  "name": "Code Reviewer",
+  "description": "Reviews changes for correctness, clarity and risk.",
+  "responsibilities": [
+    "Read the whole change"
+  ],
+  "outcomes": [
+    "A review with a decision"
+  ],
+  "boundaries": [
+    "Does not merge"
+  ],
+  "instructions": "Start with the tests.",
+  "guidelines": "Be kind.",
+  "principles": "Prefer the smallest design.",
+  "abilities": [
+    "Read the CI logs"
+  ],
+  "capabilities": [
+    "repository.read"
+  ],
+  "files": "read_only",
+  "commands": "project_checks",
+  "constraints": [
+    "Keep the public API unchanged"
+  ],
+  "approvals": [
+    "A new dependency"
+  ],
+  "evaluation": {
+    "quality": [
+      "Each finding names a file"
+    ],
+    "deliverables": [
+      "The review"
+    ],
+    "review": [
+      "No finding is a guess"
+    ],
+    "success": [
+      "The author can act on it"
+    ]
+  },
+  "resourceIds": [
+    "r-1"
+  ],
+  "mcpServerIds": [
+    "m-1"
+  ]
+}
