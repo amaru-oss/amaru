@@ -3487,6 +3487,71 @@
       "error": "pattern@/type"
     },
     {
+      "file": "runtime/v1/SignIn/valid.json",
+      "schema": "runtime/SignIn.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "runtime/v1/SignIn/invalid-token-in-code.json",
+      "schema": "runtime/SignIn.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/"
+    },
+    {
+      "file": "runtime/v1/OperatorToken/valid.json",
+      "schema": "runtime/OperatorToken.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "runtime/v1/OperatorToken/invalid-exposes-value.json",
+      "schema": "runtime/OperatorToken.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/"
+    },
+    {
+      "file": "runtime/v1/OperatorTokenList/valid.json",
+      "schema": "runtime/OperatorTokenList.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "runtime/v1/OperatorTokenList/invalid-exposes-hash.json",
+      "schema": "runtime/OperatorTokenList.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/items/0"
+    },
+    {
+      "file": "runtime/v1/CreateOperatorToken/valid.json",
+      "schema": "runtime/CreateOperatorToken.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "runtime/v1/CreateOperatorToken/invalid-idempotency-key.json",
+      "schema": "runtime/CreateOperatorToken.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "additionalProperties@/"
+    },
+    {
+      "file": "runtime/v1/NewOperatorToken/valid.json",
+      "schema": "runtime/NewOperatorToken.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "runtime/v1/NewOperatorToken/invalid-without-value.json",
+      "schema": "runtime/NewOperatorToken.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/"
+    },
+    {
       "file": "brain/v1/AdviceRequest/valid-effort.json",
       "schema": "brain/AdviceRequest.json",
       "kind": "valid",

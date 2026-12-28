@@ -509,6 +509,7 @@ func TestEveryAreaIsCovered(t *testing.T) {
 		"ProjectRevisionProvenance.json", "SecretReference.json", "ExecutionConfigValue.json", "WorkflowSnapshot.json", "ExecutionConfigurationSnapshot.json", "ExecutionDispatch.json", "ExecutionInputSnapshot.json", "ArtifactReadGrant.json", "ExecutionResultReport.json", "PlatformIngestionReceipt.json", "ArtifactUploadGrant.json", "ApprovalRequest.json", "ApprovalDecisionReference.json",
 		"UsageReport.json", "UsageRecord.json", "StepExecution.json",
 		"WorkflowGraph.json", "runtime/Info.json", "runtime/CreateProject.json", "runtime/Ticket.json", "runtime/ClaimTicket.json", "runtime/WorkflowVersion.json", "runtime/AnswerIntervention.json", "runtime/Secret.json", "runtime/CreateAgentDriver.json", "runtime/CreateMcpServer.json", "runtime/Host.json", "runtime/LocalEvent.json",
+		"runtime/SignIn.json", "runtime/OperatorToken.json", "runtime/OperatorTokenList.json", "runtime/CreateOperatorToken.json", "runtime/NewOperatorToken.json",
 		"brain/AdviceRequest.json", "brain/Advice.json",
 		"identity/EnrollmentBundle.json", "identity/MachineChallenge.json", "identity/MachineProof.json", "identity/EnrollmentResult.json", "identity/LocalHostRecord.json",
 		"events/Event.json", "events/EventList.json", "events/Frame.json", "events/ResyncRequired.json",

@@ -2,6 +2,10 @@
 
 The version at the top is the one that the next tag `contracts-v<version>` releases. What a version promises is in the [README](README.md#releases).
 
+## 1.0.0-rc.3
+
+- The Runtime operator API can sign in: `signIn`, `getSession` and `signOut` for a browser, and `listOperatorTokens`, `createOperatorToken` and `revokeOperatorToken` for scripts ([ADR-0138](https://github.com/amaru-oss/amaru-docs/blob/main/03%20Decisions/0138-runtime-signs-in-one-local-operator-with-a-one-time-code.md)). Nothing that was there changes.
+
 ## 1.0.0-rc.2
 
 No schema, protocol or API changes. This version is the first whose tag has the crate `amaru-contracts` for services in Rust: the checks, the signatures, a type for each schema and message, and the texts of the HTTP APIs. A service names the tag as its Git dependency. The archive has no code, as before.

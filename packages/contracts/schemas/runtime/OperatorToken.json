@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/OperatorToken.json",
+  "title": "OperatorToken",
+  "description": "A token for scripts, without its value.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "createdAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "createdAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "expiresAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "lastUsedAt": {
+      "$ref": "../Timestamp.json"
+    }
+  }
+}

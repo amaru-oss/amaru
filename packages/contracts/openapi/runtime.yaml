@@ -35,6 +35,109 @@ paths:
                 $ref: ../schemas/runtime/Health.json
         default:
           $ref: '#/components/responses/Error'
+  /auth/session:
+    post:
+      operationId: signIn
+      summary: Exchange a sign-in code for a browser session.
+      description: Sets the session cookie. A few wrong codes in a minute give rate_limited.
+      x-milestone: R1
+      x-audience: anyone
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/SignIn.json
+      responses:
+        '201':
+          description: Signed in. The credential is only in the cookie.
+          headers:
+            Set-Cookie:
+              description: Host-only, HttpOnly, SameSite=Strict, Path=/. Secure when the page came over HTTPS.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/BrowserSession.json
+        default:
+          $ref: '#/components/responses/Error'
+    get:
+      operationId: getSession
+      summary: Read the CSRF token and the end of this browser session. It does not renew it.
+      x-milestone: R1
+      security:
+      - browserSession: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/BrowserSession.json
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: signOut
+      summary: End this browser session.
+      x-milestone: R1
+      security:
+      - browserSession: []
+        csrf: []
+      responses:
+        '204':
+          description: Done
+        default:
+          $ref: '#/components/responses/Error'
+  /auth/tokens:
+    get:
+      operationId: listOperatorTokens
+      summary: List the tokens for scripts, without their values.
+      x-milestone: R1
+      parameters:
+      - $ref: '#/components/parameters/cursor'
+      - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/OperatorTokenList.json
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createOperatorToken
+      summary: Create a token for scripts.
+      x-milestone: R1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/runtime/CreateOperatorToken.json
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/runtime/NewOperatorToken.json
+        default:
+          $ref: '#/components/responses/Error'
+  /auth/tokens/{tokenId}:
+    delete:
+      operationId: revokeOperatorToken
+      summary: Revoke a token. It stops working at once.
+      x-milestone: R1
+      parameters:
+      - $ref: '#/components/parameters/tokenId'
+      responses:
+        '204':
+          description: Done
+        default:
+          $ref: '#/components/responses/Error'
   /info:
     get:
       operationId: getRuntimeInfo
@@ -2152,6 +2255,15 @@ components:
       scheme: bearer
       description: The transfer credential of one ArtifactTransferPermit. It works for one grant, for a short time.
   parameters:
+    tokenId:
+      name: tokenId
+      in: path
+      required: true
+      description: Token id.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 200
     projectId:
       name: projectId
       in: path
