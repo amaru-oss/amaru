@@ -676,7 +676,7 @@ paths:
   /executions:
     get:
       operationId: listExecutions
-      summary: List Executions.
+      summary: List Executions, without their Steps.
       x-milestone: R2
       parameters:
       - $ref: '#/components/parameters/projectFilter'
@@ -690,7 +690,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: ../schemas/ExecutionList.json
+                $ref: ../schemas/runtime/ExecutionList.json
         default:
           $ref: '#/components/responses/Error'
     post:
@@ -709,7 +709,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: ../schemas/Execution.json
+                $ref: ../schemas/runtime/Execution.json
         default:
           $ref: '#/components/responses/Error'
   /executions/{executionId}:
@@ -725,7 +725,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: ../schemas/Execution.json
+                $ref: ../schemas/runtime/Execution.json
         default:
           $ref: '#/components/responses/Error'
   /executions/{executionId}/workflow:
@@ -763,7 +763,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: ../schemas/Execution.json
+                $ref: ../schemas/runtime/Execution.json
         default:
           $ref: '#/components/responses/Error'
   /executions/{executionId}/steps/{stepId}/attempts:
@@ -805,7 +805,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: ../schemas/Execution.json
+                $ref: ../schemas/runtime/Execution.json
         default:
           $ref: '#/components/responses/Error'
   /interventions:

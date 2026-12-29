@@ -4564,6 +4564,72 @@
       "kind": "invalid",
       "expect": "invalid",
       "error": "additionalProperties@/payload/quarantinedEvents/0"
+    },
+    {
+      "file": "runtime/v1/Execution/valid-with-steps.json",
+      "schema": "runtime/Execution.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "runtime/v1/Execution/valid-queued.json",
+      "schema": "runtime/Execution.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "runtime/v1/Execution/valid-cancelled-before-its-start.json",
+      "schema": "runtime/Execution.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "runtime/v1/Execution/invalid-no-ticket.json",
+      "schema": "runtime/Execution.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "required@/"
+    },
+    {
+      "file": "runtime/v1/Execution/invalid-queued-has-started.json",
+      "schema": "runtime/Execution.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "runtime/v1/Execution/invalid-running-has-ended.json",
+      "schema": "runtime/Execution.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "runtime/v1/Execution/invalid-failed-without-error.json",
+      "schema": "runtime/Execution.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "condition@/"
+    },
+    {
+      "file": "runtime/v1/Execution/invalid-step-visit-without-attempt.json",
+      "schema": "runtime/Execution.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "dependentRequired@/steps/0"
+    },
+    {
+      "file": "runtime/v1/ExecutionList/valid-next-cursor.json",
+      "schema": "runtime/ExecutionList.json",
+      "kind": "valid",
+      "expect": "valid"
+    },
+    {
+      "file": "runtime/v1/ExecutionList/invalid-plain-list.json",
+      "schema": "runtime/ExecutionList.json",
+      "kind": "invalid",
+      "expect": "invalid",
+      "error": "type@/"
     }
   ]
 }

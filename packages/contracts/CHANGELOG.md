@@ -2,6 +2,11 @@
 
 The version at the top is the one that the next tag `contracts-v<version>` releases. What a version promises is in the [README](README.md#releases).
 
+## 1.0.0-rc.7
+
+- The Runtime operator API has an Execution of its own, `runtime/Execution.json`: with the ticket, the workflow version, the digests of what it started with, and every kind of Step that a graph can have. **Breaking:** it was the Execution of the Platform, which could not name a workflow of Runtime. Nothing served it yet, and the Platform's does not change.
+- **Breaking:** `listExecutions` answers `runtime/ExecutionList.json`, with `items` and `nextCursor` as every other list. It took a `cursor` but never gave one.
+
 ## 1.0.0-rc.6
 
 - A Role of the Runtime operator API has a place for every field of Amaru Light: `guidelines`, `principles`, and `abilities`, which is text for the prompt and not a `capabilities` grant. **Breaking:** `evaluation` is an object with `quality`, `deliverables`, `review` and `success`, no longer one list. Nothing served it yet.

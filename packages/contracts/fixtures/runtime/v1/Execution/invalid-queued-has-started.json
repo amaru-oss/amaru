@@ -1,0 +1,12 @@
+{
+  "id": "01JGZ0000000000000000000E1",
+  "projectId": "0194a0000000aaaa",
+  "ticketId": "01JGZ0000000000000000000T1",
+  "workflowId": "0000000000000000000000000001",
+  "workflowVersion": 3,
+  "workflowDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "settingsDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "state": "queued",
+  "createdAt": "2026-12-29T08:00:00Z",
+  "startedAt": "2026-12-29T08:00:00Z"
+}
