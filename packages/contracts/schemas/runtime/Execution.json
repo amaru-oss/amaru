@@ -1,0 +1,271 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://amaru.invalid/contracts/v1/schemas/runtime/Execution.json",
+  "title": "Execution",
+  "description": "One run of a published workflow version on a ticket. The version and the settings are those of its start, whatever changes later. Not `../Execution.json`, which is the Platform's.",
+  "type": "object",
+  "required": [
+    "id",
+    "projectId",
+    "ticketId",
+    "workflowId",
+    "workflowVersion",
+    "workflowDigest",
+    "settingsDigest",
+    "state",
+    "createdAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "ticketId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "workflowId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "workflowVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "workflowDigest": {
+      "description": "Of the graph that it runs.",
+      "$ref": "../Digest.json"
+    },
+    "settingsDigest": {
+      "description": "Of the project's settings at its start, with every default filled in.",
+      "$ref": "../Digest.json"
+    },
+    "state": {
+      "$ref": "../ExecutionState.json"
+    },
+    "stopping": {
+      "type": "boolean",
+      "description": "It was cancelled, or its end is decided, and it waits for running Steps to stop."
+    },
+    "createdAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "startedAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "endedAt": {
+      "$ref": "../Timestamp.json"
+    },
+    "error": {
+      "$ref": "../ExecutionError.json"
+    },
+    "steps": {
+      "type": "array",
+      "maxItems": 200,
+      "description": "Every Step of the graph, in the order of the graph. A list of Executions leaves them out.",
+      "items": {
+        "type": "object",
+        "required": [
+          "stepId",
+          "name",
+          "kind",
+          "state"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "stepId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "kind": {
+            "enum": [
+              "agent",
+              "human",
+              "system",
+              "condition",
+              "fork",
+              "join",
+              "terminal"
+            ],
+            "description": "As in the workflow graph."
+          },
+          "state": {
+            "description": "Of its last attempt. `pending` when the run did not reach the Step yet.",
+            "$ref": "../StepState.json"
+          },
+          "visit": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How often the run came to this Step. Absent when it did not yet."
+          },
+          "attempt": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The last attempt of that visit."
+          },
+          "startedAt": {
+            "$ref": "../Timestamp.json"
+          },
+          "endedAt": {
+            "$ref": "../Timestamp.json"
+          },
+          "error": {
+            "$ref": "../ExecutionError.json"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "enum": [
+                    "succeeded",
+                    "failed",
+                    "timed_out",
+                    "cancelled"
+                  ]
+                }
+              },
+              "required": [
+                "state"
+              ]
+            },
+            "then": {
+              "required": [
+                "endedAt"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "enum": [
+                    "failed"
+                  ]
+                }
+              },
+              "required": [
+                "state"
+              ]
+            },
+            "then": {
+              "required": [
+                "error"
+              ]
+            }
+          }
+        ],
+        "dependentRequired": {
+          "visit": [
+            "attempt"
+          ],
+          "attempt": [
+            "visit"
+          ]
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "failed"
+            ]
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "required": [
+          "error"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "succeeded",
+              "failed",
+              "cancelled"
+            ]
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "required": [
+          "endedAt"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "queued",
+              "running",
+              "waiting"
+            ]
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "endedAt"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "enum": [
+              "queued"
+            ]
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "startedAt"
+          ]
+        }
+      }
+    }
+  ]
+}
